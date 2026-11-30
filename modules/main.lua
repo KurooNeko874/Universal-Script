@@ -326,18 +326,98 @@ section1:AddButton({
 -- ========== MOVEMENT (ADMIN FLY, NOCLIP, INFINITE JUMP) & FPS BOOSTER ==========
 local ExtraMain = {}
 do
+    local IDLE_ANIM_ID      = "rbxassetid://85564489381760"
+    local MOVE_ANIM_ID      = "rbxassetid://96750937484869"
+    local BOOST_MULT        = 1.8
+    local ROTATE_SMOOTHNESS = 12
+
     local flyEnabled = false
     local flySpeed = 60
     local flyConn = nil
     local flyBV = nil
     local flyBG = nil
     local flyDisabledAnimate = nil
+    local idleAnimObj = nil
+    local moveAnimObj = nil
+    local idleTrack = nil
+    local moveTrack = nil
+    local isMovingState = nil
+    local currentRotCFrame = nil
+
+    local function cleanupFlyAnimations()
+        if idleTrack then
+            pcall(function() idleTrack:Stop(0.15); idleTrack:Destroy() end)
+            idleTrack = nil
+        end
+        if moveTrack then
+            pcall(function() moveTrack:Stop(0.15); moveTrack:Destroy() end)
+            moveTrack = nil
+        end
+        if idleAnimObj then pcall(function() idleAnimObj:Destroy() end); idleAnimObj = nil end
+        if moveAnimObj then pcall(function() moveAnimObj:Destroy() end); moveAnimObj = nil end
+        isMovingState = nil
+    end
+
+    local function setupFlyAnimations(hum)
+        cleanupFlyAnimations()
+        local animator = hum:FindFirstChildOfClass("Animator")
+        if not animator then
+            animator = Instance.new("Animator")
+            animator.Parent = hum
+        end
+        for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
+            pcall(function() tr:Stop(0.1) end)
+        end
+
+        local idleA = Instance.new("Animation")
+        idleA.Name = "KurooFlyIdleAnim"
+        idleA.AnimationId = IDLE_ANIM_ID
+        idleAnimObj = idleA
+
+        local moveA = Instance.new("Animation")
+        moveA.Name = "KurooFlyMoveAnim"
+        moveA.AnimationId = MOVE_ANIM_ID
+        moveAnimObj = moveA
+
+        local okIdle, trIdle = pcall(function() return animator:LoadAnimation(idleA) end)
+        if okIdle and trIdle then
+            trIdle.Looped = true
+            trIdle.Priority = Enum.AnimationPriority.Action
+            idleTrack = trIdle
+        end
+
+        local okMove, trMove = pcall(function() return animator:LoadAnimation(moveA) end)
+        if okMove and trMove then
+            trMove.Looped = true
+            trMove.Priority = Enum.AnimationPriority.Action
+            moveTrack = trMove
+        end
+
+        isMovingState = false
+        if idleTrack then
+            pcall(function() idleTrack:Play(0.2) end)
+        end
+    end
+
+    local function setFlyAnimState(moving)
+        if isMovingState == moving then return end
+        isMovingState = moving
+        if moving then
+            if idleTrack and idleTrack.IsPlaying then pcall(function() idleTrack:Stop(0.2) end) end
+            if moveTrack and not moveTrack.IsPlaying then pcall(function() moveTrack:Play(0.2) end) end
+        else
+            if moveTrack and moveTrack.IsPlaying then pcall(function() moveTrack:Stop(0.2) end) end
+            if idleTrack and not idleTrack.IsPlaying then pcall(function() idleTrack:Play(0.2) end) end
+        end
+    end
 
     local function stopFly()
         flyEnabled = false
         if flyConn then flyConn:Disconnect(); flyConn = nil end
         if flyBV then pcall(function() flyBV:Destroy() end); flyBV = nil end
         if flyBG then pcall(function() flyBG:Destroy() end); flyBG = nil end
+        currentRotCFrame = nil
+        cleanupFlyAnimations()
         if flyDisabledAnimate and flyDisabledAnimate.Parent then
             pcall(function() flyDisabledAnimate.Disabled = false end)
         end
@@ -354,35 +434,30 @@ do
         local char = LocalPlayer.Character
         local root = char and char:FindFirstChild("HumanoidRootPart")
         local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not root or not hum then
+        if not root or not hum or hum.Health <= 0 then
             notify("Fly", "Karakter belum siap!", 2)
             return false
         end
 
         flyEnabled = true
-        -- Pose diam berdiri tegak seperti Admin Map (PlatformStand + stop semua animasi)
         pcall(function() hum.PlatformStand = true end)
         local animScript = char:FindFirstChild("Animate")
         if animScript and animScript:IsA("LocalScript") and not animScript.Disabled then
             pcall(function() animScript.Disabled = true end)
             flyDisabledAnimate = animScript
         end
-        local animator = hum:FindFirstChildOfClass("Animator")
-        if animator then
-            for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
-                pcall(function() tr:Stop(0) end)
-            end
-        end
+
+        setupFlyAnimations(hum)
 
         local bv = Instance.new("BodyVelocity")
-        bv.Name = "KurooAdminFlyBV"
+        bv.Name = "KurooFlyBV"
         bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
         bv.Velocity = Vector3.zero
         bv.Parent = root
         flyBV = bv
 
         local bg = Instance.new("BodyGyro")
-        bg.Name = "KurooAdminFlyBG"
+        bg.Name = "KurooFlyBG"
         bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
         bg.P = 9e4
         bg.D = 1200
@@ -390,32 +465,30 @@ do
         bg.Parent = root
         flyBG = bg
 
-        flyConn = RunService.RenderStepped:Connect(function()
+        currentRotCFrame = root.CFrame.Rotation
+
+        flyConn = RunService.RenderStepped:Connect(function(dt)
             if not flyEnabled then return end
             local c = LocalPlayer.Character
             local r = c and c:FindFirstChild("HumanoidRootPart")
             local h = c and c:FindFirstChildOfClass("Humanoid")
             local cam = getCamera()
-            if not r or not h or not cam or not flyBV or not flyBV.Parent or not flyBG or not flyBG.Parent then
+            if not r or not h or h.Health <= 0 or not cam or not flyBV or not flyBV.Parent or not flyBG or not flyBG.Parent then
                 stopFly()
                 return
             end
 
-            -- Pastikan karakter tetap diam tegak (dummy/admin pose)
             if not h.PlatformStand then
                 pcall(function() h.PlatformStand = true end)
             end
 
-            -- Kunci orientasi tetap tegak menghadap arah horizontal kamera (tidak miring/nungging)
             local lookFlat = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
-            if lookFlat.Magnitude > 0.01 then
-                flyBG.CFrame = CFrame.lookAt(r.Position, r.Position + lookFlat.Unit)
-            end
+            local horizMoveVec = Vector3.zero
+            local vertMoveVec = Vector3.zero
 
-            local moveVec = Vector3.zero
             if not UserInputService:GetFocusedTextBox() then
                 if isMobile then
-                    -- Mobile: gunakan joystick MoveDirection diproyeksikan ke arah kamera 3D
+                    -- Mobile: joystick MoveDirection diproyeksikan ke arah kamera 3D
                     local md = h.MoveDirection
                     if md.Magnitude > 0.05 then
                         local camFlatLook = lookFlat.Magnitude > 0.01 and lookFlat.Unit or Vector3.new(0, 0, -1)
@@ -423,28 +496,51 @@ do
                         camFlatRight = camFlatRight.Magnitude > 0.01 and camFlatRight.Unit or Vector3.new(1, 0, 0)
                         local fwdAmt = md:Dot(camFlatLook)
                         local rightAmt = md:Dot(camFlatRight)
-                        moveVec = (cam.CFrame.LookVector * fwdAmt) + (cam.CFrame.RightVector * rightAmt)
+                        horizMoveVec = (cam.CFrame.LookVector * fwdAmt) + (cam.CFrame.RightVector * rightAmt)
                     end
                 else
-                    if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveVec = moveVec + cam.CFrame.LookVector end
-                    if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveVec = moveVec - cam.CFrame.LookVector end
-                    if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveVec = moveVec + cam.CFrame.RightVector end
-                    if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveVec = moveVec - cam.CFrame.RightVector end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.W) then horizMoveVec = horizMoveVec + cam.CFrame.LookVector end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.S) then horizMoveVec = horizMoveVec - cam.CFrame.LookVector end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.D) then horizMoveVec = horizMoveVec + cam.CFrame.RightVector end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.A) then horizMoveVec = horizMoveVec - cam.CFrame.RightVector end
                     if UserInputService:IsKeyDown(Enum.KeyCode.Space) or UserInputService:IsKeyDown(Enum.KeyCode.E) then
-                        moveVec = moveVec + Vector3.new(0, 1, 0)
+                        vertMoveVec = vertMoveVec + Vector3.new(0, 1, 0)
                     end
                     if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.Q) then
-                        moveVec = moveVec - Vector3.new(0, 1, 0)
+                        vertMoveVec = vertMoveVec - Vector3.new(0, 1, 0)
                     end
                 end
             end
 
-            if moveVec.Magnitude > 0.01 then
-                local mult = (not isMobile and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)) and 1.8 or 1.0
+            local moveVec = horizMoveVec + vertMoveVec
+            local isMovingHoriz = horizMoveVec.Magnitude > 0.01
+            local isMovingAny = moveVec.Magnitude > 0.01
+
+            -- Naik/turun saja (Q/E/Space/Ctrl) tetap animasi IDLE & tegak; WASD/joystick baru animasi terbang bergerak!
+            setFlyAnimState(isMovingHoriz)
+
+            local targetRot
+            if isMovingHoriz then
+                targetRot = cam.CFrame.Rotation
+            else
+                if lookFlat.Magnitude > 0.01 then
+                    targetRot = CFrame.lookAt(Vector3.zero, lookFlat.Unit)
+                else
+                    targetRot = currentRotCFrame or r.CFrame.Rotation
+                end
+            end
+
+            if isMovingAny then
+                local mult = (not isMobile and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)) and BOOST_MULT or 1.0
                 flyBV.Velocity = moveVec.Unit * (flySpeed * mult)
             else
                 flyBV.Velocity = Vector3.zero
             end
+
+            local alpha = math.clamp(dt * ROTATE_SMOOTHNESS, 0, 1)
+            local baseRot = currentRotCFrame or r.CFrame.Rotation
+            currentRotCFrame = baseRot:Lerp(targetRot, alpha)
+            flyBG.CFrame = CFrame.new(r.Position) * currentRotCFrame
         end)
         return true
     end
@@ -594,20 +690,20 @@ do
     end
 
     -- UI Sections di Tab Main
-    local sectionMove = tab1:AddSection({ Name = "Movement & Admin Fly" })
+    local sectionMove = tab1:AddSection({ Name = "Movement & Fly" })
     local flyToggle
     flyToggle = sectionMove:AddToggle({
-        Name = "Admin Fly (Pose Diam)",
-        Desc = isMobile and "Terbang bebas pakai joystick (karakter diam tegak seperti Admin)" or "WASD + Space/E (Naik) + Ctrl/Q (Turun) + Shift (Boost)",
+        Name = "Fly (Animated)",
+        Desc = isMobile and "Terbang bebas pakai joystick dengan animasi Idle & Fly" or "WASD (Animasi Terbang) + Q/E/Space/Ctrl (Naik-Turun Idle) + Shift (Boost)",
         Default = false,
         Callback = function(state)
             if state then
                 if startFly() then
-                    notify("Admin Fly", "ON (Speed: " .. tostring(flySpeed) .. ")", 2)
+                    notify("Fly", "ON (Speed: " .. tostring(flySpeed) .. ")", 2)
                 end
             else
                 stopFly()
-                notify("Admin Fly", "OFF", 2)
+                notify("Fly", "OFF", 2)
             end
         end,
     })
