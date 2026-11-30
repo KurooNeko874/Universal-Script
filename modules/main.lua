@@ -22,28 +22,6 @@ local function rejoinGame()
     TeleportService:Teleport(game.PlaceId)
 end
 
--- ========== CLICK TELEPORT (KHUSUS PC) ==========
-local tpEnabled = false
-
-if not isMobile then
-    UserInputService.InputBegan:Connect(function(input, processed)
-        if processed then return end
-        if tpEnabled and input.UserInputType == Enum.UserInputType.MouseButton1 and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
-            local cam = getCamera()
-            if not cam then return end
-            local mouseLocation = UserInputService:GetMouseLocation()
-            local ray = cam:ViewportPointToRay(mouseLocation.X, mouseLocation.Y)
-            local raycastParams = RaycastParams.new()
-            raycastParams.FilterType = Enum.RaycastFilterType.Exclude
-            raycastParams.FilterDescendantsInstances = {LocalPlayer.Character}
-            local hit = workspace:Raycast(ray.Origin, ray.Direction * 1000, raycastParams)
-            if hit and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(hit.Position + Vector3.new(0, 3, 0))
-            end
-        end
-    end)
-end
-
 -- ========== FREECAM (KHUSUS PC, KEYBIND BISA DIUBAH) ==========
 local freecam = { active = false, speed = 50, sensitivity = 0.2, angles = Vector2.new(0, 0), fov = 70 }
 local isRightClicking = false
@@ -288,16 +266,8 @@ section1:AddToggle({
     end,
 })
 
--- Khusus PC: Teleport (Ctrl + Klik) & Freecam (tidak ditampilkan di Mobile)
+-- Khusus PC: Freecam (tidak ditampilkan di Mobile; Teleport Ctrl+Klik dipindah ke Tab Teleport)
 if not isMobile then
-    section1:AddToggle({
-        Name = "Teleport (Ctrl + Klik)",
-        Default = false,
-        Callback = function(state)
-            tpEnabled = state
-        end,
-    })
-
     section1:AddButton({
         Name = "Toggle Freecam",
         Callback = function()
