@@ -366,7 +366,7 @@ return function(ctx)
         notify("Gerobak Fling", "Melempar ke atas (" .. mode .. ")!", 2)
 
         task.spawn(function()
-            -- Matikan collision karakter & gerobak sementara agar tembus atap/pohon di atas & 0% CPU spike!
+            -- Matikan collision sementara agar bersih 0% tabrakan
             local disabledCols = {}
             for _, d in ipairs(myChar:GetDescendants()) do
                 if d:IsA("BasePart") and d.CanCollide then
@@ -375,26 +375,28 @@ return function(ctx)
                 end
             end
 
-            -- 1. Langsung teleport tinggi (+140 studs) melewati semua atap/pohon penghalang ke langit terbuka!
-            local skyCF = safeCF + Vector3.new(0, 140, 0)
+            -- 1. Teleport langsung +1000 studs ke langit kosong (melewati semua barrier/atap/pohon, 0% CPU lag!)
+            local skyCF = safeCF + Vector3.new(0, 1000, 0)
             pcall(function()
+                myRoot.AssemblyLinearVelocity = Vector3.zero
+                myRoot.AssemblyAngularVelocity = Vector3.zero
                 myRoot.CFrame = skyCF
-                myRoot.AssemblyLinearVelocity = Vector3.new(0, 950, 0)
-                myRoot.AssemblyAngularVelocity = Vector3.new(0, 120, 0)
             end)
+            task.wait(0.08) -- Beri 1-2 tick agar server mereplikasi posisi gerobak + penumpang ke langit
 
-            -- 2. Dorongan super tinggi ke atas di udara bebas (singkat 0.14s, nol tabrakan = nol CPU spike!)
+            -- 2. Melesat penuh ke depan-atas + putaran kencang di udara kosong (bebas tabrakan!)
+            local launchDir = (safeCF.LookVector * 1600) + Vector3.new(0, 650, 0)
             local startT = os.clock()
-            while (os.clock() - startT) < 0.14 do
+            while (os.clock() - startT) < 0.2 do
                 if not myRoot or not myRoot.Parent then break end
                 pcall(function()
-                    myRoot.AssemblyLinearVelocity = Vector3.new(0, 950, 0)
-                    myRoot.AssemblyAngularVelocity = Vector3.new(0, 140, 0)
+                    myRoot.AssemblyLinearVelocity = launchDir
+                    myRoot.AssemblyAngularVelocity = Vector3.new(0, 360, 0)
                 end)
                 RunService.Heartbeat:Wait()
             end
 
-            -- 3. Lepas gerobak (Unequip) / lepas kursi tepat di puncak lemparan!
+            -- 3. Lepas gerobak (Unequip) / lepas kursi tepat saat kecepatan puncak!
             pcall(function()
                 if mode == "Holding" then
                     myHum:UnequipTools()
@@ -404,7 +406,7 @@ return function(ctx)
                 end
             end)
 
-            -- 4. Kembalikan kamu ke posisi aman awal & kembalikan collision karakter
+            -- 4. Langsung balik ke posisi awal dengan velocity 0 (tidak membentur tanah & tidak lag!)
             local stabStart = os.clock()
             while (os.clock() - stabStart) < 0.25 do
                 if not myRoot or not myRoot.Parent then break end
@@ -422,7 +424,7 @@ return function(ctx)
 
             if wasAntiFling then setAntiFling(true) end
             isFlingingNow = false
-            notify("Gerobak Fling", "Berhasil dilempar tinggi ke langit & gerobak dilepas!", 2)
+            notify("Gerobak Fling", "Berhasil dilempar dari ketinggian +1000 studs & kamu kembali aman!", 2)
         end)
     end
 
