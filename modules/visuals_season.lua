@@ -1046,6 +1046,140 @@ local SEASON_PART_KEYWORDS = {
     "grass", "rumput", "leaf", "leaves", "foliage", "daun", "bush", "ground", "tanah", "dirt", "terrain", "moss",
 }
 
+local SEASON_WATER_KEYWORDS = {
+    "water", "ocean", "lake", "river", "pond", "pool", "sea", "sungai", "danau", "laut", "kolam",
+}
+
+local seasonWaterSnapshots = {} -- Array of { region = Region3, origMats = table, occs = table }
+
+local function isWaterPart(part)
+    if not part:IsA("BasePart") or part:IsA("Terrain") then return false end
+    if part.CanCollide or part.Transparency < 0.08 or part.Transparency >= 0.95 then return false end
+    if isCharacterDescendant(part) then return false end
+    local lower = string.lower(part.Name)
+    for _, kw in ipairs(SEASON_WATER_KEYWORDS) do
+        if lower:find(kw, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
+local function freezeTerrainWaterToIce(myTaskId)
+    local terrain = workspace:FindFirstChildOfClass("Terrain")
+    if not terrain then return end
+
+    local okExt, ext = pcall(function() return terrain.MaxExtents end)
+    if not okExt or not ext then return end
+
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    local cam = getCamera()
+    local center = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.zero
+
+    -- Batasi area scan hingga ±1024 studs sekitar player (cukup luas untuk seluruh danau/laut tanpa lag)
+    local minX = math.max(ext.Min.X * 4, center.X - 1024)
+    local maxX = math.min(ext.Max.X * 4, center.X + 1024)
+    local minY = math.max(ext.Min.Y * 4, center.Y - 192)
+    local maxY = math.min(ext.Max.Y * 4, center.Y + 192)
+    local minZ = math.max(ext.Min.Z * 4, center.Z - 1024)
+    local maxZ = math.min(ext.Max.Z * 4, center.Z + 1024)
+
+    minX = math.floor(minX / 4) * 4
+    minY = math.floor(minY / 4) * 4
+    minZ = math.floor(minZ / 4) * 4
+    maxX = math.ceil(maxX / 4) * 4
+    maxY = math.ceil(maxY / 4) * 4
+    maxZ = math.ceil(maxZ / 4) * 4
+
+    if maxX <= minX or maxY <= minY or maxZ <= minZ then return end
+
+    -- Warna Ice sedikit biru es jernih biar makin realistis
+    if seasonTerrainSnapshots[Enum.Material.Ice] == nil then
+        local okC, origIce = pcall(function() return terrain:GetMaterialColor(Enum.Material.Ice) end)
+        if okC and origIce then seasonTerrainSnapshots[Enum.Material.Ice] = origIce end
+    end
+    pcall(function() terrain:SetMaterialColor(Enum.Material.Ice, Color3.fromRGB(185, 224, 248)) end)
+
+    local STEP_XZ = 256
+    local STEP_Y  = 128
+
+    for x = minX, maxX - 4, STEP_XZ do
+        local x2 = math.min(x + STEP_XZ, maxX)
+        for z = minZ, maxZ - 4, STEP_XZ do
+            local z2 = math.min(z + STEP_XZ, maxZ)
+            for y = minY, maxY - 4, STEP_Y do
+                if seasonTaskId ~= myTaskId then return end
+                local y2 = math.min(y + STEP_Y, maxY)
+                local reg = Region3.new(Vector3.new(x, y, z), Vector3.new(x2, y2, z2)):ExpandToGrid(4)
+                local okRead, mats, occs = pcall(function() return terrain:ReadVoxels(reg, 4) end)
+                if okRead and mats and occs then
+                    local sz = mats.Size
+                    local hasWater = false
+                    for ix = 1, sz.X do
+                        local mx = mats[ix]
+                        for iy = 1, sz.Y do
+                            local mxy = mx[iy]
+                            for iz = 1, sz.Z do
+                                if mxy[iz] == Enum.Material.Water then
+                                    hasWater = true
+                                    break
+                                end
+                            end
+                            if hasWater then break end
+                        end
+                        if hasWater then break end
+                    end
+
+                    if hasWater then
+                        -- Simpan salinan material asli & ganti Water -> Ice (padat bisa diinjak!)
+                        local origCopy = {}
+                        for ix = 1, sz.X do
+                            local mx = mats[ix]
+                            local ox = {}
+                            for iy = 1, sz.Y do
+                                local mxy = mx[iy]
+                                local oxy = {}
+                                for iz = 1, sz.Z do
+                                    local m = mxy[iz]
+                                    oxy[iz] = m
+                                    if m == Enum.Material.Water then
+                                        mxy[iz] = Enum.Material.Ice
+                                    end
+                                end
+                                ox[iy] = oxy
+                            end
+                            origCopy[ix] = ox
+                        end
+                        origCopy.Size = sz
+                        table.insert(seasonWaterSnapshots, {
+                            region   = reg,
+                            origMats = origCopy,
+                            occs     = occs,
+                        })
+                        pcall(function() terrain:WriteVoxels(reg, 4, mats, occs) end)
+                    end
+                end
+                task.wait()
+            end
+        end
+    end
+end
+
+local function restoreFrozenWater(instant)
+    local terrain = workspace:FindFirstChildOfClass("Terrain")
+    if terrain then
+        for i = #seasonWaterSnapshots, 1, -1 do
+            local snap = seasonWaterSnapshots[i]
+            pcall(function()
+                terrain:WriteVoxels(snap.region, 4, snap.origMats, snap.occs)
+            end)
+            if not instant then task.wait() end
+        end
+    end
+    table.clear(seasonWaterSnapshots)
+end
+
 local function shouldSnowifyPart(part)
     if not part:IsA("BasePart") or part:IsA("Terrain") then return false end
     if part.Name == "KurooWeatherEmitter" or part.Transparency >= 0.95 then return false end
@@ -1065,6 +1199,8 @@ local function shouldSnowifyPart(part)
 end
 
 local function restoreSeasonMap(instant)
+    restoreFrozenWater(instant)
+
     local terrain = workspace:FindFirstChildOfClass("Terrain")
     if terrain then
         for mat, origColor in pairs(seasonTerrainSnapshots) do
@@ -1081,6 +1217,8 @@ local function restoreSeasonMap(instant)
             pcall(function()
                 part.Material = snap.Material
                 part.Color = snap.Color
+                if snap.Transparency ~= nil then part.Transparency = snap.Transparency end
+                if snap.CanCollide ~= nil then part.CanCollide = snap.CanCollide end
             end)
         end
         count = count + 1
@@ -1573,13 +1711,31 @@ local function applySeasonMode(modeName)
             end
         end
 
-        -- 4. Ubah Part Rumput / Tanah / Daun di Workspace secara bertahap (anti-lag)
+        -- 4. Bekukan Terrain Air -> Es Padat (bisa diinjak!) + Ubah Part Rumput / Tanah / Air secara bertahap
         task.spawn(function()
+            freezeTerrainWaterToIce(myTaskId)
+            if seasonTaskId ~= myTaskId then return end
+
             local descendants = workspace:GetDescendants()
             local processed = 0
             for _, inst in ipairs(descendants) do
                 if seasonTaskId ~= myTaskId then return end
-                if shouldSnowifyPart(inst) then
+                if isWaterPart(inst) then
+                    if not seasonPartSnapshots[inst] then
+                        seasonPartSnapshots[inst] = {
+                            Color        = inst.Color,
+                            Material     = inst.Material,
+                            Transparency = inst.Transparency,
+                            CanCollide   = inst.CanCollide,
+                        }
+                    end
+                    pcall(function()
+                        inst.Material = Enum.Material.Ice
+                        inst.Color = Color3.fromRGB(185, 224, 248)
+                        inst.Transparency = 0.15
+                        inst.CanCollide = true
+                    end)
+                elseif shouldSnowifyPart(inst) then
                     if not seasonPartSnapshots[inst] then
                         seasonPartSnapshots[inst] = {
                             Color = inst.Color,
@@ -1598,10 +1754,10 @@ local function applySeasonMode(modeName)
                 end
             end
             if seasonTaskId == myTaskId then
-                -- 5. Spawn ~15 kado Natal random + 8 Snowman + 5 Rusa berjalan + 1 Rudolph pengikut
+                -- 5. Spawn ~15 kado Natal random + 8 Snowman + 5 Rusa berjalan
                 spawnRandomChristmasGifts(15)
                 pcall(XmasZoo.Start)
-                notify("Season Mode", "Christmas Winter aktif! (Salju 3D, Snowman, Rusa & Kado)", 2.5)
+                notify("Season Mode", "Christmas Winter aktif! (Air Beku Jadi Es + Salju 3D + Snowman + Rusa)", 2.5)
             end
         end)
     elseif modeName == "Musim Hujan" then
