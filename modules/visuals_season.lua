@@ -1050,7 +1050,9 @@ local SEASON_WATER_KEYWORDS = {
     "water", "ocean", "lake", "river", "pond", "pool", "sea", "sungai", "danau", "laut", "kolam",
 }
 
-local seasonWaterSnapshots = {} -- Array of { region = Region3, origMats = table, occs = table }
+local seasonWaterPropsSnap = nil
+local iceWalkPart = nil
+local iceWalkConn = nil
 
 local function isWaterPart(part)
     if not part:IsA("BasePart") or part:IsA("Terrain") then return false end
@@ -1067,126 +1069,89 @@ end
 
 local function freezeTerrainWaterToIce(myTaskId)
     local terrain = workspace:FindFirstChildOfClass("Terrain")
-    if not terrain then return end
-
-    local okExt, ext = pcall(function() return terrain.MaxExtents end)
-    if not okExt or not ext then return end
-
-    local char = LocalPlayer.Character
-    local root = char and char:FindFirstChild("HumanoidRootPart")
-    local cam = getCamera()
-    local center = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.zero
-
-    -- Batasi area scan hingga ±1024 studs sekitar player (cukup luas untuk seluruh danau/laut tanpa lag)
-    local minX = math.max(ext.Min.X * 4, center.X - 1024)
-    local maxX = math.min(ext.Max.X * 4, center.X + 1024)
-    local minY = math.max(ext.Min.Y * 4, center.Y - 192)
-    local maxY = math.min(ext.Max.Y * 4, center.Y + 192)
-    local minZ = math.max(ext.Min.Z * 4, center.Z - 1024)
-    local maxZ = math.min(ext.Max.Z * 4, center.Z + 1024)
-
-    minX = math.floor(minX / 4) * 4
-    minY = math.floor(minY / 4) * 4
-    minZ = math.floor(minZ / 4) * 4
-    maxX = math.ceil(maxX / 4) * 4
-    maxY = math.ceil(maxY / 4) * 4
-    maxZ = math.ceil(maxZ / 4) * 4
-
-    if maxX <= minX or maxY <= minY or maxZ <= minZ then return end
-
-    -- Warna Ice sedikit biru es jernih biar makin realistis
-    if seasonTerrainSnapshots[Enum.Material.Ice] == nil then
-        local okC, origIce = pcall(function() return terrain:GetMaterialColor(Enum.Material.Ice) end)
-        if okC and origIce then seasonTerrainSnapshots[Enum.Material.Ice] = origIce end
-    end
-    pcall(function() terrain:SetMaterialColor(Enum.Material.Ice, Color3.fromRGB(185, 224, 248)) end)
-
-    local STEP_XZ = 256
-    local STEP_Y  = 128
-
-    for x = minX, maxX - 4, STEP_XZ do
-        local x2 = math.min(x + STEP_XZ, maxX)
-        for z = minZ, maxZ - 4, STEP_XZ do
-            local z2 = math.min(z + STEP_XZ, maxZ)
-            for y = minY, maxY - 4, STEP_Y do
-                if seasonTaskId ~= myTaskId then return end
-                local y2 = math.min(y + STEP_Y, maxY)
-                local reg = Region3.new(Vector3.new(x, y, z), Vector3.new(x2, y2, z2)):ExpandToGrid(4)
-                local okRead, mats, occs = pcall(function() return terrain:ReadVoxels(reg, 4) end)
-                if okRead and mats and occs then
-                    local sz = mats.Size
-                    local hasWater = false
-                    for ix = 1, sz.X do
-                        local mx = mats[ix]
-                        for iy = 1, sz.Y do
-                            local mxy = mx[iy]
-                            for iz = 1, sz.Z do
-                                if mxy[iz] == Enum.Material.Water then
-                                    hasWater = true
-                                    break
-                                end
-                            end
-                            if hasWater then break end
-                        end
-                        if hasWater then break end
-                    end
-
-                    if hasWater then
-                        -- Catat koordinat tepat voxel air & ganti Water -> Ice langsung pada tabel native mats
-                        local waterCells = {}
-                        for ix = 1, sz.X do
-                            local mx = mats[ix]
-                            for iy = 1, sz.Y do
-                                local mxy = mx[iy]
-                                for iz = 1, sz.Z do
-                                    if mxy[iz] == Enum.Material.Water then
-                                        mxy[iz] = Enum.Material.Ice
-                                        waterCells[#waterCells + 1] = ix
-                                        waterCells[#waterCells + 1] = iy
-                                        waterCells[#waterCells + 1] = iz
-                                    end
-                                end
-                            end
-                        end
-                        table.insert(seasonWaterSnapshots, {
-                            region = reg,
-                            cells  = waterCells,
-                        })
-                        pcall(function() terrain:WriteVoxels(reg, 4, mats, occs) end)
-                    end
-                end
-                task.wait()
-            end
+    if terrain then
+        if not seasonWaterPropsSnap then
+            seasonWaterPropsSnap = {
+                WaterColor        = terrain.WaterColor,
+                WaterWaveSize     = terrain.WaterWaveSize,
+                WaterWaveSpeed    = terrain.WaterWaveSpeed,
+                WaterTransparency = terrain.WaterTransparency,
+                WaterReflectance  = terrain.WaterReflectance,
+            }
         end
+        -- Bekukan air secara visual (matikan gelombang + warna biru es padat mengkilap) tanpa merusak voxel map!
+        pcall(function()
+            terrain.WaterWaveSize     = 0
+            terrain.WaterWaveSpeed    = 0
+            terrain.WaterColor        = Color3.fromRGB(195, 232, 255)
+            terrain.WaterTransparency = 0.04
+            terrain.WaterReflectance  = 0.85
+        end)
     end
+
+    -- Buat pijakan es padat dinamis di permukaan air agar karakter bisa langsung berjalan di atas air beku!
+    if iceWalkConn then iceWalkConn:Disconnect(); iceWalkConn = nil end
+    if iceWalkPart then pcall(function() iceWalkPart:Destroy() end); iceWalkPart = nil end
+
+    local floor = Instance.new("Part")
+    floor.Name = "KurooIceWalkFloor"
+    floor.Anchored = true
+    floor.CanCollide = true
+    floor.CanTouch = false
+    floor.CanQuery = false
+    floor.CastShadow = false
+    floor.Material = Enum.Material.Ice
+    floor.Transparency = 1
+    floor.Size = Vector3.new(20, 0.5, 20)
+    floor.CFrame = CFrame.new(0, -10000, 0)
+    floor.Parent = workspace
+    iceWalkPart = floor
+
+    local rp = RaycastParams.new()
+    rp.FilterType = Enum.RaycastFilterType.Include
+    rp.FilterDescendantsInstances = terrain and { terrain } or {}
+    rp.IgnoreWater = false
+
+    iceWalkConn = RunService.Heartbeat:Connect(function()
+        if not iceWalkPart or not iceWalkPart.Parent then return end
+        local char = LocalPlayer.Character
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local hum  = char and char:FindFirstChildOfClass("Humanoid")
+        if not root or not hum then return end
+
+        -- Raycast ke Terrain (termasuk Water!) dari atas karakter ke bawah
+        local hit = workspace:Raycast(root.Position + Vector3.new(0, 6, 0), Vector3.new(0, -24, 0), rp)
+        if hit and hit.Material == Enum.Material.Water then
+            -- Posisikan lantai es tepat di permukaan air
+            iceWalkPart.CFrame = CFrame.new(root.Position.X, hit.Position.Y - 0.25, root.Position.Z)
+            -- Jika karakter terlanjur masuk air/berenang, angkat ke atas es!
+            if hum:GetState() == Enum.HumanoidStateType.Swimming or root.Position.Y < hit.Position.Y + 1.5 then
+                pcall(function()
+                    root.CFrame = CFrame.new(root.Position.X, hit.Position.Y + 3.2, root.Position.Z) * (root.CFrame - root.CFrame.Position)
+                    hum:ChangeState(Enum.HumanoidStateType.Running)
+                end)
+            end
+        else
+            iceWalkPart.CFrame = CFrame.new(0, -10000, 0)
+        end
+    end)
 end
 
 local function restoreFrozenWater(instant)
+    if iceWalkConn then iceWalkConn:Disconnect(); iceWalkConn = nil end
+    if iceWalkPart then pcall(function() iceWalkPart:Destroy() end); iceWalkPart = nil end
+
     local terrain = workspace:FindFirstChildOfClass("Terrain")
-    if terrain then
-        for i = #seasonWaterSnapshots, 1, -1 do
-            local snap = seasonWaterSnapshots[i]
-            local okRestore = false
-            local okRead, mats, occs = pcall(function() return terrain:ReadVoxels(snap.region, 4) end)
-            if okRead and mats and occs and snap.cells then
-                local cells = snap.cells
-                for k = 1, #cells, 3 do
-                    local ix, iy, iz = cells[k], cells[k + 1], cells[k + 2]
-                    if mats[ix] and mats[ix][iy] then
-                        mats[ix][iy][iz] = Enum.Material.Water
-                    end
-                end
-                okRestore = pcall(function() terrain:WriteVoxels(snap.region, 4, mats, occs) end)
-            end
-            if not okRestore then
-                pcall(function()
-                    terrain:ReplaceMaterial(snap.region, 4, Enum.Material.Ice, Enum.Material.Water)
-                end)
-            end
-            if not instant then task.wait() end
-        end
+    if terrain and seasonWaterPropsSnap then
+        pcall(function()
+            terrain.WaterColor        = seasonWaterPropsSnap.WaterColor
+            terrain.WaterWaveSize     = seasonWaterPropsSnap.WaterWaveSize
+            terrain.WaterWaveSpeed    = seasonWaterPropsSnap.WaterWaveSpeed
+            terrain.WaterTransparency = seasonWaterPropsSnap.WaterTransparency
+            terrain.WaterReflectance  = seasonWaterPropsSnap.WaterReflectance
+        end)
     end
-    table.clear(seasonWaterSnapshots)
+    seasonWaterPropsSnap = nil
 end
 
 local function shouldSnowifyPart(part)
