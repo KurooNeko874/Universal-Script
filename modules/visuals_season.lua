@@ -1132,30 +1132,25 @@ local function freezeTerrainWaterToIce(myTaskId)
                     end
 
                     if hasWater then
-                        -- Simpan salinan material asli & ganti Water -> Ice (padat bisa diinjak!)
-                        local origCopy = {}
+                        -- Catat koordinat tepat voxel air & ganti Water -> Ice langsung pada tabel native mats
+                        local waterCells = {}
                         for ix = 1, sz.X do
                             local mx = mats[ix]
-                            local ox = {}
                             for iy = 1, sz.Y do
                                 local mxy = mx[iy]
-                                local oxy = {}
                                 for iz = 1, sz.Z do
-                                    local m = mxy[iz]
-                                    oxy[iz] = m
-                                    if m == Enum.Material.Water then
+                                    if mxy[iz] == Enum.Material.Water then
                                         mxy[iz] = Enum.Material.Ice
+                                        waterCells[#waterCells + 1] = ix
+                                        waterCells[#waterCells + 1] = iy
+                                        waterCells[#waterCells + 1] = iz
                                     end
                                 end
-                                ox[iy] = oxy
                             end
-                            origCopy[ix] = ox
                         end
-                        origCopy.Size = sz
                         table.insert(seasonWaterSnapshots, {
-                            region   = reg,
-                            origMats = origCopy,
-                            occs     = occs,
+                            region = reg,
+                            cells  = waterCells,
                         })
                         pcall(function() terrain:WriteVoxels(reg, 4, mats, occs) end)
                     end
@@ -1171,9 +1166,23 @@ local function restoreFrozenWater(instant)
     if terrain then
         for i = #seasonWaterSnapshots, 1, -1 do
             local snap = seasonWaterSnapshots[i]
-            pcall(function()
-                terrain:WriteVoxels(snap.region, 4, snap.origMats, snap.occs)
-            end)
+            local okRestore = false
+            local okRead, mats, occs = pcall(function() return terrain:ReadVoxels(snap.region, 4) end)
+            if okRead and mats and occs and snap.cells then
+                local cells = snap.cells
+                for k = 1, #cells, 3 do
+                    local ix, iy, iz = cells[k], cells[k + 1], cells[k + 2]
+                    if mats[ix] and mats[ix][iy] then
+                        mats[ix][iy][iz] = Enum.Material.Water
+                    end
+                end
+                okRestore = pcall(function() terrain:WriteVoxels(snap.region, 4, mats, occs) end)
+            end
+            if not okRestore then
+                pcall(function()
+                    terrain:ReplaceMaterial(snap.region, 4, Enum.Material.Ice, Enum.Material.Water)
+                end)
+            end
             if not instant then task.wait() end
         end
     end
