@@ -374,13 +374,19 @@ return function(ctx)
                 larpState = st
             end
         end
+        local outfitUid = nil
+        if larpingSyncEnabled and ctx.OutfitAPI and typeof(ctx.OutfitAPI.GetLocalOutfitUid) == "function" then
+            local okO, uid = pcall(ctx.OutfitAPI.GetLocalOutfitUid)
+            if okO and tonumber(uid) then outfitUid = tonumber(uid) end
+        end
         return {
             u = LocalPlayer.UserId,
             n = LocalPlayer.DisplayName,
-            v = "1.2.2",
+            v = "1.2.3",
             t = getSyncTime(),
             bp = larpState.bp,
             items = larpState.items,
+            outfitUid = outfitUid,
         }
     end
 
@@ -468,6 +474,9 @@ return function(ctx)
                         if larpingSyncEnabled and ctx.LarpingAPI and typeof(ctx.LarpingAPI.ApplyRemoteState) == "function" then
                             pcall(ctx.LarpingAPI.ApplyRemoteState, plr, entry)
                         end
+                        if larpingSyncEnabled and ctx.OutfitAPI and typeof(ctx.OutfitAPI.ApplyRemoteOutfit) == "function" then
+                            pcall(ctx.OutfitAPI.ApplyRemoteOutfit, plr, entry.outfitUid)
+                        end
                     end
                 end
             end
@@ -480,6 +489,9 @@ return function(ctx)
                     removeTag(peer.plr)
                     if ctx.LarpingAPI and typeof(ctx.LarpingAPI.ClearRemotePlayer) == "function" then
                         pcall(ctx.LarpingAPI.ClearRemotePlayer, peer.plr)
+                    end
+                    if ctx.OutfitAPI and typeof(ctx.OutfitAPI.ClearRemoteOutfit) == "function" then
+                        pcall(ctx.OutfitAPI.ClearRemoteOutfit, peer.plr)
                     end
                 end
                 kurooPeers[uid] = nil
