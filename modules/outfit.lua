@@ -59,7 +59,8 @@ return function(ctx)
         if not handle then pcall(function() acc:Destroy() end); return end
 
         for _, d in ipairs(acc:GetDescendants()) do
-            if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("TouchTransmitter") then
+            if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("TouchTransmitter")
+                or d:IsA("Weld") or d:IsA("WeldConstraint") or d:IsA("RigidConstraint") or d:IsA("Motor6D") then
                 pcall(function() d:Destroy() end)
             elseif d:IsA("BasePart") then
                 d.CanCollide = false
@@ -67,13 +68,6 @@ return function(ctx)
                 d.CanQuery = false
                 d.Massless = true
                 d.Anchored = false
-            end
-        end
-
-        -- Hapus weld lama dari karakter sumber
-        for _, w in ipairs(handle:GetChildren()) do
-            if w:IsA("Weld") or w:IsA("WeldConstraint") or w:IsA("Motor6D") then
-                w:Destroy()
             end
         end
 
@@ -226,102 +220,7 @@ return function(ctx)
             end
         end
 
-        -- Cek apakah player sumber ada di server saat ini (cloning 100% instan & akurat!)
-        local srcPlr = Players:GetPlayerByUserId(sourceUserId)
-        local srcChar = srcPlr and srcPlr.Character
-        if srcChar and srcChar.Parent then
-            -- 1. Warna kulit
-            local srcBC = srcChar:FindFirstChildOfClass("BodyColors")
-            local dstBC = targetChar:FindFirstChildOfClass("BodyColors")
-            if srcBC and dstBC then
-                pcall(function()
-                    dstBC.HeadColor3     = srcBC.HeadColor3
-                    dstBC.TorsoColor3    = srcBC.TorsoColor3
-                    dstBC.LeftArmColor3  = srcBC.LeftArmColor3
-                    dstBC.RightArmColor3 = srcBC.RightArmColor3
-                    dstBC.LeftLegColor3  = srcBC.LeftLegColor3
-                    dstBC.RightLegColor3 = srcBC.RightLegColor3
-                end)
-            end
-
-            -- 2. Pakaian (Shirt, Pants, T-Shirt)
-            local srcShirt = srcChar:FindFirstChildOfClass("Shirt")
-            local dstShirt = targetChar:FindFirstChildOfClass("Shirt")
-            if srcShirt then
-                if dstShirt then
-                    pcall(function() dstShirt.ShirtTemplate = srcShirt.ShirtTemplate end)
-                else
-                    local ns = srcShirt:Clone()
-                    ns:SetAttribute("KurooCopiedOutfit", true)
-                    ns.Parent = targetChar
-                end
-            end
-
-            local srcPants = srcChar:FindFirstChildOfClass("Pants")
-            local dstPants = targetChar:FindFirstChildOfClass("Pants")
-            if srcPants then
-                if dstPants then
-                    pcall(function() dstPants.PantsTemplate = srcPants.PantsTemplate end)
-                else
-                    local np = srcPants:Clone()
-                    np:SetAttribute("KurooCopiedOutfit", true)
-                    np.Parent = targetChar
-                end
-            end
-
-            local srcSG = srcChar:FindFirstChildOfClass("ShirtGraphic")
-            local dstSG = targetChar:FindFirstChildOfClass("ShirtGraphic")
-            if srcSG then
-                if dstSG then
-                    pcall(function() dstSG.Graphic = srcSG.Graphic end)
-                else
-                    local ng = srcSG:Clone()
-                    ng:SetAttribute("KurooCopiedOutfit", true)
-                    ng.Parent = targetChar
-                end
-            end
-
-            -- 3. Wajah
-            local srcHead = srcChar:FindFirstChild("Head")
-            local srcFace = srcHead and (srcHead:FindFirstChild("face") or srcHead:FindFirstChildOfClass("Decal"))
-            if srcFace and srcFace:IsA("Decal") and snap.faceObj and snap.faceObj.Parent then
-                pcall(function() snap.faceObj.Texture = srcFace.Texture end)
-            end
-
-            -- 4. Semua Aksesoris (Kepala -> Kaki)
-            for _, child in ipairs(srcChar:GetChildren()) do
-                if (child:IsA("Accessory") or child:IsA("Hat")) and child:GetAttribute("KurooCopiedOutfit") ~= true then
-                    local okC, cloned = pcall(function() return child:Clone() end)
-                    if okC and cloned then
-                        attachAccessoryToChar(targetChar, cloned)
-                    end
-                end
-            end
-
-            -- 5. Animasi dari karakter sumber
-            local srcAnim = srcChar:FindFirstChild("Animate")
-            local dstAnim = targetChar:FindFirstChild("Animate")
-            if srcAnim and dstAnim then
-                for _, folderName in ipairs({ "idle", "walk", "run", "jump", "fall", "climb", "swim", "swimidle" }) do
-                    local sf = srcAnim:FindFirstChild(folderName)
-                    local df = dstAnim:FindFirstChild(folderName)
-                    if sf and df then
-                        for _, sa in ipairs(sf:GetChildren()) do
-                            if sa:IsA("Animation") then
-                                local da = df:FindFirstChild(sa.Name)
-                                if da and da:IsA("Animation") then
-                                    pcall(function() da.AnimationId = sa.AnimationId end)
-                                end
-                            end
-                        end
-                    end
-                end
-                pcall(function() dstAnim.Disabled = true; task.wait(0.06); dstAnim.Disabled = false end)
-            end
-            return true
-        end
-
-        -- Fallback jika user sumber tidak ada di server: muat dari HumanoidDescription!
+        -- Muat avatar bersih langsung dari HumanoidDescription (100% terisolasi, tidak pernah menarik/TP karakter target!)
         local desc = getDescriptionCached(sourceUserId)
         if not desc then return false end
 
@@ -352,6 +251,10 @@ return function(ctx)
                     local dp = targetChar:FindFirstChildOfClass("Pants")
                     if dp then dp.PantsTemplate = o.PantsTemplate; o:Destroy()
                     else o:SetAttribute("KurooCopiedOutfit", true); o.Parent = targetChar end
+                elseif o:IsA("ShirtGraphic") then
+                    local dg = targetChar:FindFirstChildOfClass("ShirtGraphic")
+                    if dg then dg.Graphic = o.Graphic; o:Destroy()
+                    else o:SetAttribute("KurooCopiedOutfit", true); o.Parent = targetChar end
                 elseif o:IsA("Decal") and snap.faceObj and snap.faceObj.Parent then
                     snap.faceObj.Texture = o.Texture
                     o:Destroy()
@@ -363,10 +266,16 @@ return function(ctx)
 
         loadAndApplyAsset(desc.Shirt)
         loadAndApplyAsset(desc.Pants)
+        loadAndApplyAsset(desc.GraphicTShirt)
         loadAndApplyAsset(desc.Face)
+
+        local seenAccIds = {}
         for _, field in ipairs({ "HatAccessory", "HairAccessory", "FaceAccessory", "NeckAccessory", "ShouldersAccessory", "FrontAccessory", "BackAccessory", "WaistAccessory" }) do
             for _, aid in ipairs(parseCommaIds(desc[field])) do
-                loadAndApplyAsset(aid)
+                if not seenAccIds[aid] then
+                    seenAccIds[aid] = true
+                    loadAndApplyAsset(aid)
+                end
             end
         end
         return true
@@ -673,66 +582,80 @@ return function(ctx)
             local function addItemRow(slotLabel, assetId, order)
                 local row = Instance.new("TextButton")
                 row.Name = "ItemRow_" .. tostring(order)
-                row.Size = UDim2.new(1, 0, 0, 44)
+                row.Size = UDim2.new(1, 0, 0, 52)
                 row.BackgroundColor3 = Color3.fromHex("#16161B")
-                row.BackgroundTransparency = 0.1
+                row.BackgroundTransparency = 0.08
                 row.AutoButtonColor = false
                 row.Text = ""
                 row.LayoutOrder = order
                 row.Parent = itemsHolder
-                local rc = Instance.new("UICorner"); rc.CornerRadius = UDim.new(0, 7); rc.Parent = row
+                local rc = Instance.new("UICorner"); rc.CornerRadius = UDim.new(0, 8); rc.Parent = row
                 local rs = Instance.new("UIStroke"); rs.Color = Color3.fromHex("#2B2B34"); rs.Thickness = 1; rs.Parent = row
 
+                -- Icon Item 150x150 (ukuran resmi Roblox rbxthumb Asset agar 100% tampil!)
                 local thumb = Instance.new("ImageLabel")
-                thumb.Size = UDim2.fromOffset(34, 34)
-                thumb.Position = UDim2.new(0, 6, 0.5, -17)
+                thumb.Size = UDim2.fromOffset(40, 40)
+                thumb.Position = UDim2.new(0, 6, 0.5, -20)
                 thumb.BackgroundColor3 = Color3.fromHex("#0D0D11")
-                thumb.Image = "rbxthumb://type=Asset&id=" .. tostring(assetId) .. "&w=100&h=100"
+                thumb.Image = "rbxthumb://type=Asset&id=" .. tostring(assetId) .. "&w=150&h=150"
                 thumb.ScaleType = Enum.ScaleType.Fit
                 thumb.Parent = row
                 local tc = Instance.new("UICorner"); tc.CornerRadius = UDim.new(0, 6); tc.Parent = thumb
+                local ts = Instance.new("UIStroke"); ts.Color = Color3.fromHex("#E60012"); ts.Thickness = 1; ts.Transparency = 0.65; ts.Parent = thumb
+
+                local resolvedName = assetNameCache[assetId] or ("Asset #" .. tostring(assetId))
 
                 local titleLbl = Instance.new("TextLabel")
-                titleLbl.Size = UDim2.new(1, -110, 0, 17)
-                titleLbl.Position = UDim2.new(0, 48, 0, 5)
+                titleLbl.Size = UDim2.new(1, -134, 0, 18)
+                titleLbl.Position = UDim2.new(0, 54, 0, 7)
                 titleLbl.BackgroundTransparency = 1
                 titleLbl.Font = Enum.Font.GothamSemibold
                 titleLbl.TextSize = 12
                 titleLbl.TextColor3 = Color3.fromHex("#FFFFFF")
                 titleLbl.TextXAlignment = Enum.TextXAlignment.Left
                 titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
-                titleLbl.Text = "Memuat #" .. tostring(assetId) .. "..."
+                titleLbl.Text = assetNameCache[assetId] or ("Memuat #" .. tostring(assetId) .. "...")
                 titleLbl.Parent = row
 
                 local subLbl = Instance.new("TextLabel")
-                subLbl.Size = UDim2.new(1, -110, 0, 14)
-                subLbl.Position = UDim2.new(0, 48, 0, 24)
+                subLbl.Size = UDim2.new(1, -134, 0, 14)
+                subLbl.Position = UDim2.new(0, 54, 0, 28)
                 subLbl.BackgroundTransparency = 1
                 subLbl.Font = Enum.Font.Gotham
                 subLbl.TextSize = 10
                 subLbl.TextColor3 = Color3.fromHex("#A8A8B3")
                 subLbl.TextXAlignment = Enum.TextXAlignment.Left
-                subLbl.Text = slotLabel .. "  |  ID: " .. tostring(assetId)
+                subLbl.Text = slotLabel
                 subLbl.Parent = row
 
                 local copyTag = Instance.new("TextLabel")
-                copyTag.Size = UDim2.fromOffset(52, 22)
-                copyTag.Position = UDim2.new(1, -58, 0.5, -11)
-                copyTag.BackgroundColor3 = Color3.fromHex("#24242E")
+                copyTag.Size = UDim2.fromOffset(70, 24)
+                copyTag.Position = UDim2.new(1, -76, 0.5, -12)
+                copyTag.BackgroundColor3 = Color3.fromHex("#E60012")
                 copyTag.Font = Enum.Font.GothamBold
                 copyTag.TextSize = 10
                 copyTag.TextColor3 = Color3.fromHex("#FFFFFF")
-                copyTag.Text = "Copy ID"
+                copyTag.Text = "Copy Nama"
                 copyTag.Parent = row
-                local ctc = Instance.new("UICorner"); ctc.CornerRadius = UDim.new(0, 5); ctc.Parent = copyTag
+                local ctc = Instance.new("UICorner"); ctc.CornerRadius = UDim.new(0, 6); ctc.Parent = copyTag
+
+                row.MouseEnter:Connect(function()
+                    row.BackgroundColor3 = Color3.fromHex("#221619")
+                    rs.Color = Color3.fromHex("#E60012")
+                end)
+                row.MouseLeave:Connect(function()
+                    row.BackgroundColor3 = Color3.fromHex("#16161B")
+                    rs.Color = Color3.fromHex("#2B2B34")
+                end)
 
                 row.MouseButton1Click:Connect(function()
-                    if copyClipboard(assetId) then
-                        notify("Outfit", "ID " .. tostring(assetId) .. " disalin!", 2)
+                    if copyClipboard(resolvedName) then
+                        notify("Outfit", 'Nama item "' .. resolvedName .. '" disalin!', 2)
                     end
                 end)
 
                 getAssetNameAsync(assetId, function(realName)
+                    resolvedName = realName
                     if titleLbl and titleLbl.Parent then
                         titleLbl.Text = realName
                     end
@@ -831,7 +754,7 @@ return function(ctx)
                     end
 
                     summaryLbl.Text = string.format(
-                        "Aksesoris: %d  |  Pakaian/Wajah: %d\nBody Parts Custom: %d  |  Animasi: %d\nKlik item di bawah untuk Copy Asset ID.",
+                        "Aksesoris: %d  |  Pakaian/Wajah: %d\nBody Parts Custom: %d  |  Animasi: %d\nKlik item di bawah untuk Copy Nama Item.",
                         #accEntries, #clothEntries, #bodyEntries, #animEntries
                     )
 
