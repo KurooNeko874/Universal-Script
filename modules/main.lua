@@ -84,7 +84,7 @@ if not isMobile then
         end
     end)
 
-    RunService.RenderStepped:Connect(function(dt)
+    window:AddConnection(RunService.RenderStepped:Connect(function(dt)
         if not freecam.active then return end
         local cam = getCamera()
         if not cam then return end
@@ -111,7 +111,7 @@ if not isMobile then
 
         local worldMove = rot:VectorToWorldSpace(move * speed * dt) + Vector3.new(0, vertical * speed * dt, 0)
         cam.CFrame = CFrame.new(cam.CFrame.Position + worldMove) * rot
-    end)
+    end))
 end
 
 -- ========== ANTI-AFK (RINGAN, BERBASIS EVENT IDLED) ==========

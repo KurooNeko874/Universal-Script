@@ -74,13 +74,13 @@ UserInputService.InputBegan:Connect(function(input, processed)
     end
 end)
 
-RunService.Heartbeat:Connect(function()
+window:AddConnection(RunService.Heartbeat:Connect(function()
     if wsEnabled then
         applyCurrentWalkSpeed()
     end
-end)
+end))
 
-LocalPlayer.CharacterAdded:Connect(function(newChar)
+window:AddConnection(LocalPlayer.CharacterAdded:Connect(function(newChar)
     local hum = newChar:WaitForChild("Humanoid", 10)
     if hum then
         defaultWalkSpeed = hum.WalkSpeed
@@ -89,7 +89,7 @@ LocalPlayer.CharacterAdded:Connect(function(newChar)
             applyCurrentWalkSpeed()
         end
     end
-end)
+end))
 
 -- ========== Tab 2: Combat ==========
 local combatTab = window:AddTab({ Name = "Combat" })
