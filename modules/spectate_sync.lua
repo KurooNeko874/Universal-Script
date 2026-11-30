@@ -66,11 +66,11 @@ local function spectatePlayer(targetUsername)
     end
 end
 
-Players.PlayerRemoving:Connect(function(player)
+window:AddConnection(Players.PlayerRemoving:Connect(function(player)
     if spectateTarget == player then
         spectatePlayer("")
     end
-end)
+end))
 
 -- ========== SYNC EMOTE SYSTEM (REALTIME SYNC) ==========
 local syncTarget = nil
@@ -286,11 +286,11 @@ local function syncEmotePlayer(targetUsername)
     notify("Sync Emote", "Realtime sync dengan: " .. foundPlayer.Name, 2)
 end
 
-Players.PlayerRemoving:Connect(function(player)
+window:AddConnection(Players.PlayerRemoving:Connect(function(player)
     if syncTarget == player then
         stopSyncEmote()
     end
-end)
+end))
 
 -- ========== HELPER: LIVE PLAYER DIRECTORY (AVATAR + LIVE SEARCH) ==========
 local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
@@ -499,13 +499,37 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
         end
     end)
 
-    -- Auto-update saat ada player join / leave
-    window:AddConnection(Players.PlayerAdded:Connect(function()
-        task.defer(function() rebuildPlayerCards(currentQuery) end)
+    -- Auto-update saat ada player join / leave (Lazy + Debounce agar 0% membebani CPU di server ramai!)
+    local dirtyHidden = false
+    local rebuildToken = 0
+    local function scheduleRebuild()
+        if not parentContainer.Visible then
+            dirtyHidden = true
+            return
+        end
+        rebuildToken = rebuildToken + 1
+        local myTok = rebuildToken
+        task.delay(0.65, function()
+            if rebuildToken ~= myTok then return end
+            if not parentContainer or not parentContainer.Parent then return end
+            if not parentContainer.Visible then
+                dirtyHidden = true
+                return
+            end
+            dirtyHidden = false
+            rebuildPlayerCards(currentQuery)
+        end)
+    end
+
+    window:AddConnection(parentContainer:GetPropertyChangedSignal("Visible"):Connect(function()
+        if parentContainer.Visible and dirtyHidden then
+            dirtyHidden = false
+            rebuildPlayerCards(currentQuery)
+        end
     end))
-    window:AddConnection(Players.PlayerRemoving:Connect(function()
-        task.defer(function() rebuildPlayerCards(currentQuery) end)
-    end))
+
+    window:AddConnection(Players.PlayerAdded:Connect(scheduleRebuild))
+    window:AddConnection(Players.PlayerRemoving:Connect(scheduleRebuild))
 
     rebuildPlayerCards("")
     return rebuildPlayerCards

@@ -61,7 +61,7 @@ local function applyCurrentWalkSpeed()
     end
 end
 
-UserInputService.InputBegan:Connect(function(input, processed)
+window:AddConnection(UserInputService.InputBegan:Connect(function(input, processed)
     if processed or not wsEnabled or wsHoldMode then return end
     if UserInputService:GetFocusedTextBox() then return end
 
@@ -72,7 +72,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
         wsToggleState = (wsToggleState == "Sprint") and "Normal" or "Sprint"
         applyCurrentWalkSpeed()
     end
-end)
+end))
 
 window:AddConnection(RunService.Heartbeat:Connect(function()
     if wsEnabled then

@@ -162,93 +162,143 @@ return function(ctx)
         end
     end
 
-    -- ========== 2. ZERO-LAG ANTI-FLING (CACHED PARTS — 0% FRAME DROP!) ==========
+    -- ========== 2. TRUE ZERO-CPU ANTI-FLING (PROXIMITY + VELOCITY GUARD — 0 BROADPHASE THRASH!) ==========
+    local isFlingingNow    = false
     local antiFlingEnabled = false
     local antiFlingConn    = nil
-    local afHelperConns    = {}
-    local cachedOtherParts = {} -- Flat array of collidable parts from other players (NO GetDescendants per frame!)
+    local afGlobalConns    = {}
+    local afPlayerConns    = {} -- [Player] = RBXScriptConnection (dibersihkan saat leave!)
+    local afOtherEntries   = {} -- [Player] = { root = BasePart, parts = { BasePart, ... } }
+    local lastSafeMyCF     = nil
 
     local COLLIDE_NAMES = { "HumanoidRootPart", "UpperTorso", "LowerTorso", "Torso", "Head" }
 
-    local function registerOtherCharParts(char)
-        if not char then return end
+    local function buildCharEntry(plr, char)
+        if not plr or plr == LocalPlayer or not char then
+            if plr then afOtherEntries[plr] = nil end
+            return
+        end
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root or not root:IsA("BasePart") then
+            afOtherEntries[plr] = nil
+            return
+        end
+        local parts = {}
         for _, nm in ipairs(COLLIDE_NAMES) do
             local p = char:FindFirstChild(nm)
             if p and p:IsA("BasePart") then
-                table.insert(cachedOtherParts, p)
-                pcall(function() p.CanCollide = false end)
+                table.insert(parts, p)
             end
         end
+        afOtherEntries[plr] = { root = root, parts = parts }
     end
 
-    local function rebuildAntiFlingCache()
-        table.clear(cachedOtherParts)
-        for _, plr in ipairs(Players:GetPlayers()) do
-            if plr ~= LocalPlayer and plr.Character then
-                registerOtherCharParts(plr.Character)
-            end
+    local function bindOtherPlayer(plr)
+        if not plr or plr == LocalPlayer then return end
+        if afPlayerConns[plr] then
+            pcall(function() afPlayerConns[plr]:Disconnect() end)
+            afPlayerConns[plr] = nil
         end
+        if plr.Character then
+            buildCharEntry(plr, plr.Character)
+        end
+        afPlayerConns[plr] = plr.CharacterAdded:Connect(function(ch)
+            task.wait(0.35)
+            if antiFlingEnabled and plr.Parent then
+                buildCharEntry(plr, ch)
+            end
+        end)
+    end
+
+    local function unbindOtherPlayer(plr)
+        if afPlayerConns[plr] then
+            pcall(function() afPlayerConns[plr]:Disconnect() end)
+            afPlayerConns[plr] = nil
+        end
+        afOtherEntries[plr] = nil
     end
 
     local function setAntiFling(state)
         antiFlingEnabled = state
         if antiFlingConn then pcall(function() antiFlingConn:Disconnect() end); antiFlingConn = nil end
-        for _, c in ipairs(afHelperConns) do pcall(function() c:Disconnect() end) end
-        table.clear(afHelperConns)
+        for _, c in ipairs(afGlobalConns) do pcall(function() c:Disconnect() end) end
+        table.clear(afGlobalConns)
+        for plr, c in pairs(afPlayerConns) do
+            pcall(function() c:Disconnect() end)
+            afPlayerConns[plr] = nil
+        end
+        table.clear(afOtherEntries)
+        lastSafeMyCF = nil
 
         if state then
-            rebuildAntiFlingCache()
             for _, plr in ipairs(Players:GetPlayers()) do
                 if plr ~= LocalPlayer then
-                    table.insert(afHelperConns, plr.CharacterAdded:Connect(function(ch)
-                        task.wait(0.3)
-                        if antiFlingEnabled then registerOtherCharParts(ch) end
-                    end))
+                    bindOtherPlayer(plr)
                 end
             end
-            table.insert(afHelperConns, Players.PlayerAdded:Connect(function(plr)
-                if plr == LocalPlayer then return end
-                table.insert(afHelperConns, plr.CharacterAdded:Connect(function(ch)
-                    task.wait(0.3)
-                    if antiFlingEnabled then registerOtherCharParts(ch) end
-                end))
+            table.insert(afGlobalConns, Players.PlayerAdded:Connect(function(plr)
+                if antiFlingEnabled and plr ~= LocalPlayer then
+                    bindOtherPlayer(plr)
+                end
+            end))
+            table.insert(afGlobalConns, Players.PlayerRemoving:Connect(function(plr)
+                unbindOtherPlayer(plr)
             end))
 
+            -- PENTING: TIDAK lagi membolak-balik CanCollide pada player normal tiap frame
+            -- (itulah penyebab utama lonjakan CPU broadphase fisika!). Hanya netralkan player
+            -- yang dekat (< 28 studs) DAN berkecepatan ekstrem, serta jaga karakter sendiri.
             antiFlingConn = RunService.Stepped:Connect(function()
-                if not antiFlingEnabled then return end
-                -- Hanya iterasi array cache ringan (0 GetDescendants!)
-                for i = #cachedOtherParts, 1, -1 do
-                    local p = cachedOtherParts[i]
-                    if not p or not p.Parent then
-                        table.remove(cachedOtherParts, i)
-                    elseif p.CanCollide then
-                        p.CanCollide = false
-                    end
-                end
+                if not antiFlingEnabled or isFlingingNow then return end
                 local myChar = LocalPlayer.Character
                 local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-                if myRoot then
-                    if myRoot.AssemblyAngularVelocity.Magnitude > 45 then
-                        myRoot.AssemblyAngularVelocity = Vector3.zero
+                if not myRoot then return end
+
+                local myPos = myRoot.Position
+                local myLin = myRoot.AssemblyLinearVelocity.Magnitude
+                local myAng = myRoot.AssemblyAngularVelocity.Magnitude
+
+                if myAng < 38 and myLin < 115 then
+                    lastSafeMyCF = myRoot.CFrame
+                elseif myAng > 45 or myLin > 165 then
+                    myRoot.AssemblyAngularVelocity = Vector3.zero
+                    myRoot.AssemblyLinearVelocity = Vector3.zero
+                    if lastSafeMyCF and (myPos - lastSafeMyCF.Position).Magnitude > 14 then
+                        myRoot.CFrame = lastSafeMyCF
                     end
-                    if myRoot.AssemblyLinearVelocity.Magnitude > 160 then
-                        myRoot.AssemblyLinearVelocity = myRoot.AssemblyLinearVelocity.Unit * 60
+                end
+
+                for plr, entry in pairs(afOtherEntries) do
+                    local r = entry.root
+                    if not plr.Parent or not r or not r.Parent then
+                        if not plr.Parent then
+                            unbindOtherPlayer(plr)
+                        elseif plr.Character then
+                            buildCharEntry(plr, plr.Character)
+                        end
+                    else
+                        local dist = (r.Position - myPos).Magnitude
+                        if dist < 28 then
+                            local oLin = r.AssemblyLinearVelocity.Magnitude
+                            local oAng = r.AssemblyAngularVelocity.Magnitude
+                            if oLin > 58 or oAng > 36 then
+                                r.AssemblyLinearVelocity = Vector3.zero
+                                r.AssemblyAngularVelocity = Vector3.zero
+                                for _, bp in ipairs(entry.parts) do
+                                    if bp and bp.Parent and bp.CanCollide then
+                                        bp.CanCollide = false
+                                    end
+                                end
+                            end
+                        end
                     end
                 end
             end)
-        else
-            for _, p in ipairs(cachedOtherParts) do
-                if p and p.Parent then
-                    pcall(function() p.CanCollide = true end)
-                end
-            end
-            table.clear(cachedOtherParts)
         end
     end
 
     -- ========== 3. AUTO GEROBAK & GEROBAK FLING (KHUSUS GAME HUTAN: 17577256698) ==========
     local gerobakTargetPlr = nil
-    local isFlingingNow    = false
 
     local function isHutanGame()
         if game.PlaceId == HUTAN_PLACE_ID then return true end
@@ -342,6 +392,34 @@ return function(ctx)
         return false, nil
     end
 
+    local function releaseWheelBarrow(myChar, myHum, mode)
+        if mode == "Holding" then
+            pcall(function() myHum:UnequipTools() end)
+            local wbStill = myChar and myChar:FindFirstChild("WheelBarrow")
+            if wbStill then
+                if wbStill:IsA("Tool") then
+                    local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
+                    if bp then pcall(function() wbStill.Parent = bp end) end
+                else
+                    -- Fallback jika WheelBarrow adalah custom Model yang di-toggle tombol slot 2
+                    pcall(function()
+                        local vim = game:GetService("VirtualInputManager")
+                        if vim then
+                            vim:SendKeyEvent(true, Enum.KeyCode.Two, false, game)
+                            task.wait(0.02)
+                            vim:SendKeyEvent(false, Enum.KeyCode.Two, false, game)
+                        end
+                    end)
+                end
+            end
+        else
+            pcall(function()
+                myHum.Sit = false
+                myHum:ChangeState(Enum.HumanoidStateType.GettingUp)
+            end)
+        end
+    end
+
     local function executeGerobakFling()
         if not isHutanGame() then return end
         if isFlingingNow then return end
@@ -359,11 +437,25 @@ return function(ctx)
 
         isFlingingNow = true
         -- Simpan posisi aman sebelum lempar agar kamu TIDAK ikut terpental
-        local safeCF = myRoot.CFrame * CFrame.new(0, 2.5, 0)
+        local safeCF = myRoot.CFrame * CFrame.new(0, 2.2, 0)
+        local flatLook = Vector3.new(safeCF.LookVector.X, 0, safeCF.LookVector.Z)
+        local horizDir = (flatLook.Magnitude > 0.01) and flatLook.Unit or Vector3.new(0, 0, -1)
+
         local wasAntiFling = antiFlingEnabled
         if wasAntiFling then setAntiFling(false) end
 
-        notify("Gerobak Fling", "Melempar ke atas (" .. mode .. ")!", 2)
+        -- Kunci kamera tetap tenang di posisi awal (0% lag render hutan / LOD terrain & layar tetap mulus!)
+        local cam = workspace.CurrentCamera
+        local origCamType = cam and cam.CameraType or Enum.CameraType.Custom
+        local origCamCF   = cam and cam.CFrame or safeCF
+        if cam then
+            pcall(function()
+                cam.CameraType = Enum.CameraType.Scriptable
+                cam.CFrame = origCamCF
+            end)
+        end
+
+        notify("Gerobak Fling", "Teleport +1500 studs & melesatkan target sejauh mungkin!", 2)
 
         task.spawn(function()
             -- Matikan collision sementara agar bersih 0% tabrakan
@@ -375,56 +467,107 @@ return function(ctx)
                 end
             end
 
-            -- 1. Teleport langsung +1000 studs ke langit kosong (melewati semua barrier/atap/pohon, 0% CPU lag!)
-            local skyCF = safeCF + Vector3.new(0, 1000, 0)
-            pcall(function()
-                myRoot.AssemblyLinearVelocity = Vector3.zero
-                myRoot.AssemblyAngularVelocity = Vector3.zero
-                myRoot.CFrame = skyCF
-            end)
-            task.wait(0.08) -- Beri 1-2 tick agar server mereplikasi posisi gerobak + penumpang ke langit
-
-            -- 2. Melesat penuh ke depan-atas + putaran kencang di udara kosong (bebas tabrakan!)
-            local launchDir = (safeCF.LookVector * 1600) + Vector3.new(0, 650, 0)
-            local startT = os.clock()
-            while (os.clock() - startT) < 0.2 do
-                if not myRoot or not myRoot.Parent then break end
-                pcall(function()
-                    myRoot.AssemblyLinearVelocity = launchDir
-                    myRoot.AssemblyAngularVelocity = Vector3.new(0, 360, 0)
-                end)
-                RunService.Heartbeat:Wait()
+            -- Matikan pengereman otomatis Humanoid C++ saat membawa gerobak agar kecepatan 100% tembus!
+            if mode == "Holding" then
+                pcall(function() myHum.PlatformStand = true end)
             end
 
-            -- 3. Lepas gerobak (Unequip) / lepas kursi tepat saat kecepatan puncak!
+            -- TAHAP 1: Teleport vertikal +1500 studs melewati semua barrier/tembok/pohon
+            local skyOrigin = safeCF.Position + Vector3.new(0, 1500, 0)
+            local skyStartCF = CFrame.new(skyOrigin) * safeCF.Rotation
+            local holdSkyStart = os.clock()
+            while (os.clock() - holdSkyStart) < 0.10 do
+                if not myRoot or not myRoot.Parent then break end
+                pcall(function()
+                    myRoot.AssemblyLinearVelocity = Vector3.zero
+                    myRoot.AssemblyAngularVelocity = Vector3.zero
+                    myRoot.CFrame = skyStartCF
+                    if cam then cam.CFrame = origCamCF end
+                end)
+                RunService.Stepped:Wait()
+            end
+
+            -- TAHAP 2: Catapult kecepatan ekstrem di langit (+1500 -> +4100 Y & 5800 studs ke depan + miring tumble 75°!)
+            -- Membawa penumpang menembus batas chunk & memberi momentum ~21.000 studs/s agar mental sampai Game Loading!
+            local launchVel = (horizDir * 19500) + Vector3.new(0, 8000, 0)
+            local spinVel   = Vector3.new(38, 115, 38)
+            local lastSkyPos = skyOrigin
+            local launchStart = os.clock()
+            local launchDur   = 0.30
+
+            while (os.clock() - launchStart) < launchDur do
+                if not myRoot or not myRoot.Parent then break end
+                local prog = math.clamp((os.clock() - launchStart) / launchDur, 0, 1)
+                local accel = prog * prog
+                local curPos = skyOrigin + (horizDir * (5800 * accel)) + Vector3.new(0, 2600 * prog, 0)
+                lastSkyPos = curPos
+                local tilt = math.rad(75 * prog)
+                local yaw  = prog * math.pi * 6
+                pcall(function()
+                    myRoot.CFrame = CFrame.new(curPos) * CFrame.Angles(tilt, yaw, tilt * 0.5)
+                    myRoot.AssemblyLinearVelocity = launchVel
+                    myRoot.AssemblyAngularVelocity = spinVel
+                    if cam then cam.CFrame = origCamCF end
+                end)
+                RunService.Stepped:Wait()
+            end
+
+            -- TAHAP 3: Lepas gerobak / kursi DI LANGIT saat kecepatan puncak, lalu tahan 0.08s di udara
+            -- supaya server memutus SeatWeld di kejauhan (penumpang TIDAK ikut tertarik balik ke tanah!)
+            releaseWheelBarrow(myChar, myHum, mode)
+
+            local detachHoldPos = lastSkyPos - (horizDir * 45)
+            local detachStart = os.clock()
+            while (os.clock() - detachStart) < 0.08 do
+                if not myRoot or not myRoot.Parent then break end
+                pcall(function()
+                    myRoot.AssemblyLinearVelocity = Vector3.zero
+                    myRoot.AssemblyAngularVelocity = Vector3.zero
+                    myRoot.CFrame = CFrame.new(detachHoldPos)
+                    if cam then cam.CFrame = origCamCF end
+                end)
+                RunService.Stepped:Wait()
+            end
+
+            -- TAHAP 4: Kembalikan karakter ke posisi asal dengan aman (velocity 0, 0% lag benturan tanah!)
             pcall(function()
-                if mode == "Holding" then
-                    myHum:UnequipTools()
-                else
-                    myHum.Sit = false
-                    myHum:ChangeState(Enum.HumanoidStateType.GettingUp)
-                end
+                myHum.PlatformStand = false
+                myHum:ChangeState(Enum.HumanoidStateType.GettingUp)
             end)
 
-            -- 4. Langsung balik ke posisi awal dengan velocity 0 (tidak membentur tanah & tidak lag!)
             local stabStart = os.clock()
-            while (os.clock() - stabStart) < 0.25 do
+            while (os.clock() - stabStart) < 0.22 do
                 if not myRoot or not myRoot.Parent then break end
                 pcall(function()
                     myRoot.AssemblyLinearVelocity = Vector3.zero
                     myRoot.AssemblyAngularVelocity = Vector3.zero
                     myRoot.CFrame = safeCF
+                    if cam then cam.CFrame = origCamCF end
                 end)
-                RunService.Heartbeat:Wait()
+                RunService.Stepped:Wait()
             end
 
+            -- Pulihkan collision HANYA untuk part yang masih menempel di karakter kita
             for p in pairs(disabledCols) do
-                if p and p.Parent then pcall(function() p.CanCollide = true end) end
+                if p and p.Parent and myChar and p:IsDescendantOf(myChar) then
+                    pcall(function() p.CanCollide = true end)
+                end
+            end
+
+            -- Pulihkan kamera ke normal
+            if cam then
+                pcall(function()
+                    if myHum and myHum.Parent then
+                        cam.CameraSubject = myHum
+                    end
+                    cam.CameraType = (origCamType == Enum.CameraType.Scriptable) and Enum.CameraType.Custom or origCamType
+                    cam.CFrame = origCamCF
+                end)
             end
 
             if wasAntiFling then setAntiFling(true) end
             isFlingingNow = false
-            notify("Gerobak Fling", "Berhasil dilempar dari ketinggian +1000 studs & kamu kembali aman!", 2)
+            notify("Gerobak Fling", "Target dilesatkan jauh ke luar map & kamu kembali aman!", 2.5)
         end)
     end
 
@@ -542,16 +685,34 @@ return function(ctx)
         end,
     })
 
+    local lastChatKey    = ""
+    local lastGerobakKey = ""
+
+    local function refreshDropdowns(showNotif)
+        local chatOpts = getAllPlayerOptions()
+        local chatKey  = table.concat(chatOpts, "\n")
+        if chatKey ~= lastChatKey and chatDropdown and chatDropdown._raw and chatDropdown._raw.Refresh then
+            lastChatKey = chatKey
+            pcall(function() chatDropdown._raw:Refresh(chatOpts) end)
+        end
+
+        local gerOpts = getGerobakPlayerOptions()
+        local gerKey  = table.concat(gerOpts, "\n")
+        if gerKey ~= lastGerobakKey and gerobakDropdown and gerobakDropdown._raw and gerobakDropdown._raw.Refresh then
+            lastGerobakKey = gerKey
+            pcall(function() gerobakDropdown._raw:Refresh(gerOpts) end)
+        end
+
+        if showNotif then
+            notify("Troll", "Daftar player & status gerobak diperbarui!", 2)
+        end
+    end
+
     secGerobak:AddButton({
         Name = "Refresh Daftar Player & Gerobak",
+        Desc = "Klik untuk perbarui daftar player & tanda [GEROBAK] terbaru (ringan tanpa auto-spam UI)",
         Callback = function()
-            if chatDropdown and chatDropdown._raw and chatDropdown._raw.Refresh then
-                pcall(function() chatDropdown._raw:Refresh(getAllPlayerOptions()) end)
-            end
-            if gerobakDropdown and gerobakDropdown._raw and gerobakDropdown._raw.Refresh then
-                pcall(function() gerobakDropdown._raw:Refresh(getGerobakPlayerOptions()) end)
-            end
-            notify("Troll", "Daftar player & status gerobak diperbarui!", 2)
+            refreshDropdowns(true)
         end,
     })
 
@@ -615,20 +776,8 @@ return function(ctx)
         Callback = executeGerobakFling,
     })
 
-    -- Auto-refresh kedua dropdown saat player join/leave
+    -- Bersihkan target jika player target keluar dari server (TANPA auto-refresh dropdown tiap ada yg join/leave agar 0% leak CPU!)
     local listConns = {}
-    local function refreshDropdowns()
-        if chatDropdown and chatDropdown._raw and chatDropdown._raw.Refresh then
-            pcall(function() chatDropdown._raw:Refresh(getAllPlayerOptions()) end)
-        end
-        if gerobakDropdown and gerobakDropdown._raw and gerobakDropdown._raw.Refresh then
-            pcall(function() gerobakDropdown._raw:Refresh(getGerobakPlayerOptions()) end)
-        end
-    end
-
-    table.insert(listConns, Players.PlayerAdded:Connect(function()
-        task.wait(0.4); refreshDropdowns()
-    end))
     table.insert(listConns, Players.PlayerRemoving:Connect(function(p)
         if chatTargetPlr == p then
             chatTargetPlr = nil
@@ -639,7 +788,6 @@ return function(ctx)
             isSyncingChatTog = false
         end
         if gerobakTargetPlr == p then gerobakTargetPlr = nil end
-        task.wait(0.2); refreshDropdowns()
     end))
 
     window:OnUnload(function()

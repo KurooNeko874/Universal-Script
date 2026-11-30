@@ -456,14 +456,37 @@ return function(ctx)
                 end
             end)
 
-            table.insert(listConns, Players.PlayerAdded:Connect(function()
-                task.wait(0.3)
-                rebuildCards(currentQuery)
+            -- Lazy + Debounced update agar join/leave di server ramai 0% membebani CPU!
+            local dirtyHidden = false
+            local rebuildToken = 0
+            local function scheduleRebuild()
+                if not parentContainer.Visible then
+                    dirtyHidden = true
+                    return
+                end
+                rebuildToken = rebuildToken + 1
+                local myTok = rebuildToken
+                task.delay(0.65, function()
+                    if rebuildToken ~= myTok then return end
+                    if not parentContainer or not parentContainer.Parent then return end
+                    if not parentContainer.Visible then
+                        dirtyHidden = true
+                        return
+                    end
+                    dirtyHidden = false
+                    rebuildCards(currentQuery)
+                end)
+            end
+
+            table.insert(listConns, parentContainer:GetPropertyChangedSignal("Visible"):Connect(function()
+                if parentContainer.Visible and dirtyHidden then
+                    dirtyHidden = false
+                    rebuildCards(currentQuery)
+                end
             end))
-            table.insert(listConns, Players.PlayerRemoving:Connect(function()
-                task.wait(0.1)
-                rebuildCards(currentQuery)
-            end))
+
+            table.insert(listConns, Players.PlayerAdded:Connect(scheduleRebuild))
+            table.insert(listConns, Players.PlayerRemoving:Connect(scheduleRebuild))
 
             rebuildCards("")
         end

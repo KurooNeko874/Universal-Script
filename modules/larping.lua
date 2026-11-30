@@ -29,6 +29,33 @@ local KORBLOX_LEFT_ID        = 139607673
 local KORBLOX_R6_RIGHT_MESH  = "rbxassetid://101851696"
 local KORBLOX_R6_LEFT_MESH   = "rbxassetid://101851582"
 local KORBLOX_R6_TEXTURE     = "rbxassetid://101851254"
+local korbloxTemplateCache   = {} -- [assetId] = cloned R15 container (mencegah game:GetObjects berulang)
+
+local function getKorbloxR15Template(assetId)
+    if korbloxTemplateCache[assetId] ~= nil then
+        return korbloxTemplateCache[assetId] or nil
+    end
+    korbloxTemplateCache[assetId] = false
+    local ok, objs = pcall(function()
+        return game:GetObjects("rbxassetid://" .. tostring(assetId))
+    end)
+    if ok and type(objs) == "table" then
+        for _, root in ipairs(objs) do
+            local found = root:FindFirstChild("R15ArtistIntent")
+                or root:FindFirstChild("R15Fixed")
+                or root:FindFirstChild("R15")
+                or root
+            if found and not korbloxTemplateCache[assetId] then
+                local okC, cloned = pcall(function() return found:Clone() end)
+                if okC and cloned then
+                    korbloxTemplateCache[assetId] = cloned
+                end
+            end
+            pcall(function() root:Destroy() end)
+        end
+    end
+    return korbloxTemplateCache[assetId] or nil
+end
 
 local function clearTaggedVisuals(char, tagName)
     if not char then return end
@@ -116,9 +143,6 @@ local function applyKorbloxLegToChar(char, side, state)
     folder.Parent = char
 
     local assetId = (side == "Right") and KORBLOX_RIGHT_ID or KORBLOX_LEFT_ID
-    local ok, objs = pcall(function()
-        return game:GetObjects("rbxassetid://" .. tostring(assetId))
-    end)
 
     if isR15 then
         -- Sembunyikan semua bagian kaki asli R15
@@ -126,16 +150,7 @@ local function applyKorbloxLegToChar(char, side, state)
             setPartHidden(char:FindFirstChild(pName), true)
         end
 
-        local r15Container = nil
-        if ok and type(objs) == "table" then
-            for _, root in ipairs(objs) do
-                r15Container = root:FindFirstChild("R15ArtistIntent")
-                    or root:FindFirstChild("R15Fixed")
-                    or root:FindFirstChild("R15")
-                    or root
-                if r15Container then break end
-            end
-        end
+        local r15Container = getKorbloxR15Template(assetId)
 
         local attachedAny = false
         if r15Container then
@@ -153,12 +168,6 @@ local function applyKorbloxLegToChar(char, side, state)
                     weldVisualPart(origPart, clonePart, folder)
                     attachedAny = true
                 end
-            end
-        end
-
-        if ok and type(objs) == "table" then
-            for _, root in ipairs(objs) do
-                pcall(function() root:Destroy() end)
             end
         end
 
@@ -191,11 +200,6 @@ local function applyKorbloxLegToChar(char, side, state)
             mesh.TextureId = KORBLOX_R6_TEXTURE
             mesh.Parent = fakeLeg
             weldVisualPart(origLeg, fakeLeg, folder)
-        end
-        if ok and type(objs) == "table" then
-            for _, root in ipairs(objs) do
-                pcall(function() root:Destroy() end)
-            end
         end
     end
 end
@@ -235,7 +239,7 @@ local function resetAllBodyParts()
     notifyKurooSync()
 end
 
-LocalPlayer.CharacterAdded:Connect(function(newChar)
+window:AddConnection(LocalPlayer.CharacterAdded:Connect(function(newChar)
     task.wait(0.6)
     if BodyPartState.HeadlessHorseman then
         applyHeadlessToChar(newChar, true)
@@ -246,7 +250,7 @@ LocalPlayer.CharacterAdded:Connect(function(newChar)
     if BodyPartState.KorbloxLeft then
         applyKorbloxLegToChar(newChar, "Left", true)
     end
-end)
+end))
 
 -- ========== LARPING VISUAL ITEM SYSTEM ==========
 local PresetItems = loadRemoteData(KUROO_DATA_BASE .. "/larping_items.lua", {})
@@ -610,7 +614,7 @@ local function RemoveVisualItem(itemName)
 end
 
 -- Auto re-equip item visual saat LocalPlayer respawn
-LocalPlayer.CharacterAdded:Connect(function(newChar)
+window:AddConnection(LocalPlayer.CharacterAdded:Connect(function(newChar)
     newChar:WaitForChild("Head", 10)
     task.wait(0.5)
     local itemsToRestore = {}
@@ -622,7 +626,7 @@ LocalPlayer.CharacterAdded:Connect(function(newChar)
     for _, itemData in ipairs(itemsToRestore) do
         AttachVisualItem(itemData)
     end
-end)
+end))
 
 -- ========== Tab 4: Larping (Visual) ==========
 local tabLarping = window:AddTab({ Name = "Larping (Visual)" })
@@ -969,22 +973,51 @@ do
 
         ApplyRemoteState = function(plr, state)
             if not plr or plr == LocalPlayer or not plr.Parent then return end
-            local okH, hash = pcall(function()
-                return HttpService:JSONEncode({ bp = state.bp, items = state.items })
-            end)
-            hash = okH and hash or tostring(os.clock())
+            -- Fingerprint deterministik 100% (bebas urutan key JSONEncode yang memicu reload berulang!)
+            local bp = type(state) == "table" and type(state.bp) == "table" and state.bp or {}
+            local parts = {
+                string.format("bp:%d:%d:%d", bp.h and 1 or 0, bp.kr and 1 or 0, bp.kl and 1 or 0),
+            }
+            if type(state) == "table" and type(state.items) == "table" then
+                local itemKeys = {}
+                for _, it in ipairs(state.items) do
+                    if type(it) == "table" and it.id then
+                        table.insert(itemKeys, string.format(
+                            "%s|%s|%d|%s|%s|%s|%s|%s|%s|%s|%s|%d",
+                            tostring(it.id),
+                            tostring(it.name or ""),
+                            it.gear and 1 or 0,
+                            tostring(it.eff or "Native"),
+                            tostring(it.s or 100),
+                            tostring(it.px or 0),
+                            tostring(it.py or 0),
+                            tostring(it.pz or 0),
+                            tostring(it.rx or 0),
+                            tostring(it.ry or 0),
+                            tostring(it.rz or 0),
+                            (it.fx ~= false) and 1 or 0
+                        ))
+                    end
+                end
+                table.sort(itemKeys)
+                for _, k in ipairs(itemKeys) do
+                    table.insert(parts, k)
+                end
+            end
+            local hash = table.concat(parts, ";")
 
             local rec = syncedPeers[plr]
-            if rec and rec.Hash == hash then
+            if rec and rec.Hash == hash and rec.AppliedChar == plr.Character then
                 return
             end
 
             if not rec then
-                rec = { Hash = "", Entries = {}, State = nil, CharConn = nil }
+                rec = { Hash = "", Entries = {}, State = nil, CharConn = nil, AppliedChar = nil }
                 syncedPeers[plr] = rec
-                rec.CharConn = plr.CharacterAdded:Connect(function()
+                rec.CharConn = plr.CharacterAdded:Connect(function(newCh)
                     task.wait(0.6)
                     if syncedPeers[plr] then
+                        syncedPeers[plr].AppliedChar = newCh
                         applyStateToPeerChar(plr, syncedPeers[plr])
                     end
                 end)
@@ -994,6 +1027,7 @@ do
 
             rec.Hash = hash
             rec.State = state
+            rec.AppliedChar = plr.Character
             applyStateToPeerChar(plr, rec)
         end,
 
@@ -1006,6 +1040,14 @@ do
             syncedPeers[plr] = nil
         end,
     }
+
+    window:OnUnload(function()
+        local peers = {}
+        for p in pairs(syncedPeers) do table.insert(peers, p) end
+        for _, p in ipairs(peers) do
+            pcall(ctx.LarpingAPI.ClearRemotePlayer, p)
+        end
+    end)
 end
 
 end
