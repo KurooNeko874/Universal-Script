@@ -1,10 +1,13 @@
 return function(ctx)
     local Players           = ctx.Players
+    local RunService        = ctx.RunService
     local ReplicatedStorage = game:GetService("ReplicatedStorage")
     local TextChatService   = game:GetService("TextChatService")
     local LocalPlayer       = ctx.LocalPlayer
     local notify            = ctx.notify
     local window            = ctx.window
+
+    local HUTAN_PLACE_ID = 17577256698
 
     -- ========== HELPER KIRIM CHAT (SUPPORT TEXTCHATSERVICE MODERN & LEGACY CHAT) ==========
     local function sendChatMessage(msg)
@@ -178,6 +181,239 @@ return function(ctx)
         Default = 300,
         Callback = function(val)
             copyDelayMs = val
+        end,
+    })
+
+    -- ========== ANTI-FLING (BERFUNGSI DI SEMUA GAME) ==========
+    local antiFlingEnabled = false
+    local antiFlingConn    = nil
+    local touchedOtherParts = {}
+
+    local function setAntiFling(state)
+        antiFlingEnabled = state
+        if antiFlingConn then pcall(function() antiFlingConn:Disconnect() end); antiFlingConn = nil end
+
+        if state then
+            antiFlingConn = RunService.Stepped:Connect(function()
+                if not antiFlingEnabled then return end
+                -- Matikan collision karakter player lain agar tidak bisa menabrak/ngefling kita
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr ~= LocalPlayer and plr.Character then
+                        for _, p in ipairs(plr.Character:GetDescendants()) do
+                            if p:IsA("BasePart") and p.CanCollide then
+                                touchedOtherParts[p] = true
+                                p.CanCollide = false
+                            end
+                        end
+                    end
+                end
+                -- Redam angular velocity ekstrem jika ada objek map yang mencoba ngefling
+                local myChar = LocalPlayer.Character
+                local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+                if myRoot then
+                    if myRoot.AssemblyAngularVelocity.Magnitude > 45 then
+                        myRoot.AssemblyAngularVelocity = Vector3.zero
+                    end
+                    if myRoot.AssemblyLinearVelocity.Magnitude > 160 then
+                        myRoot.AssemblyLinearVelocity = myRoot.AssemblyLinearVelocity.Unit * 60
+                    end
+                end
+            end)
+        else
+            for p in pairs(touchedOtherParts) do
+                if p and p.Parent then
+                    local nm = p.Name
+                    if nm == "HumanoidRootPart" or nm == "UpperTorso" or nm == "LowerTorso" or nm == "Torso" or nm == "Head" then
+                        pcall(function() p.CanCollide = true end)
+                    end
+                end
+            end
+            table.clear(touchedOtherParts)
+        end
+    end
+
+    local secProtect = tabTroll:AddSection({ Name = "Protection" })
+    secProtect:AddToggle({
+        Name = "Anti Fling",
+        Desc = "Cegah karaktermu terlempar/di-fling oleh player lain",
+        Default = false,
+        Callback = function(state)
+            setAntiFling(state)
+            notify("Anti Fling", state and "ON — Karaktermu terlindungi dari fling!" or "OFF", 2)
+        end,
+    })
+
+    -- ========== AUTO GEROBAK (KHUSUS GAME HUTAN: 17577256698) ==========
+    local function isHutanGame()
+        if game.PlaceId == HUTAN_PLACE_ID then
+            return true
+        end
+        notify("Auto Gerobak", "Ini bukan game Hutan! Fitur Auto Gerobak hanya bisa dijalankan di game Hutan.", 3.5)
+        return false
+    end
+
+    local function getPromptWorldPos(prompt)
+        local p = prompt.Parent
+        if not p then return nil end
+        if p:IsA("Attachment") then return p.WorldPosition end
+        if p:IsA("BasePart") then return p.Position end
+        if p:IsA("Model") then
+            local ok, cf = pcall(function() return p:GetPivot() end)
+            if ok and cf then return cf.Position end
+        end
+        return nil
+    end
+
+    local function isLikelyGerobakPrompt(prompt)
+        if not prompt or not prompt:IsA("ProximityPrompt") or not prompt.Enabled then return false end
+        local myChar = LocalPlayer.Character
+        if myChar and prompt:IsDescendantOf(myChar) then return false end
+
+        -- Gabungkan teks prompt & nama parent/ancestor untuk deteksi gerobak
+        local text = string.lower(
+            tostring(prompt.ActionText or "") .. " " ..
+            tostring(prompt.ObjectText or "") .. " " ..
+            tostring(prompt.Name or "")
+        )
+        local curr = prompt.Parent
+        local depth = 0
+        while curr and curr ~= workspace and depth < 5 do
+            text = text .. " " .. string.lower(curr.Name)
+            if curr:IsA("Seat") or curr:IsA("VehicleSeat") then
+                text = text .. " seat"
+            end
+            curr = curr.Parent
+            depth = depth + 1
+        end
+
+        for _, kw in ipairs({ "gerobak", "cart", "wagon", "naik", "duduk", "sit", "ride", "seat", "masuk", "angkut", "troli" }) do
+            if text:find(kw, 1, true) then
+                return true
+            end
+        end
+        return false
+    end
+
+    local function triggerPromptInstant(prompt)
+        if not prompt or not prompt.Parent then return false end
+        local origHold = prompt.HoldDuration
+        local origLos  = prompt.RequiresLineOfSight
+        pcall(function()
+            prompt.HoldDuration = 0
+            prompt.RequiresLineOfSight = false
+        end)
+
+        local fired = false
+        if typeof(fireproximityprompt) == "function" then
+            local ok = pcall(fireproximityprompt, prompt)
+            if ok then fired = true end
+        end
+        if not fired then
+            pcall(function()
+                prompt:InputHoldBegin()
+                task.wait(0.06)
+                prompt:InputHoldEnd()
+                fired = true
+            end)
+        end
+
+        task.delay(0.3, function()
+            if prompt and prompt.Parent then
+                pcall(function()
+                    prompt.HoldDuration = origHold
+                    prompt.RequiresLineOfSight = origLos
+                end)
+            end
+        end)
+        return fired
+    end
+
+    local function boardGerobakNearPosition(refPos, maxRadius, labelName)
+        local myChar = LocalPlayer.Character
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        if not myRoot then
+            notify("Auto Gerobak", "Karakter belum siap!", 2)
+            return
+        end
+
+        local bestPrompt = nil
+        local bestDist = maxRadius or math.huge
+        local fallbackPrompt = nil
+        local fallbackDist = maxRadius or math.huge
+
+        for _, desc in ipairs(workspace:GetDescendants()) do
+            if desc:IsA("ProximityPrompt") and desc.Enabled then
+                if not (myChar and desc:IsDescendantOf(myChar)) then
+                    local pos = getPromptWorldPos(desc)
+                    if pos then
+                        local d = (pos - refPos).Magnitude
+                        if isLikelyGerobakPrompt(desc) and d < bestDist then
+                            bestDist = d
+                            bestPrompt = desc
+                        elseif maxRadius and d < fallbackDist then
+                            fallbackDist = d
+                            fallbackPrompt = desc
+                        end
+                    end
+                end
+            end
+        end
+
+        local chosen = bestPrompt or fallbackPrompt
+        if not chosen then
+            notify("Auto Gerobak", "Tidak ditemukan gerobak di sekitar " .. tostring(labelName) .. "!", 2.5)
+            return
+        end
+
+        local targetPos = getPromptWorldPos(chosen)
+        if targetPos then
+            -- Teleport dekat ke gerobak jika di luar jangkauan aktivasi, lalu langsung naik tanpa hold E!
+            if (myRoot.Position - targetPos).Magnitude > math.max(6, (chosen.MaxActivationDistance or 10) - 2) then
+                pcall(function()
+                    myRoot.AssemblyLinearVelocity = Vector3.zero
+                    myRoot.CFrame = CFrame.new(targetPos + Vector3.new(0, 2.2, 0))
+                end)
+                task.wait(0.1)
+            end
+            triggerPromptInstant(chosen)
+            notify("Auto Gerobak", "Berhasil naik gerobak (" .. tostring(labelName) .. ") tanpa hold E!", 2.5)
+        end
+    end
+
+    local secGerobak = tabTroll:AddSection({ Name = "Auto Gerobak (Khusus Game Hutan)" })
+
+    secGerobak:AddButton({
+        Name = "Auto Naik Gerobak Terdekat",
+        Desc = "Langsung naik ke gerobak terdekat tanpa perlu tahan tombol E (Khusus Hutan)",
+        Callback = function()
+            if not isHutanGame() then return end
+            local myChar = LocalPlayer.Character
+            local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+            if not myRoot then notify("Auto Gerobak", "Karakter belum siap!", 2); return end
+            task.spawn(boardGerobakNearPosition, myRoot.Position, 500, "Terdekat")
+        end,
+    })
+
+    secGerobak:AddButton({
+        Name = "Auto Naik Gerobak Target (Username)",
+        Desc = "Langsung teleport & naik ke gerobak milik target yang dipilih di bawah (Khusus Hutan)",
+        Callback = function()
+            if not isHutanGame() then return end
+            local plr = targetPlayer
+            if not plr or not plr.Parent then
+                plr = findPlayerByQuery(targetInput:Get())
+            end
+            if not plr or not plr.Parent then
+                notify("Auto Gerobak", "Pilih target player dulu lewat kotak username / Live Player di bawah!", 2.5)
+                return
+            end
+            local tChar = plr.Character
+            local tRoot = tChar and tChar:FindFirstChild("HumanoidRootPart")
+            if not tRoot then
+                notify("Auto Gerobak", "Karakter " .. plr.DisplayName .. " belum siap!", 2)
+                return
+            end
+            task.spawn(boardGerobakNearPosition, tRoot.Position, 28, plr.DisplayName)
         end,
     })
 
@@ -388,6 +624,7 @@ return function(ctx)
     window:OnUnload(function()
         copyChatEnabled = false
         stopCopyChatListeners()
+        setAntiFling(false)
         for _, c in ipairs(listConns) do pcall(function() c:Disconnect() end) end
         table.clear(listConns)
     end)
