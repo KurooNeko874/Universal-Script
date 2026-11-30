@@ -56,24 +56,24 @@ local function toggleFreecam()
 end
 
 if not isMobile then
-    UserInputService.InputBegan:Connect(function(input, processed)
+    window:AddConnection(UserInputService.InputBegan:Connect(function(input, processed)
         if processed then return end
         if freecam.active and input.UserInputType == Enum.UserInputType.MouseButton2 then
             isRightClicking = true
             UserInputService.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
         end
-    end)
+    end))
 
-    UserInputService.InputEnded:Connect(function(input)
+    window:AddConnection(UserInputService.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton2 then
             isRightClicking = false
             if freecam.active then
                 UserInputService.MouseBehavior = Enum.MouseBehavior.Default
             end
         end
-    end)
+    end))
 
-    UserInputService.InputChanged:Connect(function(input)
+    window:AddConnection(UserInputService.InputChanged:Connect(function(input)
         if not freecam.active then return end
         if input.UserInputType == Enum.UserInputType.MouseWheel then
             local cam = getCamera()
@@ -82,7 +82,7 @@ if not isMobile then
                 cam.FieldOfView = freecam.fov
             end
         end
-    end)
+    end))
 
     window:AddConnection(RunService.RenderStepped:Connect(function(dt)
         if not freecam.active then return end
@@ -138,7 +138,7 @@ end
 
 -- ========== ESP SYSTEM UNIVERSAL ==========
 local espEnabled = false
-local espData = { highlights = {}, nameTags = {} }
+local espData = { highlights = {}, nameTags = {}, charConns = {} }
 local espConnection = nil
 local playerAddedConnection = nil
 
@@ -172,7 +172,7 @@ local function addESP(player)
     espData.nameTags[player] = nameTag
 
     if player.Character then highlight.Parent = player.Character end
-    player.CharacterAdded:Connect(function(character)
+    espData.charConns[player] = player.CharacterAdded:Connect(function(character)
         if espEnabled then highlight.Parent = character end
     end)
 end
@@ -220,8 +220,12 @@ local function clearESP()
     for _, nameTag in pairs(espData.nameTags) do
         pcall(function() nameTag:Remove() end)
     end
+    for _, c in pairs(espData.charConns) do
+        pcall(function() c:Disconnect() end)
+    end
     espData.highlights = {}
     espData.nameTags = {}
+    espData.charConns = {}
 end
 
 -- ========== Tab 1: Main ==========
@@ -515,20 +519,49 @@ do
         return true
     end
 
-    -- Noclip
+    -- Noclip (Cached BaseParts — 0% GetDescendants per frame!)
     local noclipEnabled = false
     local noclipConn = nil
+    local noclipCharConn = nil
+    local noclipDescConn = nil
+    local noclipParts = {}
+
+    local function rebuildNoclipCache(char)
+        table.clear(noclipParts)
+        if noclipDescConn then pcall(function() noclipDescConn:Disconnect() end); noclipDescConn = nil end
+        if not char then return end
+        for _, p in ipairs(char:GetDescendants()) do
+            if p:IsA("BasePart") then
+                table.insert(noclipParts, p)
+            end
+        end
+        noclipDescConn = char.DescendantAdded:Connect(function(inst)
+            if noclipEnabled and inst:IsA("BasePart") then
+                table.insert(noclipParts, inst)
+            end
+        end)
+    end
 
     local function setNoclip(state)
         noclipEnabled = state
         if noclipConn then noclipConn:Disconnect(); noclipConn = nil end
+        if noclipCharConn then noclipCharConn:Disconnect(); noclipCharConn = nil end
+        if noclipDescConn then noclipDescConn:Disconnect(); noclipDescConn = nil end
+        table.clear(noclipParts)
+
         if state then
+            rebuildNoclipCache(LocalPlayer.Character)
+            noclipCharConn = LocalPlayer.CharacterAdded:Connect(function(ch)
+                task.wait(0.2)
+                if noclipEnabled then rebuildNoclipCache(ch) end
+            end)
             noclipConn = RunService.Stepped:Connect(function()
                 if not noclipEnabled then return end
-                local c = LocalPlayer.Character
-                if not c then return end
-                for _, p in ipairs(c:GetDescendants()) do
-                    if p:IsA("BasePart") and p.CanCollide then
+                for i = #noclipParts, 1, -1 do
+                    local p = noclipParts[i]
+                    if not p or not p.Parent then
+                        table.remove(noclipParts, i)
+                    elseif p.CanCollide then
                         p.CanCollide = false
                     end
                 end

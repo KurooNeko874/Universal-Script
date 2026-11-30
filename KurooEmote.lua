@@ -423,8 +423,8 @@ local function masukkanArrayEmote(daftarItem, gantiCadangan)
                 jumlahBaru = jumlahBaru + 1
             end
         end
-        -- Beri jeda 1 frame setiap 6.000 item agar FPS tetap mulus di HP
-        if idx % 6000 == 0 then
+        -- Beri jeda 1 frame setiap 2.500 item agar FPS tetap mulus tanpa lonjakan CPU
+        if idx % 2500 == 0 then
             task.wait()
         end
     end
@@ -1733,6 +1733,7 @@ local AnimSys = (function()
         local list = {}
         local seen = {}
         for i = 1, #arr do
+            if Status.SudahDihancurkan then break end
             local it = arr[i]
             if type(it) == "table" then
                 local id = tonumber(it.id)
@@ -1746,6 +1747,9 @@ local AnimSys = (function()
                         bundledItems = it.bundledItems,
                     }
                 end
+            end
+            if i % 2500 == 0 then
+                task.wait()
             end
         end
         if #list > 0 then

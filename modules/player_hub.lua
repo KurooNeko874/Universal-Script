@@ -454,7 +454,7 @@ return function(ctx)
             if type(entry) == "table" then
                 local uid = tonumber(entry.u) or tonumber(uidStr)
                 local ts = tonumber(entry.t) or 0
-                if uid and uid ~= LocalPlayer.UserId and math.abs(now - ts) <= 30 then
+                if uid and uid ~= LocalPlayer.UserId and math.abs(now - ts) <= 42 then
                     local plr = Players:GetPlayerByUserId(uid)
                     if plr and plr.Parent then
                         seenUids[uid] = true
@@ -595,19 +595,19 @@ return function(ctx)
         refreshAllTags()
     end)
 
-    -- Background Sync Loop (Ringan anti-frame-drop: poll tiap 6 detik, heartbeat PUT tiap 14 detik atau langsung saat state berubah)
+    -- Background Sync Loop (Ringan anti-frame-drop: poll tiap 8 detik, heartbeat PUT tiap 16 detik atau langsung saat state berubah)
     if firebaseUrl ~= "" and httpReq then
         task.spawn(function()
             task.wait(1.5)
             local lastHeartbeat = 0
             while syncRunning do
                 local now = os.clock()
-                if (now - lastHeartbeat) >= 14 then
+                if (now - lastHeartbeat) >= 16 then
                     lastHeartbeat = now
                     pcall(pushLocalState, false)
                 end
                 pcall(pollRoomState)
-                task.wait(6)
+                task.wait(8)
             end
         end)
     end
