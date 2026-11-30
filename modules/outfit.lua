@@ -28,6 +28,14 @@ return function(ctx)
                     activeMorphs[targetChar] = nil
                 else
                     anyActive = true
+                    -- Wajib paksa CanCollide = false setiap Stepped karena Humanoid Roblox otomatis menyalakan collision Head/Torso (penyebab fling!)
+                    local cParts = rec.collideParts
+                    for i = 1, #cParts do
+                        local cp = cParts[i]
+                        if cp and cp.CanCollide then
+                            cp.CanCollide = false
+                        end
+                    end
                     -- Kunci posisi root morph persis di posisi karakter asli (sesuaikan tinggi kaki/HipHeight)
                     rec.hrp.CFrame = rec.targetHrp.CFrame * CFrame.new(0, rec.hipOffset, 0)
                     -- Salin seluruh animasi (Motor6D.Transform) 1:1 ke kerangka asli morph (0% tangan/badan meleset!)
@@ -89,7 +97,8 @@ return function(ctx)
 
         morph.Name = "Morph_" .. tostring(targetChar.Name)
 
-        -- Matikan semua script & fisika pada morph agar 0% lag & tidak bentrok
+        -- Matikan semua script & fisika pada morph agar 0% lag & 0% fling
+        local collideParts = {}
         for _, d in ipairs(morph:GetDescendants()) do
             if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("TouchTransmitter") or d:IsA("Sound") then
                 pcall(function() d:Destroy() end)
@@ -98,9 +107,11 @@ return function(ctx)
                 d.CanTouch = false
                 d.CanQuery = false
                 d.Massless = true
-                d.Anchored = (d == morphHrp) -- Hanya HRP morph di-anchor agar 100% mengikuti targetHrp tanpa jatuh/lag fisika!
+                d.Anchored = (d == morphHrp)
+                table.insert(collideParts, d)
             end
         end
+        morphHrp.Transparency = 1
 
         pcall(function()
             morphHum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -148,6 +159,7 @@ return function(ctx)
             hrp          = morphHrp,
             targetHrp    = targetHrp,
             motorPairs   = motorPairs,
+            collideParts = collideParts,
             hipOffset    = hipOffset,
             hiddenParts  = hiddenParts,
             hiddenDecals = hiddenDecals,
