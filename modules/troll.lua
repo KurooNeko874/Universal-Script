@@ -358,41 +358,45 @@ return function(ctx)
         if not myRoot or not myHum then return end
 
         isFlingingNow = true
-        -- Simpan posisi aman sebelum fling agar kita TIDAK ikut terpental!
+        -- Simpan posisi aman sebelum lempar agar kamu TIDAK ikut terpental
         local safeCF = myRoot.CFrame * CFrame.new(0, 2.5, 0)
         local wasAntiFling = antiFlingEnabled
         if wasAntiFling then setAntiFling(false) end
 
-        notify("Gerobak Fling", "Fling Gerobak diluncurkan (" .. mode .. ")!", 2)
+        notify("Gerobak Fling", "Melempar ke atas (" .. mode .. ")!", 2)
 
         task.spawn(function()
-            -- Burst rotasi & impuls singkat (0.28 detik) untuk melempar gerobak / penumpangnya
-            local bav = Instance.new("BodyAngularVelocity")
-            bav.Name = "KurooGerobakFlingBAV"
-            bav.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
-            bav.AngularVelocity = Vector3.new(2500, 9500, 2500)
-            bav.Parent = myRoot
+            -- 1. Angkat dulu sedikit ke udara bebas (menghindari tabrakan tanah yg bikin CPU spike 2000ms!)
+            pcall(function()
+                myRoot.CFrame = myRoot.CFrame + Vector3.new(0, 12, 0)
+                myRoot.AssemblyLinearVelocity = Vector3.new(0, 260, 0)
+                myRoot.AssemblyAngularVelocity = Vector3.new(0, 160, 0)
+            end)
 
+            -- 2. Dorongan murni KE ATAS + putaran sumbu-Y bersih (0 BodyAngularVelocity 9e9 = 0% lag CPU!)
             local startT = os.clock()
-            while (os.clock() - startT) < 0.28 do
+            while (os.clock() - startT) < 0.22 do
                 if not myRoot or not myRoot.Parent then break end
                 pcall(function()
-                    myRoot.AssemblyAngularVelocity = Vector3.new(2500, 9500, 2500)
-                    myRoot.AssemblyLinearVelocity = Vector3.new(0, 140, 0)
+                    myRoot.AssemblyLinearVelocity = Vector3.new(0, 480, 0)
+                    myRoot.AssemblyAngularVelocity = Vector3.new(0, 220, 0)
                 end)
                 RunService.Heartbeat:Wait()
             end
 
-            if bav and bav.Parent then pcall(function() bav:Destroy() end) end
-
-            -- Lepas dari kursi gerobak & kunci balik kita ke posisi aman (0% ikut terpental!)
+            -- 3. Tepat di puncak putaran & lemparan ke atas: langsung lepas gerobak (Unequip) / lepas kursi!
             pcall(function()
-                myHum.Sit = false
-                myHum:ChangeState(Enum.HumanoidStateType.GettingUp)
+                if mode == "Holding" then
+                    myHum:UnequipTools()
+                else
+                    myHum.Sit = false
+                    myHum:ChangeState(Enum.HumanoidStateType.GettingUp)
+                end
             end)
 
+            -- 4. Nolkan velocity & kembalikan kamu dengan aman ke posisi awal (tidak ikut terbang!)
             local stabStart = os.clock()
-            while (os.clock() - stabStart) < 0.35 do
+            while (os.clock() - stabStart) < 0.3 do
                 if not myRoot or not myRoot.Parent then break end
                 pcall(function()
                     myRoot.AssemblyLinearVelocity = Vector3.zero
@@ -404,7 +408,7 @@ return function(ctx)
 
             if wasAntiFling then setAntiFling(true) end
             isFlingingNow = false
-            notify("Gerobak Fling", "Selesai! Kamu aman di tempat semula.", 2)
+            notify("Gerobak Fling", "Berhasil dilempar ke atas & gerobak dilepas!", 2)
         end)
     end
 
