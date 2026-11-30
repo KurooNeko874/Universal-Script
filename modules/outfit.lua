@@ -1,105 +1,14 @@
 return function(ctx)
-    local Players            = ctx.Players
-    local MarketplaceService = ctx.MarketplaceService
-    local LocalPlayer        = ctx.LocalPlayer
-    local notify             = ctx.notify
-    local window             = ctx.window
+    local Players     = ctx.Players
+    local LocalPlayer = ctx.LocalPlayer
+    local notify      = ctx.notify
+    local window      = ctx.window
 
-    -- ========== CACHE & HELPERS ==========
-    local assetNameCache = {} -- [assetId] = string
-    local descCache      = {} -- [userId] = HumanoidDescription
-
-    local function copyClipboard(str)
-        local fn = setclipboard or toclipboard or (Clipboard and Clipboard.set)
-        if typeof(fn) == "function" then
-            pcall(fn, tostring(str))
-            return true
-        end
-        return false
-    end
-
-    local function getAssetNameAsync(assetId, callback)
-        assetId = tonumber(assetId)
-        if not assetId or assetId <= 0 then return end
-        if assetNameCache[assetId] then
-            callback(assetNameCache[assetId])
-            return
-        end
-        task.spawn(function()
-            local ok, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, assetId)
-            local nm = (ok and type(info) == "table" and info.Name) or ("Asset #" .. tostring(assetId))
-            assetNameCache[assetId] = nm
-            callback(nm)
-        end)
-    end
-
-    local function getDescriptionCached(uid)
-        if descCache[uid] then return descCache[uid] end
-        local ok, desc = pcall(Players.GetHumanoidDescriptionFromUserId, Players, uid)
-        if ok and desc then
-            descCache[uid] = desc
-            return desc
-        end
-        return nil
-    end
-
-    local function parseCommaIds(str)
-        local out = {}
-        if type(str) ~= "string" or str == "" then return out end
-        for token in string.gmatch(str, "[^,]+") do
-            local n = tonumber(token:gsub("%D", ""))
-            if n and n > 0 then table.insert(out, n) end
-        end
-        return out
-    end
-
-    local function attachAccessoryToChar(char, acc)
-        if not char or not acc then return end
-        local handle = acc:FindFirstChild("Handle") or acc:FindFirstChildWhichIsA("BasePart", true)
-        if not handle then pcall(function() acc:Destroy() end); return end
-
-        for _, d in ipairs(acc:GetDescendants()) do
-            if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("TouchTransmitter")
-                or d:IsA("Weld") or d:IsA("WeldConstraint") or d:IsA("RigidConstraint") or d:IsA("Motor6D") then
-                pcall(function() d:Destroy() end)
-            elseif d:IsA("BasePart") then
-                d.CanCollide = false
-                d.CanTouch = false
-                d.CanQuery = false
-                d.Massless = true
-                d.Anchored = false
-            end
-        end
-
-        local targetPart = char:FindFirstChild("Head")
-        local baseC0 = CFrame.new(0, 0.5, 0)
-        local accAtt = handle:FindFirstChildOfClass("Attachment")
-        if accAtt then
-            local charAtt = char:FindFirstChild(accAtt.Name, true)
-            if charAtt and charAtt:IsA("Attachment") and charAtt.Parent and charAtt.Parent:IsA("BasePart") then
-                targetPart = charAtt.Parent
-                baseC0 = charAtt.CFrame * accAtt.CFrame:Inverse()
-            end
-        end
-
-        if not targetPart then pcall(function() acc:Destroy() end); return end
-        acc:SetAttribute("KurooCopiedOutfit", true)
-        acc.Parent = char
-
-        local weld = Instance.new("Weld")
-        weld.Name = "KurooOutfitWeld"
-        weld.Part0 = targetPart
-        weld.Part1 = handle
-        weld.C0 = baseC0
-        weld.Parent = handle
-    end
-
-    -- ========== AVATAR CLONER ENGINE (LOCAL + REMOTE SYNC) ==========
-    local origSnapshots = {} -- [Character] = { hiddenAccs = {}, clothes = {}, bodyColors = ..., faceTex = string, anims = {} }
+    -- ========== FULL-BODY AVATAR MORPH ENGINE (BADAN + BAJU + ACC + HEAD + LAYERED) ==========
+    local origSnapshots = {} -- [Character] = { hiddenParts = { {part, trans} }, hiddenDecals = { {decal, trans} } }
 
     local function restoreCharacterOutfit(char)
         if not char or not char.Parent then return end
-        -- Hapus semua objek hasil copy
         for _, child in ipairs(char:GetChildren()) do
             if child:GetAttribute("KurooCopiedOutfit") == true then
                 pcall(function() child:Destroy() end)
@@ -108,99 +17,30 @@ return function(ctx)
         local snap = origSnapshots[char]
         if not snap then return end
 
-        -- Tampilkan kembali aksesoris asli
-        for _, rec in ipairs(snap.hiddenAccs) do
+        for _, rec in ipairs(snap.hiddenParts) do
             if rec.part and rec.part.Parent then
-                pcall(function() rec.part.Transparency = rec.origTrans end)
+                pcall(function() rec.part.Transparency = rec.trans end)
             end
         end
-        -- Kembalikan pakaian asli
-        for _, cl in ipairs(snap.clothes) do
-            if cl.obj and cl.obj.Parent then
-                pcall(function()
-                    if cl.prop == "ShirtTemplate" then cl.obj.ShirtTemplate = cl.val
-                    elseif cl.prop == "PantsTemplate" then cl.obj.PantsTemplate = cl.val
-                    elseif cl.prop == "Graphic" then cl.obj.Graphic = cl.val end
-                end)
-            end
-        end
-        -- Kembalikan warna kulit asli
-        if snap.bodyColors and snap.bodyColors.obj and snap.bodyColors.obj.Parent then
-            local bc = snap.bodyColors.obj
-            local c = snap.bodyColors.cols
-            pcall(function()
-                bc.HeadColor3     = c.Head
-                bc.TorsoColor3    = c.Torso
-                bc.LeftArmColor3  = c.LeftArm
-                bc.RightArmColor3 = c.RightArm
-                bc.LeftLegColor3  = c.LeftLeg
-                bc.RightLegColor3 = c.RightLeg
-            end)
-        end
-        -- Kembalikan wajah asli
-        if snap.faceObj and snap.faceObj.Parent and snap.faceTex then
-            pcall(function() snap.faceObj.Texture = snap.faceTex end)
-        end
-        -- Kembalikan animasi asli
-        if snap.anims then
-            for _, a in ipairs(snap.anims) do
-                if a.obj and a.obj.Parent then
-                    pcall(function() a.obj.AnimationId = a.id end)
-                end
-            end
-            local animate = char:FindFirstChild("Animate")
-            if animate then
-                pcall(function() animate.Disabled = true; task.wait(0.05); animate.Disabled = false end)
+        for _, rec in ipairs(snap.hiddenDecals) do
+            if rec.decal and rec.decal.Parent then
+                pcall(function() rec.decal.Transparency = rec.trans end)
             end
         end
         origSnapshots[char] = nil
     end
 
-    local function snapshotCharacter(char)
+    local function snapshotAndHideOriginal(char)
         if origSnapshots[char] then return origSnapshots[char] end
-        local snap = { hiddenAccs = {}, clothes = {}, bodyColors = nil, faceObj = nil, faceTex = nil, anims = {} }
+        local snap = { hiddenParts = {}, hiddenDecals = {} }
 
-        for _, child in ipairs(char:GetChildren()) do
-            if child:IsA("Accessory") or child:IsA("Hat") then
-                for _, d in ipairs(child:GetDescendants()) do
-                    if d:IsA("BasePart") then
-                        table.insert(snap.hiddenAccs, { part = d, origTrans = d.Transparency })
-                    end
-                end
-            elseif child:IsA("Shirt") then
-                table.insert(snap.clothes, { obj = child, prop = "ShirtTemplate", val = child.ShirtTemplate })
-            elseif child:IsA("Pants") then
-                table.insert(snap.clothes, { obj = child, prop = "PantsTemplate", val = child.PantsTemplate })
-            elseif child:IsA("ShirtGraphic") then
-                table.insert(snap.clothes, { obj = child, prop = "Graphic", val = child.Graphic })
-            elseif child:IsA("BodyColors") then
-                snap.bodyColors = {
-                    obj = child,
-                    cols = {
-                        Head     = child.HeadColor3,
-                        Torso    = child.TorsoColor3,
-                        LeftArm  = child.LeftArmColor3,
-                        RightArm = child.RightArmColor3,
-                        LeftLeg  = child.LeftLegColor3,
-                        RightLeg = child.RightLegColor3,
-                    },
-                }
-            end
-        end
-
-        local head = char:FindFirstChild("Head")
-        local face = head and (head:FindFirstChild("face") or head:FindFirstChildOfClass("Decal"))
-        if face and face:IsA("Decal") then
-            snap.faceObj = face
-            snap.faceTex = face.Texture
-        end
-
-        local animate = char:FindFirstChild("Animate")
-        if animate then
-            for _, d in ipairs(animate:GetDescendants()) do
-                if d:IsA("Animation") then
-                    table.insert(snap.anims, { obj = d, id = d.AnimationId })
-                end
+        for _, desc in ipairs(char:GetDescendants()) do
+            if desc:IsA("BasePart") and desc.Name ~= "HumanoidRootPart" then
+                table.insert(snap.hiddenParts, { part = desc, trans = desc.Transparency })
+                pcall(function() desc.Transparency = 1 end)
+            elseif desc:IsA("Decal") or desc:IsA("Texture") then
+                table.insert(snap.hiddenDecals, { decal = desc, trans = desc.Transparency })
+                pcall(function() desc.Transparency = 1 end)
             end
         end
 
@@ -208,76 +48,155 @@ return function(ctx)
         return snap
     end
 
+    local R15_LIMBS = {
+        "Head",
+        "UpperTorso", "LowerTorso",
+        "LeftUpperArm", "LeftLowerArm", "LeftHand",
+        "RightUpperArm", "RightLowerArm", "RightHand",
+        "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+        "RightUpperLeg", "RightLowerLeg", "RightFoot",
+    }
+
+    local R6_TO_R15_MAP = {
+        Head        = "Head",
+        Torso       = "UpperTorso",
+        ["Left Arm"]  = "LeftUpperArm",
+        ["Right Arm"] = "RightUpperArm",
+        ["Left Leg"]  = "LeftUpperLeg",
+        ["Right Leg"] = "RightUpperLeg",
+    }
+
     local function applyOutfitToCharacter(targetChar, sourceUserId)
         if not targetChar or not targetChar.Parent or not sourceUserId then return false end
         restoreCharacterOutfit(targetChar)
-        local snap = snapshotCharacter(targetChar)
 
-        -- Sembunyikan aksesoris asli sementara
-        for _, rec in ipairs(snap.hiddenAccs) do
-            if rec.part and rec.part.Parent then
-                pcall(function() rec.part.Transparency = 1 end)
+        -- Buat model avatar LENGKAP 100% terisolasi dari Roblox (Badan + Dynamic Head + Rambut + Acc + Baju + Layered Clothing!)
+        local okMorph, morph = pcall(function()
+            return Players:CreateHumanoidModelFromUserId(sourceUserId)
+        end)
+        if not okMorph or not morph then
+            return false
+        end
+
+        -- Sembunyikan badan & aksesoris asli targetChar (tetap jaga kerangka Motor6D & Animasi asli!)
+        snapshotAndHideOriginal(targetChar)
+
+        local container = Instance.new("Model")
+        container.Name = "KurooMorphAvatar"
+        container:SetAttribute("KurooCopiedOutfit", true)
+
+        -- Pindahkan Shirt, Pants, ShirtGraphic & BodyColors ke dalam container morph agar langsung mewarnai badan morph!
+        for _, child in ipairs(morph:GetChildren()) do
+            if child:IsA("Shirt") or child:IsA("Pants") or child:IsA("ShirtGraphic") or child:IsA("BodyColors") or child:IsA("CharacterMesh") then
+                child.Parent = container
             end
         end
 
-        -- Muat avatar bersih langsung dari HumanoidDescription (100% terisolasi, tidak pernah menarik/TP karakter target!)
-        local desc = getDescriptionCached(sourceUserId)
-        if not desc then return false end
-
-        local dstBC = targetChar:FindFirstChildOfClass("BodyColors")
-        if dstBC then
-            pcall(function()
-                dstBC.HeadColor3     = desc.HeadColor
-                dstBC.TorsoColor3    = desc.TorsoColor
-                dstBC.LeftArmColor3  = desc.LeftArmColor
-                dstBC.RightArmColor3 = desc.RightArmColor
-                dstBC.LeftLegColor3  = desc.LeftLegColor
-                dstBC.RightLegColor3 = desc.RightLegColor
-            end)
+        -- Tambahkan Humanoid non-fisik di container? Tidak perlu — Shirt/Pants di Roblox butuh Humanoid di Model!
+        -- Jadi kita pasang Shirt/Pants/BodyColors langsung ke container yang punya Humanoid dummy (atau langsung ke targetChar).
+        local morphHum = morph:FindFirstChildOfClass("Humanoid")
+        if morphHum then
+            morphHum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+            morphHum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+            morphHum.PlatformStand = true
+            morphHum.EvaluateStateMachine = false
+            morphHum.Parent = container
         end
 
-        local function loadAndApplyAsset(aid)
-            if not aid or aid <= 0 then return end
-            local okObj, objs = pcall(function() return game:GetObjects("rbxassetid://" .. tostring(aid)) end)
-            if not okObj or type(objs) ~= "table" then return end
-            for _, o in ipairs(objs) do
-                if o:IsA("Accessory") or o:IsA("Hat") then
-                    attachAccessoryToChar(targetChar, o)
-                elseif o:IsA("Shirt") then
-                    local ds = targetChar:FindFirstChildOfClass("Shirt")
-                    if ds then ds.ShirtTemplate = o.ShirtTemplate; o:Destroy()
-                    else o:SetAttribute("KurooCopiedOutfit", true); o.Parent = targetChar end
-                elseif o:IsA("Pants") then
-                    local dp = targetChar:FindFirstChildOfClass("Pants")
-                    if dp then dp.PantsTemplate = o.PantsTemplate; o:Destroy()
-                    else o:SetAttribute("KurooCopiedOutfit", true); o.Parent = targetChar end
-                elseif o:IsA("ShirtGraphic") then
-                    local dg = targetChar:FindFirstChildOfClass("ShirtGraphic")
-                    if dg then dg.Graphic = o.Graphic; o:Destroy()
-                    else o:SetAttribute("KurooCopiedOutfit", true); o.Parent = targetChar end
-                elseif o:IsA("Decal") and snap.faceObj and snap.faceObj.Parent then
-                    snap.faceObj.Texture = o.Texture
-                    o:Destroy()
-                else
-                    pcall(function() o:Destroy() end)
+        container.Parent = targetChar
+
+        -- Peta limb morph yang sudah di-weld agar aksesoris bisa menempel tepat di posisi badan morph!
+        local weldedLimbs = {} -- [limbName] = clonedLimbPart
+
+        local function attachLimb(realLimb, morphLimb)
+            if not realLimb or not morphLimb or not morphLimb:IsA("BasePart") then return end
+            -- Hapus semua joint/script lama di limb morph
+            for _, d in ipairs(morphLimb:GetDescendants()) do
+                if d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("Script") or d:IsA("LocalScript") or d:IsA("TouchTransmitter") then
+                    pcall(function() d:Destroy() end)
+                end
+            end
+            morphLimb.Anchored = false
+            morphLimb.CanCollide = false
+            morphLimb.CanTouch = false
+            morphLimb.CanQuery = false
+            morphLimb.Massless = true
+            morphLimb.CFrame = realLimb.CFrame
+            morphLimb.Parent = container
+
+            local wc = Instance.new("WeldConstraint")
+            wc.Name = "KurooMorphWeld"
+            wc.Part0 = realLimb
+            wc.Part1 = morphLimb
+            wc.Parent = morphLimb
+
+            weldedLimbs[morphLimb.Name] = morphLimb
+        end
+
+        -- Cek apakah targetChar R15 atau R6
+        local isR15 = targetChar:FindFirstChild("UpperTorso") ~= nil
+        if isR15 then
+            for _, limbName in ipairs(R15_LIMBS) do
+                local realL = targetChar:FindFirstChild(limbName)
+                local morphL = morph:FindFirstChild(limbName)
+                if realL and morphL then
+                    attachLimb(realL, morphL)
+                end
+            end
+        else
+            for r6Name, r15Fallback in pairs(R6_TO_R15_MAP) do
+                local realL = targetChar:FindFirstChild(r6Name)
+                local morphL = morph:FindFirstChild(r6Name) or morph:FindFirstChild(r15Fallback)
+                if realL and morphL then
+                    attachLimb(realL, morphL)
                 end
             end
         end
 
-        loadAndApplyAsset(desc.Shirt)
-        loadAndApplyAsset(desc.Pants)
-        loadAndApplyAsset(desc.GraphicTShirt)
-        loadAndApplyAsset(desc.Face)
+        -- Pasang SEMUA Aksesoris & Layered Clothing dari morph ke badan morph yang sudah di-weld!
+        for _, child in ipairs(morph:GetChildren()) do
+            if child:IsA("Accessory") or child:IsA("Hat") then
+                local handle = child:FindFirstChild("Handle") or child:FindFirstChildWhichIsA("BasePart", true)
+                if handle then
+                    for _, d in ipairs(child:GetDescendants()) do
+                        if d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("Script") or d:IsA("LocalScript") or d:IsA("TouchTransmitter") then
+                            pcall(function() d:Destroy() end)
+                        elseif d:IsA("BasePart") then
+                            d.Anchored = false
+                            d.CanCollide = false
+                            d.CanTouch = false
+                            d.CanQuery = false
+                            d.Massless = true
+                        end
+                    end
 
-        local seenAccIds = {}
-        for _, field in ipairs({ "HatAccessory", "HairAccessory", "FaceAccessory", "NeckAccessory", "ShouldersAccessory", "FrontAccessory", "BackAccessory", "WaistAccessory" }) do
-            for _, aid in ipairs(parseCommaIds(desc[field])) do
-                if not seenAccIds[aid] then
-                    seenAccIds[aid] = true
-                    loadAndApplyAsset(aid)
+                    -- Cari Attachment yang cocok pada badan morph (prioritas) atau badan asli
+                    local targetLimb = weldedLimbs["Head"] or targetChar:FindFirstChild("Head")
+                    local baseC0 = CFrame.new(0, 0.5, 0)
+                    local accAtt = handle:FindFirstChildOfClass("Attachment")
+                    if accAtt then
+                        local matchAtt = container:FindFirstChild(accAtt.Name, true) or targetChar:FindFirstChild(accAtt.Name, true)
+                        if matchAtt and matchAtt:IsA("Attachment") and matchAtt.Parent and matchAtt.Parent:IsA("BasePart") then
+                            targetLimb = matchAtt.Parent
+                            baseC0 = matchAtt.CFrame * accAtt.CFrame:Inverse()
+                        end
+                    end
+
+                    if targetLimb then
+                        handle.CFrame = targetLimb.CFrame * baseC0
+                        child.Parent = container
+                        local w = Instance.new("Weld")
+                        w.Name = "KurooAccWeld"
+                        w.Part0 = targetLimb
+                        w.Part1 = handle
+                        w.C0 = baseC0
+                        w.Parent = handle
+                    end
                 end
             end
         end
+
+        pcall(function() morph:Destroy() end)
         return true
     end
 
@@ -345,14 +264,13 @@ return function(ctx)
         end,
     }
 
-    -- ========== UI: TAB OUTFIT ==========
+    -- ========== UI: TAB OUTFIT (BERSIH & FOKUS COPY FULL AVATAR + SYNC) ==========
     local tabOutfit = window:AddTab({ Name = "Outfit", Icon = "shirt" })
 
-    local inspectedUid   = LocalPlayer.UserId
-    local inspectedName  = LocalPlayer.Name
-    local inspectedDisp  = LocalPlayer.DisplayName
-    local inspectToken   = 0
-    local renderInspectorFn = nil
+    local inspectedUid  = LocalPlayer.UserId
+    local inspectedName = LocalPlayer.Name
+    local inspectedDisp = LocalPlayer.DisplayName
+    local updatePreviewFn = nil
 
     local function getServerPlayerOptions()
         local list = {}
@@ -363,11 +281,11 @@ return function(ctx)
         return list
     end
 
-    local secSelect = tabOutfit:AddSection({ Name = "Inspect & Copy Outfit Player" })
+    local secSelect = tabOutfit:AddSection({ Name = "Copy Full Avatar (Sync Sesama User KurooHub)" })
 
     local plrDropdown = secSelect:AddDropdown({
         Name = "Pilih Player di Server",
-        Desc = "Pilih player untuk melihat Full-Body, Item, Badan & Animasi",
+        Desc = "Pilih player untuk preview & copy seluruh avatar (Badan + Baju + Acc + Rambut)",
         Options = getServerPlayerOptions(),
         Default = LocalPlayer.DisplayName .. " (@" .. LocalPlayer.Name .. ")",
         Callback = function(val)
@@ -378,14 +296,14 @@ return function(ctx)
                     inspectedUid = p.UserId
                     inspectedName = p.Name
                     inspectedDisp = p.DisplayName
-                    if renderInspectorFn then renderInspectorFn() end
+                    if updatePreviewFn then updatePreviewFn() end
                     return
                 end
             end
         end,
     })
 
-    local userSearchInput = secSelect:AddInput({
+    secSelect:AddInput({
         Name = "Atau Ketik Username / UserId",
         Placeholder = "Ketik username atau UserId lalu Enter...",
         Callback = function(txt)
@@ -398,7 +316,6 @@ return function(ctx)
                     local okN, resN = pcall(Players.GetNameFromUserIdAsync, Players, uid)
                     if okN and resN then uname = resN; disp = resN end
                 else
-                    -- Cek player di server dulu
                     for _, p in ipairs(Players:GetPlayers()) do
                         if string.lower(p.Name) == string.lower(q) or string.lower(p.DisplayName) == string.lower(q) then
                             uid = p.UserId; uname = p.Name; disp = p.DisplayName
@@ -412,7 +329,7 @@ return function(ctx)
                 end
                 if uid and uid > 0 then
                     inspectedUid = uid; inspectedName = uname; inspectedDisp = disp
-                    if renderInspectorFn then renderInspectorFn() end
+                    if updatePreviewFn then updatePreviewFn() end
                 else
                     notify("Outfit", "Username / UserId tidak ditemukan!", 2.5)
                 end
@@ -420,21 +337,27 @@ return function(ctx)
         end,
     })
 
-    secSelect:AddButton({
-        Name = "Copy Avatar Target (Auto-Sync Sesama User KurooHub!)",
-        Desc = "Salin seluruh baju, aksesoris, wajah & animasi target ke karaktermu (terlihat oleh sesama user KurooHub)",
-        Callback = function()
-            if not inspectedUid then return end
-            local myChar = LocalPlayer.Character
-            if not myChar then notify("Outfit", "Karakter belum siap!", 2); return end
-            localCopiedUid = inspectedUid
-            notify("Outfit", "Menyalin avatar " .. tostring(inspectedDisp) .. "...", 2)
-            task.spawn(function()
-                applyOutfitToCharacter(myChar, localCopiedUid)
+    local function doCopyTargetAvatar()
+        if not inspectedUid then return end
+        local myChar = LocalPlayer.Character
+        if not myChar then notify("Outfit", "Karakter belum siap!", 2); return end
+        localCopiedUid = inspectedUid
+        notify("Outfit", "Menyalin Full Avatar " .. tostring(inspectedDisp) .. "...", 2)
+        task.spawn(function()
+            local ok = applyOutfitToCharacter(myChar, localCopiedUid)
+            if ok then
                 pushOutfitSync()
-                notify("Outfit", "Avatar " .. tostring(inspectedDisp) .. " aktif & tersinkron ke sesama user KurooHub!", 2.5)
-            end)
-        end,
+                notify("Outfit", "Full Avatar " .. tostring(inspectedDisp) .. " aktif & tersinkron ke sesama user KurooHub!", 2.5)
+            else
+                notify("Outfit", "Gagal memuat model avatar target.", 2.5)
+            end
+        end)
+    end
+
+    secSelect:AddButton({
+        Name = "Copy Full Avatar Target",
+        Desc = "Salin seluruh badan, kepala, rambut, baju & aksesoris target (terlihat sesama user KurooHub)",
+        Callback = doCopyTargetAvatar,
     })
 
     secSelect:AddButton({
@@ -450,32 +373,18 @@ return function(ctx)
         end,
     })
 
-    -- ========== FULL-BODY INSPECTOR & ITEM LIST (KEPALA -> KAKI + BADAN + ANIMASI) ==========
+    -- Kartu Preview Full-Body Avatar Target
     local dropConns = {}
     do
         local parentContainer = tabOutfit._raw and tabOutfit._raw.UIElements and tabOutfit._raw.UIElements.ContainerFrame
         if parentContainer then
-            local inspectorRoot = Instance.new("Frame")
-            inspectorRoot.Name = "KurooOutfitInspector"
-            inspectorRoot.Size = UDim2.new(1, 0, 0, 0)
-            inspectorRoot.AutomaticSize = Enum.AutomaticSize.Y
-            inspectorRoot.BackgroundTransparency = 1
-            inspectorRoot.LayoutOrder = 999
-            inspectorRoot.Parent = parentContainer
-
-            local rootLayout = Instance.new("UIListLayout")
-            rootLayout.Padding = UDim.new(0, 8)
-            rootLayout.SortOrder = Enum.SortOrder.LayoutOrder
-            rootLayout.Parent = inspectorRoot
-
-            -- Kartu Preview Full-Body
             local previewCard = Instance.new("Frame")
             previewCard.Name = "FullBodyCard"
-            previewCard.Size = UDim2.new(1, 0, 0, 176)
+            previewCard.Size = UDim2.new(1, 0, 0, 178)
             previewCard.BackgroundColor3 = Color3.fromHex("#131318")
             previewCard.BackgroundTransparency = 0.06
-            previewCard.LayoutOrder = 1
-            previewCard.Parent = inspectorRoot
+            previewCard.LayoutOrder = 999
+            previewCard.Parent = parentContainer
             local pcC = Instance.new("UICorner"); pcC.CornerRadius = UDim.new(0, 10); pcC.Parent = previewCard
             local pcS = Instance.new("UIStroke"); pcS.Color = Color3.fromHex("#E60012"); pcS.Thickness = 1.4; pcS.Transparency = 0.25; pcS.Parent = previewCard
 
@@ -492,7 +401,7 @@ return function(ctx)
 
             local nameLbl = Instance.new("TextLabel")
             nameLbl.Size = UDim2.new(1, -162, 0, 22)
-            nameLbl.Position = UDim2.new(0, 152, 0, 14)
+            nameLbl.Position = UDim2.new(0, 152, 0, 16)
             nameLbl.BackgroundTransparency = 1
             nameLbl.Font = Enum.Font.GothamBold
             nameLbl.TextSize = 15
@@ -504,7 +413,7 @@ return function(ctx)
 
             local userLbl = Instance.new("TextLabel")
             userLbl.Size = UDim2.new(1, -162, 0, 16)
-            userLbl.Position = UDim2.new(0, 152, 0, 38)
+            userLbl.Position = UDim2.new(0, 152, 0, 42)
             userLbl.BackgroundTransparency = 1
             userLbl.Font = Enum.Font.GothamMedium
             userLbl.TextSize = 12
@@ -513,286 +422,39 @@ return function(ctx)
             userLbl.Text = "@" .. LocalPlayer.Name .. "  |  ID: " .. tostring(LocalPlayer.UserId)
             userLbl.Parent = previewCard
 
-            local summaryLbl = Instance.new("TextLabel")
-            summaryLbl.Size = UDim2.new(1, -162, 0, 52)
-            summaryLbl.Position = UDim2.new(0, 152, 0, 62)
-            summaryLbl.BackgroundTransparency = 1
-            summaryLbl.Font = Enum.Font.Gotham
-            summaryLbl.TextSize = 11
-            summaryLbl.TextColor3 = Color3.fromHex("#D4D4DC")
-            summaryLbl.TextXAlignment = Enum.TextXAlignment.Left
-            summaryLbl.TextYAlignment = Enum.TextYAlignment.Top
-            summaryLbl.TextWrapped = true
-            summaryLbl.Text = "Memuat detail item, badan & animasi..."
-            summaryLbl.Parent = previewCard
+            local infoLbl = Instance.new("TextLabel")
+            infoLbl.Size = UDim2.new(1, -162, 0, 48)
+            infoLbl.Position = UDim2.new(0, 152, 0, 68)
+            infoLbl.BackgroundTransparency = 1
+            infoLbl.Font = Enum.Font.Gotham
+            infoLbl.TextSize = 11
+            infoLbl.TextColor3 = Color3.fromHex("#D4D4DC")
+            infoLbl.TextXAlignment = Enum.TextXAlignment.Left
+            infoLbl.TextYAlignment = Enum.TextYAlignment.Top
+            infoLbl.TextWrapped = true
+            infoLbl.Text = "Full-Body Morph: Badan, Kepala, Rambut, Baju & Aksesoris 100% tersalin dan otomatis terlihat sesama user KurooHub."
+            infoLbl.Parent = previewCard
 
             local quickCopyBtn = Instance.new("TextButton")
-            quickCopyBtn.Size = UDim2.new(1, -162, 0, 30)
-            quickCopyBtn.Position = UDim2.new(0, 152, 1, -42)
+            quickCopyBtn.Size = UDim2.new(1, -162, 0, 32)
+            quickCopyBtn.Position = UDim2.new(0, 152, 1, -44)
             quickCopyBtn.BackgroundColor3 = Color3.fromHex("#E60012")
             quickCopyBtn.AutoButtonColor = false
             quickCopyBtn.Font = Enum.Font.GothamBold
             quickCopyBtn.TextSize = 12
             quickCopyBtn.TextColor3 = Color3.fromHex("#FFFFFF")
-            quickCopyBtn.Text = "Copy Avatar Ini"
+            quickCopyBtn.Text = "Copy Full Avatar Ini"
             quickCopyBtn.Parent = previewCard
             local qcC = Instance.new("UICorner"); qcC.CornerRadius = UDim.new(0, 7); qcC.Parent = quickCopyBtn
 
-            quickCopyBtn.MouseButton1Click:Connect(function()
-                if not inspectedUid then return end
-                local myChar = LocalPlayer.Character
-                if not myChar then notify("Outfit", "Karakter belum siap!", 2); return end
-                localCopiedUid = inspectedUid
-                notify("Outfit", "Menyalin avatar " .. tostring(inspectedDisp) .. "...", 2)
-                task.spawn(function()
-                    applyOutfitToCharacter(myChar, localCopiedUid)
-                    pushOutfitSync()
-                    notify("Outfit", "Avatar " .. tostring(inspectedDisp) .. " aktif & tersinkron!", 2.5)
-                end)
-            end)
+            quickCopyBtn.MouseButton1Click:Connect(doCopyTargetAvatar)
 
-            -- Container Daftar Item (Kepala -> Kaki, Badan, Animasi)
-            local itemsHolder = Instance.new("Frame")
-            itemsHolder.Name = "ItemsList"
-            itemsHolder.Size = UDim2.new(1, 0, 0, 0)
-            itemsHolder.AutomaticSize = Enum.AutomaticSize.Y
-            itemsHolder.BackgroundTransparency = 1
-            itemsHolder.LayoutOrder = 2
-            itemsHolder.Parent = inspectorRoot
-
-            local itemsLayout = Instance.new("UIListLayout")
-            itemsLayout.Padding = UDim.new(0, 5)
-            itemsLayout.SortOrder = Enum.SortOrder.LayoutOrder
-            itemsLayout.Parent = itemsHolder
-
-            local function addCategoryHeader(title, order)
-                local h = Instance.new("TextLabel")
-                h.Name = "CatHdr_" .. tostring(order)
-                h.Size = UDim2.new(1, 0, 0, 22)
-                h.BackgroundTransparency = 1
-                h.Font = Enum.Font.GothamBold
-                h.TextSize = 12
-                h.TextColor3 = Color3.fromHex("#E60012")
-                h.TextXAlignment = Enum.TextXAlignment.Left
-                h.Text = title
-                h.LayoutOrder = order
-                h.Parent = itemsHolder
-            end
-
-            local function addItemRow(slotLabel, assetId, order)
-                local row = Instance.new("TextButton")
-                row.Name = "ItemRow_" .. tostring(order)
-                row.Size = UDim2.new(1, 0, 0, 52)
-                row.BackgroundColor3 = Color3.fromHex("#16161B")
-                row.BackgroundTransparency = 0.08
-                row.AutoButtonColor = false
-                row.Text = ""
-                row.LayoutOrder = order
-                row.Parent = itemsHolder
-                local rc = Instance.new("UICorner"); rc.CornerRadius = UDim.new(0, 8); rc.Parent = row
-                local rs = Instance.new("UIStroke"); rs.Color = Color3.fromHex("#2B2B34"); rs.Thickness = 1; rs.Parent = row
-
-                -- Icon Item 150x150 (ukuran resmi Roblox rbxthumb Asset agar 100% tampil!)
-                local thumb = Instance.new("ImageLabel")
-                thumb.Size = UDim2.fromOffset(40, 40)
-                thumb.Position = UDim2.new(0, 6, 0.5, -20)
-                thumb.BackgroundColor3 = Color3.fromHex("#0D0D11")
-                thumb.Image = "rbxthumb://type=Asset&id=" .. tostring(assetId) .. "&w=150&h=150"
-                thumb.ScaleType = Enum.ScaleType.Fit
-                thumb.Parent = row
-                local tc = Instance.new("UICorner"); tc.CornerRadius = UDim.new(0, 6); tc.Parent = thumb
-                local ts = Instance.new("UIStroke"); ts.Color = Color3.fromHex("#E60012"); ts.Thickness = 1; ts.Transparency = 0.65; ts.Parent = thumb
-
-                local resolvedName = assetNameCache[assetId] or ("Asset #" .. tostring(assetId))
-
-                local titleLbl = Instance.new("TextLabel")
-                titleLbl.Size = UDim2.new(1, -134, 0, 18)
-                titleLbl.Position = UDim2.new(0, 54, 0, 7)
-                titleLbl.BackgroundTransparency = 1
-                titleLbl.Font = Enum.Font.GothamSemibold
-                titleLbl.TextSize = 12
-                titleLbl.TextColor3 = Color3.fromHex("#FFFFFF")
-                titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-                titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
-                titleLbl.Text = assetNameCache[assetId] or ("Memuat #" .. tostring(assetId) .. "...")
-                titleLbl.Parent = row
-
-                local subLbl = Instance.new("TextLabel")
-                subLbl.Size = UDim2.new(1, -134, 0, 14)
-                subLbl.Position = UDim2.new(0, 54, 0, 28)
-                subLbl.BackgroundTransparency = 1
-                subLbl.Font = Enum.Font.Gotham
-                subLbl.TextSize = 10
-                subLbl.TextColor3 = Color3.fromHex("#A8A8B3")
-                subLbl.TextXAlignment = Enum.TextXAlignment.Left
-                subLbl.Text = slotLabel
-                subLbl.Parent = row
-
-                local copyTag = Instance.new("TextLabel")
-                copyTag.Size = UDim2.fromOffset(70, 24)
-                copyTag.Position = UDim2.new(1, -76, 0.5, -12)
-                copyTag.BackgroundColor3 = Color3.fromHex("#E60012")
-                copyTag.Font = Enum.Font.GothamBold
-                copyTag.TextSize = 10
-                copyTag.TextColor3 = Color3.fromHex("#FFFFFF")
-                copyTag.Text = "Copy Nama"
-                copyTag.Parent = row
-                local ctc = Instance.new("UICorner"); ctc.CornerRadius = UDim.new(0, 6); ctc.Parent = copyTag
-
-                row.MouseEnter:Connect(function()
-                    row.BackgroundColor3 = Color3.fromHex("#221619")
-                    rs.Color = Color3.fromHex("#E60012")
-                end)
-                row.MouseLeave:Connect(function()
-                    row.BackgroundColor3 = Color3.fromHex("#16161B")
-                    rs.Color = Color3.fromHex("#2B2B34")
-                end)
-
-                row.MouseButton1Click:Connect(function()
-                    if copyClipboard(resolvedName) then
-                        notify("Outfit", 'Nama item "' .. resolvedName .. '" disalin!', 2)
-                    end
-                end)
-
-                getAssetNameAsync(assetId, function(realName)
-                    resolvedName = realName
-                    if titleLbl and titleLbl.Parent then
-                        titleLbl.Text = realName
-                    end
-                end)
-            end
-
-            renderInspectorFn = function()
-                inspectToken = inspectToken + 1
-                local myToken = inspectToken
-
+            updatePreviewFn = function()
                 fullImg.Image = "rbxthumb://type=Avatar&id=" .. tostring(inspectedUid) .. "&w=420&h=420"
                 nameLbl.Text = tostring(inspectedDisp)
                 userLbl.Text = "@" .. tostring(inspectedName) .. "  |  ID: " .. tostring(inspectedUid)
-                summaryLbl.Text = "Memuat daftar item dari Kepala sampai Kaki, Badan & Animasi..."
-
-                for _, ch in ipairs(itemsHolder:GetChildren()) do
-                    if not ch:IsA("UIListLayout") then ch:Destroy() end
-                end
-
-                task.spawn(function()
-                    local desc = getDescriptionCached(inspectedUid)
-                    if inspectToken ~= myToken then return end
-                    if not desc then
-                        summaryLbl.Text = "Gagal memuat HumanoidDescription player ini."
-                        return
-                    end
-
-                    local order = 1
-                    local accEntries = {}
-                    local seenAcc = {}
-
-                    local accFields = {
-                        { "HatAccessory",       "Kepala / Topi" },
-                        { "HairAccessory",      "Rambut" },
-                        { "FaceAccessory",      "Aksesoris Wajah" },
-                        { "NeckAccessory",      "Leher" },
-                        { "ShouldersAccessory", "Bahu" },
-                        { "FrontAccessory",     "Depan / Dada" },
-                        { "BackAccessory",      "Punggung" },
-                        { "WaistAccessory",     "Pinggang" },
-                    }
-                    for _, f in ipairs(accFields) do
-                        for _, aid in ipairs(parseCommaIds(desc[f[1]])) do
-                            if not seenAcc[aid] then
-                                seenAcc[aid] = true
-                                table.insert(accEntries, { slot = f[2], id = aid })
-                            end
-                        end
-                    end
-                    -- Layered Clothing / Accessories tambahan (jaket, celana 3D, sepatu)
-                    local okAcc, layered = pcall(function() return desc:GetAccessories(true) end)
-                    if okAcc and type(layered) == "table" then
-                        for _, item in ipairs(layered) do
-                            local aid = tonumber(item.AssetId)
-                            if aid and aid > 0 and not seenAcc[aid] then
-                                seenAcc[aid] = true
-                                local tName = item.AccessoryType and item.AccessoryType.Name or "Layered Acc"
-                                table.insert(accEntries, { slot = tName, id = aid })
-                            end
-                        end
-                    end
-
-                    local clothEntries = {}
-                    if desc.Face and desc.Face > 0 then table.insert(clothEntries, { slot = "Wajah (Face)", id = desc.Face }) end
-                    if desc.Shirt and desc.Shirt > 0 then table.insert(clothEntries, { slot = "Baju (Shirt)", id = desc.Shirt }) end
-                    if desc.GraphicTShirt and desc.GraphicTShirt > 0 then table.insert(clothEntries, { slot = "T-Shirt", id = desc.GraphicTShirt }) end
-                    if desc.Pants and desc.Pants > 0 then table.insert(clothEntries, { slot = "Celana (Pants)", id = desc.Pants }) end
-
-                    local bodyEntries = {}
-                    local bodyFields = {
-                        { "Head",     "Kepala (Head)" },
-                        { "Torso",    "Badan (Torso)" },
-                        { "LeftArm",  "Tangan Kiri" },
-                        { "RightArm", "Tangan Kanan" },
-                        { "LeftLeg",  "Kaki Kiri" },
-                        { "RightLeg", "Kaki Kanan" },
-                    }
-                    for _, f in ipairs(bodyFields) do
-                        local aid = tonumber(desc[f[1]]) or 0
-                        if aid > 0 then table.insert(bodyEntries, { slot = f[2], id = aid }) end
-                    end
-
-                    local animEntries = {}
-                    local animFields = {
-                        { "IdleAnimation",  "Animasi Idle" },
-                        { "WalkAnimation",  "Animasi Walk" },
-                        { "RunAnimation",   "Animasi Run" },
-                        { "JumpAnimation",  "Animasi Jump" },
-                        { "FallAnimation",  "Animasi Fall" },
-                        { "ClimbAnimation", "Animasi Climb" },
-                        { "SwimAnimation",  "Animasi Swim" },
-                    }
-                    for _, f in ipairs(animFields) do
-                        local aid = tonumber(desc[f[1]]) or 0
-                        if aid > 0 then table.insert(animEntries, { slot = f[2], id = aid }) end
-                    end
-
-                    summaryLbl.Text = string.format(
-                        "Aksesoris: %d  |  Pakaian/Wajah: %d\nBody Parts Custom: %d  |  Animasi: %d\nKlik item di bawah untuk Copy Nama Item.",
-                        #accEntries, #clothEntries, #bodyEntries, #animEntries
-                    )
-
-                    if #accEntries > 0 then
-                        addCategoryHeader("Aksesoris (Kepala -> Kaki)", order); order = order + 1
-                        for _, it in ipairs(accEntries) do addItemRow(it.slot, it.id, order); order = order + 1 end
-                    end
-
-                    if #clothEntries > 0 then
-                        addCategoryHeader("Wajah & Pakaian", order); order = order + 1
-                        for _, it in ipairs(clothEntries) do addItemRow(it.slot, it.id, order); order = order + 1 end
-                    end
-
-                    addCategoryHeader("Badan yang Digunakan (Body Parts)", order); order = order + 1
-                    if #bodyEntries > 0 then
-                        for _, it in ipairs(bodyEntries) do addItemRow(it.slot, it.id, order); order = order + 1 end
-                    else
-                        local defL = Instance.new("TextLabel")
-                        defL.Size = UDim2.new(1, 0, 0, 22); defL.BackgroundTransparency = 1
-                        defL.Font = Enum.Font.Gotham; defL.TextSize = 11; defL.TextColor3 = Color3.fromHex("#A8A8B3")
-                        defL.TextXAlignment = Enum.TextXAlignment.Left; defL.Text = "  • Default Roblox Blocky / R15"
-                        defL.LayoutOrder = order; order = order + 1; defL.Parent = itemsHolder
-                    end
-
-                    addCategoryHeader("Animasi yang Dipakai", order); order = order + 1
-                    if #animEntries > 0 then
-                        for _, it in ipairs(animEntries) do addItemRow(it.slot, it.id, order); order = order + 1 end
-                    else
-                        local defA = Instance.new("TextLabel")
-                        defA.Size = UDim2.new(1, 0, 0, 22); defA.BackgroundTransparency = 1
-                        defA.Font = Enum.Font.Gotham; defA.TextSize = 11; defA.TextColor3 = Color3.fromHex("#A8A8B3")
-                        defA.TextXAlignment = Enum.TextXAlignment.Left; defA.Text = "  • Animasi Default Roblox"
-                        defA.LayoutOrder = order; order = order + 1; defA.Parent = itemsHolder
-                    end
-                end)
             end
 
-            -- Auto-refresh dropdown saat player join/leave
             local function refreshPlrDropdown()
                 if plrDropdown and plrDropdown._raw and plrDropdown._raw.Refresh then
                     pcall(function() plrDropdown._raw:Refresh(getServerPlayerOptions()) end)
@@ -804,7 +466,7 @@ return function(ctx)
                 task.wait(0.1); refreshPlrDropdown()
             end))
 
-            renderInspectorFn()
+            updatePreviewFn()
         end
     end
 
