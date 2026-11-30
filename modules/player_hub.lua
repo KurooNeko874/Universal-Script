@@ -607,14 +607,19 @@ return function(ctx)
         refreshAllTags()
     end)
 
-    -- Background Sync Loop (Heartbeat & Poll setiap 4 detik)
+    -- Background Sync Loop (Ringan anti-frame-drop: poll tiap 6 detik, heartbeat PUT tiap 14 detik atau langsung saat state berubah)
     if firebaseUrl ~= "" and httpReq then
         task.spawn(function()
             task.wait(1.5)
+            local lastHeartbeat = 0
             while syncRunning do
-                pcall(pushLocalState, false)
+                local now = os.clock()
+                if (now - lastHeartbeat) >= 14 then
+                    lastHeartbeat = now
+                    pcall(pushLocalState, false)
+                end
                 pcall(pollRoomState)
-                task.wait(4)
+                task.wait(6)
             end
         end)
     end
