@@ -243,7 +243,7 @@ return function(ctx)
         end,
     })
 
-    -- ========== AUTO GEROBAK (KHUSUS GAME HUTAN: 17577256698) ==========
+    -- ========== AUTO GEROBAK (KHUSUS GAME HUTAN: 17577256698 — EXACT WheelBarrow.Seat.ProximityPrompt) ==========
     local function isHutanGame()
         if game.PlaceId == HUTAN_PLACE_ID then
             return true
@@ -252,46 +252,15 @@ return function(ctx)
         return false
     end
 
-    local function getPromptWorldPos(prompt)
-        local p = prompt.Parent
-        if not p then return nil end
-        if p:IsA("Attachment") then return p.WorldPosition end
-        if p:IsA("BasePart") then return p.Position end
-        if p:IsA("Model") then
-            local ok, cf = pcall(function() return p:GetPivot() end)
-            if ok and cf then return cf.Position end
-        end
-        return nil
-    end
-
-    local function isLikelyGerobakPrompt(prompt)
-        if not prompt or not prompt:IsA("ProximityPrompt") or not prompt.Enabled then return false end
-        local myChar = LocalPlayer.Character
-        if myChar and prompt:IsDescendantOf(myChar) then return false end
-
-        -- Gabungkan teks prompt & nama parent/ancestor untuk deteksi gerobak
-        local text = string.lower(
-            tostring(prompt.ActionText or "") .. " " ..
-            tostring(prompt.ObjectText or "") .. " " ..
-            tostring(prompt.Name or "")
-        )
-        local curr = prompt.Parent
-        local depth = 0
-        while curr and curr ~= workspace and depth < 5 do
-            text = text .. " " .. string.lower(curr.Name)
-            if curr:IsA("Seat") or curr:IsA("VehicleSeat") then
-                text = text .. " seat"
-            end
-            curr = curr.Parent
-            depth = depth + 1
-        end
-
-        for _, kw in ipairs({ "gerobak", "cart", "wagon", "naik", "duduk", "sit", "ride", "seat", "masuk", "angkut", "troli" }) do
-            if text:find(kw, 1, true) then
-                return true
-            end
-        end
-        return false
+    local function getPlayerWheelBarrow(plr)
+        if not plr or not plr.Character then return nil, nil end
+        local wb = plr.Character:FindFirstChild("WheelBarrow")
+        if not wb then return nil, nil end
+        local seat = wb:FindFirstChild("Seat") or wb:FindFirstChildWhichIsA("Seat", true)
+        if not seat then return nil, nil end
+        local prompt = seat:FindFirstChildOfClass("ProximityPrompt") or wb:FindFirstChildWhichIsA("ProximityPrompt", true)
+        if not prompt or not prompt.Enabled then return nil, nil end
+        return seat, prompt
     end
 
     local function triggerPromptInstant(prompt)
@@ -317,7 +286,7 @@ return function(ctx)
             end)
         end
 
-        task.delay(0.3, function()
+        task.delay(0.35, function()
             if prompt and prompt.Parent then
                 pcall(function()
                     prompt.HoldDuration = origHold
@@ -328,75 +297,67 @@ return function(ctx)
         return fired
     end
 
-    local function boardGerobakNearPosition(refPos, maxRadius, labelName)
+    local function boardWheelBarrow(ownerPlr, seat, prompt)
         local myChar = LocalPlayer.Character
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
         if not myRoot then
             notify("Auto Gerobak", "Karakter belum siap!", 2)
             return
         end
-
-        local bestPrompt = nil
-        local bestDist = maxRadius or math.huge
-        local fallbackPrompt = nil
-        local fallbackDist = maxRadius or math.huge
-
-        for _, desc in ipairs(workspace:GetDescendants()) do
-            if desc:IsA("ProximityPrompt") and desc.Enabled then
-                if not (myChar and desc:IsDescendantOf(myChar)) then
-                    local pos = getPromptWorldPos(desc)
-                    if pos then
-                        local d = (pos - refPos).Magnitude
-                        if isLikelyGerobakPrompt(desc) and d < bestDist then
-                            bestDist = d
-                            bestPrompt = desc
-                        elseif maxRadius and d < fallbackDist then
-                            fallbackDist = d
-                            fallbackPrompt = desc
-                        end
-                    end
-                end
-            end
-        end
-
-        local chosen = bestPrompt or fallbackPrompt
-        if not chosen then
-            notify("Auto Gerobak", "Tidak ditemukan gerobak di sekitar " .. tostring(labelName) .. "!", 2.5)
+        if seat.Occupant ~= nil then
+            notify("Auto Gerobak", "Gerobak milik " .. ownerPlr.DisplayName .. " sudah terisi!", 2.5)
             return
         end
 
-        local targetPos = getPromptWorldPos(chosen)
-        if targetPos then
-            -- Teleport dekat ke gerobak jika di luar jangkauan aktivasi, lalu langsung naik tanpa hold E!
-            if (myRoot.Position - targetPos).Magnitude > math.max(6, (chosen.MaxActivationDistance or 10) - 2) then
-                pcall(function()
-                    myRoot.AssemblyLinearVelocity = Vector3.zero
-                    myRoot.CFrame = CFrame.new(targetPos + Vector3.new(0, 2.2, 0))
-                end)
-                task.wait(0.1)
-            end
-            triggerPromptInstant(chosen)
-            notify("Auto Gerobak", "Berhasil naik gerobak (" .. tostring(labelName) .. ") tanpa hold E!", 2.5)
+        local targetPos = seat.Position
+        if (myRoot.Position - targetPos).Magnitude > math.max(6, (prompt.MaxActivationDistance or 10) - 2) then
+            pcall(function()
+                myRoot.AssemblyLinearVelocity = Vector3.zero
+                myRoot.CFrame = CFrame.new(targetPos + Vector3.new(0, 2.2, 0))
+            end)
+            task.wait(0.1)
         end
+        triggerPromptInstant(prompt)
+        notify("Auto Gerobak", "Berhasil naik gerobak milik " .. ownerPlr.DisplayName .. "!", 2.5)
     end
 
     local secGerobak = tabTroll:AddSection({ Name = "Auto Gerobak (Khusus Game Hutan)" })
 
     secGerobak:AddButton({
         Name = "Auto Naik Gerobak Terdekat",
-        Desc = "Langsung naik ke gerobak terdekat tanpa perlu tahan tombol E (Khusus Hutan)",
+        Desc = "Langsung naik ke WheelBarrow terdekat tanpa hold E (tidak akan nyasar ke kursi!)",
         Callback = function()
             if not isHutanGame() then return end
             local myChar = LocalPlayer.Character
             local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
             if not myRoot then notify("Auto Gerobak", "Karakter belum siap!", 2); return end
-            task.spawn(boardGerobakNearPosition, myRoot.Position, 500, "Terdekat")
+
+            local bestPlr, bestSeat, bestPrompt = nil, nil, nil
+            local bestDist = math.huge
+            for _, plr in ipairs(Players:GetPlayers()) do
+                if plr ~= LocalPlayer then
+                    local seat, prompt = getPlayerWheelBarrow(plr)
+                    if seat and prompt and seat.Occupant == nil then
+                        local d = (seat.Position - myRoot.Position).Magnitude
+                        if d < bestDist then
+                            bestDist = d
+                            bestPlr, bestSeat, bestPrompt = plr, seat, prompt
+                        end
+                    end
+                end
+            end
+
+            if not bestSeat then
+                notify("Auto Gerobak", "Tidak ada gerobak (WheelBarrow) kosong yang sedang dikeluarkan player lain!", 2.5)
+                return
+            end
+            task.spawn(boardWheelBarrow, bestPlr, bestSeat, bestPrompt)
         end,
     })
 
     secGerobak:AddButton({
         Name = "Auto Naik Gerobak Target (Username)",
-        Desc = "Langsung teleport & naik ke gerobak milik target yang dipilih di bawah (Khusus Hutan)",
+        Desc = "Langsung naik ke WheelBarrow milik target yang dipilih di bawah (Khusus Hutan)",
         Callback = function()
             if not isHutanGame() then return end
             local plr = targetPlayer
@@ -407,13 +368,12 @@ return function(ctx)
                 notify("Auto Gerobak", "Pilih target player dulu lewat kotak username / Live Player di bawah!", 2.5)
                 return
             end
-            local tChar = plr.Character
-            local tRoot = tChar and tChar:FindFirstChild("HumanoidRootPart")
-            if not tRoot then
-                notify("Auto Gerobak", "Karakter " .. plr.DisplayName .. " belum siap!", 2)
+            local seat, prompt = getPlayerWheelBarrow(plr)
+            if not seat or not prompt then
+                notify("Auto Gerobak", plr.DisplayName .. " sedang tidak mengeluarkan gerobak (WheelBarrow)!", 2.5)
                 return
             end
-            task.spawn(boardGerobakNearPosition, tRoot.Position, 28, plr.DisplayName)
+            task.spawn(boardWheelBarrow, plr, seat, prompt)
         end,
     })
 
