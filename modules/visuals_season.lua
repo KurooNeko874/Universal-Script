@@ -600,27 +600,78 @@ local function setWeatherMode(mode)
         local root = char and char:FindFirstChild("HumanoidRootPart")
         local origin = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.new(0, 20, 0)
 
-        local leafPalette = {
-            Color3.fromRGB(214, 96, 32),   -- Burnt Orange
-            Color3.fromRGB(228, 162, 48),  -- Golden Amber
-            Color3.fromRGB(178, 54, 34),   -- Dry Crimson
-            Color3.fromRGB(156, 98, 42),   -- Golden Brown
-            Color3.fromRGB(198, 124, 38),  -- Autumn Ochre
-        }
+        -- Muat model 3D Daun Maple asli dari Roblox Catalog (1x cache, bukan kotak!)
+        local MAPLE_LEAF_IDS = { 15670893188, 94252393845260, 11405577298 }
+        if not Snow3D.mapleTemplates then
+            Snow3D.mapleTemplates = {}
+            for _, aid in ipairs(MAPLE_LEAF_IDS) do
+                local ok, objs = pcall(function()
+                    return game:GetObjects("rbxassetid://" .. tostring(aid))
+                end)
+                if ok and type(objs) == "table" and #objs > 0 then
+                    local h = objs[1]:FindFirstChild("Handle", true) or objs[1]:FindFirstChildWhichIsA("BasePart", true)
+                    if h and h:IsA("BasePart") then
+                        local tpl = h:Clone()
+                        tpl.Name = "MapleLeaf3D"
+                        for _, ch in ipairs(tpl:GetChildren()) do
+                            if ch:IsA("Attachment") or ch:IsA("Weld") or ch:IsA("WeldConstraint")
+                                or ch:IsA("Script") or ch:IsA("LocalScript") or ch:IsA("TouchTransmitter") then
+                                ch:Destroy()
+                            end
+                        end
+                        tpl.Anchored = true
+                        tpl.CanCollide = false
+                        tpl.CanTouch = false
+                        tpl.CanQuery = false
+                        tpl.CastShadow = false
+                        table.insert(Snow3D.mapleTemplates, tpl)
+                    end
+                    for _, o in ipairs(objs) do pcall(function() o:Destroy() end) end
+                end
+            end
+        end
+
         local leafCount = isMobile and 24 or 44
         for i = 1, leafCount do
-            local leaf = Instance.new("Part")
-            leaf.Name = "AutumnLeaf3D"
-            local sc = 0.7 + math.random() * 0.55
-            leaf.Size = Vector3.new(0.85 * sc, 0.05, 0.5 * sc)
-            leaf.Color = leafPalette[math.random(1, #leafPalette)]
-            leaf.Material = Enum.Material.SmoothPlastic
-            leaf.Anchored = true
-            leaf.CanCollide = false
-            leaf.CanTouch = false
-            leaf.CanQuery = false
-            leaf.CastShadow = false
-            leaf.Parent = folder
+            local sc = 0.85 + math.random() * 0.6
+            local leaf = nil
+            if Snow3D.mapleTemplates and #Snow3D.mapleTemplates > 0 then
+                local tpl = Snow3D.mapleTemplates[math.random(1, #Snow3D.mapleTemplates)]
+                leaf = tpl:Clone()
+                local sm = leaf:FindFirstChildOfClass("SpecialMesh")
+                local curMax = math.max(leaf.Size.X, leaf.Size.Y, leaf.Size.Z, 0.15)
+                local mult = (1.15 * sc) / curMax
+                if sm then
+                    sm.Scale = sm.Scale * mult
+                else
+                    leaf.Size = leaf.Size * mult
+                end
+                leaf.Parent = folder
+            else
+                -- Fallback transparan berbentuk daun maple asli (SurfaceGui)
+                leaf = Instance.new("Part")
+                leaf.Name = "MapleLeafCard"
+                leaf.Size = Vector3.new(1.15 * sc, 1.15 * sc, 0.04)
+                leaf.Transparency = 1
+                leaf.Anchored = true
+                leaf.CanCollide = false
+                leaf.CanTouch = false
+                leaf.CanQuery = false
+                leaf.CastShadow = false
+                for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
+                    local sg = Instance.new("SurfaceGui")
+                    sg.Face = face
+                    sg.LightInfluence = 0.7
+                    sg.Parent = leaf
+                    local img = Instance.new("ImageLabel")
+                    img.Size = UDim2.fromScale(1, 1)
+                    img.BackgroundTransparency = 1
+                    img.Image = "rbxthumb://type=Asset&id=15670893188&w=150&h=150"
+                    img.ScaleType = Enum.ScaleType.Fit
+                    img.Parent = sg
+                end
+                leaf.Parent = folder
+            end
 
             table.insert(Snow3D.flakes, {
                 model = leaf,
