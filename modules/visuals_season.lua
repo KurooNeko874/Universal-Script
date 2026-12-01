@@ -1209,6 +1209,7 @@ local function disableSeasonMode(instant)
     Season.Active = "Normal (OFF)"
     clearSeasonGifts()
     if Season._StopZoo then pcall(Season._StopZoo) end
+    if Season._StopDreamcore then pcall(Season._StopDreamcore) end
     if Season._RestoreWet then pcall(Season._RestoreWet) end
     SeasonAudio.Stop(instant == true)
     VisualEnv.SetCinematicBorder(false, instant == true)
@@ -1611,6 +1612,481 @@ local XmasZoo = (function()
 end)()
 Season._StopZoo = XmasZoo.Stop
 
+-- ===== DREAMCORE SYSTEM: BUNGA DINAMIS SELURUH MAP + MODEL KABUT 3D + ENTITY HITAM =====
+local DreamcoreSys = (function()
+    local D = {
+        Folder = nil,
+        Conn = nil,
+        Flowers = {},
+        MistLayers = {},
+        MistEmitterPart = nil,
+        Entity = nil,
+        EntityPos = nil,
+        EntityAngle = 0,
+        EntityRelocating = false,
+        Params = nil,
+        LastChar = nil,
+        Active = false,
+    }
+    local rng = Random.new()
+    local TAU = math.pi * 2
+
+    local FLOWER_COLORS = {
+        Color3.fromRGB(255, 250, 255), -- Putih Dreamy
+        Color3.fromRGB(255, 184, 218), -- Pink Pastel
+        Color3.fromRGB(255, 240, 152), -- Kuning Lembut
+        Color3.fromRGB(204, 178, 255), -- Lavender
+        Color3.fromRGB(168, 224, 255), -- Biru Langit Pastel
+        Color3.fromRGB(255, 206, 176), -- Peach
+    }
+
+    local function updateFilter()
+        if not D.Params then return end
+        local list = {}
+        if D.Folder then list[#list + 1] = D.Folder end
+        if LocalPlayer.Character then list[#list + 1] = LocalPlayer.Character end
+        if weatherPart then list[#list + 1] = weatherPart end
+        if Snow3D.folder then list[#list + 1] = Snow3D.folder end
+        D.Params.FilterDescendantsInstances = list
+        D.LastChar = LocalPlayer.Character
+    end
+
+    local function raycastGround(x, z, refY, maxSlope)
+        if not D.Params then return nil end
+        local hit = workspace:Raycast(Vector3.new(x, refY + 140, z), Vector3.new(0, -320, 0), D.Params)
+        if hit and hit.Instance and hit.Material ~= Enum.Material.Water and hit.Normal.Y > (maxSlope or 0.62) then
+            if not isCharacterDescendant(hit.Instance) then
+                return hit.Position, hit.Normal
+            end
+        end
+        return nil
+    end
+
+    local function buildFlowerModel(parentFolder)
+        local m = Instance.new("Model")
+        m.Name = "KurooDreamFlower"
+
+        local sc = 0.8 + rng:NextNumber(0, 0.55)
+        local petalCol = FLOWER_COLORS[rng:NextInteger(1, #FLOWER_COLORS)]
+
+        local stem = Instance.new("Part")
+        stem.Name = "Stem"
+        stem.Size = Vector3.new(0.11 * sc, 1.05 * sc, 0.11 * sc)
+        stem.Color = Color3.fromRGB(76, 168, 86)
+        stem.Material = Enum.Material.SmoothPlastic
+        stem.Anchored = true
+        stem.CanCollide = false
+        stem.CanTouch = false
+        stem.CanQuery = false
+        stem.CastShadow = false
+        stem.Parent = m
+        m.PrimaryPart = stem
+
+        local center = Instance.new("Part")
+        center.Name = "Center"
+        center.Shape = Enum.PartType.Ball
+        center.Size = Vector3.new(0.32 * sc, 0.22 * sc, 0.32 * sc)
+        center.Color = Color3.fromRGB(255, 224, 96)
+        center.Material = Enum.Material.Neon
+        center.Anchored = true
+        center.CanCollide = false
+        center.CanTouch = false
+        center.CanQuery = false
+        center.CastShadow = false
+        center.Parent = m
+
+        local petals = {}
+        for i = 0, 3 do
+            local pt = Instance.new("Part")
+            pt.Name = "Petal" .. tostring(i + 1)
+            pt.Shape = Enum.PartType.Ball
+            pt.Size = Vector3.new(0.42 * sc, 0.14 * sc, 0.28 * sc)
+            pt.Color = petalCol
+            pt.Material = Enum.Material.SmoothPlastic
+            pt.Anchored = true
+            pt.CanCollide = false
+            pt.CanTouch = false
+            pt.CanQuery = false
+            pt.CastShadow = false
+            pt.Parent = m
+            petals[#petals + 1] = { part = pt, ang = (i * math.pi * 0.5) }
+        end
+
+        m.Parent = parentFolder
+        return {
+            model = m,
+            stem = stem,
+            center = center,
+            petals = petals,
+            scale = sc,
+            pos = Vector3.new(0, -10000, 0),
+        }
+    end
+
+    local function placeFlower(fl, pos, yaw)
+        local sc = fl.scale
+        local baseCF = CFrame.new(pos.X, pos.Y + (0.52 * sc), pos.Z) * CFrame.Angles(0, yaw, 0)
+        fl.pos = pos
+        fl.stem.CFrame = baseCF
+        local headCF = baseCF * CFrame.new(0, 0.54 * sc, 0)
+        fl.center.CFrame = headCF
+        for _, p in ipairs(fl.petals) do
+            p.part.CFrame = headCF * CFrame.Angles(0, p.ang, 0) * CFrame.new(0.28 * sc, -0.02 * sc, 0)
+        end
+    end
+
+    local function spawnFlowerAround(fl, centerPos, minR, maxR)
+        for _ = 1, 7 do
+            local ang = rng:NextNumber(0, TAU)
+            local dist = rng:NextNumber(minR, maxR)
+            local tx = centerPos.X + math.cos(ang) * dist
+            local tz = centerPos.Z + math.sin(ang) * dist
+            local gpos = raycastGround(tx, tz, centerPos.Y, 0.65)
+            if gpos then
+                placeFlower(fl, gpos, rng:NextNumber(0, TAU))
+                return true
+            end
+        end
+        return false
+    end
+
+    local function buildMistSystem(parentFolder, originPos)
+        -- 1. Model Kabut 3D Volumetric (lapisan awan kabut tipis melayang di atas tanah, BUKAN Lighting.Fog)
+        local mistCount = isMobile and 6 or 11
+        for i = 1, mistCount do
+            local p = Instance.new("Part")
+            p.Name = "DreamMistCloud_" .. tostring(i)
+            local w = rng:NextNumber(32, 54)
+            local h = rng:NextNumber(4.5, 8.5)
+            local d = rng:NextNumber(32, 54)
+            p.Size = Vector3.new(w, h, d)
+            p.Color = Color3.fromRGB(236, 240, 250)
+            p.Material = Enum.Material.SmoothPlastic
+            p.Transparency = 0.87
+            p.Anchored = true
+            p.CanCollide = false
+            p.CanTouch = false
+            p.CanQuery = false
+            p.CastShadow = false
+
+            local mesh = Instance.new("SpecialMesh")
+            mesh.MeshType = Enum.MeshType.Sphere
+            mesh.Parent = p
+
+            p.Parent = parentFolder
+            local off = Vector3.new(rng:NextNumber(-75, 75), rng:NextNumber(1.5, 11), rng:NextNumber(-75, 75))
+            p.CFrame = CFrame.new(originPos + off)
+            D.MistLayers[#D.MistLayers + 1] = {
+                part = p,
+                offset = off,
+                driftX = rng:NextNumber(-1.8, 1.8),
+                driftZ = rng:NextNumber(-1.8, 1.8),
+                bobPhase = rng:NextNumber(0, TAU),
+                bobAmp = rng:NextNumber(0.4, 1.1),
+            }
+        end
+
+        -- 2. Emitter Kabut 3D Bergulung (tekstur asap lembut bawaan Roblox di sekitar player)
+        local ep = Instance.new("Part")
+        ep.Name = "DreamMistEmitter"
+        ep.Size = Vector3.new(125, 4, 125)
+        ep.Transparency = 1
+        ep.Anchored = true
+        ep.CanCollide = false
+        ep.CanTouch = false
+        ep.CanQuery = false
+        ep.CastShadow = false
+        ep.CFrame = CFrame.new(originPos + Vector3.new(0, 3, 0))
+        ep.Parent = parentFolder
+        D.MistEmitterPart = ep
+
+        local pe = Instance.new("ParticleEmitter")
+        pe.Name = "DreamVolumetricMist"
+        pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
+        pe.Color = ColorSequence.new(Color3.fromRGB(238, 242, 252))
+        pe.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.25, 0.78),
+            NumberSequenceKeypoint.new(0.75, 0.82),
+            NumberSequenceKeypoint.new(1, 1),
+        })
+        pe.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 18),
+            NumberSequenceKeypoint.new(0.5, 28),
+            NumberSequenceKeypoint.new(1, 36),
+        })
+        pe.Lifetime = NumberRange.new(6.5, 10.5)
+        pe.Rate = isMobile and 5 or 10
+        pe.Speed = NumberRange.new(1.5, 3.8)
+        pe.SpreadAngle = Vector2.new(180, 14)
+        pe.Rotation = NumberRange.new(0, 360)
+        pe.RotSpeed = NumberRange.new(-6, 6)
+        pe.LightInfluence = 0.6
+        pe.Parent = ep
+    end
+
+    local function buildBlackEntity(parentFolder)
+        local m = Instance.new("Model")
+        m.Name = "KurooDreamEntity"
+
+        local blackCol = Color3.fromRGB(4, 4, 6)
+        local function mkLimb(name, size, relCF)
+            local p = Instance.new("Part")
+            p.Name = name
+            p.Size = size
+            p.Color = blackCol
+            p.Material = Enum.Material.SmoothPlastic
+            p.Anchored = true
+            p.CanCollide = false
+            p.CanTouch = false
+            p.CanQuery = false
+            p.CastShadow = true
+            p.Parent = m
+            return { part = p, rel = relCF }
+        end
+
+        -- Sosok tinggi hitam berdiri (~10.2 studs agar jelas terlihat dari jarak 155-260 studs)
+        local parts = {}
+        parts[#parts + 1] = mkLimb("Torso",    Vector3.new(2.1, 3.8, 1.05), CFrame.new(0, 6.1, 0))
+        parts[#parts + 1] = mkLimb("Head",     Vector3.new(1.55, 1.75, 1.55), CFrame.new(0, 9.0, 0))
+        parts[#parts + 1] = mkLimb("LeftLeg",  Vector3.new(0.85, 4.2, 0.85), CFrame.new(-0.55, 2.1, 0))
+        parts[#parts + 1] = mkLimb("RightLeg", Vector3.new(0.85, 4.2, 0.85), CFrame.new(0.55, 2.1, 0))
+        parts[#parts + 1] = mkLimb("LeftArm",  Vector3.new(0.68, 4.1, 0.68), CFrame.new(-1.45, 5.85, 0) * CFrame.Angles(0, 0, math.rad(-3)))
+        parts[#parts + 1] = mkLimb("RightArm", Vector3.new(0.68, 4.1, 0.68), CFrame.new(1.45, 5.85, 0) * CFrame.Angles(0, 0, math.rad(3)))
+
+        -- Sepasang mata titik putih redup yang menatap ke arah player
+        local eyeL = Instance.new("Part")
+        eyeL.Name = "EyeL"
+        eyeL.Shape = Enum.PartType.Ball
+        eyeL.Size = Vector3.new(0.16, 0.16, 0.16)
+        eyeL.Color = Color3.fromRGB(240, 244, 255)
+        eyeL.Material = Enum.Material.Neon
+        eyeL.Anchored = true
+        eyeL.CanCollide = false
+        eyeL.CanTouch = false
+        eyeL.CanQuery = false
+        eyeL.CastShadow = false
+        eyeL.Parent = m
+        parts[#parts + 1] = { part = eyeL, rel = CFrame.new(-0.32, 9.12, -0.76) }
+
+        local eyeR = eyeL:Clone()
+        eyeR.Name = "EyeR"
+        eyeR.Parent = m
+        parts[#parts + 1] = { part = eyeR, rel = CFrame.new(0.32, 9.12, -0.76) }
+
+        -- Aura asap hitam tipis di tubuh entity
+        local aura = Instance.new("ParticleEmitter")
+        aura.Name = "EntityShadowAura"
+        aura.Texture = "rbxasset://textures/particles/smoke_main.dds"
+        aura.Color = ColorSequence.new(Color3.fromRGB(6, 6, 10))
+        aura.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.3, 0.62),
+            NumberSequenceKeypoint.new(1, 1),
+        })
+        aura.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 2.2),
+            NumberSequenceKeypoint.new(1, 4.8),
+        })
+        aura.Lifetime = NumberRange.new(1.4, 2.4)
+        aura.Rate = 7
+        aura.Speed = NumberRange.new(0.6, 1.8)
+        aura.SpreadAngle = Vector2.new(35, 35)
+        aura.Parent = parts[1].part
+
+        m.Parent = parentFolder
+        return { model = m, parts = parts, aura = aura }
+    end
+
+    local function setEntityPose(groundPos, lookAtPos)
+        if not D.Entity then return end
+        local dx = lookAtPos.X - groundPos.X
+        local dz = lookAtPos.Z - groundPos.Z
+        local yaw = math.atan2(-dx, -dz)
+        local rootCF = CFrame.new(groundPos.X, groundPos.Y, groundPos.Z) * CFrame.Angles(0, yaw, 0)
+        for _, item in ipairs(D.Entity.parts) do
+            if item.part and item.part.Parent then
+                item.part.CFrame = rootCF * item.rel
+            end
+        end
+    end
+
+    local function setEntityTransparency(alpha)
+        if not D.Entity then return end
+        for _, item in ipairs(D.Entity.parts) do
+            if item.part and item.part.Parent then
+                item.part.Transparency = alpha
+            end
+        end
+    end
+
+    local function relocateEntity(playerPos, avoidPrevAngle)
+        if not D.Entity then return false end
+        for _ = 1, 22 do
+            local ang = rng:NextNumber(0, TAU)
+            if avoidPrevAngle and D.EntityAngle then
+                local diff = math.abs(((ang - D.EntityAngle + math.pi) % TAU) - math.pi)
+                if diff < 1.1 then
+                    ang = (D.EntityAngle + rng:NextNumber(1.4, TAU - 1.4)) % TAU
+                end
+            end
+            -- Spawn random di kejauhan (175 - 255 studs, aman di atas batas minimal 150 studs)
+            local dist = rng:NextNumber(175, 255)
+            local tx = playerPos.X + math.cos(ang) * dist
+            local tz = playerPos.Z + math.sin(ang) * dist
+            local gpos = raycastGround(tx, tz, playerPos.Y, 0.5)
+            if gpos then
+                D.EntityPos = gpos
+                D.EntityAngle = ang
+                setEntityPose(gpos, playerPos)
+                setEntityTransparency(0)
+                if D.Entity.aura then D.Entity.aura.Enabled = true end
+                return true
+            end
+        end
+        -- Fallback jika map berupa platform sempit / tidak ada terrain jauh: berdiri di cakrawala sejajar tinggi player
+        local ang = ((D.EntityAngle or 0) + rng:NextNumber(1.6, 4.6)) % TAU
+        local dist = rng:NextNumber(180, 240)
+        local gpos = Vector3.new(playerPos.X + math.cos(ang) * dist, playerPos.Y - 3, playerPos.Z + math.sin(ang) * dist)
+        D.EntityPos = gpos
+        D.EntityAngle = ang
+        setEntityPose(gpos, playerPos)
+        setEntityTransparency(0)
+        if D.Entity.aura then D.Entity.aura.Enabled = true end
+        return true
+    end
+
+    function D.Stop()
+        D.Active = false
+        D.EntityRelocating = false
+        if D.Conn then pcall(function() D.Conn:Disconnect() end); D.Conn = nil end
+        if D.Folder then pcall(function() D.Folder:Destroy() end); D.Folder = nil end
+        table.clear(D.Flowers)
+        table.clear(D.MistLayers)
+        D.MistEmitterPart = nil
+        D.Entity = nil
+        D.EntityPos = nil
+        D.Params = nil
+        D.LastChar = nil
+    end
+
+    function D.Start()
+        D.Stop()
+        local char = LocalPlayer.Character
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local cam = getCamera()
+        local origin = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.new(0, 10, 0)
+
+        D.Active = true
+        local folder = Instance.new("Folder")
+        folder.Name = "KurooDreamcoreWorld"
+        folder.Parent = workspace
+        D.Folder = folder
+
+        D.Params = RaycastParams.new()
+        D.Params.FilterType = Enum.RaycastFilterType.Exclude
+        D.Params.RespectCanCollide = false
+        updateFilter()
+
+        -- 1. Spawn Ladang Bunga 3D Dinamis (mengikuti pergerakan player di seluruh map/terrain)
+        local flowerCount = isMobile and 32 or 56
+        for _ = 1, flowerCount do
+            local fl = buildFlowerModel(folder)
+            spawnFlowerAround(fl, origin, 8, 115)
+            D.Flowers[#D.Flowers + 1] = fl
+        end
+
+        -- 2. Spawn Model Kabut 3D Volumetric
+        buildMistSystem(folder, origin)
+
+        -- 3. Spawn Entity Hitam Berdiri di Kejauhan (175 - 255 studs)
+        D.Entity = buildBlackEntity(folder)
+        relocateEntity(origin, false)
+
+        local elapsed = 0
+        local flowerCheckAccum = 0
+        local flowerCursor = 1
+
+        D.Conn = RunService.Heartbeat:Connect(function(dt)
+            if not D.Active or not D.Folder or not D.Folder.Parent then return end
+            dt = math.min(dt, 0.1)
+            elapsed = elapsed + dt
+
+            if LocalPlayer.Character ~= D.LastChar then
+                updateFilter()
+            end
+
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local ppos = (r and r.Position) or (getCamera() and getCamera().CFrame.Position)
+            if not ppos then return end
+
+            -- Update posisi kabut 3D agar selalu menyelimuti sekitar player
+            if D.MistEmitterPart and D.MistEmitterPart.Parent then
+                D.MistEmitterPart.CFrame = CFrame.new(ppos.X, ppos.Y + 3, ppos.Z)
+            end
+            for _, ml in ipairs(D.MistLayers) do
+                if ml.part and ml.part.Parent then
+                    ml.offset = Vector3.new(
+                        ml.offset.X + ml.driftX * dt,
+                        ml.offset.Y,
+                        ml.offset.Z + ml.driftZ * dt
+                    )
+                    if math.abs(ml.offset.X) > 85 then ml.offset = Vector3.new(-ml.offset.X * 0.9, ml.offset.Y, ml.offset.Z) end
+                    if math.abs(ml.offset.Z) > 85 then ml.offset = Vector3.new(ml.offset.X, ml.offset.Y, -ml.offset.Z * 0.9) end
+                    local bob = math.sin(elapsed * 0.45 + ml.bobPhase) * ml.bobAmp
+                    ml.part.CFrame = CFrame.new(ppos.X + ml.offset.X, ppos.Y + ml.offset.Y + bob, ppos.Z + ml.offset.Z)
+                end
+            end
+
+            -- Recycle bunga yang tertinggal jauh (> 125 studs) ke area baru di sekitar player (ringan, 6 bunga / 0.25s)
+            flowerCheckAccum = flowerCheckAccum + dt
+            if flowerCheckAccum >= 0.25 and #D.Flowers > 0 then
+                flowerCheckAccum = 0
+                local batch = math.min(6, #D.Flowers)
+                for _ = 1, batch do
+                    local fl = D.Flowers[flowerCursor]
+                    flowerCursor = (flowerCursor % #D.Flowers) + 1
+                    if fl and (fl.pos - ppos).Magnitude > 125 then
+                        spawnFlowerAround(fl, ppos, 26, 115)
+                    end
+                end
+            end
+
+            -- Update Entity Hitam: selalu menatap player, hilang & pindah tempat jika jarak < 150 studs!
+            if D.Entity and D.EntityPos and not D.EntityRelocating then
+                local distToEntity = (D.EntityPos - ppos).Magnitude
+                if distToEntity < 150 or distToEntity > 360 then
+                    D.EntityRelocating = true
+                    task.spawn(function()
+                        -- Hilang cepat dengan efek pudar + semburan asap gelap
+                        if D.Entity and D.Entity.aura then
+                            pcall(function() D.Entity.aura:Emit(14) end)
+                            D.Entity.aura.Enabled = false
+                        end
+                        for step = 1, 4 do
+                            if not D.Active then return end
+                            setEntityTransparency(step * 0.25)
+                            task.wait(0.03)
+                        end
+                        setEntityTransparency(1)
+                        task.wait(0.35)
+                        if not D.Active then return end
+                        local rNow = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                        local curP = (rNow and rNow.Position) or ppos
+                        relocateEntity(curP, true)
+                        D.EntityRelocating = false
+                    end)
+                else
+                    setEntityPose(D.EntityPos, ppos)
+                end
+            end
+        end)
+    end
+
+    return D
+end)()
+Season._StopDreamcore = DreamcoreSys.Stop
+
 local function applySeasonMode(modeName)
     seasonTaskId = seasonTaskId + 1
     local myTaskId = seasonTaskId
@@ -1624,6 +2100,7 @@ local function applySeasonMode(modeName)
     if modeName == "Christmas Winter" then
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         activeSeasonMode = "Christmas Winter"
@@ -1737,6 +2214,7 @@ local function applySeasonMode(modeName)
     elseif modeName == "Musim Hujan" then
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
         activeSeasonMode = "Musim Hujan"
@@ -1768,58 +2246,76 @@ local function applySeasonMode(modeName)
         setWeatherMode("Hujan (Rain)")
         applyWetGround(1.0)
         notify("Season Mode", "Musim Hujan aktif sepenuhnya!", 2.5)
-    elseif modeName == "Musim Kabut" then
+    elseif modeName == "Dreamcore" then
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
         pcall(restoreWetGround)
+        VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
         setWeatherMode("Normal")
-        activeSeasonMode = "Musim Kabut"
-        Season.Active = "Musim Kabut"
-        notify("Season Mode", "Mengaktifkan Musim Kabut (Kabut Tebal + Hijau Gelap Sunset + Cinematic Border)...", 2.5)
+        activeSeasonMode = "Dreamcore"
+        Season.Active = "Dreamcore"
+        notify("Season", "Mengaktifkan Dreamcore...", 2)
 
-        if not SkyShaderPresets["Musim Kabut"] then
-            SkyShaderPresets["Musim Kabut"] = {
-                ClockTime  = 17.65,
-                Brightness = 1.65,
-                Ambient    = Color3.fromRGB(24, 52, 38),
-                Outdoor    = Color3.fromRGB(48, 76, 56),
-                Exposure   = -0.22,
+        if not SkyShaderPresets["Dreamcore"] then
+            SkyShaderPresets["Dreamcore"] = {
+                ClockTime  = 14.8,
+                Brightness = 2.55,
+                Ambient    = Color3.fromRGB(142, 136, 168),
+                Outdoor    = Color3.fromRGB(185, 178, 212),
+                Exposure   = 0.16,
                 Skybox = {
-                    Bk = "rbxassetid://15502525195",
-                    Dn = "rbxassetid://15502522797",
-                    Ft = "rbxassetid://15502524520",
-                    Lf = "rbxassetid://15502522129",
-                    Rt = "rbxassetid://15502523711",
-                    Up = "rbxassetid://15502526102",
-                    StarCount = 2500,
-                    SunSize   = 24,
-                    MoonSize  = 11,
+                    Bk = "rbxassetid://18603249071",
+                    Dn = "rbxassetid://18603241716",
+                    Ft = "rbxassetid://18603244510",
+                    Lf = "rbxassetid://18603245276",
+                    Rt = "rbxassetid://18603246382",
+                    Up = "rbxassetid://18603261859",
+                    StarCount = 4000,
+                    SunSize   = 26,
+                    MoonSize  = 14,
                 },
                 Atmosphere = {
-                    Density = 0.62,
-                    Offset  = 0.0,
-                    Color   = Color3.fromRGB(132, 156, 130),
-                    Decay   = Color3.fromRGB(198, 118, 66),
-                    Glare   = 0.9,
-                    Haze    = 4.5,
+                    Density = 0.24,
+                    Offset  = 0.22,
+                    Color   = Color3.fromRGB(228, 216, 250),
+                    Decay   = Color3.fromRGB(152, 146, 205),
+                    Glare   = 0.45,
+                    Haze    = 1.4,
                 },
-                Bloom = { Intensity = 0.6, Size = 32, Threshold = 0.85 },
-                CC    = { Brightness = -0.03, Contrast = 0.16, Saturation = -0.05, TintColor = Color3.fromRGB(224, 240, 222) },
-                SunRays = { Intensity = 0.28, Spread = 0.95 },
-                Clouds = { Cover = 0.72, Density = 0.8, Color = Color3.fromRGB(225, 172, 130) },
+                Bloom = { Intensity = 0.72, Size = 32, Threshold = 0.84 },
+                CC    = { Brightness = 0.03, Contrast = 0.12, Saturation = 0.18, TintColor = Color3.fromRGB(246, 238, 255) },
+                SunRays = { Intensity = 0.14, Spread = 0.8 },
+                Clouds = { Cover = 0.68, Density = 0.72, Color = Color3.fromRGB(248, 242, 255) },
             }
         end
-        applySkyShaderPreset("Musim Kabut")
-        Lighting.FogColor = Color3.fromRGB(72, 92, 76)
-        Lighting.FogStart = 12
-        Lighting.FogEnd   = 240
-        VisualEnv.SetCinematicBorder(true, false)
+        applySkyShaderPreset("Dreamcore")
+
+        -- Warna rumput terrain menjadi hijau padang dreamy
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            local dreamTerrain = {
+                [Enum.Material.Grass]      = Color3.fromRGB(108, 196, 114),
+                [Enum.Material.LeafyGrass] = Color3.fromRGB(122, 206, 126),
+            }
+            for mat, col in pairs(dreamTerrain) do
+                if seasonTerrainSnapshots[mat] == nil then
+                    local ok, orig = pcall(function() return terrain:GetMaterialColor(mat) end)
+                    if ok and orig then seasonTerrainSnapshots[mat] = orig end
+                end
+                pcall(function() terrain:SetMaterialColor(mat, col) end)
+            end
+        end
+
+        -- Aktifkan Bunga 3D dinamis seluruh map + Model Kabut 3D + Entity Hitam + Suara Angin
+        pcall(DreamcoreSys.Start)
         SeasonAudio.Play("MistWind")
-        notify("Season Mode", "Musim Kabut aktif! (Cinematic Border + Sunset Hijau Gelap + Angin Kabut)", 2.5)
+        notify("Season", "Dreamcore aktif!", 2.5)
     elseif modeName == "Musim Gugur (Autumn)" then
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -1954,7 +2450,7 @@ seasonDropdown = sectionSeason:AddDropdown({
         "Normal (OFF)",
         "Christmas Winter",
         "Musim Hujan",
-        "Musim Kabut",
+        "Dreamcore",
         "Musim Gugur (Autumn)",
     },
     Default = "Normal (OFF)",
