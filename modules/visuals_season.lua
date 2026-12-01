@@ -1612,7 +1612,7 @@ local XmasZoo = (function()
 end)()
 Season._StopZoo = XmasZoo.Stop
 
--- ===== DREAMCORE SYSTEM: BUNGA REALISTIS SELURUH MAP + ASAP TIPIS TERRAIN + ENTITY RTHRO HITAM =====
+-- ===== DREAMCORE SYSTEM: BUNGA REALISTIS SELURUH MAP + ASAP TIPIS TERRAIN + ENTITY 3X =====
 local DreamcoreSys = (function()
     local D = {
         Folder = nil,
@@ -1630,20 +1630,11 @@ local DreamcoreSys = (function()
     local rng = Random.new()
     local TAU = math.pi * 2
 
-    -- Decal bunga realistis transparan (Cross-Card foliage ala game AAA — ringan & sangat realistis!)
-    local REALISTIC_FLOWER_DECALS = {
-        "rbxassetid://9570618595",
-        "rbxassetid://9570620037",
-        "rbxassetid://9570620795",
-    }
-
-    local ROSE_MESH_ID = "rbxassetid://6685181062"
-    local ROSE_COLORS = {
-        Color3.fromRGB(255, 245, 250), -- Mawar Putih Dreamy
-        Color3.fromRGB(255, 165, 200), -- Mawar Pink Lembut
-        Color3.fromRGB(220, 175, 255), -- Lavender
-        Color3.fromRGB(255, 228, 130), -- Kuning Pastel
-        Color3.fromRGB(255, 110, 130), -- Mawar Merah Muda
+    -- Gunakan rbxthumb:// pada SurfaceGui ImageLabel agar Decal bunga realistis 100% pasti tampil tajam & transparan!
+    local REALISTIC_FLOWER_THUMBS = {
+        "rbxthumb://type=Asset&id=9570618595&w=420&h=420",
+        "rbxthumb://type=Asset&id=9570620037&w=420&h=420",
+        "rbxthumb://type=Asset&id=9570620795&w=420&h=420",
     }
 
     local function updateFilter()
@@ -1668,106 +1659,76 @@ local DreamcoreSys = (function()
         return nil
     end
 
-    -- Bangun bunga realistis (kombinasi 70% Cross-Plane Botanical Decal realistis + 30% 3D Rose Mesh)
-    local function buildFlowerModel(parentFolder, idx)
+    -- Bangun bunga realistis Cross-Plane (SurfaceGui + ImageLabel rbxthumb agar pasti terlihat di atas rumput!)
+    local function buildFlowerModel(parentFolder)
         local m = Instance.new("Model")
         m.Name = "KurooDreamFlower"
 
         local sc = 0.85 + rng:NextNumber(0, 0.55)
-        local useRoseMesh = (idx % 4 == 0)
+        local texUrl = REALISTIC_FLOWER_THUMBS[rng:NextInteger(1, #REALISTIC_FLOWER_THUMBS)]
+        local w = 3.4 * sc
+        local h = 3.2 * sc
 
-        if useRoseMesh then
-            local rose = Instance.new("Part")
-            rose.Name = "Rose3D"
-            rose.Size = Vector3.new(1.4 * sc, 2.2 * sc, 1.4 * sc)
-            rose.Color = ROSE_COLORS[rng:NextInteger(1, #ROSE_COLORS)]
-            rose.Material = Enum.Material.SmoothPlastic
-            rose.Anchored = true
-            rose.CanCollide = false
-            rose.CanTouch = false
-            rose.CanQuery = false
-            rose.CastShadow = false
-            rose.Parent = m
+        local function mkCard(name)
+            local card = Instance.new("Part")
+            card.Name = name
+            card.Size = Vector3.new(w, h, 0.05)
+            card.Transparency = 1
+            card.Anchored = true
+            card.CanCollide = false
+            card.CanTouch = false
+            card.CanQuery = false
+            card.CastShadow = false
+            card.Parent = m
 
-            local sm = Instance.new("SpecialMesh")
-            sm.MeshType = Enum.MeshType.FileMesh
-            sm.MeshId = ROSE_MESH_ID
-            sm.Scale = Vector3.new(0.85 * sc, 0.85 * sc, 0.85 * sc)
-            sm.Parent = rose
+            for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
+                local sg = Instance.new("SurfaceGui")
+                sg.Face = face
+                sg.LightInfluence = 0.65
+                sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+                sg.PixelsPerStud = 64
+                sg.ClipsDescendants = false
+                sg.Parent = card
 
-            m.PrimaryPart = rose
-            m.Parent = parentFolder
-            return {
-                model = m,
-                kind = "rose",
-                p1 = rose,
-                height = 1.05 * sc,
-                pos = Vector3.new(0, -10000, 0),
-            }
-        else
-            local texId = REALISTIC_FLOWER_DECALS[rng:NextInteger(1, #REALISTIC_FLOWER_DECALS)]
-            local w = 2.6 * sc
-            local h = 2.4 * sc
-
-            local function mkCard(name)
-                local card = Instance.new("Part")
-                card.Name = name
-                card.Size = Vector3.new(w, h, 0.05)
-                card.Transparency = 1
-                card.Anchored = true
-                card.CanCollide = false
-                card.CanTouch = false
-                card.CanQuery = false
-                card.CastShadow = false
-                card.Parent = m
-
-                local dFront = Instance.new("Decal")
-                dFront.Texture = texId
-                dFront.Face = Enum.NormalId.Front
-                dFront.Parent = card
-
-                local dBack = Instance.new("Decal")
-                dBack.Texture = texId
-                dBack.Face = Enum.NormalId.Back
-                dBack.Parent = card
-
-                return card
+                local img = Instance.new("ImageLabel")
+                img.Size = UDim2.fromScale(1, 1)
+                img.BackgroundTransparency = 1
+                img.Image = texUrl
+                img.ScaleType = Enum.ScaleType.Fit
+                img.Parent = sg
             end
 
-            local c1 = mkCard("CardA")
-            local c2 = mkCard("CardB")
-            m.PrimaryPart = c1
-            m.Parent = parentFolder
-
-            return {
-                model = m,
-                kind = "card",
-                p1 = c1,
-                p2 = c2,
-                height = h * 0.46,
-                pos = Vector3.new(0, -10000, 0),
-            }
+            return card
         end
+
+        local c1 = mkCard("CardA")
+        local c2 = mkCard("CardB")
+        m.PrimaryPart = c1
+        m.Parent = parentFolder
+
+        return {
+            model = m,
+            p1 = c1,
+            p2 = c2,
+            height = h * 0.48,
+            pos = Vector3.new(0, -10000, 0),
+        }
     end
 
     local function placeFlower(fl, pos, yaw)
         fl.pos = pos
         local baseCF = CFrame.new(pos.X, pos.Y + fl.height, pos.Z) * CFrame.Angles(0, yaw, 0)
-        if fl.kind == "card" then
-            fl.p1.CFrame = baseCF
-            fl.p2.CFrame = baseCF * CFrame.Angles(0, math.pi * 0.5, 0)
-        else
-            fl.p1.CFrame = baseCF
-        end
+        fl.p1.CFrame = baseCF
+        fl.p2.CFrame = baseCF * CFrame.Angles(0, math.pi * 0.5, 0)
     end
 
     local function spawnFlowerAround(fl, centerPos, minR, maxR)
-        for _ = 1, 7 do
+        for _ = 1, 8 do
             local ang = rng:NextNumber(0, TAU)
             local dist = rng:NextNumber(minR, maxR)
             local tx = centerPos.X + math.cos(ang) * dist
             local tz = centerPos.Z + math.sin(ang) * dist
-            local gpos = raycastGround(tx, tz, centerPos.Y, 0.65)
+            local gpos = raycastGround(tx, tz, centerPos.Y, 0.62)
             if gpos then
                 placeFlower(fl, gpos, rng:NextNumber(0, TAU))
                 return true
@@ -1777,17 +1738,17 @@ local DreamcoreSys = (function()
     end
 
     local function buildMistSystem(parentFolder, originPos)
-        -- Asap tipis lembut merayap di atas terrain (tidak terlalu tebal agar bunga terlihat jelas!)
+        -- Asap tipis lembut merayap di atas permukaan terrain (jelas terlihat tapi tetap transparan agar bunga tampak jelas!)
         local ep = Instance.new("Part")
         ep.Name = "DreamTerrainSmoke"
-        ep.Size = Vector3.new(120, 0.5, 120)
+        ep.Size = Vector3.new(75, 0.5, 75)
         ep.Transparency = 1
         ep.Anchored = true
         ep.CanCollide = false
         ep.CanTouch = false
         ep.CanQuery = false
         ep.CastShadow = false
-        ep.CFrame = CFrame.new(originPos.X, originPos.Y - 2.0, originPos.Z)
+        ep.CFrame = CFrame.new(originPos.X, originPos.Y - 1.0, originPos.Z)
         ep.Parent = parentFolder
         D.MistEmitterPart = ep
 
@@ -1795,76 +1756,62 @@ local DreamcoreSys = (function()
         pe.Name = "DreamSoftGroundSmoke"
         pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
         pe.EmissionDirection = Enum.NormalId.Top
-        pe.Color = ColorSequence.new(Color3.fromRGB(240, 244, 255))
+        pe.Color = ColorSequence.new(Color3.fromRGB(242, 246, 255))
         pe.Transparency = NumberSequence.new({
             NumberSequenceKeypoint.new(0, 1),
-            NumberSequenceKeypoint.new(0.25, 0.89),
-            NumberSequenceKeypoint.new(0.75, 0.92),
+            NumberSequenceKeypoint.new(0.2, 0.58),
+            NumberSequenceKeypoint.new(0.7, 0.68),
             NumberSequenceKeypoint.new(1, 1),
         })
         pe.Size = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 7),
-            NumberSequenceKeypoint.new(0.5, 12),
-            NumberSequenceKeypoint.new(1, 16),
+            NumberSequenceKeypoint.new(0, 6),
+            NumberSequenceKeypoint.new(0.5, 11),
+            NumberSequenceKeypoint.new(1, 15),
         })
-        pe.Lifetime = NumberRange.new(5.5, 8.5)
-        pe.Rate = isMobile and 5 or 9
-        pe.Speed = NumberRange.new(0.8, 2.0)
+        pe.Lifetime = NumberRange.new(5.0, 8.0)
+        pe.Rate = isMobile and 18 or 34
+        pe.Speed = NumberRange.new(1.2, 2.8)
         pe.SpreadAngle = Vector2.new(85, 85)
         pe.Rotation = NumberRange.new(0, 360)
-        pe.RotSpeed = NumberRange.new(-5, 5)
-        pe.LightInfluence = 0.5
+        pe.RotSpeed = NumberRange.new(-8, 8)
+        pe.LightInfluence = 0.4
         pe.Parent = ep
+        pcall(function() pe:Emit(isMobile and 14 or 24) end)
     end
 
-    -- Entity Hitam Berdiri Realistis (Model Rthro R15 Anatomi Manusia Tinggi Ramping — BUKAN BLOK!)
+    -- Entity Avatar "creepy black thin" (Bundle 205811870910940) — diperbesar 3x!
     local function buildBlackEntity(parentFolder)
         local model = nil
-        local blackCol = Color3.fromRGB(5, 5, 7)
 
-        -- Gunakan HumanoidDescription Rthro resmi Roblox (Denny / City Life Man) supaya siluet manusia halus & tinggi
         local okModel, created = pcall(function()
             local desc = Instance.new("HumanoidDescription")
-            desc.Head     = 6445268307
-            desc.Torso    = 6445268819
-            desc.LeftArm  = 6445267605
-            desc.RightArm = 6445267018
-            desc.LeftLeg  = 6445265905
-            desc.RightLeg = 6445265102
-            desc.HeightScale     = 1.65
-            desc.WidthScale      = 0.72
-            desc.DepthScale      = 0.72
-            desc.HeadScale       = 0.92
+            desc.Head     = 75420032360834   -- creepy black thin - Dynamic Head
+            desc.Torso    = 78346198466664   -- creepy black thin - Torso
+            desc.LeftArm  = 88622514893331   -- creepy black thin - Left Arm
+            desc.RightArm = 136016534809267  -- creepy black thin - Right Arm
+            desc.LeftLeg  = 77617831382109   -- creepy black thin - Left Leg
+            desc.RightLeg = 85691659515653   -- creepy black thin - Right Leg
+            desc.HeightScale     = 1.0
+            desc.WidthScale      = 1.0
+            desc.DepthScale      = 1.0
+            desc.HeadScale       = 1.0
             desc.ProportionScale = 1.0
             desc.BodyTypeScale   = 1.0
-            desc.HeadColor     = blackCol
-            desc.TorsoColor    = blackCol
-            desc.LeftArmColor  = blackCol
-            desc.RightArmColor = blackCol
-            desc.LeftLegColor  = blackCol
-            desc.RightLegColor = blackCol
             return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
         end)
 
         if okModel and created then
             model = created
             model.Name = "KurooDreamEntity"
-            -- Bersihkan pakaian, skrip, decal wajah, dan ubah semua MeshPart jadi hitam pekat
+            -- Pertahankan tekstur asli wajah & tubuh bundle "creepy black thin", hanya bersihkan script & collision!
             for _, inst in ipairs(model:GetDescendants()) do
-                if inst:IsA("Script") or inst:IsA("LocalScript") or inst:IsA("Shirt") or inst:IsA("Pants")
-                    or inst:IsA("ShirtGraphic") or inst:IsA("Accessory") or inst:IsA("Decal")
-                    or inst:IsA("SurfaceAppearance") or inst:IsA("CharacterMesh") then
+                if inst:IsA("Script") or inst:IsA("LocalScript") then
                     pcall(function() inst:Destroy() end)
                 elseif inst:IsA("Humanoid") then
                     inst.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
                     inst.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
                     inst.PlatformStand = true
                 elseif inst:IsA("BasePart") then
-                    if inst:IsA("MeshPart") then
-                        pcall(function() inst.TextureID = "" end)
-                    end
-                    inst.Color = blackCol
-                    inst.Material = Enum.Material.SmoothPlastic
                     inst.CanCollide = false
                     inst.CanTouch = false
                     inst.CanQuery = false
@@ -1873,7 +1820,6 @@ local DreamcoreSys = (function()
                         inst.Transparency = 1
                         inst.Anchored = true
                     else
-                        inst.Transparency = 0
                         inst.Anchored = false
                     end
                 end
@@ -1881,10 +1827,25 @@ local DreamcoreSys = (function()
 
             local hrp = model:FindFirstChild("HumanoidRootPart")
             if hrp then model.PrimaryPart = hrp end
+
+            -- Perbesar ukuran entity 3 kali lipat!
+            local okScale = pcall(function()
+                model:ScaleTo(3.0)
+            end)
+            if not okScale then
+                local hum = model:FindFirstChildOfClass("Humanoid")
+                if hum then
+                    for _, scName in ipairs({ "BodyHeightScale", "BodyWidthScale", "BodyDepthScale", "HeadScale" }) do
+                        local nv = hum:FindFirstChild(scName)
+                        if nv and nv:IsA("NumberValue") then nv.Value = nv.Value * 3.0 end
+                    end
+                end
+            end
         else
-            -- Fallback siluet halus (kapsul/silinder membulat, tetap bukan blok kotak)
+            -- Fallback jika API bundle sedang gangguan
             model = Instance.new("Model")
             model.Name = "KurooDreamEntity"
+            local blackCol = Color3.fromRGB(5, 5, 7)
             local hrp = Instance.new("Part")
             hrp.Name = "HumanoidRootPart"
             hrp.Size = Vector3.new(2, 2, 1)
@@ -1914,38 +1875,15 @@ local DreamcoreSys = (function()
                 return p
             end
 
-            mkSmooth("Head", Vector3.new(1.35, 1.55, 1.35), CFrame.new(0, 3.85, 0), Enum.PartType.Ball)
-            mkSmooth("UpperTorso", Vector3.new(1.75, 2.8, 0.95), CFrame.new(0, 1.5, 0), Enum.PartType.Ball)
-            mkSmooth("LeftLeg", Vector3.new(4.2, 0.72, 0.72), CFrame.new(-0.48, -1.6, 0) * CFrame.Angles(0, 0, math.rad(90)), Enum.PartType.Cylinder)
-            mkSmooth("RightLeg", Vector3.new(4.2, 0.72, 0.72), CFrame.new(0.48, -1.6, 0) * CFrame.Angles(0, 0, math.rad(90)), Enum.PartType.Cylinder)
-            mkSmooth("LeftArm", Vector3.new(3.8, 0.56, 0.56), CFrame.new(-1.18, 0.85, 0) * CFrame.Angles(0, 0, math.rad(86)), Enum.PartType.Cylinder)
-            mkSmooth("RightArm", Vector3.new(3.8, 0.56, 0.56), CFrame.new(1.18, 0.85, 0) * CFrame.Angles(0, 0, math.rad(94)), Enum.PartType.Cylinder)
+            mkSmooth("Head", Vector3.new(2.2, 2.5, 2.2), CFrame.new(0, 7.6, 0), Enum.PartType.Ball)
+            mkSmooth("UpperTorso", Vector3.new(2.6, 5.2, 1.4), CFrame.new(0, 3.2, 0), Enum.PartType.Ball)
+            mkSmooth("LeftLeg", Vector3.new(8.2, 1.1, 1.1), CFrame.new(-0.85, -2.8, 0) * CFrame.Angles(0, 0, math.rad(90)), Enum.PartType.Cylinder)
+            mkSmooth("RightLeg", Vector3.new(8.2, 1.1, 1.1), CFrame.new(0.85, -2.8, 0) * CFrame.Angles(0, 0, math.rad(90)), Enum.PartType.Cylinder)
+            mkSmooth("LeftArm", Vector3.new(7.8, 0.9, 0.9), CFrame.new(-2.0, 1.8, 0) * CFrame.Angles(0, 0, math.rad(86)), Enum.PartType.Cylinder)
+            mkSmooth("RightArm", Vector3.new(7.8, 0.9, 0.9), CFrame.new(2.0, 1.8, 0) * CFrame.Angles(0, 0, math.rad(94)), Enum.PartType.Cylinder)
         end
 
-        -- Tambahkan sepasang titik mata putih redup di kepala agar tatapannya terasa dari kejauhan
-        local head = model:FindFirstChild("Head")
-        if head and head:IsA("BasePart") then
-            for idxEye, xOff in ipairs({ -0.22, 0.22 }) do
-                local eye = Instance.new("Part")
-                eye.Name = "DreamEye" .. tostring(idxEye)
-                eye.Shape = Enum.PartType.Ball
-                eye.Size = Vector3.new(0.14, 0.14, 0.14)
-                eye.Color = Color3.fromRGB(242, 246, 255)
-                eye.Material = Enum.Material.Neon
-                eye.CanCollide = false
-                eye.CanTouch = false
-                eye.CanQuery = false
-                eye.CastShadow = false
-                eye.Parent = model
-                local ew = Instance.new("Weld")
-                ew.Part0 = head
-                ew.Part1 = eye
-                ew.C0 = CFrame.new(xOff, 0.08, -(head.Size.Z * 0.48))
-                ew.Parent = eye
-            end
-        end
-
-        -- Aura asap gelap halus di tubuh entity
+        -- Aura asap gelap halus di sekitar entity 3x
         local torso = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso") or model.PrimaryPart
         local aura = nil
         if torso then
@@ -1955,28 +1893,28 @@ local DreamcoreSys = (function()
             aura.Color = ColorSequence.new(Color3.fromRGB(6, 6, 10))
             aura.Transparency = NumberSequence.new({
                 NumberSequenceKeypoint.new(0, 1),
-                NumberSequenceKeypoint.new(0.3, 0.65),
+                NumberSequenceKeypoint.new(0.3, 0.62),
                 NumberSequenceKeypoint.new(1, 1),
             })
             aura.Size = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 2.0),
-                NumberSequenceKeypoint.new(1, 4.4),
+                NumberSequenceKeypoint.new(0, 4.0),
+                NumberSequenceKeypoint.new(1, 8.5),
             })
-            aura.Lifetime = NumberRange.new(1.4, 2.4)
-            aura.Rate = 6
-            aura.Speed = NumberRange.new(0.5, 1.5)
+            aura.Lifetime = NumberRange.new(1.5, 2.5)
+            aura.Rate = 8
+            aura.Speed = NumberRange.new(0.6, 1.8)
             aura.SpreadAngle = Vector2.new(35, 35)
             aura.Parent = torso
         end
 
         model.Parent = parentFolder
 
-        -- Hitung offset kaki agar berdiri pas menapak di atas tanah
+        -- Hitung offset kaki agar berdiri pas menapak di atas terrain setelah di-scale 3x
         local okBB, bbCF, bbSize = pcall(function() return model:GetBoundingBox() end)
-        local pivotYOffset = 4.6
+        local pivotYOffset = 8.5
         if okBB and bbCF and bbSize and model.PrimaryPart then
             local bottomY = bbCF.Position.Y - (bbSize.Y * 0.5)
-            pivotYOffset = math.max(1.5, model.PrimaryPart.Position.Y - bottomY)
+            pivotYOffset = math.max(2.5, model.PrimaryPart.Position.Y - bottomY)
         end
 
         local visParts = {}
@@ -2082,8 +2020,8 @@ local DreamcoreSys = (function()
 
         -- 1. Spawn Bunga Realistis Dinamis di seluruh map/terrain
         local flowerCount = isMobile and 38 or 68
-        for i = 1, flowerCount do
-            local fl = buildFlowerModel(folder, i)
+        for _ = 1, flowerCount do
+            local fl = buildFlowerModel(folder)
             spawnFlowerAround(fl, origin, 8, 120)
             D.Flowers[#D.Flowers + 1] = fl
         end
@@ -2091,7 +2029,7 @@ local DreamcoreSys = (function()
         -- 2. Spawn Asap Tipis Lembut di permukaan terrain
         buildMistSystem(folder, origin)
 
-        -- 3. Spawn Entity Hitam Realistis (Rthro) secara async agar tidak menghambat frame awal
+        -- 3. Spawn Entity Avatar "creepy black thin" (3x lebih besar) secara async
         task.spawn(function()
             if not D.Active or not D.Folder or not D.Folder.Parent then return end
             D.Entity = buildBlackEntity(folder)
@@ -2118,7 +2056,7 @@ local DreamcoreSys = (function()
 
             -- Asap tipis selalu mengikuti permukaan terrain di bawah sekitar player
             if D.MistEmitterPart and D.MistEmitterPart.Parent then
-                D.MistEmitterPart.CFrame = CFrame.new(ppos.X, ppos.Y - 2.2, ppos.Z)
+                D.MistEmitterPart.CFrame = CFrame.new(ppos.X, ppos.Y - 1.0, ppos.Z)
             end
 
             -- Recycle bunga yang tertinggal jauh (> 128 studs) ke area baru di seluruh map (ringan!)
@@ -2135,14 +2073,14 @@ local DreamcoreSys = (function()
                 end
             end
 
-            -- Update Entity Hitam: selalu menatap player, hilang & pindah tempat jika jarak < 150 studs!
+            -- Update Entity Hitam 3x: selalu menatap player, hilang & pindah tempat jika jarak < 150 studs!
             if D.Entity and D.EntityPos and not D.EntityRelocating then
                 local distToEntity = (D.EntityPos - ppos).Magnitude
                 if distToEntity < 150 or distToEntity > 360 then
                     D.EntityRelocating = true
                     task.spawn(function()
                         if D.Entity and D.Entity.aura then
-                            pcall(function() D.Entity.aura:Emit(14) end)
+                            pcall(function() D.Entity.aura:Emit(16) end)
                             D.Entity.aura.Enabled = false
                         end
                         for step = 1, 4 do
