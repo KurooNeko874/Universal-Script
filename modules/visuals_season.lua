@@ -1612,13 +1612,13 @@ local XmasZoo = (function()
 end)()
 Season._StopZoo = XmasZoo.Stop
 
--- ===== DREAMCORE SYSTEM: BUNGA REALISTIS SELURUH MAP + ASAP TIPIS TERRAIN + ENTITY 3X =====
+-- ===== DREAMCORE SYSTEM: BUNGA MAWAR 3D SELURUH MAP + FOG BAWAAN + ENTITY 3X =====
 local DreamcoreSys = (function()
     local D = {
         Folder = nil,
         Conn = nil,
         Flowers = {},
-        MistEmitterPart = nil,
+        RoseTemplate = nil,
         Entity = nil,
         EntityPos = nil,
         EntityAngle = 0,
@@ -1630,12 +1630,43 @@ local DreamcoreSys = (function()
     local rng = Random.new()
     local TAU = math.pi * 2
 
-    -- Gunakan rbxthumb:// pada SurfaceGui ImageLabel agar Decal bunga realistis 100% pasti tampil tajam & transparan!
-    local REALISTIC_FLOWER_THUMBS = {
-        "rbxthumb://type=Asset&id=9570618595&w=420&h=420",
-        "rbxthumb://type=Asset&id=9570620037&w=420&h=420",
-        "rbxthumb://type=Asset&id=9570620795&w=420&h=420",
-    }
+    -- Asset 3D Red Rose asli dari Roblox Catalog (di-load sekali & di-clone ke seluruh map!)
+    local ROSE_ASSET_IDS = { 15142682146, 5945286947, 8592703489 }
+
+    local function getRoseTemplate()
+        if D.RoseTemplate ~= nil then
+            return D.RoseTemplate or nil
+        end
+        D.RoseTemplate = false
+        for _, aid in ipairs(ROSE_ASSET_IDS) do
+            local ok, objs = pcall(function()
+                return game:GetObjects("rbxassetid://" .. tostring(aid))
+            end)
+            if ok and type(objs) == "table" and #objs > 0 then
+                local root = objs[1]
+                local handle = root:FindFirstChild("Handle", true) or root:FindFirstChildWhichIsA("BasePart", true)
+                if handle and handle:IsA("BasePart") then
+                    local tpl = handle:Clone()
+                    tpl.Name = "DreamRoseMesh"
+                    for _, ch in ipairs(tpl:GetChildren()) do
+                        if ch:IsA("Attachment") or ch:IsA("Weld") or ch:IsA("WeldConstraint")
+                            or ch:IsA("Script") or ch:IsA("LocalScript") or ch:IsA("TouchTransmitter") then
+                            ch:Destroy()
+                        end
+                    end
+                    tpl.Anchored = true
+                    tpl.CanCollide = false
+                    tpl.CanTouch = false
+                    tpl.CanQuery = false
+                    tpl.CastShadow = false
+                    D.RoseTemplate = tpl
+                end
+                for _, o in ipairs(objs) do pcall(function() o:Destroy() end) end
+                if D.RoseTemplate then break end
+            end
+        end
+        return D.RoseTemplate or nil
+    end
 
     local function updateFilter()
         if not D.Params then return end
@@ -1659,67 +1690,80 @@ local DreamcoreSys = (function()
         return nil
     end
 
-    -- Bangun bunga realistis Cross-Plane (SurfaceGui + ImageLabel rbxthumb agar pasti terlihat di atas rumput!)
-    local function buildFlowerModel(parentFolder)
-        local m = Instance.new("Model")
-        m.Name = "KurooDreamFlower"
-
-        local sc = 0.85 + rng:NextNumber(0, 0.55)
-        local texUrl = REALISTIC_FLOWER_THUMBS[rng:NextInteger(1, #REALISTIC_FLOWER_THUMBS)]
-        local w = 3.4 * sc
-        local h = 3.2 * sc
-
-        local function mkCard(name)
-            local card = Instance.new("Part")
-            card.Name = name
-            card.Size = Vector3.new(w, h, 0.05)
-            card.Transparency = 1
-            card.Anchored = true
-            card.CanCollide = false
-            card.CanTouch = false
-            card.CanQuery = false
-            card.CastShadow = false
-            card.Parent = m
-
-            for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
-                local sg = Instance.new("SurfaceGui")
-                sg.Face = face
-                sg.LightInfluence = 0.65
-                sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-                sg.PixelsPerStud = 64
-                sg.ClipsDescendants = false
-                sg.Parent = card
-
-                local img = Instance.new("ImageLabel")
-                img.Size = UDim2.fromScale(1, 1)
-                img.BackgroundTransparency = 1
-                img.Image = texUrl
-                img.ScaleType = Enum.ScaleType.Fit
-                img.Parent = sg
+    -- Bangun 1 Bunga Mawar 3D (pakai Mesh 3D Mawar asli Catalog, fallback mawar 3D merah berlapis)
+    local function buildFlowerModel(parentFolder, roseTpl)
+        local sc = 0.85 + rng:NextNumber(0, 0.5)
+        if roseTpl then
+            local p = roseTpl:Clone()
+            p.Name = "KurooDreamRose"
+            local sm = p:FindFirstChildOfClass("SpecialMesh")
+            local targetH = 2.6 * sc
+            local curMax = math.max(p.Size.X, p.Size.Y, p.Size.Z, 0.2)
+            local mult = (targetH / curMax)
+            if sm then
+                sm.Scale = sm.Scale * mult
+            else
+                p.Size = p.Size * mult
             end
-
-            return card
+            p.Parent = parentFolder
+            return {
+                kind = "mesh",
+                part = p,
+                height = 1.45 * sc,
+                pos = Vector3.new(0, -10000, 0),
+            }
         end
 
-        local c1 = mkCard("CardA")
-        local c2 = mkCard("CardB")
-        m.PrimaryPart = c1
-        m.Parent = parentFolder
+        -- Fallback mawar merah 3D berlapis (tangkai + daun + kuntum mawar merah)
+        local m = Instance.new("Model")
+        m.Name = "KurooDreamRose"
+        local stem = Instance.new("Part")
+        stem.Size = Vector3.new(0.12 * sc, 2.0 * sc, 0.12 * sc)
+        stem.Color = Color3.fromRGB(48, 128, 56)
+        stem.Material = Enum.Material.SmoothPlastic
+        stem.Anchored = true; stem.CanCollide = false; stem.CanTouch = false; stem.CanQuery = false; stem.CastShadow = false
+        stem.Parent = m
 
+        local bud = Instance.new("Part")
+        bud.Shape = Enum.PartType.Ball
+        bud.Size = Vector3.new(0.85 * sc, 0.72 * sc, 0.85 * sc)
+        bud.Color = Color3.fromRGB(198, 22, 46)
+        bud.Material = Enum.Material.SmoothPlastic
+        bud.Anchored = true; bud.CanCollide = false; bud.CanTouch = false; bud.CanQuery = false; bud.CastShadow = false
+        bud.Parent = m
+
+        local inner = Instance.new("Part")
+        inner.Shape = Enum.PartType.Ball
+        inner.Size = Vector3.new(0.52 * sc, 0.56 * sc, 0.52 * sc)
+        inner.Color = Color3.fromRGB(145, 10, 28)
+        inner.Material = Enum.Material.SmoothPlastic
+        inner.Anchored = true; inner.CanCollide = false; inner.CanTouch = false; inner.CanQuery = false; inner.CastShadow = false
+        inner.Parent = m
+
+        m.PrimaryPart = stem
+        m.Parent = parentFolder
         return {
+            kind = "fallback",
             model = m,
-            p1 = c1,
-            p2 = c2,
-            height = h * 0.48,
+            stem = stem,
+            bud = bud,
+            inner = inner,
+            scale = sc,
             pos = Vector3.new(0, -10000, 0),
         }
     end
 
     local function placeFlower(fl, pos, yaw)
         fl.pos = pos
-        local baseCF = CFrame.new(pos.X, pos.Y + fl.height, pos.Z) * CFrame.Angles(0, yaw, 0)
-        fl.p1.CFrame = baseCF
-        fl.p2.CFrame = baseCF * CFrame.Angles(0, math.pi * 0.5, 0)
+        if fl.kind == "mesh" then
+            fl.part.CFrame = CFrame.new(pos.X, pos.Y + fl.height, pos.Z) * CFrame.Angles(0, yaw, 0)
+        else
+            local sc = fl.scale
+            local baseCF = CFrame.new(pos.X, pos.Y + (1.0 * sc), pos.Z) * CFrame.Angles(0, yaw, 0)
+            fl.stem.CFrame = baseCF
+            fl.bud.CFrame = baseCF * CFrame.new(0, 1.05 * sc, 0)
+            fl.inner.CFrame = baseCF * CFrame.new(0, 1.18 * sc, 0)
+        end
     end
 
     local function spawnFlowerAround(fl, centerPos, minR, maxR)
@@ -1735,48 +1779,6 @@ local DreamcoreSys = (function()
             end
         end
         return false
-    end
-
-    local function buildMistSystem(parentFolder, originPos)
-        -- Asap tipis lembut merayap di atas permukaan terrain (jelas terlihat tapi tetap transparan agar bunga tampak jelas!)
-        local ep = Instance.new("Part")
-        ep.Name = "DreamTerrainSmoke"
-        ep.Size = Vector3.new(75, 0.5, 75)
-        ep.Transparency = 1
-        ep.Anchored = true
-        ep.CanCollide = false
-        ep.CanTouch = false
-        ep.CanQuery = false
-        ep.CastShadow = false
-        ep.CFrame = CFrame.new(originPos.X, originPos.Y - 1.0, originPos.Z)
-        ep.Parent = parentFolder
-        D.MistEmitterPart = ep
-
-        local pe = Instance.new("ParticleEmitter")
-        pe.Name = "DreamSoftGroundSmoke"
-        pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
-        pe.EmissionDirection = Enum.NormalId.Top
-        pe.Color = ColorSequence.new(Color3.fromRGB(242, 246, 255))
-        pe.Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 1),
-            NumberSequenceKeypoint.new(0.2, 0.58),
-            NumberSequenceKeypoint.new(0.7, 0.68),
-            NumberSequenceKeypoint.new(1, 1),
-        })
-        pe.Size = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 6),
-            NumberSequenceKeypoint.new(0.5, 11),
-            NumberSequenceKeypoint.new(1, 15),
-        })
-        pe.Lifetime = NumberRange.new(5.0, 8.0)
-        pe.Rate = isMobile and 18 or 34
-        pe.Speed = NumberRange.new(1.2, 2.8)
-        pe.SpreadAngle = Vector2.new(85, 85)
-        pe.Rotation = NumberRange.new(0, 360)
-        pe.RotSpeed = NumberRange.new(-8, 8)
-        pe.LightInfluence = 0.4
-        pe.Parent = ep
-        pcall(function() pe:Emit(isMobile and 14 or 24) end)
     end
 
     -- Entity Avatar "creepy black thin" (Bundle 205811870910940) — diperbesar 3x!
@@ -1993,7 +1995,6 @@ local DreamcoreSys = (function()
         if D.Conn then pcall(function() D.Conn:Disconnect() end); D.Conn = nil end
         if D.Folder then pcall(function() D.Folder:Destroy() end); D.Folder = nil end
         table.clear(D.Flowers)
-        D.MistEmitterPart = nil
         D.Entity = nil
         D.EntityPos = nil
         D.Params = nil
@@ -2018,18 +2019,22 @@ local DreamcoreSys = (function()
         D.Params.RespectCanCollide = false
         updateFilter()
 
-        -- 1. Spawn Bunga Realistis Dinamis di seluruh map/terrain
-        local flowerCount = isMobile and 38 or 68
-        for _ = 1, flowerCount do
-            local fl = buildFlowerModel(folder)
-            spawnFlowerAround(fl, origin, 8, 120)
-            D.Flowers[#D.Flowers + 1] = fl
-        end
+        -- 1. Spawn Bunga Mawar 3D Dinamis di seluruh map/terrain (async agar UI tidak freeze saat load asset 1x)
+        task.spawn(function()
+            local roseTpl = getRoseTemplate()
+            if not D.Active or not D.Folder or not D.Folder.Parent then return end
+            local rNow = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local curOrigin = (rNow and rNow.Position) or origin
+            local flowerCount = isMobile and 36 or 64
+            for _ = 1, flowerCount do
+                if not D.Active then return end
+                local fl = buildFlowerModel(folder, roseTpl)
+                spawnFlowerAround(fl, curOrigin, 8, 120)
+                D.Flowers[#D.Flowers + 1] = fl
+            end
+        end)
 
-        -- 2. Spawn Asap Tipis Lembut di permukaan terrain
-        buildMistSystem(folder, origin)
-
-        -- 3. Spawn Entity Avatar "creepy black thin" (3x lebih besar) secara async
+        -- 2. Spawn Entity Avatar "creepy black thin" (3x lebih besar) secara async
         task.spawn(function()
             if not D.Active or not D.Folder or not D.Folder.Parent then return end
             D.Entity = buildBlackEntity(folder)
@@ -2054,12 +2059,7 @@ local DreamcoreSys = (function()
             local ppos = (r and r.Position) or (getCamera() and getCamera().CFrame.Position)
             if not ppos then return end
 
-            -- Asap tipis selalu mengikuti permukaan terrain di bawah sekitar player
-            if D.MistEmitterPart and D.MistEmitterPart.Parent then
-                D.MistEmitterPart.CFrame = CFrame.new(ppos.X, ppos.Y - 1.0, ppos.Z)
-            end
-
-            -- Recycle bunga yang tertinggal jauh (> 128 studs) ke area baru di seluruh map (ringan!)
+            -- Recycle bunga mawar yang tertinggal jauh (> 128 studs) ke area baru di seluruh map
             flowerCheckAccum = flowerCheckAccum + dt
             if flowerCheckAccum >= 0.25 and #D.Flowers > 0 then
                 flowerCheckAccum = 0
@@ -2297,12 +2297,12 @@ local function applySeasonMode(modeName)
                     MoonSize  = 14,
                 },
                 Atmosphere = {
-                    Density = 0.16,
-                    Offset  = 0.25,
-                    Color   = Color3.fromRGB(228, 216, 250),
-                    Decay   = Color3.fromRGB(152, 146, 205),
-                    Glare   = 0.4,
-                    Haze    = 0.8,
+                    Density = 0.30,
+                    Offset  = 0.12,
+                    Color   = Color3.fromRGB(228, 222, 246),
+                    Decay   = Color3.fromRGB(164, 158, 206),
+                    Glare   = 0.45,
+                    Haze    = 2.1,
                 },
                 Bloom = { Intensity = 0.72, Size = 32, Threshold = 0.84 },
                 CC    = { Brightness = 0.03, Contrast = 0.12, Saturation = 0.18, TintColor = Color3.fromRGB(246, 238, 255) },
@@ -2311,6 +2311,9 @@ local function applySeasonMode(modeName)
             }
         end
         applySkyShaderPreset("Dreamcore")
+        Lighting.FogColor = Color3.fromRGB(224, 218, 240)
+        Lighting.FogStart = 45
+        Lighting.FogEnd   = 420
 
         -- Warna rumput terrain menjadi hijau padang dreamy
         local terrain = workspace:FindFirstChildOfClass("Terrain")
