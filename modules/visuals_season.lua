@@ -2218,7 +2218,191 @@ local AmazonSys = (function()
         return nil
     end
 
-    -- 1. Semak Lebat & Rumput Tinggi (3.4 - 5.2 studs) khusus di Terrain
+    -- ===== LOADER MODEL 3D ASLI CREATOR STORE (Buaya, Ular, Semak, Rumput Tinggi) =====
+    local MODEL_IDS = {
+        Croc  = { 9409087825, 14194816286, 9716872760 },          -- Saltwater Crocodile / American Alligator / Nile Crocodile
+        Snake = { 4816032095, 132922742857077 },                  -- Green Anaconda (Large Snake)
+        Bush  = { 14161520172, 6529890614, 9187118377, 11695478209 }, -- Realistic Bush / Fern Bush 3D
+        Grass = { 128368650541272, 117827017412950, 72122300124179, 4655066889 }, -- Tall Grass 3D Mesh
+    }
+    A.TplCache = A.TplCache or {}
+
+    local HEAD_KEYWORDS = { "head", "jaw", "snout", "mouth", "teeth", "tooth", "eye", "nose" }
+
+    local function isFlatPanel(p)
+        if p.ClassName ~= "Part" then return false end
+        if p:FindFirstChildWhichIsA("DataModelMesh") then return false end
+        local s = p.Size
+        return math.min(s.X, s.Y, s.Z) < 0.3 and math.max(s.X, s.Y, s.Z) > 2.5
+    end
+
+    local function manualScale(model, root, factor)
+        local rootCF = root.CFrame
+        for _, p in ipairs(model:GetDescendants()) do
+            if p:IsA("BasePart") and p ~= root then
+                local rel = rootCF:ToObjectSpace(p.CFrame)
+                p.Size = p.Size * factor
+                p.CFrame = rootCF * (CFrame.new(rel.Position * factor) * rel.Rotation)
+                local sm = p:FindFirstChildWhichIsA("SpecialMesh")
+                if sm and sm.MeshType == Enum.MeshType.FileMesh then
+                    sm.Scale = sm.Scale * factor
+                end
+            end
+        end
+    end
+
+    -- Bersihkan model (hapus script/hitbox/base), anchor semua part, buat root di dasar model menghadap ke depan, lalu skala ke ukuran target
+    local function prepareCatalogModel(obj, opts)
+        local model = obj
+        if not obj:IsA("Model") then
+            model = Instance.new("Model")
+            obj.Parent = model
+        end
+
+        for _, d in ipairs(model:GetDescendants()) do
+            if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ClickDetector") or d:IsA("ProximityPrompt")
+                or d:IsA("BillboardGui") or d:IsA("Humanoid") or d:IsA("AnimationController")
+                or d:IsA("BodyMover") or d:IsA("Constraint") or d:IsA("ForceField")
+                or d:IsA("ParticleEmitter") or d:IsA("Fire") or d:IsA("Smoke") or d:IsA("Sparkles") or d:IsA("Light") then
+                pcall(function() d:Destroy() end)
+            end
+        end
+
+        local parts = {}
+        for _, d in ipairs(model:GetDescendants()) do
+            if d:IsA("BasePart") then
+                if d.Transparency >= 0.95 or isFlatPanel(d) then
+                    pcall(function() d:Destroy() end)
+                else
+                    parts[#parts + 1] = d
+                end
+            end
+        end
+        if #parts == 0 or #parts > (opts.maxParts or 150) then
+            pcall(function() model:Destroy() end)
+            return nil
+        end
+
+        -- Buang part pajangan/alas yang terpisah jauh dari tubuh utama
+        if opts.dropOutliers and #parts > 1 then
+            local big, bigVol = parts[1], 0
+            for _, p in ipairs(parts) do
+                local v = p.Size.X * p.Size.Y * p.Size.Z
+                if v > bigVol then big, bigVol = p, v end
+            end
+            local maxD = math.max(big.Size.X, big.Size.Y, big.Size.Z) * 1.6
+            local kept = {}
+            for _, p in ipairs(parts) do
+                if p == big or (p.Position - big.Position).Magnitude <= maxD then
+                    kept[#kept + 1] = p
+                else
+                    pcall(function() p:Destroy() end)
+                end
+            end
+            parts = kept
+        end
+
+        for _, p in ipairs(parts) do
+            p.Anchored = true
+            p.CanCollide = false
+            p.CanTouch = false
+            p.CanQuery = false
+            p.CastShadow = opts.shadow == true
+            pcall(function() p.Massless = true end)
+        end
+
+        -- Bounding box dunia
+        local minV = Vector3.new(math.huge, math.huge, math.huge)
+        local maxV = Vector3.new(-math.huge, -math.huge, -math.huge)
+        for _, p in ipairs(parts) do
+            local cf, hs = p.CFrame, p.Size * 0.5
+            for sx = -1, 1, 2 do
+                for sy = -1, 1, 2 do
+                    for sz = -1, 1, 2 do
+                        local w = cf:PointToWorldSpace(Vector3.new(sx * hs.X, sy * hs.Y, sz * hs.Z))
+                        minV = Vector3.new(math.min(minV.X, w.X), math.min(minV.Y, w.Y), math.min(minV.Z, w.Z))
+                        maxV = Vector3.new(math.max(maxV.X, w.X), math.max(maxV.Y, w.Y), math.max(maxV.Z, w.Z))
+                    end
+                end
+            end
+        end
+        local size = maxV - minV
+        local center = (minV + maxV) * 0.5
+
+        -- Tentukan arah depan (sumbu terpanjang, arah kepala dicari dari nama part)
+        local axis = (size.X >= size.Z) and Vector3.new(1, 0, 0) or Vector3.new(0, 0, 1)
+        local sign = -1
+        for _, p in ipairs(parts) do
+            local n = string.lower(p.Name)
+            local isHead = false
+            for _, kw in ipairs(HEAD_KEYWORDS) do
+                if n:find(kw, 1, true) then isHead = true break end
+            end
+            if isHead then
+                local d = (p.Position - center):Dot(axis)
+                if math.abs(d) > 0.05 then
+                    sign = (d > 0) and 1 or -1
+                    break
+                end
+            end
+        end
+        local fwd = axis * sign
+
+        local rootPos = Vector3.new(center.X, minV.Y, center.Z)
+        local root = Instance.new("Part")
+        root.Name = "KurooRoot"
+        root.Size = Vector3.new(0.2, 0.2, 0.2)
+        root.Transparency = 1
+        root.Anchored = true
+        root.CanCollide = false
+        root.CanTouch = false
+        root.CanQuery = false
+        root.CastShadow = false
+        root.CFrame = CFrame.lookAt(rootPos, rootPos + fwd)
+        root.Parent = model
+        model.PrimaryPart = root
+
+        local refLen = opts.useHeight and size.Y or math.max(size.X, size.Z)
+        local factor = 1
+        if opts.target and refLen > 0.01 then
+            factor = opts.target / refLen
+            local okScale = pcall(function() model:ScaleTo(model:GetScale() * factor) end)
+            if not okScale then manualScale(model, root, factor) end
+        end
+        model.Name = opts.name or model.Name
+        return { model = model, height = size.Y * factor, length = math.max(size.X, size.Z) * factor }
+    end
+
+    local function loadTemplates(key, opts, maxCount)
+        local cached = A.TplCache[key]
+        if cached and #cached > 0 then return cached end
+        local list = {}
+        for _, aid in ipairs(MODEL_IDS[key]) do
+            local ok, objs = pcall(function()
+                return game:GetObjects("rbxassetid://" .. tostring(aid))
+            end)
+            if ok and type(objs) == "table" and objs[1] then
+                local okP, tpl = pcall(prepareCatalogModel, objs[1], opts)
+                for i = 2, #objs do pcall(function() objs[i]:Destroy() end) end
+                if okP and tpl then
+                    list[#list + 1] = tpl
+                    if maxCount and #list >= maxCount then break end
+                end
+            end
+        end
+        if #list > 0 then A.TplCache[key] = list end
+        return list
+    end
+
+    local function buildFoliageFromTpl(parentFolder, tpl)
+        local m = tpl.model:Clone()
+        local s = rng:NextNumber(0.8, 1.25)
+        pcall(function() m:ScaleTo(m:GetScale() * s) end)
+        m.Parent = parentFolder
+        return { isModel = true, model = m, pos = Vector3.new(0, -10000, 0) }
+    end
+
+    -- 1. Semak Lebat & Rumput Tinggi (fallback prosedural jika model Creator Store gagal dimuat)
     local function buildBushOrTallGrass(parentFolder, idx)
         local m = Instance.new("Model")
         m.Name = "KurooAmazonFoliage"
@@ -2268,6 +2452,10 @@ local AmazonSys = (function()
     local function placeBush(b, pos, yaw)
         b.pos = pos
         local rootCF = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+        if b.isModel then
+            pcall(function() b.model:PivotTo(rootCF * CFrame.new(0, -0.15, 0)) end)
+            return
+        end
         for _, it in ipairs(b.parts) do
             it.part.CFrame = rootCF * it.rel
         end
@@ -2563,9 +2751,131 @@ local AmazonSys = (function()
         cr.inWater = false
         cr.pos = Vector3.new(0, -10000, 0)
         local farCF = CFrame.new(0, -10000, 0)
+        if cr.isModel then
+            pcall(function() cr.model:PivotTo(farCF) end)
+            return
+        end
         for _, it in ipairs(cr.parts) do it.part.CFrame = farCF end
         for _, lg in ipairs(cr.legs) do lg.limb.CFrame = farCF; lg.foot.CFrame = farCF end
         for _, tp in ipairs(cr.tail) do tp.seg.CFrame = farCF; tp.fin.CFrame = farCF end
+    end
+
+    -- Buaya model 3D asli Creator Store
+    local function buildCrocFromTpl(parentFolder, tpl)
+        local m = tpl.model:Clone()
+        m.Parent = parentFolder
+        return {
+            isModel = true,
+            model = m,
+            height = tpl.height,
+            pos = Vector3.new(0, -10000, 0),
+            yaw = rng:NextNumber(0, TAU),
+            phase = rng:NextNumber(0, TAU),
+            inWater = false,
+            patrolTarget = nil,
+            lastWaterSearch = 0,
+        }
+    end
+
+    -- Ular Anaconda model 3D asli: istirahat melingkar, menatap player, merayap pelan & menyambar jika didekati
+    local function buildSnakeFromTpl(parentFolder, tpl)
+        local m = tpl.model:Clone()
+        m.Parent = parentFolder
+        return {
+            isModel = true,
+            model = m,
+            pos = Vector3.new(0, -10000, 0),
+            groundY = 0,
+            yaw = rng:NextNumber(0, TAU),
+            phase = rng:NextNumber(0, TAU),
+            state = "rest",
+            timer = rng:NextNumber(4, 10),
+            target = nil,
+            lungeT = 0,
+            lungeCD = 0,
+            lastRay = 0,
+        }
+    end
+
+    local function stepSnakeModel(sn, dt, now, ppos)
+        if (sn.pos - ppos).Magnitude > 145 or sn.pos.Y < -5000 then
+            if placeSnakeOnLand(sn, ppos) then
+                sn.groundY = sn.pos.Y
+                sn.state = "rest"
+                sn.timer = rng:NextNumber(4, 10)
+            end
+            return
+        end
+        sn.phase = sn.phase + dt
+
+        local flat = Vector3.new(ppos.X - sn.pos.X, 0, ppos.Z - sn.pos.Z)
+        local distP = flat.Magnitude
+        local function turnTo(dir, rate)
+            if dir.Magnitude < 0.05 then return end
+            local u = dir.Unit
+            local want = math.atan2(-u.X, -u.Z)
+            local diff = (want - sn.yaw + math.pi) % TAU - math.pi
+            sn.yaw = sn.yaw + math.clamp(diff, -rate * dt, rate * dt)
+        end
+
+        local lungeOff = 0
+        if sn.state == "lunge" then
+            sn.lungeT = sn.lungeT + dt
+            local t = sn.lungeT / 0.45
+            lungeOff = math.sin(math.min(t, 1) * math.pi) * 2.2
+            turnTo(flat, 6)
+            if t >= 1 then
+                sn.state = "rest"
+                sn.timer = rng:NextNumber(3, 6)
+                sn.lungeCD = now + 1.6
+            end
+        elseif distP < 7 and now > sn.lungeCD then
+            sn.state = "lunge"
+            sn.lungeT = 0
+        elseif distP < 24 then
+            sn.state = "rest"
+            turnTo(flat, 2.2)
+        elseif sn.state == "rest" then
+            sn.timer = sn.timer - dt
+            if sn.timer <= 0 then
+                for _ = 1, 6 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local d = rng:NextNumber(8, 20)
+                    local gp = raycastTerrainLand(sn.pos.X + math.cos(ang) * d, sn.pos.Z + math.sin(ang) * d, sn.pos.Y)
+                    if gp then
+                        sn.target = gp
+                        sn.state = "crawl"
+                        break
+                    end
+                end
+                if sn.state ~= "crawl" then sn.timer = 3 end
+            end
+        elseif sn.state == "crawl" and sn.target then
+            local to = Vector3.new(sn.target.X - sn.pos.X, 0, sn.target.Z - sn.pos.Z)
+            if to.Magnitude < 1 then
+                sn.state = "rest"
+                sn.timer = rng:NextNumber(6, 14)
+            else
+                turnTo(to, 1.6)
+                local spd = 2.4
+                local fx, fz = -math.sin(sn.yaw), -math.cos(sn.yaw)
+                sn.pos = Vector3.new(sn.pos.X + fx * spd * dt, sn.pos.Y, sn.pos.Z + fz * spd * dt)
+            end
+        end
+
+        if now - sn.lastRay > 0.15 then
+            sn.lastRay = now
+            local gp = raycastTerrainLand(sn.pos.X, sn.pos.Z, sn.pos.Y)
+            if gp then sn.groundY = gp.Y end
+        end
+        sn.pos = Vector3.new(sn.pos.X, sn.pos.Y + (sn.groundY - sn.pos.Y) * math.min(dt * 8, 1), sn.pos.Z)
+
+        local breathe = math.sin(sn.phase * 2.2) * 0.035
+        local sway = (sn.state == "crawl") and math.sin(sn.phase * 4) * math.rad(6) or 0
+        local fx, fz = -math.sin(sn.yaw), -math.cos(sn.yaw)
+        local cf = CFrame.new(sn.pos.X + fx * lungeOff, sn.pos.Y - 0.05 + breathe, sn.pos.Z + fz * lungeOff)
+            * CFrame.Angles(0, sn.yaw + sway, 0)
+        pcall(function() sn.model:PivotTo(cf) end)
     end
 
     local function findWaterNear(centerPos, maxR)
@@ -2637,6 +2947,13 @@ local AmazonSys = (function()
         cr.phase = cr.phase + dt * (moveSpeed * 0.65)
         local bob = math.sin(cr.phase * 0.6) * 0.08
         local bodyYawSway = math.sin(cr.phase) * math.rad(4.5)
+        if cr.isModel then
+            -- Model 3D: tubuh setengah tenggelam (mata & punggung di atas air) + goyang berenang
+            local sink = (cr.height or 2) * 0.55
+            local roll = math.sin(cr.phase * 0.5) * math.rad(2)
+            local cf = CFrame.new(cr.pos.X, cr.pos.Y + 0.15 - sink + bob, cr.pos.Z) * CFrame.Angles(0, cr.yaw + bodyYawSway, roll)
+            pcall(function() cr.model:PivotTo(cf) end)
+        else
         local rootCF = CFrame.new(cr.pos.X, cr.pos.Y + bob, cr.pos.Z) * CFrame.Angles(0, cr.yaw + bodyYawSway, 0)
         for _, it in ipairs(cr.parts) do
             it.part.CFrame = rootCF * it.rel
@@ -2655,6 +2972,7 @@ local AmazonSys = (function()
             local segCF = rootCF * CFrame.new(wag, -0.04, 2.55 + i * 1.42) * CFrame.Angles(0, ang, 0)
             tp.seg.CFrame = segCF
             tp.fin.CFrame = segCF * CFrame.new(0, 0.42 - i * 0.04, 0)
+        end
         end
 
         -- Terkam & bunuh player jika buaya menyentuh (< 6.8 studs) saat di air / tepi air!
@@ -2700,34 +3018,72 @@ local AmazonSys = (function()
         A.WaterParams.FilterDescendantsInstances = terrain and { terrain } or {}
         A.WaterParams.IgnoreWater = false
 
-        -- 1. Banyak semak & rumput tinggi di Terrain
-        local bushCount = isMobile and 30 or 54
-        for i = 1, bushCount do
-            local b = buildBushOrTallGrass(folder, i)
-            spawnBushAround(b, origin, 8, 115)
-            A.Bushes[#A.Bushes + 1] = b
-        end
-
-        -- 2. Ular darat realistis & Buaya air realistis (async load 3D head mesh dari Catalog)
+        -- 1. Semak & rumput tinggi 3D asli (Creator Store) di Terrain, fallback prosedural
         task.spawn(function()
-            local snakeTpl = loadCatalogHeadTpl("SnakeHeadTpl", SNAKE_HEAD_IDS, "RealisticSnakeHead")
-            local crocTpl  = loadCatalogHeadTpl("CrocHeadTpl",  CROC_HEAD_IDS,  "RealisticCrocHead")
+            local bushTpls  = loadTemplates("Bush",  { useHeight = true, target = 4.2, maxParts = 30, name = "KurooAmazonBush" })
+            local grassTpls = loadTemplates("Grass", { useHeight = true, target = 4.6, maxParts = 30, name = "KurooAmazonTallGrass" })
             if not A.Active or not A.Folder or not A.Folder.Parent then return end
             local rNow = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
             local curOrigin = (rNow and rNow.Position) or origin
 
-            local snakeCount = isMobile and 4 or 6
+            if #bushTpls > 0 or #grassTpls > 0 then
+                local bushCount  = isMobile and 18 or 30
+                local grassCount = isMobile and 22 or 40
+                for i = 1, bushCount + grassCount do
+                    if not A.Active then return end
+                    local pool = (i <= bushCount) and bushTpls or grassTpls
+                    if #pool == 0 then pool = (#bushTpls > 0) and bushTpls or grassTpls end
+                    local b = buildFoliageFromTpl(folder, pool[rng:NextInteger(1, #pool)])
+                    spawnBushAround(b, curOrigin, 6, 115)
+                    A.Bushes[#A.Bushes + 1] = b
+                    if i % 10 == 0 then task.wait() end
+                end
+            else
+                local bushCount = isMobile and 30 or 54
+                for i = 1, bushCount do
+                    if not A.Active then return end
+                    local b = buildBushOrTallGrass(folder, i)
+                    spawnBushAround(b, curOrigin, 8, 115)
+                    A.Bushes[#A.Bushes + 1] = b
+                end
+            end
+        end)
+
+        -- 2. Ular & Buaya model 3D asli (Creator Store), fallback prosedural
+        task.spawn(function()
+            local crocTpls  = loadTemplates("Croc",  { target = 11, shadow = true, dropOutliers = true, maxParts = 150, name = "KurooAmazonCroc" }, 1)
+            local snakeTpls = loadTemplates("Snake", { target = 4.2, shadow = true, dropOutliers = true, maxParts = 60, name = "KurooAmazonSnake" }, 1)
+            local snakeHeadTpl, crocHeadTpl = nil, nil
+            if #snakeTpls == 0 then snakeHeadTpl = loadCatalogHeadTpl("SnakeHeadTpl", SNAKE_HEAD_IDS, "RealisticSnakeHead") end
+            if #crocTpls == 0 then crocHeadTpl = loadCatalogHeadTpl("CrocHeadTpl", CROC_HEAD_IDS, "RealisticCrocHead") end
+            if not A.Active or not A.Folder or not A.Folder.Parent then return end
+            local rNow = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local curOrigin = (rNow and rNow.Position) or origin
+
+            local snakeCount = isMobile and 3 or 5
             for _ = 1, snakeCount do
                 if not A.Active then return end
-                local sn = buildSnake(folder, snakeTpl)
-                placeSnakeOnLand(sn, curOrigin)
+                local sn
+                if #snakeTpls > 0 then
+                    sn = buildSnakeFromTpl(folder, snakeTpls[1])
+                else
+                    sn = buildSnake(folder, snakeHeadTpl)
+                end
+                if placeSnakeOnLand(sn, curOrigin) and sn.isModel then
+                    sn.groundY = sn.pos.Y
+                end
                 A.Snakes[#A.Snakes + 1] = sn
             end
 
             local crocCount = isMobile and 3 or 4
             for _ = 1, crocCount do
                 if not A.Active then return end
-                local cr = buildCrocodile(folder, crocTpl)
+                local cr
+                if #crocTpls > 0 then
+                    cr = buildCrocFromTpl(folder, crocTpls[1])
+                else
+                    cr = buildCrocodile(folder, crocHeadTpl)
+                end
                 local wp = findWaterNear(curOrigin, 145)
                 if wp then
                     cr.pos = Vector3.new(wp.X, wp.Y - 0.15, wp.Z)
@@ -2768,7 +3124,11 @@ local AmazonSys = (function()
 
             -- Update semua ular darat
             for _, sn in ipairs(A.Snakes) do
-                pcall(stepSnake, sn, dt, now, ppos)
+                if sn.isModel then
+                    pcall(stepSnakeModel, sn, dt, now, ppos)
+                else
+                    pcall(stepSnake, sn, dt, now, ppos)
+                end
             end
 
             -- Update semua buaya air
