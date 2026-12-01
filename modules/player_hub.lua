@@ -323,6 +323,17 @@ return function(ctx)
     local lastSyncError = nil
     local statusParagraph = nil
     local statusSyncLabel = nil
+    local cachedGameName = "Place " .. tostring(game.PlaceId)
+
+    task.spawn(function()
+        local mps = ctx.MarketplaceService or game:GetService("MarketplaceService")
+        local ok, info = pcall(function()
+            return mps:GetProductInfo(game.PlaceId)
+        end)
+        if ok and type(info) == "table" and type(info.Name) == "string" and info.Name ~= "" then
+            cachedGameName = info.Name
+        end
+    end)
 
     local function getSyncTime()
         local ok, st = pcall(function() return workspace:GetServerTimeNow() end)
@@ -380,7 +391,9 @@ return function(ctx)
         end
         return {
             u = LocalPlayer.UserId,
+            un = LocalPlayer.Name,
             n = LocalPlayer.DisplayName,
+            g = cachedGameName,
             v = "1.2.3",
             t = getSyncTime(),
             bp = larpState.bp,
