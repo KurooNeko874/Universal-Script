@@ -81,11 +81,11 @@ do
             "rbxassetid://9120769331",     -- Nature Ambience Fallback
         },
         ChinaMusic = {
-            "rbxassetid://1837142604",     -- The Bamboo Grove (Roblox Official APM)
-            "rbxassetid://1839868403",     -- Bamboo and Silk (Roblox Official APM)
-            "rbxassetid://134751446020682",-- Whispers of the Bamboo Flute
-            "rbxassetid://137286532286450",-- Bamboo Grove Whispers
-            "rbxassetid://9116970949",     -- Nature Ambience Fallback
+            "rbxassetid://1836751096",     -- Ancient Chinese Story (Roblox Official APM)
+            "rbxassetid://1846469822",     -- Chinese Dance (Roblox Official APM)
+            "rbxassetid://77405735949036", -- Moon Over the Lotus Pond
+            "rbxassetid://127871284892920",-- Temple of Jade Triumph
+            "rbxassetid://1839868403",     -- Bamboo and Silk (Fallback)
         },
     }
 
@@ -2859,86 +2859,164 @@ local ChinaBambooSys = (function()
         return false
     end
 
-    -- 2. Panda Semi-Realistis (Membulat Organik, Jalan & Mengunyah Bambu di Darat)
-    local function buildPanda(parentFolder)
+    -- 2. Panda Semi-Realistis (Kepala PBR Panda Asli + Tubuh Beruang Berlekuk + 4 Kaki Sendi Lutut Melangkah Alami!)
+    local PANDA_HEAD_IDS = { 93095893223421, 11000358033 }
+
+    local function getPandaHeadTemplate()
+        if C.PandaHeadTpl ~= nil then
+            return C.PandaHeadTpl or nil
+        end
+        C.PandaHeadTpl = false
+        for _, aid in ipairs(PANDA_HEAD_IDS) do
+            local ok, objs = pcall(function()
+                return game:GetObjects("rbxassetid://" .. tostring(aid))
+            end)
+            if ok and type(objs) == "table" and #objs > 0 then
+                local h = objs[1]:FindFirstChild("Handle", true) or objs[1]:FindFirstChildWhichIsA("BasePart", true)
+                if h and h:IsA("BasePart") then
+                    local tpl = h:Clone()
+                    tpl.Name = "RealisticPandaHead"
+                    for _, ch in ipairs(tpl:GetChildren()) do
+                        if ch:IsA("Attachment") or ch:IsA("Weld") or ch:IsA("WeldConstraint")
+                            or ch:IsA("Script") or ch:IsA("LocalScript") or ch:IsA("TouchTransmitter") then
+                            ch:Destroy()
+                        end
+                    end
+                    tpl.Anchored = true
+                    tpl.CanCollide = false
+                    tpl.CanTouch = false
+                    tpl.CanQuery = false
+                    tpl.CastShadow = true
+                    C.PandaHeadTpl = tpl
+                end
+                for _, o in ipairs(objs) do pcall(function() o:Destroy() end) end
+                if C.PandaHeadTpl then break end
+            end
+        end
+        return C.PandaHeadTpl or nil
+    end
+
+    local function buildPanda(parentFolder, headTpl)
         local m = Instance.new("Model")
         m.Name = "KurooChinaPanda"
-        local whiteCol = Color3.fromRGB(246, 246, 244)
+        local whiteCol = Color3.fromRGB(244, 242, 236)
         local blackCol = Color3.fromRGB(20, 20, 24)
-        local parts = {}
+        local bodyParts = {}
+        local headParts = {}
         local legs = {}
 
-        local function mkP(nm, sz, col, shape, mat, rel)
+        local function mkP(nm, sz, col, shape, mat)
             local p = Instance.new("Part")
             p.Name = nm; p.Size = sz; p.Color = col
             if shape then p.Shape = shape end
             p.Material = mat or Enum.Material.Fabric
             p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = true
             p.Parent = m
-            if rel then
-                parts[#parts + 1] = { part = p, rel = rel }
-            end
             return p
         end
 
-        -- Badan gempal membulat + pita bahu hitam khas panda raksasa
-        mkP("Torso",    Vector3.new(2.35, 2.05, 3.35), whiteCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 1.55, 0))
-        mkP("Shoulder", Vector3.new(2.42, 1.98, 1.15), blackCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 1.62, -0.82))
-        mkP("Tail",     Vector3.new(0.52, 0.48, 0.52), whiteCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 1.52, 1.68))
+        -- Anatomi badan beruang panda semi-realistis (dada hitam, perut putih besar, pinggul membulat, leher)
+        bodyParts[#bodyParts + 1] = { part = mkP("Chest",  Vector3.new(2.35, 2.05, 1.85), blackCol, Enum.PartType.Ball), rel = CFrame.new(0, 1.82, -0.82) }
+        bodyParts[#bodyParts + 1] = { part = mkP("Belly",  Vector3.new(2.55, 2.15, 2.55), whiteCol, Enum.PartType.Ball), rel = CFrame.new(0, 1.78, 0.28) }
+        bodyParts[#bodyParts + 1] = { part = mkP("Rump",   Vector3.new(2.30, 1.95, 1.90), whiteCol, Enum.PartType.Ball), rel = CFrame.new(0, 1.72, 1.15) }
+        bodyParts[#bodyParts + 1] = { part = mkP("Neck",   Vector3.new(1.45, 1.30, 1.35), whiteCol, Enum.PartType.Ball), rel = CFrame.new(0, 2.18, -1.55) }
+        bodyParts[#bodyParts + 1] = { part = mkP("Tail",   Vector3.new(0.55, 0.48, 0.55), whiteCol, Enum.PartType.Ball), rel = CFrame.new(0, 1.72, 2.05) }
 
-        -- Kepala bulat + moncong + hidung + telinga bulat hitam + lingkar mata hitam + bola mata berkilau
-        mkP("Head",     Vector3.new(1.85, 1.72, 1.78), whiteCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 2.28, -1.92))
-        mkP("Muzzle",   Vector3.new(0.92, 0.68, 0.75), whiteCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 2.02, -2.62))
-        mkP("Nose",     Vector3.new(0.36, 0.24, 0.22), blackCol, Enum.PartType.Ball, Enum.Material.SmoothPlastic, CFrame.new(0, 2.15, -2.96))
-
-        for _, s in ipairs({ -1, 1 }) do
-            mkP("Ear",      Vector3.new(0.56, 0.56, 0.34), blackCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(s * 0.72, 3.02, -1.85))
-            mkP("EyePatch", Vector3.new(0.46, 0.54, 0.28), blackCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(s * 0.42, 2.38, -2.65) * CFrame.Angles(0, 0, s * math.rad(-18)))
-            mkP("Eye",      Vector3.new(0.18, 0.18, 0.18), Color3.fromRGB(12, 12, 14), Enum.PartType.Ball, Enum.Material.SmoothPlastic, CFrame.new(s * 0.40, 2.40, -2.76))
-            mkP("EyeGlint", Vector3.new(0.06, 0.06, 0.06), Color3.fromRGB(255, 255, 255), Enum.PartType.Ball, Enum.Material.Neon, CFrame.new(s * 0.43, 2.44, -2.83))
+        -- Kepala: pakai Mesh PBR Realistic Panda Head asli Catalog jika tersedia (bisa menoleh & mengangguk!)
+        if headTpl then
+            local hp = headTpl:Clone()
+            local sm = hp:FindFirstChildOfClass("SpecialMesh")
+            local curMax = math.max(hp.Size.X, hp.Size.Y, hp.Size.Z, 0.2)
+            local mult = 2.05 / curMax
+            if sm then
+                sm.Scale = sm.Scale * mult
+            else
+                hp.Size = hp.Size * mult
+            end
+            hp.Parent = m
+            headParts[#headParts + 1] = { part = hp, rel = CFrame.new(0, 0.12, -0.52) }
+        else
+            headParts[#headParts + 1] = { part = mkP("Head",   Vector3.new(1.88, 1.68, 1.80), whiteCol, Enum.PartType.Ball), rel = CFrame.new(0, 0.12, -0.45) }
+            headParts[#headParts + 1] = { part = mkP("Muzzle", Vector3.new(0.92, 0.65, 0.80), whiteCol, Enum.PartType.Ball), rel = CFrame.new(0, -0.14, -1.16) }
+            headParts[#headParts + 1] = { part = mkP("Nose",   Vector3.new(0.36, 0.24, 0.22), blackCol, Enum.PartType.Ball, Enum.Material.SmoothPlastic), rel = CFrame.new(0, -0.02, -1.52) }
+            for _, s in ipairs({ -1, 1 }) do
+                headParts[#headParts + 1] = { part = mkP("Ear",      Vector3.new(0.56, 0.56, 0.34), blackCol, Enum.PartType.Ball), rel = CFrame.new(s * 0.74, 0.84, -0.38) }
+                headParts[#headParts + 1] = { part = mkP("EyePatch", Vector3.new(0.46, 0.54, 0.26), blackCol, Enum.PartType.Ball), rel = CFrame.new(s * 0.42, 0.22, -1.18) * CFrame.Angles(0, 0, s * math.rad(-18)) }
+                headParts[#headParts + 1] = { part = mkP("Eye",      Vector3.new(0.16, 0.16, 0.16), Color3.fromRGB(12, 12, 14), Enum.PartType.Ball, Enum.Material.SmoothPlastic), rel = CFrame.new(s * 0.40, 0.24, -1.29) }
+            end
         end
 
-        -- Tunas bambu kecil di dekat mulut panda
-        mkP("SnackBamboo", Vector3.new(1.35, 0.16, 0.16), Color3.fromRGB(92, 168, 66), Enum.PartType.Cylinder, Enum.Material.SmoothPlastic,
-            CFrame.new(0.45, 1.92, -2.78) * CFrame.Angles(0, math.rad(25), math.rad(18)))
-
-        -- 4 Kaki hitam gempal yang bisa melangkah
-        for _, dx in ipairs({ -0.78, 0.78 }) do
-            for _, dz in ipairs({ -0.95, 1.05 }) do
-                local leg = mkP("Leg", Vector3.new(0.76, 1.38, 0.82), blackCol, Enum.PartType.Ball, Enum.Material.Fabric, nil)
-                legs[#legs + 1] = { part = leg, dx = dx, dz = dz }
+        -- 4 Kaki bersendi 2 segmen (Paha Atas + Telapak Bawah) yang berayun dari pangkal bahu/pinggul!
+        for _, dx in ipairs({ -0.86, 0.86 }) do
+            for _, dz in ipairs({ -1.02, 1.12 }) do
+                local upper = mkP("UpperLeg", Vector3.new(0.92, 0.78, 0.78), blackCol, Enum.PartType.Cylinder)
+                local lower = mkP("LowerLeg", Vector3.new(0.84, 0.72, 0.72), blackCol, Enum.PartType.Cylinder)
+                local paw   = mkP("Paw",      Vector3.new(0.76, 0.38, 0.92), blackCol, Enum.PartType.Ball)
+                legs[#legs + 1] = {
+                    upper = upper,
+                    lower = lower,
+                    paw = paw,
+                    dx = dx,
+                    dz = dz,
+                    isFront = (dz < 0),
+                }
             end
         end
 
         m.Parent = parentFolder
         return {
             model = m,
-            parts = parts,
+            bodyParts = bodyParts,
+            headParts = headParts,
             legs = legs,
             pos = Vector3.new(0, -10000, 0),
             groundY = 0,
             yaw = rng:NextNumber(0, TAU),
             state = "idle",
-            timer = rng:NextNumber(0.5, 2.5),
+            timer = rng:NextNumber(0.4, 2.0),
             target = nil,
-            speed = rng:NextNumber(4.5, 6.2),
+            speed = rng:NextNumber(5.2, 6.8),
             phase = rng:NextNumber(0, TAU),
+            idlePhase = rng:NextNumber(0, TAU),
             mv = 0,
             lastRay = 0,
         }
     end
 
     local function posePanda(pd)
-        local bob = math.sin(pd.phase * 2) * 0.06 * pd.mv
-        local waddle = math.sin(pd.phase) * math.rad(3.5) * pd.mv
-        local rootCF = CFrame.new(pd.pos.X, pd.pos.Y + bob, pd.pos.Z) * CFrame.Angles(0, pd.yaw, waddle)
-        for _, it in ipairs(pd.parts) do
+        local walkBob   = math.sin(pd.phase * 2) * 0.10 * pd.mv
+        local breathBob = math.sin(pd.idlePhase * 1.8) * 0.03 * (1 - pd.mv)
+        local bodyRoll  = math.sin(pd.phase) * math.rad(4.5) * pd.mv
+        local bodyPitch = math.cos(pd.phase * 2) * math.rad(2.0) * pd.mv
+
+        local rootCF = CFrame.new(pd.pos.X, pd.pos.Y + walkBob + breathBob, pd.pos.Z)
+            * CFrame.Angles(bodyPitch, pd.yaw, bodyRoll)
+
+        for _, it in ipairs(pd.bodyParts) do
             it.part.CFrame = rootCF * it.rel
         end
+
+        -- Animasi kepala: menoleh pelan kiri-kanan saat diam & mengangguk alami saat berjalan
+        local headYaw   = math.sin(pd.idlePhase * 0.95) * math.rad(22) * (1 - pd.mv) + math.sin(pd.phase * 0.5) * math.rad(8) * pd.mv
+        local headPitch = math.sin(pd.idlePhase * 1.6) * math.rad(8) * (1 - pd.mv) + math.sin(pd.phase * 2) * math.rad(5) * pd.mv
+        local neckPivot = rootCF * CFrame.new(0, 2.32, -1.78) * CFrame.Angles(headPitch, headYaw, 0)
+        for _, it in ipairs(pd.headParts) do
+            it.part.CFrame = neckPivot * it.rel
+        end
+
+        -- Animasi 4 kaki melangkah dari sendi bahu/pinggul + tekukan lutut agar tidak kaku!
         for _, l in ipairs(pd.legs) do
-            local off = ((l.dx * l.dz) > 0) and 0 or math.pi
-            local swing = math.sin(pd.phase + off) * 0.38 * pd.mv
-            l.part.CFrame = rootCF * CFrame.new(l.dx, 0.72, l.dz) * CFrame.Angles(swing, 0, 0)
+            local gaitOff = ((l.dx * l.dz) > 0) and 0 or math.pi
+            local hipAngle = math.sin(pd.phase + gaitOff) * math.rad(36) * pd.mv
+            local liftPhase = math.max(0, math.cos(pd.phase + gaitOff))
+            local kneeBend  = (l.isFront and -1 or 1) * (liftPhase * math.rad(28) * pd.mv)
+
+            local hipPivot = rootCF * CFrame.new(l.dx, 1.48, l.dz) * CFrame.Angles(hipAngle, 0, 0)
+            l.upper.CFrame = hipPivot * CFrame.new(0, -0.42, 0) * CFrame.Angles(0, 0, math.rad(90))
+
+            local kneePivot = hipPivot * CFrame.new(0, -0.78, 0) * CFrame.Angles(kneeBend, 0, 0)
+            l.lower.CFrame = kneePivot * CFrame.new(0, -0.36, 0) * CFrame.Angles(0, 0, math.rad(90))
+            l.paw.CFrame   = kneePivot * CFrame.new(0, -0.70, -0.14)
         end
     end
 
@@ -3014,7 +3092,8 @@ local ChinaBambooSys = (function()
 
         pd.pos = Vector3.new(pd.pos.X, pd.pos.Y + (pd.groundY - pd.pos.Y) * math.min(dt * 10, 1), pd.pos.Z)
         pd.mv = pd.mv + (((pd.state == "walk") and 1 or 0) - pd.mv) * math.min(dt * 7, 1)
-        pd.phase = pd.phase + dt * pd.speed * 1.4 * (0.15 + 0.85 * pd.mv)
+        pd.phase = pd.phase + dt * pd.speed * 1.15 * pd.mv
+        pd.idlePhase = pd.idlePhase + dt
         posePanda(pd)
     end
 
@@ -3086,13 +3165,20 @@ local ChinaBambooSys = (function()
             C.Trees[#C.Trees + 1] = tr
         end
 
-        -- 2. Panda semi-realistis berjalan di terrain
-        local pandaCount = isMobile and 3 or 4
-        for _ = 1, pandaCount do
-            local pd = buildPanda(folder)
-            placePanda(pd, origin)
-            C.Pandas[#C.Pandas + 1] = pd
-        end
+        -- 2. Panda semi-realistis berjalan di terrain (async load kepala PBR Realistic Panda)
+        task.spawn(function()
+            local headTpl = getPandaHeadTemplate()
+            if not C.Active or not C.Folder or not C.Folder.Parent then return end
+            local rNow = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local curOrigin = (rNow and rNow.Position) or origin
+            local pandaCount = isMobile and 3 or 4
+            for _ = 1, pandaCount do
+                if not C.Active then return end
+                local pd = buildPanda(folder, headTpl)
+                placePanda(pd, curOrigin)
+                C.Pandas[#C.Pandas + 1] = pd
+            end
+        end)
 
         -- 3. Daun pohon bambu berjatuhan
         spawnFallingBambooLeaves(folder, origin)
