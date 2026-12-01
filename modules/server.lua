@@ -99,7 +99,6 @@ local hopSection = serverTab:AddSection({ Name = "Server" })
 
 hopSection:AddButton({
     Name = "Rejoin Server",
-    Desc = "Masuk ulang ke game / server ini",
     Callback = function()
         rejoinServer()
     end,
@@ -107,27 +106,24 @@ hopSection:AddButton({
 
 hopSection:AddButton({
     Name = "Pindah Server (Acak)",
-    Desc = "Pindah ke server publik lain secara acak",
     Callback = function()
         doServerHop(false)
     end,
 })
 
 hopSection:AddButton({
-    Name = "Pindah Server (Server Sepi)",
-    Desc = "Otomatis pindah ke server publik dengan jumlah player paling sedikit",
+    Name = "Pindah Server (Sepi)",
     Callback = function()
         doServerHop(true)
     end,
 })
 
--- Section 2: Friend Server (Map Ini)
-local serverSection = serverTab:AddSection({ Name = "Friend Server (Map Ini)" })
+-- Section 2: Friend Server
+local serverSection = serverTab:AddSection({ Name = "Friend Server" })
 local refreshFriendServersFn = nil
 
 serverSection:AddButton({
-    Name = "Refresh Friend Servers",
-    Desc = "Perbarui daftar teman yang sedang online di server lain pada map ini",
+    Name = "Refresh Friend",
     Callback = function()
         if refreshFriendServersFn then
             refreshFriendServersFn(true)

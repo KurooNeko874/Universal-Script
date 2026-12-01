@@ -93,10 +93,10 @@ end))
 
 -- ========== Tab 2: Combat ==========
 local combatTab = window:AddTab({ Name = "Combat" })
-local wsSection = combatTab:AddSection({ Name = "WalkSpeed Settings" })
+local wsSection = combatTab:AddSection({ Name = "WalkSpeed" })
 
 wsSection:AddToggle({
-    Name = "Enable WalkSpeed",
+    Name = "WalkSpeed",
     Default = false,
     Callback = function(state)
         if state then
@@ -109,12 +109,12 @@ wsSection:AddToggle({
         wsEnabled = state
         wsToggleState = "Normal"
         applyCurrentWalkSpeed()
-        notify("WalkSpeed", state and "ON" or "OFF (Reset ke Default)", 2)
+        notify("WalkSpeed", state and "ON" or "OFF", 2)
     end,
 })
 
 wsSection:AddToggle({
-    Name = "Hold Mode (Tahan Ctrl / Shift)",
+    Name = "Hold Mode (Ctrl / Shift)",
     Default = true,
     Callback = function(state)
         wsHoldMode = state
@@ -122,7 +122,7 @@ wsSection:AddToggle({
         if wsEnabled then
             applyCurrentWalkSpeed()
         end
-        notify("WalkSpeed Hold", state and "ON: Tahan Ctrl/Shift" or "OFF: Tekan sekali (Toggle)", 2)
+        notify("WalkSpeed", state and "Mode Tahan" or "Mode Toggle", 2)
     end,
 })
 

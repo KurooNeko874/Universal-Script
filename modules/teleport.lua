@@ -138,12 +138,12 @@ return function(ctx)
     local tabTP = window:AddTab({ Name = "Teleport", Icon = "map-pin" })
 
     -- Section 1: Ctrl + Klik
-    local secCtrl = tabTP:AddSection({ Name = "Quick Teleport (Ctrl + Klik)" })
+    local secCtrl = tabTP:AddSection({ Name = "Quick Teleport" })
     local isResettingCtrlToggle = false
     local togCtrlTp
     togCtrlTp = secCtrl:AddToggle({
         Name = "Teleport (Ctrl + Klik)",
-        Desc = isMobile and "Khusus PC (tidak tersedia di perangkat Mobile)" or "Tahan Left Ctrl + Klik Kiri di map untuk teleport instan",
+        Desc = isMobile and "Khusus PC" or nil,
         Default = false,
         Callback = function(state)
             if isResettingCtrlToggle then return end
@@ -152,21 +152,21 @@ return function(ctx)
                     isResettingCtrlToggle = true
                     if togCtrlTp and togCtrlTp.Set then pcall(function() togCtrlTp:Set(false) end) end
                     isResettingCtrlToggle = false
-                    notify("Teleport (Ctrl + Klik)", "Fitur ini hanya khusus PC!", 3)
+                    notify("Teleport", "Khusus PC!", 2.5)
                 end
                 ctrlTpEnabled = false
                 return
             end
             ctrlTpEnabled = state
-            notify("Teleport (Ctrl + Klik)", state and "ON — Tahan Ctrl + Klik Kiri untuk TP." or "OFF", 2)
+            notify("Teleport (Ctrl + Klik)", state and "ON" or "OFF", 2)
         end,
     })
 
     -- Section 2: Teleport Point (Simpan Titik)
-    local secPoint = tabTP:AddSection({ Name = "Teleport Point (Simpan Titik)" })
+    local secPoint = tabTP:AddSection({ Name = "Teleport Point" })
     local wpNameInput = secPoint:AddInput({
-        Name = "Nama Titik Teleport",
-        Placeholder = "contoh: Spot Foto / Atap / Base",
+        Name = "Nama Titik",
+        Placeholder = "contoh: Atap / Base",
         Default = "",
     })
 
@@ -183,8 +183,7 @@ return function(ctx)
     end
 
     secPoint:AddButton({
-        Name = "Simpan Titik di Posisi Ini",
-        Desc = "Simpan koordinat karaktermu sekarang dengan nama di atas",
+        Name = "Simpan Posisi",
         Callback = function()
             local char = LocalPlayer.Character
             local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -208,13 +207,12 @@ return function(ctx)
             saveWaypoints()
             refreshWpDropdown()
             wpNameInput:Set("", true)
-            notify("Teleport Point", 'Titik "' .. rawName .. '" berhasil disimpan!', 2.5)
+            notify("Teleport Point", 'Titik "' .. rawName .. '" disimpan.', 2)
         end,
     })
 
     wpDropdown = secPoint:AddDropdown({
-        Name = "Pilih Titik (Klik = Langsung TP)",
-        Desc = "Klik nama titik tersimpan untuk langsung teleport ke sana",
+        Name = "Pilih Titik",
         Options = getWaypointNames(),
         Default = nil,
         Callback = function(name)
@@ -225,7 +223,7 @@ return function(ctx)
             selectedWaypoint = name
             local cf = CFrame.new(data.x, data.y, data.z) * CFrame.fromEulerAnglesYXZ(data.rx or 0, data.ry or 0, data.rz or 0)
             if teleportToCFrame(cf) then
-                notify("Teleport Point", 'Teleport ke "' .. name .. '"!', 2)
+                notify("Teleport Point", 'Teleport ke "' .. name .. '"', 2)
             end
         end,
     })
@@ -234,7 +232,7 @@ return function(ctx)
         Name = "Hapus Titik Terpilih",
         Callback = function()
             if not selectedWaypoint or not waypoints[selectedWaypoint] then
-                notify("Teleport Point", "Pilih titik terlebih dahulu di dropdown!", 2)
+                notify("Teleport Point", "Pilih titik dulu.", 2)
                 return
             end
             local nm = selectedWaypoint
@@ -247,21 +245,21 @@ return function(ctx)
     })
 
     secPoint:AddButton({
-        Name = "Hapus Semua Titik di Map Ini",
+        Name = "Hapus Semua Titik",
         Callback = function()
             table.clear(waypoints)
             selectedWaypoint = nil
             saveWaypoints()
             refreshWpDropdown()
-            notify("Teleport Point", "Semua titik teleport dihapus.", 2)
+            notify("Teleport Point", "Semua titik dihapus.", 2)
         end,
     })
 
-    -- Section 3: Teleport ke Player (Username + Live Real-Time Player List)
-    local secPlr = tabTP:AddSection({ Name = "Teleport ke Player (Live Real-Time)" })
+    -- Section 3: Teleport ke Player
+    local secPlr = tabTP:AddSection({ Name = "Teleport ke Player" })
     local tpUserInput = secPlr:AddInput({
-        Name = "Cari / Ketik Username",
-        Placeholder = "Ketik username atau DisplayName...",
+        Name = "Username",
+        Placeholder = "Ketik username...",
         Callback = function(txt)
             local p = findPlayerByQuery(txt)
             if p then
@@ -271,13 +269,13 @@ return function(ctx)
     })
 
     secPlr:AddButton({
-        Name = "Teleport ke Username",
+        Name = "Teleport",
         Callback = function()
             local p = findPlayerByQuery(tpUserInput:Get())
             if p then
                 teleportToPlayer(p)
             else
-                notify("Teleport", "Player tidak ditemukan!", 2)
+                notify("Teleport", "Player tidak ditemukan.", 2)
             end
         end,
     })
@@ -357,7 +355,7 @@ return function(ctx)
                     return string.lower(a.plr.Name) < string.lower(b.plr.Name)
                 end)
 
-                countLabel.Text = "Live Player di Server (" .. tostring(#matches) .. ") — Klik untuk TP"
+                countLabel.Text = "Player di Server (" .. tostring(#matches) .. ")"
                 emptyLabel.Visible = (#matches == 0)
 
                 for idx, entry in ipairs(matches) do

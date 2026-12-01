@@ -537,18 +537,17 @@ end
 
 -- ========== Tab 2: Spectate ==========
 local spectateTab = window:AddTab({ Name = "Spectate" })
-local spectateSection = spectateTab:AddSection({ Name = "Spectate Player" })
+local spectateSection = spectateTab:AddSection({ Name = "Spectate" })
 
 local spectateInput = spectateSection:AddInput({
-    Name        = "Cari / Target Username",
-    Placeholder = "Ketik nama player (misal: pi)...",
+    Name        = "Username",
+    Placeholder = "Ketik username...",
     Callback    = function(text)
-        -- Enter di input hanya memilih / tidak langsung error kalau kosong
     end,
 })
 
 spectateSection:AddButton({
-    Name     = "Spectate Target",
+    Name     = "Spectate",
     Callback = function()
         spectatePlayer(spectateInput:Get())
     end,
@@ -561,17 +560,16 @@ spectateSection:AddButton({
     end,
 })
 
-attachLivePlayerList(spectateTab, spectateInput, "Daftar Player (Klik untuk Pilih)")
+attachLivePlayerList(spectateTab, spectateInput, "Daftar Player")
 
 -- ========== Tab 3: Sync ==========
 local syncTab = window:AddTab({ Name = "Sync" })
-local syncSection = syncTab:AddSection({ Name = "Sync Emote Player" })
+local syncSection = syncTab:AddSection({ Name = "Sync Emote" })
 
 local syncInput = syncSection:AddInput({
-    Name        = "Cari / Target Username",
-    Placeholder = "Ketik nama player (misal: pi)...",
+    Name        = "Username",
+    Placeholder = "Ketik username...",
     Callback    = function(text)
-        -- Enter di input tidak memaksa sync sebelum klik tombol
     end,
 })
 
@@ -589,7 +587,7 @@ syncSection:AddButton({
     end,
 })
 
-attachLivePlayerList(syncTab, syncInput, "Daftar Player (Klik untuk Pilih)")
+attachLivePlayerList(syncTab, syncInput, "Daftar Player")
 
     window:OnUnload(function()
         pcall(function() if stopSyncEmote then stopSyncEmote() end end)

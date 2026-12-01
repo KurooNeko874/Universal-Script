@@ -571,27 +571,25 @@ return function(ctx)
         end)
     end
 
-    -- ========== UI: TAB TROLL (PICKER TERPISAH UNTUK CHAT & GEROBAK!) ==========
+    -- ========== UI: TAB TROLL ==========
     local tabTroll = window:AddTab({ Name = "Troll", Icon = "laugh" })
 
-    -- Section 1: Protection (Zero-Lag Anti-Fling)
+    -- Section 1: Protection
     local secProtect = tabTroll:AddSection({ Name = "Protection" })
     secProtect:AddToggle({
-        Name = "Anti Fling (Zero-Lag)",
-        Desc = "Cegah karaktermu terlempar/di-fling player lain tanpa bikin frame drop",
+        Name = "Anti Fling",
         Default = false,
         Callback = function(state)
             setAntiFling(state)
-            notify("Anti Fling", state and "ON — Karaktermu terlindungi!" or "OFF", 2)
+            notify("Anti Fling", state and "ON" or "OFF", 2)
         end,
     })
 
-    -- Section 2: Copy Chat Target (Punya Picker Sendiri!)
-    local secChat = tabTroll:AddSection({ Name = "Copy Chat Target (Parrot)" })
+    -- Section 2: Copy Chat
+    local secChat = tabTroll:AddSection({ Name = "Copy Chat" })
 
     local chatDropdown = secChat:AddDropdown({
-        Name = "Pilih Target Chat (Live)",
-        Desc = "Pilih player khusus untuk Copy Chat (terpisah dari target Gerobak)",
+        Name = "Target Chat",
         Options = getAllPlayerOptions(),
         Default = nil,
         Callback = function(val)
@@ -599,20 +597,20 @@ return function(ctx)
             if p then
                 chatTargetPlr = p
                 if copyChatEnabled then bindCopyChat(p) end
-                notify("Copy Chat", "Target Chat: " .. p.DisplayName, 2)
+                notify("Copy Chat", "Target: " .. p.DisplayName, 2)
             end
         end,
     })
 
     local chatInput = secChat:AddInput({
-        Name = "Atau Ketik Username Target Chat",
-        Placeholder = "Ketik username lalu Enter...",
+        Name = "Username Target",
+        Placeholder = "Ketik username...",
         Callback = function(txt)
             local p = findPlayerByQuery(txt)
             if p then
                 chatTargetPlr = p
                 if copyChatEnabled then bindCopyChat(p) end
-                notify("Copy Chat", "Target Chat: " .. p.DisplayName, 2)
+                notify("Copy Chat", "Target: " .. p.DisplayName, 2)
             end
         end,
     })
@@ -620,8 +618,7 @@ return function(ctx)
     local isSyncingChatTog = false
     local togCopyChat
     togCopyChat = secChat:AddToggle({
-        Name = "Copy Chat Target (Ikuti Chat)",
-        Desc = "Otomatis mengetik ulang apapun yang diketik target dalam sepersekian detik",
+        Name = "Copy Chat Target",
         Default = false,
         Callback = function(state)
             if isSyncingChatTog then return end
@@ -633,54 +630,52 @@ return function(ctx)
                     isSyncingChatTog = true
                     if togCopyChat and togCopyChat.Set then pcall(function() togCopyChat:Set(false) end) end
                     isSyncingChatTog = false
-                    notify("Copy Chat", "Pilih target chat terlebih dahulu!", 2.5)
+                    notify("Copy Chat", "Pilih target dulu.", 2)
                     return
                 end
                 copyChatEnabled = true
                 bindCopyChat(chatTargetPlr)
-                notify("Copy Chat", "Aktif pada " .. chatTargetPlr.DisplayName .. "!", 2)
+                notify("Copy Chat", "Aktif pada " .. chatTargetPlr.DisplayName, 2)
             else
                 copyChatEnabled = false
                 stopCopyChatListeners()
-                notify("Copy Chat", "Dimatikan.", 2)
+                notify("Copy Chat", "OFF", 2)
             end
         end,
     })
 
     secChat:AddSlider({
-        Name = "Delay Tiru Chat (ms)",
-        Desc = "Jeda sebelum ikut mengetik (300ms = 0.3 detik)",
+        Name = "Delay Chat (ms)",
         Min = 100,
         Max = 1500,
         Default = 300,
         Callback = function(val) copyDelayMs = val end,
     })
 
-    -- Section 3: Auto Gerobak & Gerobak Fling (Punya Picker Sendiri!)
-    local secGerobak = tabTroll:AddSection({ Name = "Auto Gerobak & Fling (Khusus Game Hutan)" })
+    -- Section 3: Gerobak (Game Hutan)
+    local secGerobak = tabTroll:AddSection({ Name = "Gerobak (Game Hutan)" })
 
     local gerobakDropdown = secGerobak:AddDropdown({
-        Name = "Pilih Target Gerobak (Live)",
-        Desc = "Player bertanda [GEROBAK] sedang mengeluarkan WheelBarrow",
+        Name = "Target Gerobak",
         Options = getGerobakPlayerOptions(),
         Default = nil,
         Callback = function(val)
             local p = findPlayerByQuery(val)
             if p then
                 gerobakTargetPlr = p
-                notify("Auto Gerobak", "Target Gerobak: " .. p.DisplayName, 2)
+                notify("Gerobak", "Target: " .. p.DisplayName, 2)
             end
         end,
     })
 
     local gerobakInput = secGerobak:AddInput({
-        Name = "Atau Ketik Username Target Gerobak",
-        Placeholder = "Ketik username target gerobak...",
+        Name = "Username Target",
+        Placeholder = "Ketik username...",
         Callback = function(txt)
             local p = findPlayerByQuery(txt)
             if p then
                 gerobakTargetPlr = p
-                notify("Auto Gerobak", "Target Gerobak: " .. p.DisplayName, 2)
+                notify("Gerobak", "Target: " .. p.DisplayName, 2)
             end
         end,
     })
@@ -704,21 +699,19 @@ return function(ctx)
         end
 
         if showNotif then
-            notify("Troll", "Daftar player & status gerobak diperbarui!", 2)
+            notify("Troll", "Daftar player diperbarui.", 2)
         end
     end
 
     secGerobak:AddButton({
-        Name = "Refresh Daftar Player & Gerobak",
-        Desc = "Klik untuk perbarui daftar player & tanda [GEROBAK] terbaru (ringan tanpa auto-spam UI)",
+        Name = "Refresh Daftar Player",
         Callback = function()
             refreshDropdowns(true)
         end,
     })
 
     secGerobak:AddButton({
-        Name = "Auto Naik Gerobak Terdekat",
-        Desc = "Langsung naik ke WheelBarrow kosong terdekat tanpa hold E (Khusus Hutan)",
+        Name = "Auto Gerobak Terdekat",
         Callback = function()
             if not isHutanGame() then return end
             local myChar = LocalPlayer.Character
@@ -741,7 +734,7 @@ return function(ctx)
             end
 
             if not bestSeat then
-                notify("Auto Gerobak", "Tidak ada gerobak kosong yang sedang dikeluarkan player lain!", 2.5)
+                notify("Auto Gerobak", "Tidak ada gerobak kosong.", 2.5)
                 return
             end
             task.spawn(boardWheelBarrow, bestPlr, bestSeat, bestPrompt)
@@ -749,8 +742,7 @@ return function(ctx)
     })
 
     secGerobak:AddButton({
-        Name = "Auto Naik Gerobak Target",
-        Desc = "Langsung naik ke WheelBarrow milik Target Gerobak yang dipilih di atas",
+        Name = "Auto Gerobak Target",
         Callback = function()
             if not isHutanGame() then return end
             local plr = gerobakTargetPlr
@@ -758,12 +750,12 @@ return function(ctx)
                 plr = findPlayerByQuery(gerobakInput:Get())
             end
             if not plr or not plr.Parent then
-                notify("Auto Gerobak", "Pilih target gerobak terlebih dahulu di dropdown/input Gerobak!", 2.5)
+                notify("Auto Gerobak", "Pilih target dulu.", 2)
                 return
             end
             local _, seat, prompt = getPlayerWheelBarrow(plr)
             if not seat or not prompt or not prompt.Enabled then
-                notify("Auto Gerobak", plr.DisplayName .. " sedang tidak mengeluarkan gerobak!", 2.5)
+                notify("Auto Gerobak", plr.DisplayName .. " tidak mengeluarkan gerobak.", 2.5)
                 return
             end
             task.spawn(boardWheelBarrow, plr, seat, prompt)
@@ -771,8 +763,7 @@ return function(ctx)
     })
 
     secGerobak:AddButton({
-        Name = "Fling Gerobak (Anti-Terpental)",
-        Desc = "Lemparkan player saat kamu duduk di gerobak mereka atau memegang gerobak (kamu tetap aman di posisi asal!)",
+        Name = "Fling Gerobak",
         Callback = executeGerobakFling,
     })
 

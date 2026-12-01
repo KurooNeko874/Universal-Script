@@ -680,11 +680,10 @@ do
     end
 
     -- UI Sections di Tab Main
-    local sectionMove = tab1:AddSection({ Name = "Movement & Fly" })
+    local sectionMove = tab1:AddSection({ Name = "Movement" })
     local flyToggle
     flyToggle = sectionMove:AddToggle({
-        Name = "Fly (Animated)",
-        Desc = isMobile and "Terbang bebas pakai joystick dengan animasi Idle & Fly" or "WASD (Animasi Terbang) + Q/E/Space/Ctrl (Naik-Turun Idle) + Shift (Boost)",
+        Name = "Fly",
         Default = false,
         Callback = function(state)
             if state then
@@ -709,8 +708,7 @@ do
     })
 
     sectionMove:AddToggle({
-        Name = "Noclip (Tembus Tembok)",
-        Desc = "Lewati dinding, pagar & pintu tanpa mentok",
+        Name = "Noclip",
         Default = false,
         Callback = function(state)
             setNoclip(state)
@@ -720,7 +718,6 @@ do
 
     sectionMove:AddToggle({
         Name = "Infinite Jump",
-        Desc = "Lompat berkali-kali di udara tanpa batas",
         Default = false,
         Callback = function(state)
             infJumpEnabled = state
@@ -750,12 +747,11 @@ do
 
     local sectionPerf = tab1:AddSection({ Name = "Performance" })
     sectionPerf:AddToggle({
-        Name = "FPS Booster / Anti-Lag",
-        Desc = "Matikan shadow & efek berat map agar lebih lancar (bisa dimatikan lagi)",
+        Name = "FPS Booster",
         Default = false,
         Callback = function(state)
             setFpsBooster(state)
-            notify("FPS Booster", state and "Aktif! Grafik diringankan." or "Dimatikan, grafik dikembalikan.", 2)
+            notify("FPS Booster", state and "ON" or "OFF", 2)
         end,
     })
 
@@ -806,19 +802,18 @@ do
     end
 
     local savedEmoteOn = loadEmotePref()
-    local sectionEmote = tab1:AddSection({ Name = "All Emote & Animasi" })
+    local sectionEmote = tab1:AddSection({ Name = "Emote & Animasi" })
     sectionEmote:AddToggle({
         Name = "All Emote & Animasi",
-        Desc = "Aktifkan roda KurooEmote (62K+ Emote & 12K+ Animasi Marketplace). Jika ON, otomatis aktif saat execute berikutnya.",
         Default = savedEmoteOn,
         Callback = function(state)
             saveEmotePref(state)
             if state then
                 startKurooEmote()
-                notify("All Emote & Animasi", "Memuat KurooEmote & Animation Wheel...", 2)
+                notify("All Emote & Animasi", "Memuat KurooEmote...", 2)
             else
                 stopKurooEmote()
-                notify("All Emote & Animasi", "KurooEmote dimatikan.", 2)
+                notify("All Emote & Animasi", "OFF", 2)
             end
         end,
     })
