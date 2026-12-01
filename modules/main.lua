@@ -16,12 +16,6 @@ return function(ctx)
     local loadRemoteData  = ctx.loadRemoteData
     local KUROO_DATA_BASE = ctx.KUROO_DATA_BASE
     local window          = ctx.window
--- ========== REJOIN SERVER ==========
-local function rejoinGame()
-    print("Rejoin Server")
-    TeleportService:Teleport(game.PlaceId)
-end
-
 -- ========== FREECAM (KHUSUS PC, KEYBIND BISA DIUBAH) ==========
 local freecam = { active = false, speed = 50, sensitivity = 0.2, angles = Vector2.new(0, 0), fov = 70 }
 local isRightClicking = false
@@ -287,13 +281,6 @@ if not isMobile then
         end,
     })
 end
-
-section1:AddButton({
-    Name = "Rejoin Server",
-    Callback = function()
-        rejoinGame()
-    end,
-})
 
     ctx.mainTab = tab1
 

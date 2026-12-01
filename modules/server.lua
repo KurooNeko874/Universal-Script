@@ -6,7 +6,7 @@ return function(ctx)
     local notify          = ctx.notify
     local window          = ctx.window
 
--- ========== Tab Server (Server Hop, Low Player, Auto-Queue Full Server & Friend Server) ==========
+-- ========== Tab Server (Rejoin Server, Pindah Server & Friend Server) ==========
 do
 local serverTab = window:AddTab({ Name = "Server" })
 
@@ -33,69 +33,16 @@ local function fetchJsonUrl(url)
     return nil
 end
 
--- ========== AUTO-QUEUE JOIN (ANTRI OTOMATIS SAAT SERVER PENUH) ==========
-local queueActive = false
-local queueToken  = 0
-local queueTarget = nil -- { placeId, jobId, label, btn }
-local queueAttempts = 0
-
-local function stopServerQueue(silent)
-    queueActive = false
-    queueToken = queueToken + 1
-    if queueTarget and queueTarget.btn and queueTarget.btn.Parent then
-        pcall(function() queueTarget.btn.Text = "Join" end)
-    end
-    queueTarget = nil
-    queueAttempts = 0
-    if not silent then
-        notify("Server Queue", "Antrian pindah server dibatalkan.", 2)
-    end
+-- ========== REJOIN & PINDAH SERVER (RANDOM / SERVER SEPI) ==========
+local function rejoinServer()
+    notify("Server", "Rejoin ke server...", 2.5)
+    pcall(function()
+        TeleportService:Teleport(game.PlaceId, LocalPlayer)
+    end)
 end
 
-local function joinServerWithQueue(placeId, jobId, label, btn)
-    stopServerQueue(true)
-    queueActive = true
-    queueToken = queueToken + 1
-    queueAttempts = 1
-    queueTarget = { placeId = placeId, jobId = jobId, label = label or "Server", btn = btn }
-
-    if btn and btn.Parent then
-        pcall(function() btn.Text = "Join..." end)
-    end
-    notify("Server", "Mencoba masuk ke server " .. tostring(label) .. "...", 2.5)
-
-    local ok, err = pcall(function()
-        TeleportService:TeleportToPlaceInstance(placeId, jobId, LocalPlayer)
-    end)
-    if not ok then
-        notify("Server Queue", "Gagal langsung (" .. tostring(err) .. "), mengantri otomatis...", 3)
-    end
-end
-
-local tpFailConn = TeleportService.TeleportInitFailed:Connect(function(plr, tpResult, errMsg)
-    if plr ~= LocalPlayer or not queueActive or not queueTarget then return end
-    local myToken = queueToken
-    local tgt = queueTarget
-    queueAttempts = queueAttempts + 1
-
-    if tgt.btn and tgt.btn.Parent then
-        pcall(function() tgt.btn.Text = "Antri #" .. tostring(queueAttempts) end)
-    end
-
-    local reason = (tpResult == Enum.TeleportResult.GameFull) and "Server Penuh" or tostring(tpResult.Name or "Gagal")
-    notify("Auto-Antri Server", reason .. "! Mengantri masuk ke " .. tgt.label .. " (Percobaan #" .. tostring(queueAttempts) .. ")...", 3)
-
-    task.delay(3.5, function()
-        if not queueActive or queueToken ~= myToken or not queueTarget then return end
-        pcall(function()
-            TeleportService:TeleportToPlaceInstance(tgt.placeId, tgt.jobId, LocalPlayer)
-        end)
-    end)
-end)
-
--- ========== SERVER HOP (RANDOM & SERVER SEPI / LOW PLAYER) ==========
 local function doServerHop(preferLowPlayer)
-    notify("Server Hop", preferLowPlayer and "Mencari server paling sepi..." or "Mencari server acak...", 2.5)
+    notify("Pindah Server", preferLowPlayer and "Mencari server paling sepi..." or "Mencari server lain...", 2.5)
     task.spawn(function()
         local sortOrder = preferLowPlayer and "Asc" or "Desc"
         local urls = {
@@ -112,7 +59,7 @@ local function doServerHop(preferLowPlayer)
         end
 
         if not data or #data == 0 then
-            notify("Server Hop", "Gagal mengambil daftar server publik.", 3)
+            notify("Pindah Server", "Gagal mengambil daftar server publik.", 3)
             return
         end
 
@@ -127,96 +74,60 @@ local function doServerHop(preferLowPlayer)
         end
 
         if #candidates == 0 then
-            notify("Server Hop", "Tidak ditemukan server lain yang tersedia.", 3)
+            notify("Pindah Server", "Tidak ditemukan server lain yang tersedia.", 3)
             return
         end
 
         local picked
         if preferLowPlayer then
             table.sort(candidates, function(a, b) return a.playing < b.playing end)
-            -- Pilih dari 3 server tersepi agar tidak selalu masuk ke server yang sama jika gagal
             local topN = math.min(3, #candidates)
             picked = candidates[math.random(1, topN)]
         else
             picked = candidates[math.random(1, #candidates)]
         end
 
-        notify("Server Hop", string.format("Pindah ke server (%d/%d player)...", picked.playing, picked.maxP), 3)
+        notify("Pindah Server", string.format("Pindah ke server (%d/%d player)...", picked.playing, picked.maxP), 3)
         pcall(function()
             TeleportService:TeleportToPlaceInstance(game.PlaceId, picked.id, LocalPlayer)
         end)
     end)
 end
 
--- Section 1: Server Hop & JobId
-local hopSection = serverTab:AddSection({ Name = "Server Hop & Tools" })
+-- Section 1: Rejoin & Pindah Server
+local hopSection = serverTab:AddSection({ Name = "Server" })
 
 hopSection:AddButton({
-    Name = "Server Hop (Server Sepi / Low Player)",
-    Desc = "Otomatis pindah ke server publik dengan jumlah player paling sedikit",
+    Name = "Rejoin Server",
+    Desc = "Masuk ulang ke game / server ini",
     Callback = function()
-        doServerHop(true)
+        rejoinServer()
     end,
 })
 
 hopSection:AddButton({
-    Name = "Server Hop (Acak)",
+    Name = "Pindah Server (Acak)",
     Desc = "Pindah ke server publik lain secara acak",
     Callback = function()
         doServerHop(false)
     end,
 })
 
-local jobIdInput = hopSection:AddInput({
-    Name = "Join Server via JobId",
-    Placeholder = "Paste JobId server di sini...",
-    Default = "",
-})
-
 hopSection:AddButton({
-    Name = "Join JobId (Support Antri Otomatis)",
+    Name = "Pindah Server (Server Sepi)",
+    Desc = "Otomatis pindah ke server publik dengan jumlah player paling sedikit",
     Callback = function()
-        local jid = tostring(jobIdInput:Get() or ""):gsub("^%s+", ""):gsub("%s+$", "")
-        if jid == "" then
-            notify("Server", "Masukkan JobId terlebih dahulu!", 2)
-            return
-        end
-        joinServerWithQueue(game.PlaceId, jid, "JobId #" .. string.sub(jid, 1, 8), nil)
-    end,
-})
-
-hopSection:AddButton({
-    Name = "Copy Server JobId Saat Ini",
-    Desc = "Salin ID server kamu sekarang ke clipboard",
-    Callback = function()
-        if type(setclipboard) == "function" then
-            setclipboard(tostring(game.JobId))
-            notify("Server", "JobId server berhasil disalin!", 2)
-        else
-            notify("Server", "JobId: " .. tostring(game.JobId), 3)
-        end
-    end,
-})
-
-hopSection:AddButton({
-    Name = "Batalkan Antrian Server",
-    Desc = "Hentikan auto-antri jika sedang menunggu masuk server penuh",
-    Callback = function()
-        if queueActive then
-            stopServerQueue(false)
-        else
-            notify("Server Queue", "Tidak ada antrian server yang sedang aktif.", 2)
-        end
+        doServerHop(true)
     end,
 })
 
 -- Section 2: Friend Server (Map Ini)
-local serverSection = serverTab:AddSection({ Name = "Friend Server (Auto-Antri Jika Penuh)" })
+local serverSection = serverTab:AddSection({ Name = "Friend Server (Map Ini)" })
 local refreshFriendServersFn = nil
 
 serverSection:AddButton({
     Name = "Refresh Friend Servers",
-    Desc = "Perbarui daftar teman yang sedang bermain di server lain pada map ini",
+    Desc = "Perbarui daftar teman yang sedang online di server lain pada map ini",
     Callback = function()
         if refreshFriendServersFn then
             refreshFriendServersFn(true)
@@ -406,7 +317,10 @@ do
                         joinBtn.BackgroundColor3 = Color3.fromHex("#E60012")
                     end)
                     joinBtn.MouseButton1Click:Connect(function()
-                        joinServerWithQueue(game.PlaceId, targetJobId, dname, joinBtn)
+                        notify("Server", "Masuk ke server " .. dname .. "...", 2.5)
+                        pcall(function()
+                            TeleportService:TeleportToPlaceInstance(game.PlaceId, targetJobId, LocalPlayer)
+                        end)
                     end)
                 end
 
@@ -420,10 +334,5 @@ do
         refreshFriendServersFn(false)
     end
 end
-
-window:OnUnload(function()
-    stopServerQueue(true)
-    if tpFailConn then pcall(function() tpFailConn:Disconnect() end); tpFailConn = nil end
-end)
 end
 end
