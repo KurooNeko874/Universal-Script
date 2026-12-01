@@ -80,6 +80,13 @@ do
             "rbxassetid://1237969272",     -- Birds Chirping
             "rbxassetid://9120769331",     -- Nature Ambience Fallback
         },
+        ChinaMusic = {
+            "rbxassetid://1837142604",     -- The Bamboo Grove (Roblox Official APM)
+            "rbxassetid://1839868403",     -- Bamboo and Silk (Roblox Official APM)
+            "rbxassetid://134751446020682",-- Whispers of the Bamboo Flute
+            "rbxassetid://137286532286450",-- Bamboo Grove Whispers
+            "rbxassetid://9116970949",     -- Nature Ambience Fallback
+        },
     }
 
     local enabled = true
@@ -1267,6 +1274,7 @@ local function disableSeasonMode(instant)
     if Season._StopZoo then pcall(Season._StopZoo) end
     if Season._StopDreamcore then pcall(Season._StopDreamcore) end
     if Season._StopAmazon then pcall(Season._StopAmazon) end
+    if Season._StopChina then pcall(Season._StopChina) end
     if Season._RestoreWet then pcall(Season._RestoreWet) end
     SeasonAudio.Stop(instant == true)
     VisualEnv.SetCinematicBorder(false, instant == true)
@@ -2678,6 +2686,470 @@ local AmazonSys = (function()
 end)()
 Season._StopAmazon = AmazonSys.Stop
 
+-- ===== NEGERI BAMBU (CHINA): POHON BAMBU SEMI-REALISTIS (COLLIDE, BERJAUHAN) + PANDA + DAUN BAMBU =====
+local ChinaBambooSys = (function()
+    local C = {
+        Folder = nil,
+        Conn = nil,
+        Trees = {},
+        Pandas = {},
+        Leaves = {},
+        TerrainParams = nil,
+        Active = false,
+    }
+    local rng = Random.new()
+    local TAU = math.pi * 2
+
+    local STALK_COLORS = {
+        Color3.fromRGB(96, 152, 64),
+        Color3.fromRGB(112, 166, 74),
+        Color3.fromRGB(84, 138, 56),
+    }
+    local LEAF_COLORS = {
+        Color3.fromRGB(62, 142, 64),
+        Color3.fromRGB(82, 164, 74),
+        Color3.fromRGB(52, 124, 56),
+        Color3.fromRGB(104, 178, 86),
+    }
+
+    local function raycastTerrainLand(x, z, refY)
+        if not C.TerrainParams then return nil end
+        local hit = workspace:Raycast(Vector3.new(x, refY + 140, z), Vector3.new(0, -320, 0), C.TerrainParams)
+        if hit and hit.Instance and hit.Instance:IsA("Terrain") and hit.Material ~= Enum.Material.Water and hit.Normal.Y > 0.65 then
+            return hit.Position
+        end
+        return nil
+    end
+
+    -- 1. Pohon Bambu Semi-Realistis (ruas silinder bersekat cincin + cabang & daun bambu runcing, BISA DITABRAK!)
+    local function buildBambooTree(parentFolder)
+        local m = Instance.new("Model")
+        m.Name = "KurooBambooTree"
+
+        local stalkCol = STALK_COLORS[rng:NextInteger(1, #STALK_COLORS)]
+        local nodeCol  = Color3.fromRGB(
+            math.max(20, math.floor(stalkCol.R * 255 * 0.66)),
+            math.max(20, math.floor(stalkCol.G * 255 * 0.70)),
+            math.max(20, math.floor(stalkCol.B * 255 * 0.62))
+        )
+
+        local segCount = rng:NextInteger(5, 6)
+        local baseThick = rng:NextNumber(0.72, 1.02)
+        local segLen = rng:NextNumber(3.6, 4.4)
+        local leanX = math.rad(rng:NextNumber(-4.5, 4.5))
+        local leanZ = math.rad(rng:NextNumber(-4.5, 4.5))
+
+        local parts = {}
+        local curY = 0
+
+        for i = 1, segCount do
+            local taper = 1 - ((i - 1) / segCount) * 0.32
+            local thick = baseThick * taper
+            local thisLen = segLen * (0.94 + rng:NextNumber(0, 0.12))
+
+            -- Ruas batang bambu (Cylinder berorientasi vertikal, CanCollide = true agar bisa ditabrak!)
+            local seg = Instance.new("Part")
+            seg.Name = "Culm" .. tostring(i)
+            seg.Shape = Enum.PartType.Cylinder
+            seg.Size = Vector3.new(thisLen, thick, thick)
+            seg.Color = stalkCol
+            seg.Material = Enum.Material.SmoothPlastic
+            seg.Anchored = true
+            seg.CanCollide = true
+            seg.CanTouch = false
+            seg.CanQuery = false
+            seg.CastShadow = true
+            seg.Parent = m
+            local segRel = CFrame.Angles(leanX, 0, leanZ) * CFrame.new(0, curY + thisLen * 0.5, 0) * CFrame.Angles(0, 0, math.rad(90))
+            parts[#parts + 1] = { part = seg, rel = segRel }
+
+            -- Cincin ruas (Node Ring) gelap realistis di tiap sambungan batang
+            local ring = Instance.new("Part")
+            ring.Name = "Node" .. tostring(i)
+            ring.Shape = Enum.PartType.Cylinder
+            ring.Size = Vector3.new(0.22, thick * 1.14, thick * 1.14)
+            ring.Color = nodeCol
+            ring.Material = Enum.Material.SmoothPlastic
+            ring.Anchored = true
+            ring.CanCollide = false
+            ring.CanTouch = false
+            ring.CanQuery = false
+            ring.CastShadow = false
+            ring.Parent = m
+            local ringRel = CFrame.Angles(leanX, 0, leanZ) * CFrame.new(0, curY + thisLen, 0) * CFrame.Angles(0, 0, math.rad(90))
+            parts[#parts + 1] = { part = ring, rel = ringRel }
+
+            -- Ranting & rumpun daun bambu runcing di 2-3 ruas teratas
+            if i >= segCount - 2 then
+                local branchCount = (i == segCount) and 3 or 2
+                for b = 1, branchCount do
+                    local bAng = (b * (TAU / branchCount)) + (i * 1.15)
+                    local twigLen = rng:NextNumber(2.0, 3.2)
+                    local twig = Instance.new("Part")
+                    twig.Name = "Twig"
+                    twig.Shape = Enum.PartType.Cylinder
+                    twig.Size = Vector3.new(twigLen, 0.14, 0.14)
+                    twig.Color = nodeCol
+                    twig.Material = Enum.Material.SmoothPlastic
+                    twig.Anchored = true; twig.CanCollide = false; twig.CanTouch = false; twig.CanQuery = false; twig.CastShadow = false
+                    twig.Parent = m
+                    local twigBase = CFrame.Angles(leanX, 0, leanZ)
+                        * CFrame.new(0, curY + thisLen * 0.92, 0)
+                        * CFrame.Angles(0, bAng, 0)
+                        * CFrame.Angles(math.rad(-42), 0, 0)
+                    parts[#parts + 1] = { part = twig, rel = twigBase * CFrame.new(0, 0, -twigLen * 0.5) * CFrame.Angles(0, math.rad(90), 0) }
+
+                    -- 3 helai daun bambu pipih runcing per ranting
+                    for lf = -1, 1 do
+                        local leaf = Instance.new("Part")
+                        leaf.Name = "BambooLeaf"
+                        leaf.Size = Vector3.new(0.42, 0.06, 2.35)
+                        leaf.Color = LEAF_COLORS[rng:NextInteger(1, #LEAF_COLORS)]
+                        leaf.Material = Enum.Material.Grass
+                        leaf.Anchored = true; leaf.CanCollide = false; leaf.CanTouch = false; leaf.CanQuery = false; leaf.CastShadow = false
+                        leaf.Parent = m
+                        local lfRel = twigBase
+                            * CFrame.new(0, 0, -twigLen)
+                            * CFrame.Angles(math.rad(16), math.rad(lf * 34), 0)
+                            * CFrame.new(0, 0, -1.05)
+                        parts[#parts + 1] = { part = leaf, rel = lfRel }
+                    end
+                end
+            end
+
+            curY = curY + thisLen
+        end
+
+        m.Parent = parentFolder
+        return { model = m, parts = parts, pos = Vector3.new(0, -10000, 0) }
+    end
+
+    local function placeBambooTree(tr, pos, yaw)
+        tr.pos = pos
+        local rootCF = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+        for _, it in ipairs(tr.parts) do
+            it.part.CFrame = rootCF * it.rel
+        end
+    end
+
+    -- Pastikan jarak antar pohon bambu BERJAUHAN (>= 26 studs) & tidak menimpa player (>= 12 studs)
+    local function isTooCloseToOtherTrees(pos, selfTree, minSpacing)
+        for _, other in ipairs(C.Trees) do
+            if other ~= selfTree and other.pos.Y > -5000 then
+                if (other.pos - pos).Magnitude < minSpacing then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
+    local function spawnBambooAround(tr, centerPos, minR, maxR)
+        for _ = 1, 16 do
+            local ang = rng:NextNumber(0, TAU)
+            local dist = rng:NextNumber(minR, maxR)
+            local tx = centerPos.X + math.cos(ang) * dist
+            local tz = centerPos.Z + math.sin(ang) * dist
+            local gpos = raycastTerrainLand(tx, tz, centerPos.Y)
+            if gpos and (gpos - centerPos).Magnitude >= 12 and not isTooCloseToOtherTrees(gpos, tr, 26) then
+                placeBambooTree(tr, gpos, rng:NextNumber(0, TAU))
+                return true
+            end
+        end
+        return false
+    end
+
+    -- 2. Panda Semi-Realistis (Membulat Organik, Jalan & Mengunyah Bambu di Darat)
+    local function buildPanda(parentFolder)
+        local m = Instance.new("Model")
+        m.Name = "KurooChinaPanda"
+        local whiteCol = Color3.fromRGB(246, 246, 244)
+        local blackCol = Color3.fromRGB(20, 20, 24)
+        local parts = {}
+        local legs = {}
+
+        local function mkP(nm, sz, col, shape, mat, rel)
+            local p = Instance.new("Part")
+            p.Name = nm; p.Size = sz; p.Color = col
+            if shape then p.Shape = shape end
+            p.Material = mat or Enum.Material.Fabric
+            p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = true
+            p.Parent = m
+            if rel then
+                parts[#parts + 1] = { part = p, rel = rel }
+            end
+            return p
+        end
+
+        -- Badan gempal membulat + pita bahu hitam khas panda raksasa
+        mkP("Torso",    Vector3.new(2.35, 2.05, 3.35), whiteCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 1.55, 0))
+        mkP("Shoulder", Vector3.new(2.42, 1.98, 1.15), blackCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 1.62, -0.82))
+        mkP("Tail",     Vector3.new(0.52, 0.48, 0.52), whiteCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 1.52, 1.68))
+
+        -- Kepala bulat + moncong + hidung + telinga bulat hitam + lingkar mata hitam + bola mata berkilau
+        mkP("Head",     Vector3.new(1.85, 1.72, 1.78), whiteCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 2.28, -1.92))
+        mkP("Muzzle",   Vector3.new(0.92, 0.68, 0.75), whiteCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(0, 2.02, -2.62))
+        mkP("Nose",     Vector3.new(0.36, 0.24, 0.22), blackCol, Enum.PartType.Ball, Enum.Material.SmoothPlastic, CFrame.new(0, 2.15, -2.96))
+
+        for _, s in ipairs({ -1, 1 }) do
+            mkP("Ear",      Vector3.new(0.56, 0.56, 0.34), blackCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(s * 0.72, 3.02, -1.85))
+            mkP("EyePatch", Vector3.new(0.46, 0.54, 0.28), blackCol, Enum.PartType.Ball, Enum.Material.Fabric, CFrame.new(s * 0.42, 2.38, -2.65) * CFrame.Angles(0, 0, s * math.rad(-18)))
+            mkP("Eye",      Vector3.new(0.18, 0.18, 0.18), Color3.fromRGB(12, 12, 14), Enum.PartType.Ball, Enum.Material.SmoothPlastic, CFrame.new(s * 0.40, 2.40, -2.76))
+            mkP("EyeGlint", Vector3.new(0.06, 0.06, 0.06), Color3.fromRGB(255, 255, 255), Enum.PartType.Ball, Enum.Material.Neon, CFrame.new(s * 0.43, 2.44, -2.83))
+        end
+
+        -- Tunas bambu kecil di dekat mulut panda
+        mkP("SnackBamboo", Vector3.new(1.35, 0.16, 0.16), Color3.fromRGB(92, 168, 66), Enum.PartType.Cylinder, Enum.Material.SmoothPlastic,
+            CFrame.new(0.45, 1.92, -2.78) * CFrame.Angles(0, math.rad(25), math.rad(18)))
+
+        -- 4 Kaki hitam gempal yang bisa melangkah
+        for _, dx in ipairs({ -0.78, 0.78 }) do
+            for _, dz in ipairs({ -0.95, 1.05 }) do
+                local leg = mkP("Leg", Vector3.new(0.76, 1.38, 0.82), blackCol, Enum.PartType.Ball, Enum.Material.Fabric, nil)
+                legs[#legs + 1] = { part = leg, dx = dx, dz = dz }
+            end
+        end
+
+        m.Parent = parentFolder
+        return {
+            model = m,
+            parts = parts,
+            legs = legs,
+            pos = Vector3.new(0, -10000, 0),
+            groundY = 0,
+            yaw = rng:NextNumber(0, TAU),
+            state = "idle",
+            timer = rng:NextNumber(0.5, 2.5),
+            target = nil,
+            speed = rng:NextNumber(4.5, 6.2),
+            phase = rng:NextNumber(0, TAU),
+            mv = 0,
+            lastRay = 0,
+        }
+    end
+
+    local function posePanda(pd)
+        local bob = math.sin(pd.phase * 2) * 0.06 * pd.mv
+        local waddle = math.sin(pd.phase) * math.rad(3.5) * pd.mv
+        local rootCF = CFrame.new(pd.pos.X, pd.pos.Y + bob, pd.pos.Z) * CFrame.Angles(0, pd.yaw, waddle)
+        for _, it in ipairs(pd.parts) do
+            it.part.CFrame = rootCF * it.rel
+        end
+        for _, l in ipairs(pd.legs) do
+            local off = ((l.dx * l.dz) > 0) and 0 or math.pi
+            local swing = math.sin(pd.phase + off) * 0.38 * pd.mv
+            l.part.CFrame = rootCF * CFrame.new(l.dx, 0.72, l.dz) * CFrame.Angles(swing, 0, 0)
+        end
+    end
+
+    local function placePanda(pd, centerPos)
+        for _ = 1, 16 do
+            local ang = rng:NextNumber(0, TAU)
+            local dist = rng:NextNumber(16, 85)
+            local gpos = raycastTerrainLand(centerPos.X + math.cos(ang) * dist, centerPos.Z + math.sin(ang) * dist, centerPos.Y)
+            if gpos then
+                pd.pos = gpos
+                pd.groundY = gpos.Y
+                pd.yaw = rng:NextNumber(0, TAU)
+                pd.state = "idle"
+                pd.timer = rng:NextNumber(1.0, 3.5)
+                pd.mv = 0
+                posePanda(pd)
+                return true
+            end
+        end
+        return false
+    end
+
+    local function stepPanda(pd, dt, now, ppos)
+        if (pd.pos - ppos).Magnitude > 165 or pd.pos.Y < -5000 then
+            placePanda(pd, ppos)
+            return
+        end
+
+        if pd.state == "idle" then
+            pd.timer = pd.timer - dt
+            if pd.timer <= 0 then
+                local picked = false
+                for _ = 1, 6 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local dist = rng:NextNumber(10, 26)
+                    local gp = raycastTerrainLand(pd.pos.X + math.cos(ang) * dist, pd.pos.Z + math.sin(ang) * dist, pd.pos.Y)
+                    if gp and math.abs(gp.Y - pd.pos.Y) < 7 then
+                        pd.target = gp
+                        pd.state = "walk"
+                        picked = true
+                        break
+                    end
+                end
+                if not picked then pd.timer = 1.8 end
+            end
+        else
+            local to = Vector3.new(pd.target.X - pd.pos.X, 0, pd.target.Z - pd.pos.Z)
+            if to.Magnitude < 1.4 then
+                pd.state = "idle"
+                pd.timer = rng:NextNumber(2.5, 6.0)
+            else
+                local dir = to.Unit
+                local want = math.atan2(-dir.X, -dir.Z)
+                local diff = (want - pd.yaw + math.pi) % TAU - math.pi
+                pd.yaw = pd.yaw + math.clamp(diff, -2.6 * dt, 2.6 * dt)
+                if math.abs(diff) < 1.1 then
+                    local fx, fz = -math.sin(pd.yaw), -math.cos(pd.yaw)
+                    pd.pos = Vector3.new(pd.pos.X + fx * pd.speed * dt, pd.pos.Y, pd.pos.Z + fz * pd.speed * dt)
+                end
+            end
+        end
+
+        if now - pd.lastRay > 0.12 then
+            pd.lastRay = now
+            local gp = raycastTerrainLand(pd.pos.X, pd.pos.Z, pd.pos.Y)
+            if gp and math.abs(gp.Y - pd.groundY) < 8 then
+                pd.groundY = gp.Y
+            else
+                pd.state = "idle"
+                pd.timer = 1.5
+            end
+        end
+
+        pd.pos = Vector3.new(pd.pos.X, pd.pos.Y + (pd.groundY - pd.pos.Y) * math.min(dt * 10, 1), pd.pos.Z)
+        pd.mv = pd.mv + (((pd.state == "walk") and 1 or 0) - pd.mv) * math.min(dt * 7, 1)
+        pd.phase = pd.phase + dt * pd.speed * 1.4 * (0.15 + 0.85 * pd.mv)
+        posePanda(pd)
+    end
+
+    -- 3. Efek Daun Pohon Bambu Berjatuhan (helai daun bambu pipih runcing melayang lembut)
+    local function spawnFallingBambooLeaves(parentFolder, originPos)
+        local leafCount = isMobile and 20 or 36
+        for _ = 1, leafCount do
+            local sc = rng:NextNumber(0.8, 1.35)
+            local lf = Instance.new("Part")
+            lf.Name = "FallingBambooLeaf"
+            lf.Size = Vector3.new(0.24 * sc, 0.04, 1.05 * sc)
+            lf.Color = LEAF_COLORS[rng:NextInteger(1, #LEAF_COLORS)]
+            lf.Material = Enum.Material.Grass
+            lf.Anchored = true; lf.CanCollide = false; lf.CanTouch = false; lf.CanQuery = false; lf.CastShadow = false
+            lf.Parent = parentFolder
+
+            local off = Vector3.new(rng:NextNumber(-46, 46), rng:NextNumber(-2, 34), rng:NextNumber(-46, 46))
+            lf.CFrame = CFrame.new(originPos + off)
+            C.Leaves[#C.Leaves + 1] = {
+                part = lf,
+                offset = off,
+                fallSpeed = rng:NextNumber(2.2, 4.4),
+                swayAmp = rng:NextNumber(2.0, 4.2),
+                swayFreq = rng:NextNumber(0.8, 1.6),
+                phase = rng:NextNumber(0, TAU),
+                rotX = rng:NextNumber(0, TAU),
+                rotY = rng:NextNumber(0, TAU),
+                rotZ = rng:NextNumber(0, TAU),
+                rxSpd = rng:NextNumber(-2.6, 2.6),
+                rySpd = rng:NextNumber(-3.2, 3.2),
+            }
+        end
+    end
+
+    function C.Stop()
+        C.Active = false
+        if C.Conn then pcall(function() C.Conn:Disconnect() end); C.Conn = nil end
+        if C.Folder then pcall(function() C.Folder:Destroy() end); C.Folder = nil end
+        table.clear(C.Trees)
+        table.clear(C.Pandas)
+        table.clear(C.Leaves)
+        C.TerrainParams = nil
+    end
+
+    function C.Start()
+        C.Stop()
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        local char = LocalPlayer.Character
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local cam = getCamera()
+        local origin = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.new(0, 10, 0)
+
+        C.Active = true
+        local folder = Instance.new("Folder")
+        folder.Name = "KurooChinaBambooWorld"
+        folder.Parent = workspace
+        C.Folder = folder
+
+        C.TerrainParams = RaycastParams.new()
+        C.TerrainParams.FilterType = Enum.RaycastFilterType.Include
+        C.TerrainParams.FilterDescendantsInstances = terrain and { terrain } or {}
+        C.TerrainParams.IgnoreWater = false
+
+        -- 1. Pohon bambu semi-realistis berjauhan (>= 26 studs) di seluruh map
+        local treeCount = isMobile and 14 or 24
+        for _ = 1, treeCount do
+            local tr = buildBambooTree(folder)
+            spawnBambooAround(tr, origin, 14, 148)
+            C.Trees[#C.Trees + 1] = tr
+        end
+
+        -- 2. Panda semi-realistis berjalan di terrain
+        local pandaCount = isMobile and 3 or 4
+        for _ = 1, pandaCount do
+            local pd = buildPanda(folder)
+            placePanda(pd, origin)
+            C.Pandas[#C.Pandas + 1] = pd
+        end
+
+        -- 3. Daun pohon bambu berjatuhan
+        spawnFallingBambooLeaves(folder, origin)
+
+        local elapsed = 0
+        local treeAccum = 0
+        local treeCursor = 1
+
+        C.Conn = RunService.Heartbeat:Connect(function(dt)
+            if not C.Active or not C.Folder or not C.Folder.Parent then return end
+            dt = math.min(dt, 0.1)
+            elapsed = elapsed + dt
+            local now = os.clock()
+
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local ppos = (r and r.Position) or (getCamera() and getCamera().CFrame.Position)
+            if not ppos then return end
+
+            -- Recycle pohon bambu yang tertinggal jauh (> 165 studs) ke area baru di depan player (tetap berjauhan!)
+            treeAccum = treeAccum + dt
+            if treeAccum >= 0.35 and #C.Trees > 0 then
+                treeAccum = 0
+                local batch = math.min(3, #C.Trees)
+                for _ = 1, batch do
+                    local tr = C.Trees[treeCursor]
+                    treeCursor = (treeCursor % #C.Trees) + 1
+                    if tr and (tr.pos - ppos).Magnitude > 165 then
+                        spawnBambooAround(tr, ppos, 48, 152)
+                    end
+                end
+            end
+
+            -- Update semua panda
+            for _, pd in ipairs(C.Pandas) do
+                pcall(stepPanda, pd, dt, now, ppos)
+            end
+
+            -- Update daun bambu berjatuhan
+            for _, lf in ipairs(C.Leaves) do
+                lf.offset = Vector3.new(lf.offset.X, lf.offset.Y - lf.fallSpeed * dt, lf.offset.Z)
+                if lf.offset.Y < -8 then
+                    lf.offset = Vector3.new(rng:NextNumber(-46, 46), rng:NextNumber(26, 36), rng:NextNumber(-46, 46))
+                end
+                lf.rotX = lf.rotX + lf.rxSpd * dt
+                lf.rotY = lf.rotY + lf.rySpd * dt
+                local sx = math.sin(elapsed * lf.swayFreq + lf.phase) * lf.swayAmp
+                local sz = math.cos(elapsed * lf.swayFreq * 0.75 + lf.phase) * lf.swayAmp
+                lf.part.CFrame = CFrame.new(ppos.X + lf.offset.X + sx, ppos.Y + lf.offset.Y, ppos.Z + lf.offset.Z + sz)
+                    * CFrame.Angles(lf.rotX, lf.rotY, lf.rotZ)
+            end
+        end)
+    end
+
+    return C
+end)()
+Season._StopChina = ChinaBambooSys.Stop
+
 local function applySeasonMode(modeName)
     seasonTaskId = seasonTaskId + 1
     local myTaskId = seasonTaskId
@@ -2693,6 +3165,7 @@ local function applySeasonMode(modeName)
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         activeSeasonMode = "Christmas Winter"
@@ -2808,6 +3281,7 @@ local function applySeasonMode(modeName)
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
         activeSeasonMode = "Musim Hujan"
@@ -2844,6 +3318,7 @@ local function applySeasonMode(modeName)
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -2914,6 +3389,7 @@ local function applySeasonMode(modeName)
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -2994,11 +3470,79 @@ local function applySeasonMode(modeName)
         pcall(AmazonSys.Start)
         SeasonAudio.Play("JungleBirds")
         notify("Season", "Hutan Amazon aktif!", 2.5)
+    elseif modeName == "Negeri Bambu (China)" then
+        clearSeasonGifts()
+        pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
+        pcall(restoreWetGround)
+        VisualEnv.SetCinematicBorder(false, false)
+        restoreSeasonMap(true)
+        setWeatherMode("Normal")
+        activeSeasonMode = "Negeri Bambu (China)"
+        Season.Active = "Negeri Bambu (China)"
+        notify("Season", "Mengaktifkan Negeri Bambu (China)...", 2)
+
+        if not SkyShaderPresets["Negeri Bambu (China)"] then
+            SkyShaderPresets["Negeri Bambu (China)"] = {
+                ClockTime  = 16.2,
+                Brightness = 2.35,
+                Ambient    = Color3.fromRGB(92, 128, 102),
+                Outdoor    = Color3.fromRGB(142, 178, 148),
+                Exposure   = 0.08,
+                Skybox = {
+                    Bk = "rbxassetid://18603249071",
+                    Dn = "rbxassetid://18603241716",
+                    Ft = "rbxassetid://18603244510",
+                    Lf = "rbxassetid://18603245276",
+                    Rt = "rbxassetid://18603246382",
+                    Up = "rbxassetid://18603261859",
+                    StarCount = 2000,
+                    SunSize   = 24,
+                    MoonSize  = 11,
+                },
+                Atmosphere = {
+                    Density = 0.28,
+                    Offset  = 0.16,
+                    Color   = Color3.fromRGB(205, 232, 212),
+                    Decay   = Color3.fromRGB(112, 152, 128),
+                    Glare   = 0.45,
+                    Haze    = 1.8,
+                },
+                Bloom = { Intensity = 0.52, Size = 26, Threshold = 0.9 },
+                CC    = { Brightness = 0.02, Contrast = 0.1, Saturation = 0.12, TintColor = Color3.fromRGB(242, 252, 240) },
+                SunRays = { Intensity = 0.24, Spread = 0.88 },
+                Clouds = { Cover = 0.58, Density = 0.65, Color = Color3.fromRGB(244, 250, 244) },
+            }
+        end
+        applySkyShaderPreset("Negeri Bambu (China)")
+
+        -- Warna rumput lembah bambu hijau giok lembut
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            local chinaTerrain = {
+                [Enum.Material.Grass]      = Color3.fromRGB(82, 156, 78),
+                [Enum.Material.LeafyGrass] = Color3.fromRGB(72, 144, 70),
+            }
+            for mat, col in pairs(chinaTerrain) do
+                if seasonTerrainSnapshots[mat] == nil then
+                    local ok, orig = pcall(function() return terrain:GetMaterialColor(mat) end)
+                    if ok and orig then seasonTerrainSnapshots[mat] = orig end
+                end
+                pcall(function() terrain:SetMaterialColor(mat, col) end)
+            end
+        end
+
+        pcall(ChinaBambooSys.Start)
+        SeasonAudio.Play("ChinaMusic")
+        notify("Season", "Negeri Bambu (China) aktif!", 2.5)
     elseif modeName == "Musim Gugur (Autumn)" then
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -3135,6 +3679,7 @@ seasonDropdown = sectionSeason:AddDropdown({
         "Musim Hujan",
         "Dreamcore",
         "Hutan Amazon",
+        "Negeri Bambu (China)",
         "Musim Gugur (Autumn)",
     },
     Default = "Normal (OFF)",
