@@ -2934,7 +2934,7 @@ local ChinaBambooSys = (function()
                 hp.Size = hp.Size * mult
             end
             hp.Parent = m
-            headParts[#headParts + 1] = { part = hp, rel = CFrame.new(0, 0.12, -0.52) }
+            headParts[#headParts + 1] = { part = hp, rel = CFrame.new(0, 0.12, -0.52) * CFrame.Angles(0, math.pi, 0) }
         else
             headParts[#headParts + 1] = { part = mkP("Head",   Vector3.new(1.88, 1.68, 1.80), whiteCol, Enum.PartType.Ball), rel = CFrame.new(0, 0.12, -0.45) }
             headParts[#headParts + 1] = { part = mkP("Muzzle", Vector3.new(0.92, 0.65, 0.80), whiteCol, Enum.PartType.Ball), rel = CFrame.new(0, -0.14, -1.16) }
@@ -3621,7 +3621,7 @@ local function applySeasonMode(modeName)
         end
 
         pcall(ChinaBambooSys.Start)
-        SeasonAudio.Play("ChinaMusic")
+        SeasonAudio.Play("JungleBirds")
         notify("Season", "Negeri Bambu (China) aktif!", 2.5)
     elseif modeName == "Musim Gugur (Autumn)" then
         clearSeasonGifts()
