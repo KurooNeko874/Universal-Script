@@ -75,6 +75,11 @@ do
             "rbxassetid://6455667685",     -- Soft Wind Ambience
             "rbxassetid://9056698612",     -- Wind Fallback
         },
+        JungleBirds = {
+            "rbxassetid://9116970949",     -- Morning Forest Birds 6 (Roblox Official)
+            "rbxassetid://1237969272",     -- Birds Chirping
+            "rbxassetid://9120769331",     -- Nature Ambience Fallback
+        },
     }
 
     local enabled = true
@@ -1210,6 +1215,7 @@ local function disableSeasonMode(instant)
     clearSeasonGifts()
     if Season._StopZoo then pcall(Season._StopZoo) end
     if Season._StopDreamcore then pcall(Season._StopDreamcore) end
+    if Season._StopAmazon then pcall(Season._StopAmazon) end
     if Season._RestoreWet then pcall(Season._RestoreWet) end
     SeasonAudio.Stop(instant == true)
     VisualEnv.SetCinematicBorder(false, instant == true)
@@ -1679,10 +1685,13 @@ local DreamcoreSys = (function()
         D.LastChar = LocalPlayer.Character
     end
 
-    local function raycastGround(x, z, refY, maxSlope)
+    local function raycastGround(x, z, refY, maxSlope, terrainOnly)
         if not D.Params then return nil end
         local hit = workspace:Raycast(Vector3.new(x, refY + 140, z), Vector3.new(0, -320, 0), D.Params)
         if hit and hit.Instance and hit.Material ~= Enum.Material.Water and hit.Normal.Y > (maxSlope or 0.62) then
+            if terrainOnly and not hit.Instance:IsA("Terrain") then
+                return nil
+            end
             if not isCharacterDescendant(hit.Instance) then
                 return hit.Position, hit.Normal
             end
@@ -1767,12 +1776,13 @@ local DreamcoreSys = (function()
     end
 
     local function spawnFlowerAround(fl, centerPos, minR, maxR)
-        for _ = 1, 8 do
+        for _ = 1, 10 do
             local ang = rng:NextNumber(0, TAU)
             local dist = rng:NextNumber(minR, maxR)
             local tx = centerPos.X + math.cos(ang) * dist
             local tz = centerPos.Z + math.sin(ang) * dist
-            local gpos = raycastGround(tx, tz, centerPos.Y, 0.62)
+            -- Khusus Terrain saja (tidak tumbuh di atas part/rumah/jembatan!)
+            local gpos = raycastGround(tx, tz, centerPos.Y, 0.62, true)
             if gpos then
                 placeFlower(fl, gpos, rng:NextNumber(0, TAU))
                 return true
@@ -2107,6 +2117,516 @@ local DreamcoreSys = (function()
 end)()
 Season._StopDreamcore = DreamcoreSys.Stop
 
+-- ===== HUTAN AMAZON SYSTEM: SEMAK & RUMPUT TINGGI + BUAYA AIR (KILL) + ULAR BERGERAK =====
+local AmazonSys = (function()
+    local A = {
+        Folder = nil,
+        Conn = nil,
+        Bushes = {},
+        Snakes = {},
+        Crocs = {},
+        TerrainParams = nil,
+        WaterParams = nil,
+        Active = false,
+        LastKillTime = 0,
+    }
+    local rng = Random.new()
+    local TAU = math.pi * 2
+
+    local BUSH_COLORS = {
+        Color3.fromRGB(34, 112, 54),
+        Color3.fromRGB(46, 134, 62),
+        Color3.fromRGB(28, 96, 52),
+        Color3.fromRGB(56, 146, 72),
+        Color3.fromRGB(38, 118, 74),
+    }
+
+    local function raycastTerrainLand(x, z, refY)
+        if not A.TerrainParams then return nil end
+        local hit = workspace:Raycast(Vector3.new(x, refY + 140, z), Vector3.new(0, -320, 0), A.TerrainParams)
+        if hit and hit.Instance and hit.Instance:IsA("Terrain") and hit.Material ~= Enum.Material.Water and hit.Normal.Y > 0.6 then
+            return hit.Position
+        end
+        return nil
+    end
+
+    local function raycastTerrainWater(x, z, refY)
+        if not A.WaterParams then return nil end
+        local hit = workspace:Raycast(Vector3.new(x, refY + 140, z), Vector3.new(0, -320, 0), A.WaterParams)
+        if hit and hit.Instance and hit.Instance:IsA("Terrain") and hit.Material == Enum.Material.Water then
+            return hit.Position
+        end
+        return nil
+    end
+
+    -- 1. Semak Lebat & Rumput Tinggi (3.4 - 5.2 studs) khusus di Terrain
+    local function buildBushOrTallGrass(parentFolder, idx)
+        local m = Instance.new("Model")
+        m.Name = "KurooAmazonFoliage"
+        local sc = 0.9 + rng:NextNumber(0, 0.55)
+        local col = BUSH_COLORS[rng:NextInteger(1, #BUSH_COLORS)]
+        local parts = {}
+
+        if idx % 2 == 0 then
+            -- Semak lebat tropis (3 gumpalan daun membulat)
+            local offsets = {
+                { Vector3.new(0, 1.5 * sc, 0), Vector3.new(3.6 * sc, 3.0 * sc, 3.6 * sc) },
+                { Vector3.new(1.2 * sc, 1.15 * sc, 0.6 * sc), Vector3.new(2.7 * sc, 2.3 * sc, 2.7 * sc) },
+                { Vector3.new(-1.1 * sc, 1.2 * sc, -0.7 * sc), Vector3.new(2.5 * sc, 2.4 * sc, 2.5 * sc) },
+            }
+            for i, o in ipairs(offsets) do
+                local p = Instance.new("Part")
+                p.Name = "Leaf" .. tostring(i)
+                p.Shape = Enum.PartType.Ball
+                p.Size = o[2]
+                p.Color = col
+                p.Material = Enum.Material.Grass
+                p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = false
+                p.Parent = m
+                parts[#parts + 1] = { part = p, rel = CFrame.new(o[1]) }
+            end
+        else
+            -- Rumput & pakis hutan tinggi (5 helai daun pakis melengkung tinggi 3.6 - 5 studs!)
+            for i = 1, 5 do
+                local ang = (i - 1) * (TAU / 5) + rng:NextNumber(-0.2, 0.2)
+                local h = rng:NextNumber(3.4, 4.8) * sc
+                local blade = Instance.new("Part")
+                blade.Name = "TallGrass" .. tostring(i)
+                blade.Size = Vector3.new(0.45 * sc, h, 0.14 * sc)
+                blade.Color = col
+                blade.Material = Enum.Material.Grass
+                blade.Anchored = true; blade.CanCollide = false; blade.CanTouch = false; blade.CanQuery = false; blade.CastShadow = false
+                blade.Parent = m
+                local rel = CFrame.Angles(0, ang, 0) * CFrame.new(0, h * 0.45, 0.55 * sc) * CFrame.Angles(math.rad(18), 0, 0)
+                parts[#parts + 1] = { part = blade, rel = rel }
+            end
+        end
+
+        m.Parent = parentFolder
+        return { model = m, parts = parts, pos = Vector3.new(0, -10000, 0) }
+    end
+
+    local function placeBush(b, pos, yaw)
+        b.pos = pos
+        local rootCF = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+        for _, it in ipairs(b.parts) do
+            it.part.CFrame = rootCF * it.rel
+        end
+    end
+
+    local function spawnBushAround(b, centerPos, minR, maxR)
+        for _ = 1, 8 do
+            local ang = rng:NextNumber(0, TAU)
+            local dist = rng:NextNumber(minR, maxR)
+            local gpos = raycastTerrainLand(centerPos.X + math.cos(ang) * dist, centerPos.Z + math.sin(ang) * dist, centerPos.Y)
+            if gpos then
+                placeBush(b, gpos, rng:NextNumber(0, TAU))
+                return true
+            end
+        end
+        return false
+    end
+
+    -- 2. Ular Hutan Bergerak Meliuk (8 Segmen di Darat)
+    local function buildSnake(parentFolder)
+        local m = Instance.new("Model")
+        m.Name = "KurooAmazonSnake"
+        local bodyColA = Color3.fromRGB(28, 92, 38)
+        local bodyColB = Color3.fromRGB(16, 54, 24)
+        local segs = {}
+        local segCount = 8
+
+        for i = 1, segCount do
+            local t = (i - 1) / (segCount - 1)
+            local thick = (i == 1) and 0.62 or (0.55 * (1 - t * 0.65))
+            local len = (i == 1) and 1.1 or 1.05
+            local p = Instance.new("Part")
+            p.Name = "Seg" .. tostring(i)
+            p.Shape = (i == 1) and Enum.PartType.Ball or Enum.PartType.Block
+            p.Size = Vector3.new(thick, thick * 0.78, len)
+            p.Color = (i % 2 == 1) and bodyColA or bodyColB
+            p.Material = Enum.Material.SmoothPlastic
+            p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = false
+            p.Parent = m
+            segs[#segs + 1] = p
+        end
+
+        -- Mata kuning menyala + lidah merah di kepala ular
+        local eyeL = Instance.new("Part")
+        eyeL.Shape = Enum.PartType.Ball; eyeL.Size = Vector3.new(0.14, 0.14, 0.14)
+        eyeL.Color = Color3.fromRGB(255, 220, 40); eyeL.Material = Enum.Material.Neon
+        eyeL.Anchored = true; eyeL.CanCollide = false; eyeL.CanTouch = false; eyeL.CanQuery = false; eyeL.CastShadow = false
+        eyeL.Parent = m
+        local eyeR = eyeL:Clone(); eyeR.Parent = m
+
+        local tongue = Instance.new("Part")
+        tongue.Size = Vector3.new(0.08, 0.05, 0.55)
+        tongue.Color = Color3.fromRGB(230, 30, 45); tongue.Material = Enum.Material.Neon
+        tongue.Anchored = true; tongue.CanCollide = false; tongue.CanTouch = false; tongue.CanQuery = false; tongue.CastShadow = false
+        tongue.Parent = m
+
+        m.Parent = parentFolder
+        return {
+            model = m,
+            segs = segs,
+            eyeL = eyeL,
+            eyeR = eyeR,
+            tongue = tongue,
+            pos = Vector3.new(0, -10000, 0),
+            yaw = rng:NextNumber(0, TAU),
+            target = nil,
+            speed = rng:NextNumber(6.5, 9.5),
+            phase = rng:NextNumber(0, TAU),
+            lastRay = 0,
+        }
+    end
+
+    local function placeSnakeOnLand(sn, centerPos)
+        for _ = 1, 14 do
+            local ang = rng:NextNumber(0, TAU)
+            local dist = rng:NextNumber(18, 95)
+            local gpos = raycastTerrainLand(centerPos.X + math.cos(ang) * dist, centerPos.Z + math.sin(ang) * dist, centerPos.Y)
+            if gpos then
+                sn.pos = gpos
+                sn.yaw = rng:NextNumber(0, TAU)
+                sn.target = nil
+                return true
+            end
+        end
+        return false
+    end
+
+    local function stepSnake(sn, dt, now, ppos)
+        if (sn.pos - ppos).Magnitude > 145 or sn.pos.Y < -5000 then
+            placeSnakeOnLand(sn, ppos)
+            return
+        end
+
+        if not sn.target or (Vector3.new(sn.target.X - sn.pos.X, 0, sn.target.Z - sn.pos.Z)).Magnitude < 2.2 then
+            for _ = 1, 6 do
+                local ang = rng:NextNumber(0, TAU)
+                local dist = rng:NextNumber(14, 34)
+                local gp = raycastTerrainLand(sn.pos.X + math.cos(ang) * dist, sn.pos.Z + math.sin(ang) * dist, sn.pos.Y)
+                if gp then
+                    sn.target = gp
+                    break
+                end
+            end
+        end
+
+        if sn.target then
+            local to = Vector3.new(sn.target.X - sn.pos.X, 0, sn.target.Z - sn.pos.Z)
+            if to.Magnitude > 0.5 then
+                local dir = to.Unit
+                local want = math.atan2(-dir.X, -dir.Z)
+                local diff = (want - sn.yaw + math.pi) % TAU - math.pi
+                sn.yaw = sn.yaw + math.clamp(diff, -3.5 * dt, 3.5 * dt)
+            end
+        end
+
+        local fx, fz = -math.sin(sn.yaw), -math.cos(sn.yaw)
+        local nx, nz = sn.pos.X + fx * sn.speed * dt, sn.pos.Z + fz * sn.speed * dt
+        if now - sn.lastRay > 0.12 then
+            sn.lastRay = now
+            local gp = raycastTerrainLand(nx, nz, sn.pos.Y)
+            if gp then
+                sn.pos = Vector3.new(nx, gp.Y + 0.25, nz)
+            else
+                sn.target = nil
+                sn.yaw = sn.yaw + math.pi * 0.75
+            end
+        else
+            sn.pos = Vector3.new(nx, sn.pos.Y, nz)
+        end
+
+        sn.phase = sn.phase + dt * 7.5
+        local baseCF = CFrame.new(sn.pos) * CFrame.Angles(0, sn.yaw, 0)
+        for i, seg in ipairs(sn.segs) do
+            local sway = math.sin(sn.phase - (i - 1) * 0.75) * 0.52
+            local segCF = baseCF * CFrame.new(sway, 0, (i - 1) * 0.88)
+            seg.CFrame = segCF
+            if i == 1 then
+                sn.eyeL.CFrame = segCF * CFrame.new(-0.22, 0.18, -0.35)
+                sn.eyeR.CFrame = segCF * CFrame.new(0.22, 0.18, -0.35)
+                local tongueOut = (math.sin(sn.phase * 1.4) > 0.35) and -0.72 or -0.2
+                sn.tongue.CFrame = segCF * CFrame.new(0, -0.02, tongueOut)
+            end
+        end
+    end
+
+    -- 3. Buaya Air Amazon (Berenang di Air/Kolam & Mengejar + Membunuh Player!)
+    local function buildCrocodile(parentFolder)
+        local m = Instance.new("Model")
+        m.Name = "KurooAmazonCroc"
+        local skinDark  = Color3.fromRGB(40, 62, 34)
+        local skinRidge = Color3.fromRGB(28, 44, 24)
+        local parts = {}
+
+        local function mkP(nm, sz, col, mat, rel)
+            local p = Instance.new("Part")
+            p.Name = nm; p.Size = sz; p.Color = col; p.Material = mat or Enum.Material.Slate
+            p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = true
+            p.Parent = m
+            parts[#parts + 1] = { part = p, rel = rel }
+            return p
+        end
+
+        -- Badan, kepala, moncong, gigi, sisik punggung, kaki
+        mkP("Body",  Vector3.new(2.4, 1.15, 5.4), skinDark, Enum.Material.Slate, CFrame.new(0, 0, 0))
+        mkP("Head",  Vector3.new(1.85, 0.95, 2.2), skinDark, Enum.Material.Slate, CFrame.new(0, 0.08, -3.4))
+        mkP("Snout", Vector3.new(1.3, 0.65, 2.6), skinDark, Enum.Material.Slate, CFrame.new(0, -0.04, -5.2))
+        mkP("Jaw",   Vector3.new(1.2, 0.32, 2.4), Color3.fromRGB(165, 160, 128), Enum.Material.SmoothPlastic, CFrame.new(0, -0.42, -5.1))
+
+        -- Mata kuning reptil menyala
+        mkP("EyeL", Vector3.new(0.26, 0.24, 0.26), Color3.fromRGB(255, 215, 35), Enum.Material.Neon, CFrame.new(-0.62, 0.56, -3.55))
+        mkP("EyeR", Vector3.new(0.26, 0.24, 0.26), Color3.fromRGB(255, 215, 35), Enum.Material.Neon, CFrame.new(0.62, 0.56, -3.55))
+
+        -- Gigi putih di samping moncong
+        for _, side in ipairs({ -0.62, 0.62 }) do
+            for _, zPos in ipairs({ -4.5, -5.2, -5.9 }) do
+                mkP("Tooth", Vector3.new(0.12, 0.26, 0.12), Color3.fromRGB(245, 245, 240), Enum.Material.SmoothPlastic, CFrame.new(side, -0.28, zPos))
+            end
+        end
+
+        -- Punggung bersisik
+        for i = -1, 2 do
+            mkP("Ridge", Vector3.new(1.4, 0.28, 0.9), skinRidge, Enum.Material.Slate, CFrame.new(0, 0.65, i * 1.15))
+        end
+
+        -- 4 Kaki buaya
+        for _, sx in ipairs({ -1.35, 1.35 }) do
+            for _, sz in ipairs({ -1.6, 1.7 }) do
+                mkP("Leg", Vector3.new(0.75, 0.6, 1.2), skinRidge, Enum.Material.Slate, CFrame.new(sx, -0.35, sz))
+            end
+        end
+
+        -- Ekor 3 segmen yang bisa mengibas di air
+        local tailSegs = {}
+        for i = 1, 3 do
+            local tp = Instance.new("Part")
+            tp.Name = "Tail" .. tostring(i)
+            tp.Size = Vector3.new(1.5 - i * 0.35, 0.85 - i * 0.18, 2.2)
+            tp.Color = skinDark; tp.Material = Enum.Material.Slate
+            tp.Anchored = true; tp.CanCollide = false; tp.CanTouch = false; tp.CanQuery = false; tp.CastShadow = false
+            tp.Parent = m
+            tailSegs[#tailSegs + 1] = tp
+        end
+
+        m.Parent = parentFolder
+        return {
+            model = m,
+            parts = parts,
+            tail = tailSegs,
+            pos = Vector3.new(0, -10000, 0),
+            yaw = rng:NextNumber(0, TAU),
+            phase = rng:NextNumber(0, TAU),
+            inWater = false,
+            patrolTarget = nil,
+            lastWaterSearch = 0,
+        }
+    end
+
+    local function hideCroc(cr)
+        cr.inWater = false
+        cr.pos = Vector3.new(0, -10000, 0)
+        local farCF = CFrame.new(0, -10000, 0)
+        for _, it in ipairs(cr.parts) do it.part.CFrame = farCF end
+        for _, tp in ipairs(cr.tail) do tp.CFrame = farCF end
+    end
+
+    local function findWaterNear(centerPos, maxR)
+        for _ = 1, 24 do
+            local ang = rng:NextNumber(0, TAU)
+            local dist = rng:NextNumber(8, maxR)
+            local wp = raycastTerrainWater(centerPos.X + math.cos(ang) * dist, centerPos.Z + math.sin(ang) * dist, centerPos.Y)
+            if wp then return wp end
+        end
+        return nil
+    end
+
+    local function stepCroc(cr, dt, now, ppos, myHum)
+        if not cr.inWater or (cr.pos - ppos).Magnitude > 190 then
+            if now - cr.lastWaterSearch > 1.8 then
+                cr.lastWaterSearch = now
+                local wp = findWaterNear(ppos, 145)
+                if wp then
+                    cr.pos = Vector3.new(wp.X, wp.Y - 0.15, wp.Z)
+                    cr.yaw = rng:NextNumber(0, TAU)
+                    cr.inWater = true
+                    cr.patrolTarget = nil
+                else
+                    hideCroc(cr)
+                end
+            end
+            if not cr.inWater then return end
+        end
+
+        local isPlayerNearWater = (myHum and myHum:GetState() == Enum.HumanoidStateType.Swimming)
+            or (raycastTerrainWater(ppos.X, ppos.Z, ppos.Y) ~= nil)
+        local distToPlr = (cr.pos - ppos).Magnitude
+        local targetPos = nil
+        local moveSpeed = 7.5
+
+        if isPlayerNearWater and distToPlr < 58 then
+            -- Kejar player di air dengan cepat!
+            targetPos = ppos
+            moveSpeed = 16.5
+        else
+            if not cr.patrolTarget or (Vector3.new(cr.patrolTarget.X - cr.pos.X, 0, cr.patrolTarget.Z - cr.pos.Z)).Magnitude < 3.5 then
+                local wp = findWaterNear(cr.pos, 32)
+                if wp then cr.patrolTarget = wp end
+            end
+            targetPos = cr.patrolTarget
+        end
+
+        if targetPos then
+            local to = Vector3.new(targetPos.X - cr.pos.X, 0, targetPos.Z - cr.pos.Z)
+            if to.Magnitude > 0.6 then
+                local dir = to.Unit
+                local want = math.atan2(-dir.X, -dir.Z)
+                local diff = (want - cr.yaw + math.pi) % TAU - math.pi
+                cr.yaw = cr.yaw + math.clamp(diff, -4.2 * dt, 4.2 * dt)
+
+                local fx, fz = -math.sin(cr.yaw), -math.cos(cr.yaw)
+                local nx, nz = cr.pos.X + fx * moveSpeed * dt, cr.pos.Z + fz * moveSpeed * dt
+                local nextWater = raycastTerrainWater(nx, nz, cr.pos.Y + 6)
+                if nextWater then
+                    cr.pos = Vector3.new(nx, nextWater.Y - 0.15, nz)
+                else
+                    cr.patrolTarget = nil
+                    cr.yaw = cr.yaw + math.pi * 0.65
+                end
+            end
+        end
+
+        -- Animasi berenang + kibasan ekor buaya
+        cr.phase = cr.phase + dt * (moveSpeed * 0.65)
+        local bob = math.sin(cr.phase * 0.6) * 0.08
+        local rootCF = CFrame.new(cr.pos.X, cr.pos.Y + bob, cr.pos.Z) * CFrame.Angles(0, cr.yaw, 0)
+        for _, it in ipairs(cr.parts) do
+            it.part.CFrame = rootCF * it.rel
+        end
+        for i, tp in ipairs(cr.tail) do
+            local wag = math.sin(cr.phase - i * 0.7) * (0.28 * i)
+            tp.CFrame = rootCF * CFrame.new(wag, -0.05, 2.7 + i * 1.85) * CFrame.Angles(0, -wag * 0.35, 0)
+        end
+
+        -- Terkam & bunuh player jika buaya menyentuh (< 6.8 studs) saat di air / tepi air!
+        if isPlayerNearWater and distToPlr < 6.8 and myHum and myHum.Health > 0 and (now - A.LastKillTime) > 3.0 then
+            A.LastKillTime = now
+            pcall(function() myHum.Health = 0 end)
+            notify("Hutan Amazon", "Kamu diterkam buaya di air!", 3)
+        end
+    end
+
+    function A.Stop()
+        A.Active = false
+        if A.Conn then pcall(function() A.Conn:Disconnect() end); A.Conn = nil end
+        if A.Folder then pcall(function() A.Folder:Destroy() end); A.Folder = nil end
+        table.clear(A.Bushes)
+        table.clear(A.Snakes)
+        table.clear(A.Crocs)
+        A.TerrainParams = nil
+        A.WaterParams = nil
+    end
+
+    function A.Start()
+        A.Stop()
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        local char = LocalPlayer.Character
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local cam = getCamera()
+        local origin = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.new(0, 10, 0)
+
+        A.Active = true
+        local folder = Instance.new("Folder")
+        folder.Name = "KurooAmazonWorld"
+        folder.Parent = workspace
+        A.Folder = folder
+
+        A.TerrainParams = RaycastParams.new()
+        A.TerrainParams.FilterType = Enum.RaycastFilterType.Include
+        A.TerrainParams.FilterDescendantsInstances = terrain and { terrain } or {}
+        A.TerrainParams.IgnoreWater = false
+
+        A.WaterParams = RaycastParams.new()
+        A.WaterParams.FilterType = Enum.RaycastFilterType.Include
+        A.WaterParams.FilterDescendantsInstances = terrain and { terrain } or {}
+        A.WaterParams.IgnoreWater = false
+
+        -- 1. Banyak semak & rumput tinggi di Terrain
+        local bushCount = isMobile and 30 or 54
+        for i = 1, bushCount do
+            local b = buildBushOrTallGrass(folder, i)
+            spawnBushAround(b, origin, 8, 115)
+            A.Bushes[#A.Bushes + 1] = b
+        end
+
+        -- 2. Ular darat yang bergerak meliuk
+        local snakeCount = isMobile and 4 or 6
+        for _ = 1, snakeCount do
+            local sn = buildSnake(folder)
+            placeSnakeOnLand(sn, origin)
+            A.Snakes[#A.Snakes + 1] = sn
+        end
+
+        -- 3. Buaya di air / kolam (mengejar & bisa membunuh)
+        local crocCount = isMobile and 3 or 4
+        for _ = 1, crocCount do
+            local cr = buildCrocodile(folder)
+            local wp = findWaterNear(origin, 145)
+            if wp then
+                cr.pos = Vector3.new(wp.X, wp.Y - 0.15, wp.Z)
+                cr.inWater = true
+            else
+                hideCroc(cr)
+            end
+            A.Crocs[#A.Crocs + 1] = cr
+        end
+
+        local bushAccum = 0
+        local bushCursor = 1
+
+        A.Conn = RunService.Heartbeat:Connect(function(dt)
+            if not A.Active or not A.Folder or not A.Folder.Parent then return end
+            dt = math.min(dt, 0.1)
+            local now = os.clock()
+            local c = LocalPlayer.Character
+            local r = c and c:FindFirstChild("HumanoidRootPart")
+            local h = c and c:FindFirstChildOfClass("Humanoid")
+            local ppos = (r and r.Position) or (getCamera() and getCamera().CFrame.Position)
+            if not ppos then return end
+
+            -- Recycle semak & rumput tinggi mengikuti player di seluruh terrain
+            bushAccum = bushAccum + dt
+            if bushAccum >= 0.25 and #A.Bushes > 0 then
+                bushAccum = 0
+                local batch = math.min(6, #A.Bushes)
+                for _ = 1, batch do
+                    local b = A.Bushes[bushCursor]
+                    bushCursor = (bushCursor % #A.Bushes) + 1
+                    if b and (b.pos - ppos).Magnitude > 125 then
+                        spawnBushAround(b, ppos, 26, 115)
+                    end
+                end
+            end
+
+            -- Update semua ular darat
+            for _, sn in ipairs(A.Snakes) do
+                pcall(stepSnake, sn, dt, now, ppos)
+            end
+
+            -- Update semua buaya air
+            for _, cr in ipairs(A.Crocs) do
+                pcall(stepCroc, cr, dt, now, ppos, h)
+            end
+        end)
+    end
+
+    return A
+end)()
+Season._StopAmazon = AmazonSys.Stop
+
 local function applySeasonMode(modeName)
     seasonTaskId = seasonTaskId + 1
     local myTaskId = seasonTaskId
@@ -2121,6 +2641,7 @@ local function applySeasonMode(modeName)
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         activeSeasonMode = "Christmas Winter"
@@ -2235,6 +2756,7 @@ local function applySeasonMode(modeName)
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
         activeSeasonMode = "Musim Hujan"
@@ -2270,6 +2792,7 @@ local function applySeasonMode(modeName)
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -2331,14 +2854,100 @@ local function applySeasonMode(modeName)
             end
         end
 
-        -- Aktifkan Bunga 3D dinamis seluruh map + Model Kabut 3D + Entity Hitam + Suara Angin
+        -- Aktifkan Bunga Mawar 3D dinamis di Terrain + Fog + Entity 3x + Suara Angin
         pcall(DreamcoreSys.Start)
         SeasonAudio.Play("MistWind")
         notify("Season", "Dreamcore aktif!", 2.5)
+    elseif modeName == "Hutan Amazon" then
+        clearSeasonGifts()
+        pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
+        pcall(restoreWetGround)
+        VisualEnv.SetCinematicBorder(false, false)
+        restoreSeasonMap(true)
+        setWeatherMode("Normal")
+        activeSeasonMode = "Hutan Amazon"
+        Season.Active = "Hutan Amazon"
+        notify("Season", "Mengaktifkan Hutan Amazon...", 2)
+
+        if not SkyShaderPresets["Hutan Amazon"] then
+            SkyShaderPresets["Hutan Amazon"] = {
+                ClockTime  = 11.4,
+                Brightness = 2.15,
+                Ambient    = Color3.fromRGB(36, 88, 82),
+                Outdoor    = Color3.fromRGB(72, 136, 124),
+                Exposure   = -0.04,
+                Skybox = {
+                    Bk = "rbxassetid://18603249071",
+                    Dn = "rbxassetid://18603241716",
+                    Ft = "rbxassetid://18603244510",
+                    Lf = "rbxassetid://18603245276",
+                    Rt = "rbxassetid://18603246382",
+                    Up = "rbxassetid://18603261859",
+                    StarCount = 1500,
+                    SunSize   = 22,
+                    MoonSize  = 11,
+                },
+                Atmosphere = {
+                    Density = 0.34,
+                    Offset  = 0.14,
+                    Color   = Color3.fromRGB(110, 182, 168),
+                    Decay   = Color3.fromRGB(44, 96, 90),
+                    Glare   = 0.35,
+                    Haze    = 2.1,
+                },
+                Bloom = { Intensity = 0.42, Size = 24, Threshold = 0.92 },
+                CC    = { Brightness = -0.02, Contrast = 0.14, Saturation = 0.16, TintColor = Color3.fromRGB(218, 248, 240) },
+                SunRays = { Intensity = 0.22, Spread = 0.85 },
+                Clouds = { Cover = 0.65, Density = 0.75, Color = Color3.fromRGB(220, 242, 238) },
+            }
+        end
+        applySkyShaderPreset("Hutan Amazon")
+
+        -- Warna rumput tropis rimba & air sungai agak keruh kehijauan
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            local amazonTerrain = {
+                [Enum.Material.Grass]      = Color3.fromRGB(54, 126, 62),
+                [Enum.Material.LeafyGrass] = Color3.fromRGB(46, 114, 56),
+                [Enum.Material.Ground]     = Color3.fromRGB(78, 66, 46),
+                [Enum.Material.Mud]        = Color3.fromRGB(64, 52, 38),
+            }
+            for mat, col in pairs(amazonTerrain) do
+                if seasonTerrainSnapshots[mat] == nil then
+                    local ok, orig = pcall(function() return terrain:GetMaterialColor(mat) end)
+                    if ok and orig then seasonTerrainSnapshots[mat] = orig end
+                end
+                pcall(function() terrain:SetMaterialColor(mat, col) end)
+            end
+
+            if not seasonWaterPropsSnap then
+                seasonWaterPropsSnap = {
+                    WaterColor        = terrain.WaterColor,
+                    WaterWaveSize     = terrain.WaterWaveSize,
+                    WaterWaveSpeed    = terrain.WaterWaveSpeed,
+                    WaterTransparency = terrain.WaterTransparency,
+                    WaterReflectance  = terrain.WaterReflectance,
+                }
+            end
+            pcall(function()
+                terrain.WaterColor        = Color3.fromRGB(58, 86, 52) -- Air sungai Amazon agak keruh
+                terrain.WaterTransparency = 0.08
+                terrain.WaterReflectance  = 0.18
+                terrain.WaterWaveSize     = 0.18
+                terrain.WaterWaveSpeed    = 9
+            end)
+        end
+
+        pcall(AmazonSys.Start)
+        SeasonAudio.Play("JungleBirds")
+        notify("Season", "Hutan Amazon aktif!", 2.5)
     elseif modeName == "Musim Gugur (Autumn)" then
         clearSeasonGifts()
         pcall(XmasZoo.Stop)
         pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -2474,6 +3083,7 @@ seasonDropdown = sectionSeason:AddDropdown({
         "Christmas Winter",
         "Musim Hujan",
         "Dreamcore",
+        "Hutan Amazon",
         "Musim Gugur (Autumn)",
     },
     Default = "Normal (OFF)",
