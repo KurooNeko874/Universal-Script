@@ -2176,7 +2176,7 @@ local DreamcoreSys = (function()
 end)()
 Season._StopDreamcore = DreamcoreSys.Stop
 
--- ===== HUTAN AMAZON SYSTEM: SEMAK & RUMPUT TINGGI + BUAYA AIR (KILL) + ULAR BERGERAK =====
+-- ===== HUTAN AMAZON SYSTEM: SEMAK & RUMPUT TINGGI 3D + BUAYA AIR (KILL) + ULAR BERGERAK (100% CUSTOM PART) =====
 local AmazonSys = (function()
     local A = {
         Folder = nil,
@@ -2192,12 +2192,25 @@ local AmazonSys = (function()
     local rng = Random.new()
     local TAU = math.pi * 2
 
-    local BUSH_COLORS = {
-        Color3.fromRGB(34, 112, 54),
-        Color3.fromRGB(46, 134, 62),
-        Color3.fromRGB(28, 96, 52),
-        Color3.fromRGB(56, 146, 72),
-        Color3.fromRGB(38, 118, 74),
+    local BUSH_DARK = {
+        Color3.fromRGB(22, 72, 34),
+        Color3.fromRGB(26, 82, 38),
+        Color3.fromRGB(18, 66, 36),
+    }
+    local BUSH_MID = {
+        Color3.fromRGB(36, 114, 48),
+        Color3.fromRGB(44, 128, 54),
+        Color3.fromRGB(32, 106, 52),
+    }
+    local BUSH_BRIGHT = {
+        Color3.fromRGB(56, 148, 64),
+        Color3.fromRGB(68, 160, 72),
+        Color3.fromRGB(48, 138, 68),
+    }
+    local BERRY_COLORS = {
+        Color3.fromRGB(214, 54, 46),
+        Color3.fromRGB(238, 178, 38),
+        Color3.fromRGB(232, 92, 124),
     }
 
     local function raycastTerrainLand(x, z, refY)
@@ -2218,231 +2231,156 @@ local AmazonSys = (function()
         return nil
     end
 
-    -- ===== LOADER MODEL 3D ASLI CREATOR STORE (Buaya, Ular, Semak, Rumput Tinggi) =====
-    local MODEL_IDS = {
-        Croc  = { 9409087825, 14194816286, 9716872760 },          -- Saltwater Crocodile / American Alligator / Nile Crocodile
-        Snake = { 4816032095, 132922742857077 },                  -- Green Anaconda (Large Snake)
-        Bush  = { 14161520172, 6529890614, 9187118377, 11695478209 }, -- Realistic Bush / Fern Bush 3D
-        Grass = { 128368650541272, 117827017412950, 72122300124179, 4655066889 }, -- Tall Grass 3D Mesh
-    }
-    A.TplCache = A.TplCache or {}
-
-    local HEAD_KEYWORDS = { "head", "jaw", "snout", "mouth", "teeth", "tooth", "eye", "nose" }
-
-    local function isFlatPanel(p)
-        if p.ClassName ~= "Part" then return false end
-        if p:FindFirstChildWhichIsA("DataModelMesh") then return false end
-        local s = p.Size
-        return math.min(s.X, s.Y, s.Z) < 0.3 and math.max(s.X, s.Y, s.Z) > 2.5
+    -- Helper pembentuk Part 3D presisi (Ellipsoid via SpecialMesh.Sphere agar tidak terjepit jadi bola seragam!)
+    local function mkBasePart(parent, name, size, color, mat, shadow)
+        local p = Instance.new("Part")
+        p.Name = name
+        p.Size = size
+        p.Color = color
+        p.Material = mat or Enum.Material.SmoothPlastic
+        p.TopSurface = Enum.SurfaceType.Smooth
+        p.BottomSurface = Enum.SurfaceType.Smooth
+        p.Anchored = true
+        p.CanCollide = false
+        p.CanTouch = false
+        p.CanQuery = false
+        p.CastShadow = shadow == true
+        pcall(function() p.Massless = true end)
+        p.Parent = parent
+        return p
     end
 
-    local function manualScale(model, root, factor)
-        local rootCF = root.CFrame
-        for _, p in ipairs(model:GetDescendants()) do
-            if p:IsA("BasePart") and p ~= root then
-                local rel = rootCF:ToObjectSpace(p.CFrame)
-                p.Size = p.Size * factor
-                p.CFrame = rootCF * (CFrame.new(rel.Position * factor) * rel.Rotation)
-                local sm = p:FindFirstChildWhichIsA("SpecialMesh")
-                if sm and sm.MeshType == Enum.MeshType.FileMesh then
-                    sm.Scale = sm.Scale * factor
-                end
-            end
-        end
+    local function mkEllipsoid(parent, name, size, color, mat, shadow)
+        local p = mkBasePart(parent, name, size, color, mat, shadow)
+        local sm = Instance.new("SpecialMesh")
+        sm.MeshType = Enum.MeshType.Sphere
+        sm.Parent = p
+        return p
     end
 
-    -- Bersihkan model (hapus script/hitbox/base), anchor semua part, buat root di dasar model menghadap ke depan, lalu skala ke ukuran target
-    local function prepareCatalogModel(obj, opts)
-        local model = obj
-        if not obj:IsA("Model") then
-            model = Instance.new("Model")
-            obj.Parent = model
-        end
-
-        for _, d in ipairs(model:GetDescendants()) do
-            if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ClickDetector") or d:IsA("ProximityPrompt")
-                or d:IsA("BillboardGui") or d:IsA("Humanoid") or d:IsA("AnimationController")
-                or d:IsA("BodyMover") or d:IsA("Constraint") or d:IsA("ForceField")
-                or d:IsA("ParticleEmitter") or d:IsA("Fire") or d:IsA("Smoke") or d:IsA("Sparkles") or d:IsA("Light") then
-                pcall(function() d:Destroy() end)
-            end
-        end
-
-        local parts = {}
-        for _, d in ipairs(model:GetDescendants()) do
-            if d:IsA("BasePart") then
-                if d.Transparency >= 0.95 or isFlatPanel(d) then
-                    pcall(function() d:Destroy() end)
-                else
-                    parts[#parts + 1] = d
-                end
-            end
-        end
-        if #parts == 0 or #parts > (opts.maxParts or 150) then
-            pcall(function() model:Destroy() end)
-            return nil
-        end
-
-        -- Buang part pajangan/alas yang terpisah jauh dari tubuh utama
-        if opts.dropOutliers and #parts > 1 then
-            local big, bigVol = parts[1], 0
-            for _, p in ipairs(parts) do
-                local v = p.Size.X * p.Size.Y * p.Size.Z
-                if v > bigVol then big, bigVol = p, v end
-            end
-            local maxD = math.max(big.Size.X, big.Size.Y, big.Size.Z) * 1.6
-            local kept = {}
-            for _, p in ipairs(parts) do
-                if p == big or (p.Position - big.Position).Magnitude <= maxD then
-                    kept[#kept + 1] = p
-                else
-                    pcall(function() p:Destroy() end)
-                end
-            end
-            parts = kept
-        end
-
-        for _, p in ipairs(parts) do
-            p.Anchored = true
-            p.CanCollide = false
-            p.CanTouch = false
-            p.CanQuery = false
-            p.CastShadow = opts.shadow == true
-            pcall(function() p.Massless = true end)
-        end
-
-        -- Bounding box dunia
-        local minV = Vector3.new(math.huge, math.huge, math.huge)
-        local maxV = Vector3.new(-math.huge, -math.huge, -math.huge)
-        for _, p in ipairs(parts) do
-            local cf, hs = p.CFrame, p.Size * 0.5
-            for sx = -1, 1, 2 do
-                for sy = -1, 1, 2 do
-                    for sz = -1, 1, 2 do
-                        local w = cf:PointToWorldSpace(Vector3.new(sx * hs.X, sy * hs.Y, sz * hs.Z))
-                        minV = Vector3.new(math.min(minV.X, w.X), math.min(minV.Y, w.Y), math.min(minV.Z, w.Z))
-                        maxV = Vector3.new(math.max(maxV.X, w.X), math.max(maxV.Y, w.Y), math.max(maxV.Z, w.Z))
-                    end
-                end
-            end
-        end
-        local size = maxV - minV
-        local center = (minV + maxV) * 0.5
-
-        -- Tentukan arah depan (sumbu terpanjang, arah kepala dicari dari nama part)
-        local axis = (size.X >= size.Z) and Vector3.new(1, 0, 0) or Vector3.new(0, 0, 1)
-        local sign = -1
-        for _, p in ipairs(parts) do
-            local n = string.lower(p.Name)
-            local isHead = false
-            for _, kw in ipairs(HEAD_KEYWORDS) do
-                if n:find(kw, 1, true) then isHead = true break end
-            end
-            if isHead then
-                local d = (p.Position - center):Dot(axis)
-                if math.abs(d) > 0.05 then
-                    sign = (d > 0) and 1 or -1
-                    break
-                end
-            end
-        end
-        local fwd = axis * sign
-
-        local rootPos = Vector3.new(center.X, minV.Y, center.Z)
-        local root = Instance.new("Part")
-        root.Name = "KurooRoot"
-        root.Size = Vector3.new(0.2, 0.2, 0.2)
-        root.Transparency = 1
-        root.Anchored = true
-        root.CanCollide = false
-        root.CanTouch = false
-        root.CanQuery = false
-        root.CastShadow = false
-        root.CFrame = CFrame.lookAt(rootPos, rootPos + fwd)
-        root.Parent = model
-        model.PrimaryPart = root
-
-        local refLen = opts.useHeight and size.Y or math.max(size.X, size.Z)
-        local factor = 1
-        if opts.target and refLen > 0.01 then
-            factor = opts.target / refLen
-            local okScale = pcall(function() model:ScaleTo(model:GetScale() * factor) end)
-            if not okScale then manualScale(model, root, factor) end
-        end
-        model.Name = opts.name or model.Name
-        return { model = model, height = size.Y * factor, length = math.max(size.X, size.Z) * factor }
+    local function mkWedge(parent, name, size, color, mat, shadow)
+        local w = Instance.new("WedgePart")
+        w.Name = name
+        w.Size = size
+        w.Color = color
+        w.Material = mat or Enum.Material.Grass
+        w.TopSurface = Enum.SurfaceType.Smooth
+        w.BottomSurface = Enum.SurfaceType.Smooth
+        w.Anchored = true
+        w.CanCollide = false
+        w.CanTouch = false
+        w.CanQuery = false
+        w.CastShadow = shadow == true
+        pcall(function() w.Massless = true end)
+        w.Parent = parent
+        return w
     end
 
-    local function loadTemplates(key, opts, maxCount)
-        local cached = A.TplCache[key]
-        if cached and #cached > 0 then return cached end
-        local list = {}
-        for _, aid in ipairs(MODEL_IDS[key]) do
-            local ok, objs = pcall(function()
-                return game:GetObjects("rbxassetid://" .. tostring(aid))
-            end)
-            if ok and type(objs) == "table" and objs[1] then
-                local okP, tpl = pcall(prepareCatalogModel, objs[1], opts)
-                for i = 2, #objs do pcall(function() objs[i]:Destroy() end) end
-                if okP and tpl then
-                    list[#list + 1] = tpl
-                    if maxCount and #list >= maxCount then break end
-                end
-            end
-        end
-        if #list > 0 then A.TplCache[key] = list end
-        return list
-    end
-
-    local function buildFoliageFromTpl(parentFolder, tpl)
-        local m = tpl.model:Clone()
-        local s = rng:NextNumber(0.8, 1.25)
-        pcall(function() m:ScaleTo(m:GetScale() * s) end)
-        m.Parent = parentFolder
-        return { isModel = true, model = m, pos = Vector3.new(0, -10000, 0) }
-    end
-
-    -- 1. Semak Lebat & Rumput Tinggi (fallback prosedural jika model Creator Store gagal dimuat)
-    local function buildBushOrTallGrass(parentFolder, idx)
+    -- 1A. Semak Tropis 3D Berlapis (Batang kayu + Inti daun rimbun + 10 Pelepah daun tropis lebar bertingkat, BUKAN 2D / BUKAN bola polos!)
+    local function buildTropicalBush(parentFolder)
         local m = Instance.new("Model")
-        m.Name = "KurooAmazonFoliage"
-        local sc = 0.9 + rng:NextNumber(0, 0.55)
-        local col = BUSH_COLORS[rng:NextInteger(1, #BUSH_COLORS)]
+        m.Name = "KurooAmazonBush"
+        local sc = rng:NextNumber(0.88, 1.38)
+        local cDark   = BUSH_DARK[rng:NextInteger(1, #BUSH_DARK)]
+        local cMid    = BUSH_MID[rng:NextInteger(1, #BUSH_MID)]
+        local cBright = BUSH_BRIGHT[rng:NextInteger(1, #BUSH_BRIGHT)]
+        local woodCol = Color3.fromRGB(72, 48, 30)
         local parts = {}
 
-        if idx % 2 == 0 then
-            -- Semak lebat tropis (3 gumpalan daun membulat)
-            local offsets = {
-                { Vector3.new(0, 1.5 * sc, 0), Vector3.new(3.6 * sc, 3.0 * sc, 3.6 * sc) },
-                { Vector3.new(1.2 * sc, 1.15 * sc, 0.6 * sc), Vector3.new(2.7 * sc, 2.3 * sc, 2.7 * sc) },
-                { Vector3.new(-1.1 * sc, 1.2 * sc, -0.7 * sc), Vector3.new(2.5 * sc, 2.4 * sc, 2.5 * sc) },
-            }
-            for i, o in ipairs(offsets) do
-                local p = Instance.new("Part")
-                p.Name = "Leaf" .. tostring(i)
-                p.Shape = Enum.PartType.Ball
-                p.Size = o[2]
-                p.Color = col
-                p.Material = Enum.Material.Grass
-                p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = false
-                p.Parent = m
-                parts[#parts + 1] = { part = p, rel = CFrame.new(o[1]) }
+        -- 3 batang ranting kayu bercabang di dasar semak
+        for i = 1, 3 do
+            local ang = (i - 1) * (TAU / 3) + rng:NextNumber(-0.35, 0.35)
+            local h = rng:NextNumber(1.1, 1.55) * sc
+            local stem = mkBasePart(m, "Stem" .. tostring(i), Vector3.new(0.24 * sc, h, 0.24 * sc), woodCol, Enum.Material.Wood, false)
+            local rel = CFrame.Angles(0, ang, 0) * CFrame.new(0, h * 0.42, 0.25 * sc) * CFrame.Angles(math.rad(18), 0, 0)
+            parts[#parts + 1] = { part = stem, rel = rel }
+        end
+
+        -- 3 gumpalan inti daun bawah gelap agar semak tampak padat penuh dari semua sisi
+        local coreSpecs = {
+            { Vector3.new(0, 1.05 * sc, 0),            Vector3.new(2.55 * sc, 1.65 * sc, 2.45 * sc), cDark },
+            { Vector3.new(0.75 * sc, 0.85 * sc, 0.45 * sc),  Vector3.new(1.85 * sc, 1.35 * sc, 1.9 * sc),  cMid },
+            { Vector3.new(-0.72 * sc, 0.9 * sc, -0.5 * sc),  Vector3.new(1.9 * sc, 1.4 * sc, 1.75 * sc),   cDark },
+        }
+        for i, cs in ipairs(coreSpecs) do
+            local p = mkEllipsoid(m, "Core" .. tostring(i), cs[2], cs[3], Enum.Material.Grass, false)
+            parts[#parts + 1] = { part = p, rel = CFrame.new(cs[1]) }
+        end
+
+        -- Cincin luar bawah: 6 daun lebar tropis melengkung keluar (efek 3D nyata)
+        for i = 1, 6 do
+            local ang = (i - 1) * (TAU / 6) + rng:NextNumber(-0.22, 0.22)
+            local len = rng:NextNumber(2.0, 2.7) * sc
+            local wid = rng:NextNumber(1.05, 1.4) * sc
+            local leaf = mkEllipsoid(m, "FrondLow" .. tostring(i), Vector3.new(wid, 0.24 * sc, len), (i % 2 == 0) and cMid or cBright, Enum.Material.Grass, false)
+            local tilt = math.rad(rng:NextNumber(22, 36))
+            local roll = math.rad(rng:NextNumber(-14, 14))
+            local rel = CFrame.Angles(0, ang, 0)
+                * CFrame.new(0, rng:NextNumber(0.95, 1.35) * sc, -len * 0.42)
+                * CFrame.Angles(-tilt, 0, roll)
+            parts[#parts + 1] = { part = leaf, rel = rel }
+        end
+
+        -- Cincin mahkota atas: 4 pelepah daun segar lebih cerah mengarah ke atas
+        for i = 1, 4 do
+            local ang = (i - 1) * (TAU / 4) + 0.45 + rng:NextNumber(-0.25, 0.25)
+            local len = rng:NextNumber(1.65, 2.25) * sc
+            local wid = rng:NextNumber(0.85, 1.15) * sc
+            local crown = mkEllipsoid(m, "FrondTop" .. tostring(i), Vector3.new(wid, 0.22 * sc, len), cBright, Enum.Material.Grass, false)
+            local tilt = math.rad(rng:NextNumber(34, 50))
+            local rel = CFrame.Angles(0, ang, 0)
+                * CFrame.new(0, rng:NextNumber(1.55, 1.95) * sc, -len * 0.34)
+                * CFrame.Angles(tilt, 0, 0)
+            parts[#parts + 1] = { part = crown, rel = rel }
+        end
+
+        -- Sesekali tambahkan 2 buah beri / kuncup bunga tropis kecil agar semak makin hidup
+        if rng:NextNumber() < 0.35 then
+            local bCol = BERRY_COLORS[rng:NextInteger(1, #BERRY_COLORS)]
+            for i = 1, 2 do
+                local ang = rng:NextNumber(0, TAU)
+                local bud = mkEllipsoid(m, "Bud" .. tostring(i), Vector3.new(0.28 * sc, 0.28 * sc, 0.28 * sc), bCol, Enum.Material.SmoothPlastic, false)
+                local rel = CFrame.Angles(0, ang, 0) * CFrame.new(0, rng:NextNumber(1.55, 2.05) * sc, -rng:NextNumber(0.6, 1.05) * sc)
+                parts[#parts + 1] = { part = bud, rel = rel }
             end
-        else
-            -- Rumput & pakis hutan tinggi (5 helai daun pakis melengkung tinggi 3.6 - 5 studs!)
-            for i = 1, 5 do
-                local ang = (i - 1) * (TAU / 5) + rng:NextNumber(-0.2, 0.2)
-                local h = rng:NextNumber(3.4, 4.8) * sc
-                local blade = Instance.new("Part")
-                blade.Name = "TallGrass" .. tostring(i)
-                blade.Size = Vector3.new(0.45 * sc, h, 0.14 * sc)
-                blade.Color = col
-                blade.Material = Enum.Material.Grass
-                blade.Anchored = true; blade.CanCollide = false; blade.CanTouch = false; blade.CanQuery = false; blade.CastShadow = false
-                blade.Parent = m
-                local rel = CFrame.Angles(0, ang, 0) * CFrame.new(0, h * 0.45, 0.55 * sc) * CFrame.Angles(math.rad(18), 0, 0)
-                parts[#parts + 1] = { part = blade, rel = rel }
-            end
+        end
+
+        m.Parent = parentFolder
+        return { model = m, parts = parts, pos = Vector3.new(0, -10000, 0) }
+    end
+
+    -- 1B. Rumput Panjang & Pakis Hutan 3D (9-10 Helai WedgePart Meruncing Alami, Tinggi 3.0 - 5.2 Studs!)
+    local function buildTallGrass(parentFolder)
+        local m = Instance.new("Model")
+        m.Name = "KurooAmazonTallGrass"
+        local sc = rng:NextNumber(0.92, 1.32)
+        local cDark   = BUSH_DARK[rng:NextInteger(1, #BUSH_DARK)]
+        local cMid    = BUSH_MID[rng:NextInteger(1, #BUSH_MID)]
+        local cBright = BUSH_BRIGHT[rng:NextInteger(1, #BUSH_BRIGHT)]
+        local parts = {}
+
+        -- 3 helai rumput tinggi bagian tengah (lebih tegak & gelap)
+        for i = 1, 3 do
+            local ang = (i - 1) * (TAU / 3) + rng:NextNumber(-0.35, 0.35)
+            local h = rng:NextNumber(3.7, 5.1) * sc
+            local blade = mkWedge(m, "InnerBlade" .. tostring(i), Vector3.new(0.16 * sc, h, 0.42 * sc), (i == 1) and cDark or cMid, Enum.Material.Grass, false)
+            local tilt = math.rad(rng:NextNumber(8, 16))
+            local rel = CFrame.Angles(0, ang, 0)
+                * CFrame.new(0, h * 0.46, 0.22 * sc)
+                * CFrame.Angles(tilt, 0, math.rad(rng:NextNumber(-8, 8)))
+            parts[#parts + 1] = { part = blade, rel = rel }
+        end
+
+        -- 6 helai rumput luar melengkung melebar ke segala arah (meruncing tajam di ujung)
+        for i = 1, 6 do
+            local ang = (i - 1) * (TAU / 6) + rng:NextNumber(-0.24, 0.24)
+            local h = rng:NextNumber(2.8, 4.2) * sc
+            local blade = mkWedge(m, "OuterBlade" .. tostring(i), Vector3.new(0.14 * sc, h, 0.48 * sc), (i % 2 == 0) and cBright or cMid, Enum.Material.Grass, false)
+            local tilt = math.rad(rng:NextNumber(22, 38))
+            local rel = CFrame.Angles(0, ang, 0)
+                * CFrame.new(0, h * 0.42, 0.52 * sc)
+                * CFrame.Angles(tilt, 0, math.rad(rng:NextNumber(-12, 12)))
+            parts[#parts + 1] = { part = blade, rel = rel }
         end
 
         m.Parent = parentFolder
@@ -2452,10 +2390,6 @@ local AmazonSys = (function()
     local function placeBush(b, pos, yaw)
         b.pos = pos
         local rootCF = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
-        if b.isModel then
-            pcall(function() b.model:PivotTo(rootCF * CFrame.new(0, -0.15, 0)) end)
-            return
-        end
         for _, it in ipairs(b.parts) do
             it.part.CFrame = rootCF * it.rel
         end
@@ -2474,108 +2408,71 @@ local AmazonSys = (function()
         return false
     end
 
-    -- Helper muat 1x template 3D Mesh kepala Buaya & Ular asli dari Roblox Catalog
-    local CROC_HEAD_IDS  = { 112028577162861, 138859345787448, 95116787037381 }
-    local SNAKE_HEAD_IDS = { 116209197299472, 134150192663062, 12350145559 }
-
-    local function loadCatalogHeadTpl(cacheKey, idList, nameTag)
-        if A[cacheKey] ~= nil then
-            return A[cacheKey] or nil
-        end
-        A[cacheKey] = false
-        for _, aid in ipairs(idList) do
-            local ok, objs = pcall(function()
-                return game:GetObjects("rbxassetid://" .. tostring(aid))
-            end)
-            if ok and type(objs) == "table" and #objs > 0 then
-                local h = objs[1]:FindFirstChild("Handle", true) or objs[1]:FindFirstChildWhichIsA("BasePart", true)
-                if h and h:IsA("BasePart") then
-                    local tpl = h:Clone()
-                    tpl.Name = nameTag
-                    for _, ch in ipairs(tpl:GetChildren()) do
-                        if ch:IsA("Attachment") or ch:IsA("Weld") or ch:IsA("WeldConstraint")
-                            or ch:IsA("Script") or ch:IsA("LocalScript") or ch:IsA("TouchTransmitter") then
-                            ch:Destroy()
-                        end
-                    end
-                    tpl.Anchored = true
-                    tpl.CanCollide = false
-                    tpl.CanTouch = false
-                    tpl.CanQuery = false
-                    tpl.CastShadow = true
-                    A[cacheKey] = tpl
-                end
-                for _, o in ipairs(objs) do pcall(function() o:Destroy() end) end
-                if A[cacheKey] then break end
-            end
-        end
-        return A[cacheKey] or nil
-    end
-
-    -- 2. Ular Anaconda Amazon Realistis (Kepala Mesh 3D + 14 Segmen Bulat Bersisik Meliuk Alami!)
-    local function buildSnake(parentFolder, headTpl)
+    -- 2. Ular Anaconda / Viper Amazon 3D Custom Part (Kepala Segitiga Berbahaya + Rahang + Mata Menyala + Lidah Bercabang + 16 Segmen Ellipsoid Bersisik Meliuk!)
+    local function buildSnake(parentFolder)
         local m = Instance.new("Model")
         m.Name = "KurooAmazonSnake"
-        local colA = Color3.fromRGB(34, 86, 40)
-        local colB = Color3.fromRGB(20, 48, 24)
-        local colSpot = Color3.fromRGB(16, 26, 16)
-        local segs = {}
-        local segCount = 14
 
-        -- Kepala ular realistis (Mesh 3D Catalog, diputar 180° menghadap depan)
-        local headPart = nil
-        if headTpl then
-            headPart = headTpl:Clone()
-            local sm = headPart:FindFirstChildOfClass("SpecialMesh")
-            local curMax = math.max(headPart.Size.X, headPart.Size.Y, headPart.Size.Z, 0.2)
-            local mult = 1.05 / curMax
-            if sm then sm.Scale = sm.Scale * mult else headPart.Size = headPart.Size * mult end
-            headPart.Parent = m
-        else
-            headPart = Instance.new("Part")
-            headPart.Name = "SnakeHead"
-            headPart.Shape = Enum.PartType.Ball
-            headPart.Size = Vector3.new(0.75, 0.48, 1.15)
-            headPart.Color = colA
-            headPart.Material = Enum.Material.Pebble
-            headPart.Anchored = true; headPart.CanCollide = false; headPart.CanTouch = false; headPart.CanQuery = false; headPart.CastShadow = false
-            headPart.Parent = m
+        -- Variasi warna alami ular Amazon (Emerald Boa / Green Anaconda)
+        local isEmerald = (rng:NextNumber() < 0.45)
+        local colMain   = isEmerald and Color3.fromRGB(34, 110, 46) or Color3.fromRGB(52, 82, 38)
+        local colDark   = isEmerald and Color3.fromRGB(22, 68, 30)  or Color3.fromRGB(34, 56, 26)
+        local colSpot   = Color3.fromRGB(18, 26, 16)
+        local colBelly  = Color3.fromRGB(168, 174, 112)
+        local colEye    = Color3.fromRGB(255, 198, 28)
+        local colTongue = Color3.fromRGB(220, 28, 46)
+
+        local headParts = {}
+        local function addH(p, rel)
+            headParts[#headParts + 1] = { part = p, rel = rel }
         end
 
-        -- 14 segmen tubuh bulat bersisik yang makin meruncing ke ujung ekor (BUKAN kotak!)
+        -- Kepala ular berbentuk berlian/segitiga predator (tengkorak + moncong meruncing + pipi kiri/kanan + rahang bawah + alis + mata + lubang hidung)
+        addH(mkEllipsoid(m, "Skull",  Vector3.new(0.78, 0.42, 1.02), colMain,  Enum.Material.Pebble, true),  CFrame.new(0, 0.04, 0.05))
+        addH(mkEllipsoid(m, "Snout",  Vector3.new(0.54, 0.30, 0.84), colMain,  Enum.Material.Pebble, true),  CFrame.new(0, -0.02, -0.52))
+        addH(mkEllipsoid(m, "CheekL", Vector3.new(0.36, 0.30, 0.72), colDark,  Enum.Material.Pebble, false), CFrame.new(-0.28, -0.01, 0.14) * CFrame.Angles(0, math.rad(18), 0))
+        addH(mkEllipsoid(m, "CheekR", Vector3.new(0.36, 0.30, 0.72), colDark,  Enum.Material.Pebble, false), CFrame.new(0.28, -0.01, 0.14)  * CFrame.Angles(0, math.rad(-18), 0))
+        addH(mkEllipsoid(m, "Jaw",    Vector3.new(0.50, 0.18, 0.96), colBelly, Enum.Material.SmoothPlastic, false), CFrame.new(0, -0.16, -0.22))
+
+        -- Alis tajam, mata kuning menyala, pupil vertikal hitam, dan lubang hidung
+        for _, sx in ipairs({ -1, 1 }) do
+            addH(mkEllipsoid(m, "Brow",    Vector3.new(0.16, 0.10, 0.32), colDark, Enum.Material.Pebble, false), CFrame.new(sx * 0.28, 0.18, -0.26) * CFrame.Angles(0, sx * math.rad(-12), sx * math.rad(-16)))
+            addH(mkEllipsoid(m, "Eye",     Vector3.new(0.14, 0.14, 0.16), colEye,  Enum.Material.Neon,   false), CFrame.new(sx * 0.27, 0.10, -0.32))
+            addH(mkBasePart(m,  "Pupil",   Vector3.new(0.04, 0.11, 0.06), colSpot, Enum.Material.SmoothPlastic, false), CFrame.new(sx * 0.31, 0.10, -0.35))
+            addH(mkEllipsoid(m, "Nostril", Vector3.new(0.06, 0.05, 0.08), colSpot, Enum.Material.SmoothPlastic, false), CFrame.new(sx * 0.12, 0.06, -0.78))
+        end
+
+        -- Lidah merah bercabang Y (batang + 2 ujung garpu)
+        local tongueStem = mkBasePart(m, "TongueStem", Vector3.new(0.05, 0.03, 0.48), colTongue, Enum.Material.SmoothPlastic, false)
+        local tongueForkL = mkBasePart(m, "TongueL", Vector3.new(0.04, 0.03, 0.22), colTongue, Enum.Material.SmoothPlastic, false)
+        local tongueForkR = mkBasePart(m, "TongueR", Vector3.new(0.04, 0.03, 0.22), colTongue, Enum.Material.SmoothPlastic, false)
+
+        -- 16 segmen tubuh Ellipsoid memanjang saling tumpang tindih mulus (membesar di badan, meruncing halus ke ekor!)
+        local segs = {}
+        local segCount = 16
         for i = 1, segCount do
             local t = (i - 1) / (segCount - 1)
-            local thick = 0.62 * (1 - t * 0.72)
-            local p = Instance.new("Part")
-            p.Name = "Seg" .. tostring(i)
-            p.Shape = Enum.PartType.Ball
-            p.Size = Vector3.new(thick, thick * 0.82, thick * 1.45)
-            p.Color = (i % 3 == 0) and colSpot or ((i % 2 == 1) and colA or colB)
-            p.Material = Enum.Material.Pebble
-            p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = false
-            p.Parent = m
-            segs[#segs + 1] = p
+            local swell = (i <= 4) and (0.54 + i * 0.045) or (0.72 * (1 - ((t - 0.2) / 0.8) * 0.82))
+            local w = math.max(0.14, swell)
+            local h = w * 0.72
+            local len = math.max(0.45, 0.92 - t * 0.35)
+            local segCol = (i % 3 == 0) and colSpot or ((i % 2 == 1) and colMain or colDark)
+            local seg = mkEllipsoid(m, "Seg" .. tostring(i), Vector3.new(w, h, len), segCol, Enum.Material.Pebble, (i <= 10))
+            segs[#segs + 1] = seg
         end
-
-        -- Lidah merah bercabang menjulur-julur
-        local tongue = Instance.new("Part")
-        tongue.Name = "Tongue"
-        tongue.Size = Vector3.new(0.06, 0.04, 0.55)
-        tongue.Color = Color3.fromRGB(220, 28, 42); tongue.Material = Enum.Material.Neon
-        tongue.Anchored = true; tongue.CanCollide = false; tongue.CanTouch = false; tongue.CanQuery = false; tongue.CastShadow = false
-        tongue.Parent = m
 
         m.Parent = parentFolder
         return {
             model = m,
-            head = headPart,
-            hasMeshHead = (headTpl ~= nil),
+            headParts = headParts,
+            tongueStem = tongueStem,
+            tongueForkL = tongueForkL,
+            tongueForkR = tongueForkR,
             segs = segs,
-            tongue = tongue,
             pos = Vector3.new(0, -10000, 0),
             yaw = rng:NextNumber(0, TAU),
             target = nil,
-            speed = rng:NextNumber(6.5, 9.5),
+            speed = rng:NextNumber(6.5, 9.2),
             phase = rng:NextNumber(0, TAU),
             lastRay = 0,
         }
@@ -2587,7 +2484,7 @@ local AmazonSys = (function()
             local dist = rng:NextNumber(18, 95)
             local gpos = raycastTerrainLand(centerPos.X + math.cos(ang) * dist, centerPos.Z + math.sin(ang) * dist, centerPos.Y)
             if gpos then
-                sn.pos = gpos
+                sn.pos = Vector3.new(gpos.X, gpos.Y + 0.26, gpos.Z)
                 sn.yaw = rng:NextNumber(0, TAU)
                 sn.target = nil
                 return true
@@ -2630,7 +2527,7 @@ local AmazonSys = (function()
             sn.lastRay = now
             local gp = raycastTerrainLand(nx, nz, sn.pos.Y)
             if gp then
-                sn.pos = Vector3.new(nx, gp.Y + 0.28, nz)
+                sn.pos = Vector3.new(nx, gp.Y + 0.26, nz)
             else
                 sn.target = nil
                 sn.yaw = sn.yaw + math.pi * 0.75
@@ -2639,108 +2536,148 @@ local AmazonSys = (function()
             sn.pos = Vector3.new(nx, sn.pos.Y, nz)
         end
 
-        sn.phase = sn.phase + dt * 7.8
+        sn.phase = sn.phase + dt * 7.6
         local baseCF = CFrame.new(sn.pos) * CFrame.Angles(0, sn.yaw, 0)
-        local headSway = math.sin(sn.phase) * 0.25
-        local headTurn = math.cos(sn.phase) * math.rad(14)
-        local headCF = baseCF * CFrame.new(headSway, 0.12, 0) * CFrame.Angles(0, headTurn, 0)
+        local headSway = math.sin(sn.phase) * 0.26
+        local headTurn = -math.cos(sn.phase) * math.rad(16)
+        local headCF = baseCF * CFrame.new(headSway, 0.08, 0) * CFrame.Angles(0, headTurn, 0)
 
-        if sn.hasMeshHead then
-            sn.head.CFrame = headCF * CFrame.Angles(0, math.pi, 0)
-        else
-            sn.head.CFrame = headCF
+        for _, hp in ipairs(sn.headParts) do
+            hp.part.CFrame = headCF * hp.rel
         end
-        local tongueOut = (math.sin(sn.phase * 1.5) > 0.3) and -0.78 or -0.22
-        sn.tongue.CFrame = headCF * CFrame.new(0, -0.04, tongueOut)
 
+        -- Animasi lidah bercabang menjulur & bergetar cepat
+        local flickWave = math.sin(sn.phase * 1.4)
+        local tongueZ = (flickWave > 0.25) and (-0.98 - math.sin(sn.phase * 6) * 0.08) or -0.32
+        local tongueBase = headCF * CFrame.new(0, -0.05, tongueZ)
+        sn.tongueStem.CFrame  = tongueBase
+        sn.tongueForkL.CFrame = tongueBase * CFrame.new(-0.06, 0, -0.30) * CFrame.Angles(0, math.rad(26), 0)
+        sn.tongueForkR.CFrame = tongueBase * CFrame.new(0.06, 0, -0.30)  * CFrame.Angles(0, math.rad(-26), 0)
+
+        -- Gelombang S-curve mulus di 16 segmen tubuh ular
         for i, seg in ipairs(sn.segs) do
-            local amp = 0.26 + math.min(i, 6) * 0.08
-            local sway = math.sin(sn.phase - i * 0.58) * amp
-            local slopeAng = math.cos(sn.phase - i * 0.58) * math.rad(20)
-            seg.CFrame = baseCF * CFrame.new(sway, 0, i * 0.54) * CFrame.Angles(0, slopeAng, 0)
+            local amp = 0.26 + math.min(i, 7) * 0.085
+            local ph = sn.phase - i * 0.52
+            local sway = math.sin(ph) * amp
+            local slopeAng = -math.cos(ph) * math.rad(22)
+            seg.CFrame = baseCF * CFrame.new(sway, 0, 0.35 + i * 0.46) * CFrame.Angles(0, slopeAng, 0)
         end
     end
 
-    -- 3. Buaya Air Amazon Realistis (Kepala Alligator 3D + Tubuh Bersisik Organik + Kaki Mendayung + Ekor 5 Segmen!)
-    local function buildCrocodile(parentFolder, headTpl)
+    -- 3. Buaya Air Amazon 3D Custom Part (Moncong Panjang + Gigi Tajam + Rahang Menganga Saat Mengejar + Mata Kuning Menyala + Sisik Punggung Osteoderm + 4 Kaki Mendayung + Ekor 6 Segmen Bersirip!)
+    local function buildCrocodile(parentFolder)
         local m = Instance.new("Model")
         m.Name = "KurooAmazonCroc"
-        local skinDark  = Color3.fromRGB(36, 56, 30)
-        local skinMoss  = Color3.fromRGB(48, 70, 38)
-        local skinRidge = Color3.fromRGB(24, 38, 20)
+
+        local skinDark  = Color3.fromRGB(36, 54, 28)
+        local skinMoss  = Color3.fromRGB(48, 68, 36)
+        local skinRidge = Color3.fromRGB(22, 34, 18)
+        local skinBelly = Color3.fromRGB(136, 142, 96)
+        local toothCol  = Color3.fromRGB(238, 234, 214)
+        local eyeCol    = Color3.fromRGB(255, 210, 28)
+        local pupilCol  = Color3.fromRGB(12, 12, 12)
+
         local bodyParts = {}
+        local jawParts = {}
         local legs = {}
         local tailSegs = {}
 
-        local function mkP(nm, sz, col, shape, mat)
-            local p = Instance.new("Part")
-            p.Name = nm; p.Size = sz; p.Color = col
-            if shape then p.Shape = shape end
-            p.Material = mat or Enum.Material.Cobblestone
-            p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = true
-            p.Parent = m
-            return p
+        local function addBody(p, rel)
+            bodyParts[#bodyParts + 1] = { part = p, rel = rel }
+        end
+        local function addJaw(p, rel)
+            jawParts[#jawParts + 1] = { part = p, rel = rel }
         end
 
-        -- Kepala Buaya Realistis 3D (Catalog Mesh, diputar 180° menghadap depan!)
-        local headMesh = nil
-        if headTpl then
-            headMesh = headTpl:Clone()
-            local sm = headMesh:FindFirstChildOfClass("SpecialMesh")
-            local curMax = math.max(headMesh.Size.X, headMesh.Size.Y, headMesh.Size.Z, 0.2)
-            local mult = 4.2 / curMax
-            if sm then sm.Scale = sm.Scale * mult else headMesh.Size = headMesh.Size * mult end
-            headMesh.Parent = m
-            bodyParts[#bodyParts + 1] = { part = headMesh, rel = CFrame.new(0, 0.22, -4.15) * CFrame.Angles(0, math.pi, 0) }
-        else
-            bodyParts[#bodyParts + 1] = { part = mkP("Head",  Vector3.new(1.9, 0.92, 2.3), skinDark, Enum.PartType.Ball), rel = CFrame.new(0, 0.12, -3.4) }
-            bodyParts[#bodyParts + 1] = { part = mkP("Snout", Vector3.new(1.3, 0.58, 2.7), skinDark, Enum.PartType.Ball), rel = CFrame.new(0, -0.02, -5.1) }
-            bodyParts[#bodyParts + 1] = { part = mkP("EyeL",  Vector3.new(0.24, 0.22, 0.24), Color3.fromRGB(255, 215, 35), Enum.PartType.Ball, Enum.Material.Neon), rel = CFrame.new(-0.58, 0.52, -3.5) }
-            bodyParts[#bodyParts + 1] = { part = mkP("EyeR",  Vector3.new(0.24, 0.22, 0.24), Color3.fromRGB(255, 215, 35), Enum.PartType.Ball, Enum.Material.Neon), rel = CFrame.new(0.58, 0.52, -3.5) }
+        -- KEPALA & MONCONG ATAS BUAYA (Menghadap ke -Z)
+        addBody(mkEllipsoid(m, "Skull",     Vector3.new(2.05, 0.90, 2.05), skinDark, Enum.Material.Cobblestone, true), CFrame.new(0, 0.16, -3.10))
+        addBody(mkEllipsoid(m, "SnoutBase", Vector3.new(1.52, 0.56, 2.35), skinDark, Enum.Material.Cobblestone, true), CFrame.new(0, 0.08, -4.65))
+        addBody(mkEllipsoid(m, "SnoutTip",  Vector3.new(1.06, 0.44, 1.35), skinMoss, Enum.Material.Cobblestone, true), CFrame.new(0, 0.03, -5.85))
+
+        -- Lubang hidung menonjol di ujung moncong + Tonjolan alis & Mata Kuning Menyala di atas kepala
+        for _, sx in ipairs({ -1, 1 }) do
+            addBody(mkEllipsoid(m, "NostrilBump", Vector3.new(0.24, 0.18, 0.28), skinRidge, Enum.Material.Slate, false), CFrame.new(sx * 0.24, 0.24, -6.18))
+            addBody(mkEllipsoid(m, "EyeSocket",   Vector3.new(0.46, 0.34, 0.56), skinRidge, Enum.Material.Cobblestone, false), CFrame.new(sx * 0.56, 0.56, -3.35))
+            addBody(mkEllipsoid(m, "Eye",         Vector3.new(0.24, 0.24, 0.26), eyeCol,    Enum.Material.Neon, false), CFrame.new(sx * 0.62, 0.58, -3.44))
+            addBody(mkBasePart(m,  "Pupil",       Vector3.new(0.06, 0.19, 0.08), pupilCol,  Enum.Material.SmoothPlastic, false), CFrame.new(sx * 0.72, 0.58, -3.48))
         end
 
-        -- Leher & Badan membulat bersisik organik (BUKAN balok kotak!)
-        bodyParts[#bodyParts + 1] = { part = mkP("Neck",     Vector3.new(2.05, 1.05, 1.9), skinMoss, Enum.PartType.Ball), rel = CFrame.new(0, 0.04, -2.35) }
-        bodyParts[#bodyParts + 1] = { part = mkP("TorsoMid", Vector3.new(2.75, 1.32, 4.9), skinDark, Enum.PartType.Ball), rel = CFrame.new(0, 0.02, 0.15) }
-        bodyParts[#bodyParts + 1] = { part = mkP("Hip",      Vector3.new(2.25, 1.12, 2.4), skinMoss, Enum.PartType.Ball), rel = CFrame.new(0, 0.0, 2.25) }
+        -- Gigi taring atas mencuat tajam di tepi rahang
+        for i = 1, 4 do
+            local zOff = -3.95 - i * 0.52
+            local xOff = 0.66 - i * 0.065
+            for _, sx in ipairs({ -1, 1 }) do
+                addBody(
+                    mkWedge(m, "ToothUp", Vector3.new(0.11, 0.26, 0.13), toothCol, Enum.Material.SmoothPlastic, false),
+                    CFrame.new(sx * xOff, -0.14, zOff) * CFrame.Angles(math.pi, 0, 0)
+                )
+            end
+        end
 
-        -- Sisik punggung berduri (osteoderm) ganda sepanjang punggung buaya
+        -- RAHANG BAWAH (Berengsel di z = -3.15, bisa menganga saat mengejar player!)
+        addJaw(mkEllipsoid(m, "LowerJaw",   Vector3.new(1.32, 0.34, 3.05), skinBelly, Enum.Material.SmoothPlastic, false), CFrame.new(0, -0.14, -1.65))
+        addJaw(mkEllipsoid(m, "LowerJawTip",Vector3.new(0.92, 0.26, 1.05), skinMoss,  Enum.Material.Cobblestone,   false), CFrame.new(0, -0.12, -2.75))
+        for i = 1, 3 do
+            local zOff = -1.05 - i * 0.54
+            local xOff = 0.56 - i * 0.06
+            for _, sx in ipairs({ -1, 1 }) do
+                addJaw(
+                    mkWedge(m, "ToothLow", Vector3.new(0.10, 0.22, 0.11), toothCol, Enum.Material.SmoothPlastic, false),
+                    CFrame.new(sx * xOff, 0.02, zOff)
+                )
+            end
+        end
+
+        -- LEHER, BADAN BEROTOT & PERUT BUAYA (Ellipsoid proporsional)
+        addBody(mkEllipsoid(m, "Neck",     Vector3.new(2.00, 1.00, 1.90), skinMoss,  Enum.Material.Cobblestone, true),  CFrame.new(0, 0.05, -2.05))
+        addBody(mkEllipsoid(m, "Torso",    Vector3.new(2.80, 1.26, 4.55), skinDark,  Enum.Material.Cobblestone, true),  CFrame.new(0, 0.02, 0.25))
+        addBody(mkEllipsoid(m, "Belly",    Vector3.new(2.25, 0.64, 4.10), skinBelly, Enum.Material.SmoothPlastic, false), CFrame.new(0, -0.34, 0.25))
+        addBody(mkEllipsoid(m, "Hip",      Vector3.new(2.15, 1.04, 2.25), skinMoss,  Enum.Material.Cobblestone, true),  CFrame.new(0, 0.00, 2.20))
+
+        -- Barisan ganda sisik punggung berduri (osteoderm WedgePart) dari leher sampai pinggul
         for i = -2, 3 do
-            for _, sx in ipairs({ -0.45, 0.45 }) do
-                bodyParts[#bodyParts + 1] = {
-                    part = mkP("Scute", Vector3.new(0.32, 0.36, 0.62), skinRidge, Enum.PartType.Ball, Enum.Material.Slate),
-                    rel = CFrame.new(sx, 0.62, i * 0.78),
-                }
+            local zPos = i * 0.78
+            local yOff = (i == -2 or i == 3) and 0.52 or 0.62
+            for _, sx in ipairs({ -0.46, 0.46 }) do
+                addBody(
+                    mkWedge(m, "Scute", Vector3.new(0.28, 0.36, 0.66), skinRidge, Enum.Material.Slate, false),
+                    CFrame.new(sx, yOff, zPos) * CFrame.Angles(0, math.pi, 0)
+                )
             end
         end
 
-        -- 4 Kaki buaya bersendi mendayung saat berenang
-        for _, sx in ipairs({ -1.35, 1.35 }) do
+        -- 4 KAKI BUAYA BERSENDI (Paha + Betis + Telapak Lebar Mendayung)
+        for _, sx in ipairs({ -1, 1 }) do
             for _, sz in ipairs({ -1.35, 1.75 }) do
-                local limb = mkP("Leg", Vector3.new(1.55, 0.62, 0.62), skinRidge, Enum.PartType.Cylinder, Enum.Material.Cobblestone)
-                local foot = mkP("Paw", Vector3.new(0.85, 0.28, 1.05), skinDark, Enum.PartType.Ball, Enum.Material.Cobblestone)
-                legs[#legs + 1] = { limb = limb, foot = foot, sx = sx, sz = sz }
+                local upper = mkEllipsoid(m, "Thigh", Vector3.new(1.15, 0.54, 0.64), skinDark,  Enum.Material.Cobblestone, true)
+                local lower = mkEllipsoid(m, "Shin",  Vector3.new(0.88, 0.42, 0.52), skinRidge, Enum.Material.Cobblestone, false)
+                local foot  = mkEllipsoid(m, "Foot",  Vector3.new(0.82, 0.22, 1.02), skinDark,  Enum.Material.Cobblestone, false)
+                legs[#legs + 1] = { upper = upper, lower = lower, foot = foot, sx = sx, sz = sz }
             end
         end
 
-        -- Ekor berotot 5 segmen meruncing + sisik atas yang mengibas kuat di air
-        for i = 1, 5 do
-            local w = 1.65 - (i - 1) * 0.28
-            local h = 0.95 - (i - 1) * 0.15
-            local seg = mkP("Tail" .. tostring(i), Vector3.new(w, h, 1.95), (i % 2 == 1) and skinDark or skinMoss, Enum.PartType.Ball, Enum.Material.Cobblestone)
-            local fin = mkP("TailRidge" .. tostring(i), Vector3.new(0.24, 0.38, 1.1), skinRidge, Enum.PartType.Ball, Enum.Material.Slate)
-            tailSegs[#tailSegs + 1] = { seg = seg, fin = fin }
+        -- EKOR BEROTOT 6 SEGMEN MERUNCING + SIRIP PUNGGUNG OSTEODERM
+        for i = 1, 6 do
+            local t = (i - 1) / 5
+            local w = 1.72 * (1 - t * 0.76)
+            local h = 0.96 * (1 - t * 0.70)
+            local len = 1.75 - t * 0.25
+            local seg = mkEllipsoid(m, "Tail" .. tostring(i), Vector3.new(w, h, len), (i % 2 == 1) and skinDark or skinMoss, Enum.Material.Cobblestone, (i <= 4))
+            local fin = mkWedge(m, "TailFin" .. tostring(i), Vector3.new(0.20, 0.46 * (1 - t * 0.45), len * 0.78), skinRidge, Enum.Material.Slate, false)
+            tailSegs[#tailSegs + 1] = { seg = seg, fin = fin, yFin = h * 0.52 }
         end
 
         m.Parent = parentFolder
         return {
             model = m,
             parts = bodyParts,
+            jawParts = jawParts,
             legs = legs,
             tail = tailSegs,
             pos = Vector3.new(0, -10000, 0),
             yaw = rng:NextNumber(0, TAU),
             phase = rng:NextNumber(0, TAU),
+            jawOpen = 0,
             inWater = false,
             patrolTarget = nil,
             lastWaterSearch = 0,
@@ -2751,131 +2688,14 @@ local AmazonSys = (function()
         cr.inWater = false
         cr.pos = Vector3.new(0, -10000, 0)
         local farCF = CFrame.new(0, -10000, 0)
-        if cr.isModel then
-            pcall(function() cr.model:PivotTo(farCF) end)
-            return
-        end
         for _, it in ipairs(cr.parts) do it.part.CFrame = farCF end
-        for _, lg in ipairs(cr.legs) do lg.limb.CFrame = farCF; lg.foot.CFrame = farCF end
+        for _, jp in ipairs(cr.jawParts) do jp.part.CFrame = farCF end
+        for _, lg in ipairs(cr.legs) do
+            lg.upper.CFrame = farCF
+            lg.lower.CFrame = farCF
+            lg.foot.CFrame = farCF
+        end
         for _, tp in ipairs(cr.tail) do tp.seg.CFrame = farCF; tp.fin.CFrame = farCF end
-    end
-
-    -- Buaya model 3D asli Creator Store
-    local function buildCrocFromTpl(parentFolder, tpl)
-        local m = tpl.model:Clone()
-        m.Parent = parentFolder
-        return {
-            isModel = true,
-            model = m,
-            height = tpl.height,
-            pos = Vector3.new(0, -10000, 0),
-            yaw = rng:NextNumber(0, TAU),
-            phase = rng:NextNumber(0, TAU),
-            inWater = false,
-            patrolTarget = nil,
-            lastWaterSearch = 0,
-        }
-    end
-
-    -- Ular Anaconda model 3D asli: istirahat melingkar, menatap player, merayap pelan & menyambar jika didekati
-    local function buildSnakeFromTpl(parentFolder, tpl)
-        local m = tpl.model:Clone()
-        m.Parent = parentFolder
-        return {
-            isModel = true,
-            model = m,
-            pos = Vector3.new(0, -10000, 0),
-            groundY = 0,
-            yaw = rng:NextNumber(0, TAU),
-            phase = rng:NextNumber(0, TAU),
-            state = "rest",
-            timer = rng:NextNumber(4, 10),
-            target = nil,
-            lungeT = 0,
-            lungeCD = 0,
-            lastRay = 0,
-        }
-    end
-
-    local function stepSnakeModel(sn, dt, now, ppos)
-        if (sn.pos - ppos).Magnitude > 145 or sn.pos.Y < -5000 then
-            if placeSnakeOnLand(sn, ppos) then
-                sn.groundY = sn.pos.Y
-                sn.state = "rest"
-                sn.timer = rng:NextNumber(4, 10)
-            end
-            return
-        end
-        sn.phase = sn.phase + dt
-
-        local flat = Vector3.new(ppos.X - sn.pos.X, 0, ppos.Z - sn.pos.Z)
-        local distP = flat.Magnitude
-        local function turnTo(dir, rate)
-            if dir.Magnitude < 0.05 then return end
-            local u = dir.Unit
-            local want = math.atan2(-u.X, -u.Z)
-            local diff = (want - sn.yaw + math.pi) % TAU - math.pi
-            sn.yaw = sn.yaw + math.clamp(diff, -rate * dt, rate * dt)
-        end
-
-        local lungeOff = 0
-        if sn.state == "lunge" then
-            sn.lungeT = sn.lungeT + dt
-            local t = sn.lungeT / 0.45
-            lungeOff = math.sin(math.min(t, 1) * math.pi) * 2.2
-            turnTo(flat, 6)
-            if t >= 1 then
-                sn.state = "rest"
-                sn.timer = rng:NextNumber(3, 6)
-                sn.lungeCD = now + 1.6
-            end
-        elseif distP < 7 and now > sn.lungeCD then
-            sn.state = "lunge"
-            sn.lungeT = 0
-        elseif distP < 24 then
-            sn.state = "rest"
-            turnTo(flat, 2.2)
-        elseif sn.state == "rest" then
-            sn.timer = sn.timer - dt
-            if sn.timer <= 0 then
-                for _ = 1, 6 do
-                    local ang = rng:NextNumber(0, TAU)
-                    local d = rng:NextNumber(8, 20)
-                    local gp = raycastTerrainLand(sn.pos.X + math.cos(ang) * d, sn.pos.Z + math.sin(ang) * d, sn.pos.Y)
-                    if gp then
-                        sn.target = gp
-                        sn.state = "crawl"
-                        break
-                    end
-                end
-                if sn.state ~= "crawl" then sn.timer = 3 end
-            end
-        elseif sn.state == "crawl" and sn.target then
-            local to = Vector3.new(sn.target.X - sn.pos.X, 0, sn.target.Z - sn.pos.Z)
-            if to.Magnitude < 1 then
-                sn.state = "rest"
-                sn.timer = rng:NextNumber(6, 14)
-            else
-                turnTo(to, 1.6)
-                local spd = 2.4
-                local fx, fz = -math.sin(sn.yaw), -math.cos(sn.yaw)
-                sn.pos = Vector3.new(sn.pos.X + fx * spd * dt, sn.pos.Y, sn.pos.Z + fz * spd * dt)
-            end
-        end
-
-        if now - sn.lastRay > 0.15 then
-            sn.lastRay = now
-            local gp = raycastTerrainLand(sn.pos.X, sn.pos.Z, sn.pos.Y)
-            if gp then sn.groundY = gp.Y end
-        end
-        sn.pos = Vector3.new(sn.pos.X, sn.pos.Y + (sn.groundY - sn.pos.Y) * math.min(dt * 8, 1), sn.pos.Z)
-
-        local breathe = math.sin(sn.phase * 2.2) * 0.035
-        local sway = (sn.state == "crawl") and math.sin(sn.phase * 4) * math.rad(6) or 0
-        local fx, fz = -math.sin(sn.yaw), -math.cos(sn.yaw)
-        local cf = CFrame.new(sn.pos.X + fx * lungeOff, sn.pos.Y - 0.05 + breathe, sn.pos.Z + fz * lungeOff)
-            * CFrame.Angles(0, sn.yaw + sway, 0)
-        pcall(function() sn.model:PivotTo(cf) end)
     end
 
     local function findWaterNear(centerPos, maxR)
@@ -2894,7 +2714,7 @@ local AmazonSys = (function()
                 cr.lastWaterSearch = now
                 local wp = findWaterNear(ppos, 145)
                 if wp then
-                    cr.pos = Vector3.new(wp.X, wp.Y - 0.15, wp.Z)
+                    cr.pos = Vector3.new(wp.X, wp.Y - 0.18, wp.Z)
                     cr.yaw = rng:NextNumber(0, TAU)
                     cr.inWater = true
                     cr.patrolTarget = nil
@@ -2910,11 +2730,13 @@ local AmazonSys = (function()
         local distToPlr = (cr.pos - ppos).Magnitude
         local targetPos = nil
         local moveSpeed = 7.5
+        local isChasing = false
 
         if isPlayerNearWater and distToPlr < 58 then
             -- Kejar player di air dengan cepat!
             targetPos = ppos
             moveSpeed = 16.5
+            isChasing = true
         else
             if not cr.patrolTarget or (Vector3.new(cr.patrolTarget.X - cr.pos.X, 0, cr.patrolTarget.Z - cr.pos.Z)).Magnitude < 3.5 then
                 local wp = findWaterNear(cr.pos, 32)
@@ -2935,7 +2757,7 @@ local AmazonSys = (function()
                 local nx, nz = cr.pos.X + fx * moveSpeed * dt, cr.pos.Z + fz * moveSpeed * dt
                 local nextWater = raycastTerrainWater(nx, nz, cr.pos.Y + 6)
                 if nextWater then
-                    cr.pos = Vector3.new(nx, nextWater.Y - 0.15, nz)
+                    cr.pos = Vector3.new(nx, nextWater.Y - 0.18, nz)
                 else
                     cr.patrolTarget = nil
                     cr.yaw = cr.yaw + math.pi * 0.65
@@ -2943,36 +2765,42 @@ local AmazonSys = (function()
             end
         end
 
-        -- Animasi berenang + kaki mendayung + kibasan ekor buaya 5 segmen yang luwes
-        cr.phase = cr.phase + dt * (moveSpeed * 0.65)
+        -- Animasi berenang + rahang menganga saat mengejar + 4 kaki mendayung + ekor 6 segmen mengibas luwes!
+        cr.phase = cr.phase + dt * (moveSpeed * 0.68)
         local bob = math.sin(cr.phase * 0.6) * 0.08
         local bodyYawSway = math.sin(cr.phase) * math.rad(4.5)
-        if cr.isModel then
-            -- Model 3D: tubuh setengah tenggelam (mata & punggung di atas air) + goyang berenang
-            local sink = (cr.height or 2) * 0.55
-            local roll = math.sin(cr.phase * 0.5) * math.rad(2)
-            local cf = CFrame.new(cr.pos.X, cr.pos.Y + 0.15 - sink + bob, cr.pos.Z) * CFrame.Angles(0, cr.yaw + bodyYawSway, roll)
-            pcall(function() cr.model:PivotTo(cf) end)
-        else
         local rootCF = CFrame.new(cr.pos.X, cr.pos.Y + bob, cr.pos.Z) * CFrame.Angles(0, cr.yaw + bodyYawSway, 0)
+
         for _, it in ipairs(cr.parts) do
             it.part.CFrame = rootCF * it.rel
         end
+
+        -- Rahang bawah membuka garang saat mengejar player dekat
+        local wantJaw = (isChasing and distToPlr < 22) and math.rad(20 + math.sin(cr.phase * 1.8) * 6) or math.rad(2)
+        cr.jawOpen = cr.jawOpen + (wantJaw - cr.jawOpen) * math.min(dt * 8, 1)
+        local jawPivot = rootCF * CFrame.new(0, -0.10, -3.15) * CFrame.Angles(-cr.jawOpen, 0, 0)
+        for _, jp in ipairs(cr.jawParts) do
+            jp.part.CFrame = jawPivot * jp.rel
+        end
+
+        -- 4 Kaki buaya bersendi mendayung bergantian
         for _, lg in ipairs(cr.legs) do
             local off = ((lg.sx * lg.sz) > 0) and 0 or math.pi
             local paddle = math.sin(cr.phase + off) * math.rad(28)
-            local sideSign = (lg.sx > 0) and 1 or -1
-            local hipCF = rootCF * CFrame.new(lg.sx * 0.88, -0.25, lg.sz) * CFrame.Angles(0, paddle, sideSign * math.rad(-20))
-            lg.limb.CFrame = hipCF * CFrame.new(sideSign * 0.45, 0, 0)
-            lg.foot.CFrame = hipCF * CFrame.new(sideSign * 0.95, -0.18, -0.15)
+            local hipCF = rootCF * CFrame.new(lg.sx * 1.18, -0.22, lg.sz) * CFrame.Angles(0, paddle, lg.sx * math.rad(-16))
+            lg.upper.CFrame = hipCF * CFrame.new(lg.sx * 0.42, 0, 0)
+            lg.lower.CFrame = hipCF * CFrame.new(lg.sx * 0.92, -0.22, -0.14) * CFrame.Angles(0, lg.sx * math.rad(-22), lg.sx * math.rad(-32))
+            lg.foot.CFrame  = hipCF * CFrame.new(lg.sx * 1.18, -0.44, -0.34)
         end
+
+        -- Ekor 6 segmen mengibas mulus seperti gelombang S di air
         for i, tp in ipairs(cr.tail) do
-            local wag = math.sin(cr.phase - i * 0.62) * (0.24 * i)
-            local ang = -math.cos(cr.phase - i * 0.62) * math.rad(12 + i * 3)
-            local segCF = rootCF * CFrame.new(wag, -0.04, 2.55 + i * 1.42) * CFrame.Angles(0, ang, 0)
+            local ph = cr.phase - i * 0.58
+            local wag = math.sin(ph) * (0.22 * i)
+            local ang = -math.cos(ph) * math.rad(11 + i * 2.8)
+            local segCF = rootCF * CFrame.new(wag, -0.04, 2.35 + i * 1.24) * CFrame.Angles(0, ang, 0)
             tp.seg.CFrame = segCF
-            tp.fin.CFrame = segCF * CFrame.new(0, 0.42 - i * 0.04, 0)
-        end
+            tp.fin.CFrame = segCF * CFrame.new(0, tp.yFin, 0) * CFrame.Angles(0, math.pi, 0)
         end
 
         -- Terkam & bunuh player jika buaya menyentuh (< 6.8 studs) saat di air / tepi air!
@@ -3018,82 +2846,36 @@ local AmazonSys = (function()
         A.WaterParams.FilterDescendantsInstances = terrain and { terrain } or {}
         A.WaterParams.IgnoreWater = false
 
-        -- 1. Semak & rumput tinggi 3D asli (Creator Store) di Terrain, fallback prosedural
-        task.spawn(function()
-            local bushTpls  = loadTemplates("Bush",  { useHeight = true, target = 4.2, maxParts = 30, name = "KurooAmazonBush" })
-            local grassTpls = loadTemplates("Grass", { useHeight = true, target = 4.6, maxParts = 30, name = "KurooAmazonTallGrass" })
-            if not A.Active or not A.Folder or not A.Folder.Parent then return end
-            local rNow = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local curOrigin = (rNow and rNow.Position) or origin
+        -- 1. Spawn Semak Tropis 3D & Rumput Panjang 3D (murni Custom Part, khusus di Terrain)
+        local bushCount  = isMobile and 14 or 24
+        local grassCount = isMobile and 18 or 32
+        for i = 1, bushCount + grassCount do
+            local b = (i <= bushCount) and buildTropicalBush(folder) or buildTallGrass(folder)
+            spawnBushAround(b, origin, 6, 115)
+            A.Bushes[#A.Bushes + 1] = b
+        end
 
-            if #bushTpls > 0 or #grassTpls > 0 then
-                local bushCount  = isMobile and 18 or 30
-                local grassCount = isMobile and 22 or 40
-                for i = 1, bushCount + grassCount do
-                    if not A.Active then return end
-                    local pool = (i <= bushCount) and bushTpls or grassTpls
-                    if #pool == 0 then pool = (#bushTpls > 0) and bushTpls or grassTpls end
-                    local b = buildFoliageFromTpl(folder, pool[rng:NextInteger(1, #pool)])
-                    spawnBushAround(b, curOrigin, 6, 115)
-                    A.Bushes[#A.Bushes + 1] = b
-                    if i % 10 == 0 then task.wait() end
-                end
+        -- 2. Spawn Ular Anaconda 3D Custom Part di darat Terrain
+        local snakeCount = isMobile and 3 or 5
+        for _ = 1, snakeCount do
+            local sn = buildSnake(folder)
+            placeSnakeOnLand(sn, origin)
+            A.Snakes[#A.Snakes + 1] = sn
+        end
+
+        -- 3. Spawn Buaya Air 3D Custom Part di kolam/air Terrain
+        local crocCount = isMobile and 3 or 4
+        for _ = 1, crocCount do
+            local cr = buildCrocodile(folder)
+            local wp = findWaterNear(origin, 145)
+            if wp then
+                cr.pos = Vector3.new(wp.X, wp.Y - 0.18, wp.Z)
+                cr.inWater = true
             else
-                local bushCount = isMobile and 30 or 54
-                for i = 1, bushCount do
-                    if not A.Active then return end
-                    local b = buildBushOrTallGrass(folder, i)
-                    spawnBushAround(b, curOrigin, 8, 115)
-                    A.Bushes[#A.Bushes + 1] = b
-                end
+                hideCroc(cr)
             end
-        end)
-
-        -- 2. Ular & Buaya model 3D asli (Creator Store), fallback prosedural
-        task.spawn(function()
-            local crocTpls  = loadTemplates("Croc",  { target = 11, shadow = true, dropOutliers = true, maxParts = 150, name = "KurooAmazonCroc" }, 1)
-            local snakeTpls = loadTemplates("Snake", { target = 4.2, shadow = true, dropOutliers = true, maxParts = 60, name = "KurooAmazonSnake" }, 1)
-            local snakeHeadTpl, crocHeadTpl = nil, nil
-            if #snakeTpls == 0 then snakeHeadTpl = loadCatalogHeadTpl("SnakeHeadTpl", SNAKE_HEAD_IDS, "RealisticSnakeHead") end
-            if #crocTpls == 0 then crocHeadTpl = loadCatalogHeadTpl("CrocHeadTpl", CROC_HEAD_IDS, "RealisticCrocHead") end
-            if not A.Active or not A.Folder or not A.Folder.Parent then return end
-            local rNow = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local curOrigin = (rNow and rNow.Position) or origin
-
-            local snakeCount = isMobile and 3 or 5
-            for _ = 1, snakeCount do
-                if not A.Active then return end
-                local sn
-                if #snakeTpls > 0 then
-                    sn = buildSnakeFromTpl(folder, snakeTpls[1])
-                else
-                    sn = buildSnake(folder, snakeHeadTpl)
-                end
-                if placeSnakeOnLand(sn, curOrigin) and sn.isModel then
-                    sn.groundY = sn.pos.Y
-                end
-                A.Snakes[#A.Snakes + 1] = sn
-            end
-
-            local crocCount = isMobile and 3 or 4
-            for _ = 1, crocCount do
-                if not A.Active then return end
-                local cr
-                if #crocTpls > 0 then
-                    cr = buildCrocFromTpl(folder, crocTpls[1])
-                else
-                    cr = buildCrocodile(folder, crocHeadTpl)
-                end
-                local wp = findWaterNear(curOrigin, 145)
-                if wp then
-                    cr.pos = Vector3.new(wp.X, wp.Y - 0.15, wp.Z)
-                    cr.inWater = true
-                else
-                    hideCroc(cr)
-                end
-                A.Crocs[#A.Crocs + 1] = cr
-            end
-        end)
+            A.Crocs[#A.Crocs + 1] = cr
+        end
 
         local bushAccum = 0
         local bushCursor = 1
@@ -3124,11 +2906,7 @@ local AmazonSys = (function()
 
             -- Update semua ular darat
             for _, sn in ipairs(A.Snakes) do
-                if sn.isModel then
-                    pcall(stepSnakeModel, sn, dt, now, ppos)
-                else
-                    pcall(stepSnake, sn, dt, now, ppos)
-                end
+                pcall(stepSnake, sn, dt, now, ppos)
             end
 
             -- Update semua buaya air
