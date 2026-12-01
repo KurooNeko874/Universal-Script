@@ -716,12 +716,74 @@ do
         end,
     })
 
+    -- Jalan di Atas Air (Non-destruktif, aman di semua map Terrain Water)
+    local waterWalkEnabled = false
+    local waterWalkConn = nil
+    local waterWalkFloor = nil
+
+    local function setWaterWalk(state)
+        waterWalkEnabled = state
+        if waterWalkConn then pcall(function() waterWalkConn:Disconnect() end); waterWalkConn = nil end
+        if waterWalkFloor then pcall(function() waterWalkFloor:Destroy() end); waterWalkFloor = nil end
+
+        if not state then return end
+
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        local floor = Instance.new("Part")
+        floor.Name = "KurooWaterWalkFloor"
+        floor.Anchored = true
+        floor.CanCollide = true
+        floor.CanTouch = false
+        floor.CanQuery = false
+        floor.CastShadow = false
+        floor.Transparency = 1
+        floor.Size = Vector3.new(22, 0.5, 22)
+        floor.CFrame = CFrame.new(0, -10000, 0)
+        floor.Parent = workspace
+        waterWalkFloor = floor
+
+        local rp = RaycastParams.new()
+        rp.FilterType = Enum.RaycastFilterType.Include
+        rp.FilterDescendantsInstances = terrain and { terrain } or {}
+        rp.IgnoreWater = false
+
+        waterWalkConn = RunService.Heartbeat:Connect(function()
+            if not waterWalkEnabled or not waterWalkFloor or not waterWalkFloor.Parent then return end
+            local char = LocalPlayer.Character
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+            local hum  = char and char:FindFirstChildOfClass("Humanoid")
+            if not root or not hum then return end
+
+            local hit = workspace:Raycast(root.Position + Vector3.new(0, 6, 0), Vector3.new(0, -24, 0), rp)
+            if hit and hit.Material == Enum.Material.Water then
+                waterWalkFloor.CFrame = CFrame.new(root.Position.X, hit.Position.Y - 0.25, root.Position.Z)
+                if hum:GetState() == Enum.HumanoidStateType.Swimming or root.Position.Y < hit.Position.Y + 1.5 then
+                    pcall(function()
+                        root.CFrame = CFrame.new(root.Position.X, hit.Position.Y + 3.2, root.Position.Z) * (root.CFrame - root.CFrame.Position)
+                        hum:ChangeState(Enum.HumanoidStateType.Running)
+                    end)
+                end
+            else
+                waterWalkFloor.CFrame = CFrame.new(0, -10000, 0)
+            end
+        end)
+    end
+
     sectionMove:AddToggle({
         Name = "Infinite Jump",
         Default = false,
         Callback = function(state)
             infJumpEnabled = state
             notify("Infinite Jump", state and "ON" or "OFF", 2)
+        end,
+    })
+
+    sectionMove:AddToggle({
+        Name = "Jalan di Atas Air",
+        Default = false,
+        Callback = function(state)
+            setWaterWalk(state)
+            notify("Jalan di Atas Air", state and "ON" or "OFF", 2)
         end,
     })
 
@@ -825,6 +887,7 @@ do
     ExtraMain.Cleanup = function()
         stopFly()
         setNoclip(false)
+        setWaterWalk(false)
         infJumpEnabled = false
         stopKurooEmote()
         if infJumpConn then pcall(function() infJumpConn:Disconnect() end) end
