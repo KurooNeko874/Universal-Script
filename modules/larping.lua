@@ -637,37 +637,37 @@ local isSyncingBodyUI = false
 local togHeadlessHorseman, togKorbloxRight, togKorbloxLeft
 
 togKorbloxRight = sectionLarpBody:AddToggle({
-    Name    = "Korblox Deathspeaker (Kaki Kanan)",
+    Name    = "Korblox Kaki Kanan",
     Default = false,
     Callback = function(state)
         if isSyncingBodyUI then return end
         setKorbloxLeg("Right", state)
-        notify("Body Part", "Korblox Kaki Kanan: " .. (state and "ON" or "OFF"), 2)
+        notify("Body Part", "Korblox Kanan: " .. (state and "ON" or "OFF"), 2)
     end,
 })
 
 togKorbloxLeft = sectionLarpBody:AddToggle({
-    Name    = "Korblox Deathspeaker (Kaki Kiri)",
+    Name    = "Korblox Kaki Kiri",
     Default = false,
     Callback = function(state)
         if isSyncingBodyUI then return end
         setKorbloxLeg("Left", state)
-        notify("Body Part", "Korblox Kaki Kiri: " .. (state and "ON" or "OFF"), 2)
+        notify("Body Part", "Korblox Kiri: " .. (state and "ON" or "OFF"), 2)
     end,
 })
 
 togHeadlessHorseman = sectionLarpBody:AddToggle({
-    Name    = "Headless Horseman",
+    Name    = "Headless",
     Default = false,
     Callback = function(state)
         if isSyncingBodyUI then return end
         setHeadless(state)
-        notify("Body Part", "Headless Horseman: " .. (state and "ON" or "OFF"), 2)
+        notify("Body Part", "Headless: " .. (state and "ON" or "OFF"), 2)
     end,
 })
 
 sectionLarpBody:AddButton({
-    Name     = "Reset Semua Body Part",
+    Name     = "Reset Body Part",
     Callback = function()
         isSyncingBodyUI = true
         if togKorbloxRight     then togKorbloxRight:Set(false) end
@@ -675,7 +675,7 @@ sectionLarpBody:AddButton({
         if togHeadlessHorseman then togHeadlessHorseman:Set(false) end
         isSyncingBodyUI = false
         resetAllBodyParts()
-        notify("Body Part", "Semua Body Part di-reset ke asli.", 2)
+        notify("Body Part", "Body Part di-reset.", 2)
     end,
 })
 
@@ -742,11 +742,11 @@ sectionLarpItems:AddButton({
     end,
 })
 
--- Section: Pengaturan Item (Posisi, Ukuran, Rotasi, Efek)
-local sectionLarpAdjust = tabLarping:AddSection({ Name = "Pengaturan Item (Ukuran, Posisi, Rotasi & Efek)" })
+-- Section: Atur Item
+local sectionLarpAdjust = tabLarping:AddSection({ Name = "Atur Item" })
 
 larpItemDropdown = sectionLarpAdjust:AddDropdown({
-    Name     = "Nama Item yang Diatur",
+    Name     = "Pilih Item",
     Options  = larpDropdownOptions,
     Default  = SelectedLarpItem,
     Callback = function(val)
@@ -756,7 +756,7 @@ larpItemDropdown = sectionLarpAdjust:AddDropdown({
 })
 
 larpEffectToggle = sectionLarpAdjust:AddToggle({
-    Name     = "Tampilkan Efek Partikel / Api / Sparkles",
+    Name     = "Efek Item",
     Default  = true,
     Callback = function(state)
         if isSyncingLarpUI or not SelectedLarpItem then return end
@@ -767,7 +767,7 @@ larpEffectToggle = sectionLarpAdjust:AddToggle({
 })
 
 larpScaleSlider = sectionLarpAdjust:AddSlider({
-    Name     = "Ukuran Item / Scale (%)",
+    Name     = "Ukuran (%)",
     Min      = 20,
     Max      = 300,
     Default  = 100,
@@ -780,7 +780,7 @@ larpScaleSlider = sectionLarpAdjust:AddSlider({
 })
 
 larpPosXSlider = sectionLarpAdjust:AddSlider({
-    Name     = "Posisi Kiri / Kanan (X)",
+    Name     = "Posisi X",
     Min      = -50,
     Max      = 50,
     Default  = 0,
@@ -793,7 +793,7 @@ larpPosXSlider = sectionLarpAdjust:AddSlider({
 })
 
 larpPosYSlider = sectionLarpAdjust:AddSlider({
-    Name     = "Posisi Atas / Bawah (Y)",
+    Name     = "Posisi Y",
     Min      = -50,
     Max      = 50,
     Default  = 0,
@@ -806,7 +806,7 @@ larpPosYSlider = sectionLarpAdjust:AddSlider({
 })
 
 larpPosZSlider = sectionLarpAdjust:AddSlider({
-    Name     = "Posisi Depan / Belakang (Z)",
+    Name     = "Posisi Z",
     Min      = -50,
     Max      = 50,
     Default  = 0,
@@ -819,7 +819,7 @@ larpPosZSlider = sectionLarpAdjust:AddSlider({
 })
 
 larpRotXSlider = sectionLarpAdjust:AddSlider({
-    Name     = "Kemiringan Depan / Belakang (Pitch X)",
+    Name     = "Rotasi X",
     Min      = -180,
     Max      = 180,
     Default  = 0,
@@ -832,7 +832,7 @@ larpRotXSlider = sectionLarpAdjust:AddSlider({
 })
 
 larpRotYSlider = sectionLarpAdjust:AddSlider({
-    Name     = "Putaran Kiri / Kanan (Yaw Y)",
+    Name     = "Rotasi Y",
     Min      = -180,
     Max      = 180,
     Default  = 0,
@@ -845,7 +845,7 @@ larpRotYSlider = sectionLarpAdjust:AddSlider({
 })
 
 larpRotZSlider = sectionLarpAdjust:AddSlider({
-    Name     = "Kemiringan Samping (Roll Z)",
+    Name     = "Rotasi Z",
     Min      = -180,
     Max      = 180,
     Default  = 0,
@@ -858,7 +858,7 @@ larpRotZSlider = sectionLarpAdjust:AddSlider({
 })
 
 sectionLarpAdjust:AddButton({
-    Name     = "Reset Posisi & Ukuran Item Terpilih",
+    Name     = "Reset Posisi Item",
     Callback = function()
         if not SelectedLarpItem then return end
         ItemConfigs[SelectedLarpItem] = GetDefaultTransform()

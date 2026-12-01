@@ -1949,8 +1949,7 @@ local isSyncingSeasonUI = false
 local seasonDropdown
 
 seasonDropdown = sectionSeason:AddDropdown({
-    Name = "Season Preset",
-    Desc = "Ubah seluruh suasana map (Sky + Terrain + Efek Musim)",
+    Name = "Season",
     Options = {
         "Normal (OFF)",
         "Christmas Winter",
@@ -1966,8 +1965,7 @@ seasonDropdown = sectionSeason:AddDropdown({
 })
 
 sectionSeason:AddToggle({
-    Name = "Season Ambient Sound",
-    Desc = "Suara angin dingin (Christmas), hujan deras & angin kabut",
+    Name = "Suara Musim",
     Default = true,
     Callback = function(state)
         SeasonAudio.SetEnabled(state)
@@ -1975,7 +1973,7 @@ sectionSeason:AddToggle({
 })
 
 sectionSeason:AddSlider({
-    Name = "Ambient Volume",
+    Name = "Volume",
     Min = 0,
     Max = 100,
     Default = 45,
@@ -1985,25 +1983,23 @@ sectionSeason:AddSlider({
 })
 
 sectionSeason:AddButton({
-    Name = "Reset Season Mode",
-    Desc = "Kembalikan Terrain, Part, Sky & Efek Musim ke kondisi asli map",
+    Name = "Reset Season",
     Callback = function()
         isSyncingSeasonUI = true
         Season.Disable(false)
         if seasonDropdown then pcall(function() seasonDropdown:Set("Normal (OFF)") end) end
         isSyncingSeasonUI = false
-        notify("Season Mode", "Seluruh map dikembalikan ke kondisi normal.", 2)
+        notify("Season", "Map dikembalikan normal.", 2)
     end,
 })
 end
 
-local sectionBrightness = tabVisuals:AddSection({ Name = "Lighting, Fog & Darkness" })
+local sectionBrightness = tabVisuals:AddSection({ Name = "Lighting" })
 local isSyncingEnvUI = false
 local darknessSlider, fogSlider, brightnessSlider, cinematicBorderToggle
 
 darknessSlider = sectionBrightness:AddSlider({
-    Name = "Darkness (Kegelapan)",
-    Desc = "Gelapkan map secara nyata (Exposure + Ambient + ColorCorrection)",
+    Name = "Kegelapan",
     Min = 0,
     Max = 100,
     Default = 0,
@@ -2014,8 +2010,7 @@ darknessSlider = sectionBrightness:AddSlider({
 })
 
 fogSlider = sectionBrightness:AddSlider({
-    Name = "Fog Intensity (Kabut)",
-    Desc = "Atur ketebalan kabut & jarak pandang secara real-time",
+    Name = "Kabut",
     Min = 0,
     Max = 100,
     Default = 0,
@@ -2037,8 +2032,7 @@ brightnessSlider = sectionBrightness:AddSlider({
 })
 
 cinematicBorderToggle = sectionBrightness:AddToggle({
-    Name = "Cinematic Border (Atas-Bawah)",
-    Desc = "Tambahkan garis hitam sinematik atas & bawah layar",
+    Name = "Cinematic Border",
     Default = false,
     Callback = function(state)
         if isSyncingEnvUI then return end
@@ -2047,7 +2041,7 @@ cinematicBorderToggle = sectionBrightness:AddToggle({
 })
 
 sectionBrightness:AddButton({
-    Name = "Reset Lighting, Fog & Darkness",
+    Name = "Reset Lighting",
     Callback = function()
         isSyncingEnvUI = true
         VisualEnv.ResetAll(false)
@@ -2058,16 +2052,16 @@ sectionBrightness:AddButton({
         if brightnessSlider      then pcall(function() brightnessSlider:Set(math.clamp(math.floor(originalBrightness + 0.5), 0, 10)) end) end
         if cinematicBorderToggle then pcall(function() cinematicBorderToggle:Set(false) end) end
         isSyncingEnvUI = false
-        notify("Lighting & Fog", "Kegelapan, kabut & brightness dikembalikan ke default.", 2)
+        notify("Lighting", "Lighting di-reset.", 2)
     end,
 })
 
-local sectionShader = tabVisuals:AddSection({ Name = "Sky, Shader & Weather" })
+local sectionShader = tabVisuals:AddSection({ Name = "Sky & Weather" })
 local isSyncingShaderUI = false
 local skyDropdown, timeSetSlider, weatherDropdown
 
 skyDropdown = sectionShader:AddDropdown({
-    Name = "Sky & Shader Preset",
+    Name = "Sky & Shader",
     Options = {
         "Default",
         "Realistic RTX Day",
@@ -2093,12 +2087,12 @@ skyDropdown = sectionShader:AddDropdown({
             brightnessSlider:Set(math.clamp(math.floor(Lighting.Brightness + 0.5), 0, 10))
         end
         isSyncingShaderUI = false
-        notify("Sky & Shader", "Sky diganti ke: " .. presetName, 2)
+        notify("Sky & Shader", presetName, 2)
     end,
 })
 
 timeSetSlider = sectionShader:AddSlider({
-    Name = "Time Set (Jam)",
+    Name = "Jam",
     Min = 0,
     Max = 24,
     Default = math.clamp(math.floor(OriginalLightingSnapshot.ClockTime + 0.5), 0, 24),
@@ -2109,7 +2103,7 @@ timeSetSlider = sectionShader:AddSlider({
 })
 
 weatherDropdown = sectionShader:AddDropdown({
-    Name = "Weather (Cuaca)",
+    Name = "Cuaca",
     Options = {
         "Normal",
         "Hujan (Rain)",
@@ -2120,12 +2114,12 @@ weatherDropdown = sectionShader:AddDropdown({
     Callback = function(mode)
         if isSyncingShaderUI then return end
         setWeatherMode(mode)
-        notify("Weather", "Cuaca diubah ke: " .. mode, 2)
+        notify("Cuaca", mode, 2)
     end,
 })
 
 sectionShader:AddButton({
-    Name = "Reset Sky, Time & Weather ke Semula",
+    Name = "Reset Visual",
     Callback = function()
         resetAllVisualShaders()
         isSyncingShaderUI = true
@@ -2134,13 +2128,13 @@ sectionShader:AddButton({
         if timeSetSlider   then timeSetSlider:Set(math.clamp(math.floor(OriginalLightingSnapshot.ClockTime + 0.5), 0, 24)) end
         if brightnessSlider then brightnessSlider:Set(math.clamp(math.floor(OriginalLightingSnapshot.Brightness + 0.5), 0, 10)) end
         isSyncingShaderUI = false
-        notify("Visual Shader", "Sky, waktu, dan cuaca dikembalikan ke semula.", 2)
+        notify("Visual", "Visual di-reset.", 2)
     end,
 })
 
 local sectionTheme = tabVisuals:AddSection({ Name = "UI Theme" })
 sectionTheme:AddDropdown({
-    Name = "Theme Preset",
+    Name = "Tema",
     Options = {
         "Persona5",
         "Dark",

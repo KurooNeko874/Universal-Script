@@ -322,6 +322,7 @@ return function(ctx)
     local peerCount = 0
     local lastSyncError = nil
     local statusParagraph = nil
+    local statusSyncLabel = nil
 
     local function getSyncTime()
         local ok, st = pcall(function() return workspace:GetServerTimeNow() end)
@@ -339,31 +340,34 @@ return function(ctx)
     end
 
     local function updateSyncStatusLabel()
-        if not statusParagraph then return end
         local ageText = formatAccountAge(LocalPlayer.AccountAge)
         local syncLine
         if firebaseUrl == "" then
-            syncLine = "Menunggu URL Firebase (isi di data/sync_config.lua)"
+            syncLine = "Sync belum diatur"
         elseif not httpReq then
-            syncLine = "Executor tidak mendukung HTTP Request"
+            syncLine = "HTTP tidak didukung"
         elseif lastSyncError then
             syncLine = "Error: " .. tostring(lastSyncError)
         else
-            syncLine = string.format("Terhubung • %d Sesama User KurooHub di Server Ini", peerCount)
+            syncLine = string.format("Terhubung • %d user di server ini", peerCount)
         end
-        local desc = string.format(
-            "Nama: %s (@%s)\nUser ID: %d\nUmur Akun: %s\nKurooHub Sync: %s",
-            LocalPlayer.DisplayName,
-            LocalPlayer.Name,
-            LocalPlayer.UserId,
-            ageText,
-            syncLine
-        )
-        pcall(function()
-            if statusParagraph.SetDesc then
+
+        if statusSyncLabel and statusSyncLabel.Parent then
+            pcall(function()
+                statusSyncLabel.Text = "Sync: " .. syncLine
+            end)
+        end
+        if statusParagraph and statusParagraph.SetDesc then
+            local desc = string.format(
+                "ID: %d\nUmur Akun: %s\nSync: %s",
+                LocalPlayer.UserId,
+                ageText,
+                syncLine
+            )
+            pcall(function()
                 statusParagraph:SetDesc(desc)
-            end
-        end)
+            end)
+        end
     end
 
     local function buildLocalPayload()
@@ -519,50 +523,155 @@ return function(ctx)
     local tabPlayer = window:AddTab({ Name = "Player", Icon = "user" })
     ctx.playerTab = tabPlayer
 
-    local sectionProfile = tabPlayer:AddSection({ Name = "Player Profile" })
-    statusParagraph = sectionProfile:AddParagraph({
-        Title = LocalPlayer.DisplayName .. " (@" .. LocalPlayer.Name .. ")",
-        Desc = string.format(
-            "Nama: %s (@%s)\nUser ID: %d\nUmur Akun: %s\nKurooHub Sync: Memuat...",
-            LocalPlayer.DisplayName,
-            LocalPlayer.Name,
-            LocalPlayer.UserId,
-            formatAccountAge(LocalPlayer.AccountAge)
-        ),
-    })
+    -- Kartu Profil + Avatar 2D di bagian paling atas Tab Player
+    do
+        local parentContainer = tabPlayer._raw and tabPlayer._raw.UIElements and tabPlayer._raw.UIElements.ContainerFrame
+        if parentContainer then
+            local card = Instance.new("Frame")
+            card.Name = "KurooPlayerProfileCard"
+            card.Size = UDim2.new(1, 0, 0, 114)
+            card.BackgroundColor3 = Color3.fromHex("#16161B")
+            card.BackgroundTransparency = 0.06
+            card.LayoutOrder = -10
+            card.Parent = parentContainer
 
-    local sectionDiscord = tabPlayer:AddSection({ Name = "Discord KurooHub" })
-    sectionDiscord:AddParagraph({
-        Title = "Komunitas Resmi KurooHub",
-        Desc = "Punya ide fitur baru, mau request animasi/shader/item larping, atau nemu bug? Yuk gabung ke server Discord KurooHub! Dapatkan info update tercepat, diskusi bareng user lain, dan dukung pengembangan script ini.\n\nLink Invite: " .. DISCORD_INVITE,
-    })
+            local cCorner = Instance.new("UICorner")
+            cCorner.CornerRadius = UDim.new(0, 10)
+            cCorner.Parent = card
+
+            local cStroke = Instance.new("UIStroke")
+            cStroke.Color = Color3.fromHex("#E60012")
+            cStroke.Thickness = 1.4
+            cStroke.Transparency = 0.35
+            cStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            cStroke.Parent = card
+
+            local avFrame = Instance.new("Frame")
+            avFrame.Size = UDim2.fromOffset(92, 92)
+            avFrame.Position = UDim2.new(0, 11, 0.5, 0)
+            avFrame.AnchorPoint = Vector2.new(0, 0.5)
+            avFrame.BackgroundColor3 = Color3.fromHex("#0D0D11")
+            avFrame.Parent = card
+
+            local avCorner = Instance.new("UICorner")
+            avCorner.CornerRadius = UDim.new(0, 8)
+            avCorner.Parent = avFrame
+
+            local avStroke = Instance.new("UIStroke")
+            avStroke.Color = Color3.fromHex("#E60012")
+            avStroke.Thickness = 1.4
+            avStroke.Transparency = 0.25
+            avStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            avStroke.Parent = avFrame
+
+            local avImg = Instance.new("ImageLabel")
+            avImg.Name = "Avatar2D"
+            avImg.Size = UDim2.fromScale(1, 1)
+            avImg.BackgroundTransparency = 1
+            avImg.Image = "rbxthumb://type=Avatar&id=" .. tostring(LocalPlayer.UserId) .. "&w=150&h=150"
+            avImg.ScaleType = Enum.ScaleType.Fit
+            avImg.Parent = avFrame
+
+            task.spawn(function()
+                local okT, urlT = pcall(function()
+                    return Players:GetUserThumbnailAsync(
+                        LocalPlayer.UserId,
+                        Enum.ThumbnailType.AvatarThumbnail,
+                        Enum.ThumbnailSize.Size150x150
+                    )
+                end)
+                if okT and type(urlT) == "string" and urlT ~= "" and avImg and avImg.Parent then
+                    avImg.Image = urlT
+                end
+            end)
+
+            local dispLbl = Instance.new("TextLabel")
+            dispLbl.Size = UDim2.new(1, -124, 0, 22)
+            dispLbl.Position = UDim2.new(0, 114, 0, 12)
+            dispLbl.BackgroundTransparency = 1
+            dispLbl.Text = LocalPlayer.DisplayName
+            dispLbl.TextColor3 = Color3.fromHex("#FFFFFF")
+            dispLbl.Font = Enum.Font.GothamBold
+            dispLbl.TextSize = 16
+            dispLbl.TextXAlignment = Enum.TextXAlignment.Left
+            dispLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            dispLbl.Parent = card
+
+            local userLbl = Instance.new("TextLabel")
+            userLbl.Size = UDim2.new(1, -124, 0, 16)
+            userLbl.Position = UDim2.new(0, 114, 0, 34)
+            userLbl.BackgroundTransparency = 1
+            userLbl.Text = "@" .. LocalPlayer.Name .. "  •  ID: " .. tostring(LocalPlayer.UserId)
+            userLbl.TextColor3 = Color3.fromHex("#A8A8B3")
+            userLbl.Font = Enum.Font.GothamMedium
+            userLbl.TextSize = 12
+            userLbl.TextXAlignment = Enum.TextXAlignment.Left
+            userLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            userLbl.Parent = card
+
+            local ageLbl = Instance.new("TextLabel")
+            ageLbl.Size = UDim2.new(1, -124, 0, 16)
+            ageLbl.Position = UDim2.new(0, 114, 0, 56)
+            ageLbl.BackgroundTransparency = 1
+            ageLbl.Text = "Umur Akun: " .. formatAccountAge(LocalPlayer.AccountAge)
+            ageLbl.TextColor3 = Color3.fromHex("#D4D4DC")
+            ageLbl.Font = Enum.Font.Gotham
+            ageLbl.TextSize = 12
+            ageLbl.TextXAlignment = Enum.TextXAlignment.Left
+            ageLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            ageLbl.Parent = card
+
+            statusSyncLabel = Instance.new("TextLabel")
+            statusSyncLabel.Name = "SyncStatus"
+            statusSyncLabel.Size = UDim2.new(1, -124, 0, 18)
+            statusSyncLabel.Position = UDim2.new(0, 114, 0, 78)
+            statusSyncLabel.BackgroundTransparency = 1
+            statusSyncLabel.Text = "Sync: Memuat..."
+            statusSyncLabel.TextColor3 = Color3.fromHex("#FF4D5A")
+            statusSyncLabel.Font = Enum.Font.GothamSemibold
+            statusSyncLabel.TextSize = 12
+            statusSyncLabel.TextXAlignment = Enum.TextXAlignment.Left
+            statusSyncLabel.TextTruncate = Enum.TextTruncate.AtEnd
+            statusSyncLabel.Parent = card
+        else
+            local sectionProfile = tabPlayer:AddSection({ Name = "Profile" })
+            statusParagraph = sectionProfile:AddParagraph({
+                Title = LocalPlayer.DisplayName .. " (@" .. LocalPlayer.Name .. ")",
+                Desc = string.format(
+                    "ID: %d\nUmur Akun: %s\nSync: Memuat...",
+                    LocalPlayer.UserId,
+                    formatAccountAge(LocalPlayer.AccountAge)
+                ),
+            })
+        end
+    end
+
+    local sectionDiscord = tabPlayer:AddSection({ Name = "Discord" })
     sectionDiscord:AddButton({
-        Name = "Join / Copy Link Discord KurooHub",
-        Desc = "Salin link invite " .. DISCORD_INVITE .. " ke clipboard",
+        Name = "Copy Link Discord",
+        Desc = DISCORD_INVITE,
         Callback = function()
             if copyText(DISCORD_INVITE) then
-                notify("Discord KurooHub", "Link Discord berhasil disalin! Paste di browser/Discord.", 3)
+                notify("Discord", "Link Discord disalin.", 2.5)
             else
-                notify("Discord KurooHub", "Link: " .. DISCORD_INVITE, 4)
+                notify("Discord", DISCORD_INVITE, 4)
             end
         end,
     })
 
-    local sectionSync = tabPlayer:AddSection({ Name = "KurooHub Tag & Sync" })
+    local sectionSync = tabPlayer:AddSection({ Name = "Tag & Sync" })
     sectionSync:AddToggle({
-        Name = "Tampilkan Tag Kepala KurooHub",
-        Desc = "Tampilkan kapsul ikon bulat + nama di atas kepala sesama user KurooHub (klik = Teleport)",
+        Name = "Tag Kepala KurooHub",
         Default = true,
         Callback = function(state)
             tagEnabled = state
             refreshAllTags()
-            notify("KurooHub Tag", state and "Tag kepala KurooHub diaktifkan." or "Tag kepala KurooHub disembunyikan.", 2)
+            notify("Tag Kepala", state and "ON" or "OFF", 2)
         end,
     })
 
     sectionSync:AddToggle({
-        Name = "Preview Tag di Kepala Sendiri",
-        Desc = "Tampilkan kapsul KurooHub di atas kepalamu sendiri",
+        Name = "Tag di Kepala Sendiri",
         Default = true,
         Callback = function(state)
             selfTagPreview = state
@@ -571,8 +680,7 @@ return function(ctx)
     })
 
     sectionSync:AddToggle({
-        Name = "Auto-Sync Larping Antar User",
-        Desc = "Item Larping, Headless & Korblox otomatis terlihat oleh sesama user KurooHub di map yang sama",
+        Name = "Sync Larping",
         Default = true,
         Callback = function(state)
             larpingSyncEnabled = state
@@ -584,7 +692,7 @@ return function(ctx)
                 end
             end
             task.spawn(pushLocalState, true)
-            notify("KurooHub Sync", state and "Larping Sync aktif." or "Larping Sync dimatikan.", 2)
+            notify("Sync Larping", state and "ON" or "OFF", 2)
         end,
     })
 
