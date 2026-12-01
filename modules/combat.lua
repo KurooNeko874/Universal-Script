@@ -19,7 +19,7 @@ return function(ctx)
 -- ========== COMBAT: WALKSPEED SYSTEM (JALAN / NORMAL / LARI + HOLD) ==========
 local wsEnabled = false
 local wsHoldMode = true -- true = tahan Ctrl/Shift, false = tekan sekali (toggle)
-local wsWalkSpeed = 8    -- Jalan (1 - 10)
+local wsWalkSpeed = 5    -- Jalan (1 - 10)
 local wsNormalSpeed = 30 -- Normal (10 - 35, default 30)
 local wsSprintSpeed = 50 -- Lari (35 - 100)
 local wsToggleState = "Normal" -- "Normal" | "Walk" | "Sprint" (dipakai saat Hold Mode OFF)
