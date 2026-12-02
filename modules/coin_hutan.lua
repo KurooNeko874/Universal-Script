@@ -4,17 +4,19 @@ return function(ctx)
         return
     end
 
-    local ReplicatedStorage = game:GetService("ReplicatedStorage")
-    local LocalPlayer       = ctx.LocalPlayer
-    local notify            = ctx.notify
-    local window            = ctx.window
+    local ReplicatedStorage   = game:GetService("ReplicatedStorage")
+    local GuiService          = game:GetService("GuiService")
+    local VirtualInputManager = game:GetService("VirtualInputManager")
+    local LocalPlayer         = ctx.LocalPlayer
+    local notify              = ctx.notify
+    local window              = ctx.window
 
     local COIN_STEP     = 100
     local MIN_ADD_COINS = 100
     local isAddingNow   = false
     local isReducingNow = false
     local cancelReduce  = false
-    local cachedBuyMode = nil -- Auto-kalibrasi metode beli ToolShop yang paling responsif
+    local cachedBuyMode = nil
 
     local function formatNumber(n)
         local s = tostring(math.floor(tonumber(n) or 0))
@@ -45,7 +47,7 @@ return function(ctx)
         return cObj and math.floor(tonumber(cObj.Value) or 0) or 0
     end
 
-    -- Ambil daftar item dari ReplicatedStorage.Tools (prioritaskan item one-time-use yang punya .eat)
+    -- Ambil katalog item dari ReplicatedStorage.Tools (utamakan item sekali pakai yang punya .eat)
     local function getShopCatalog()
         local toolsFolder = ReplicatedStorage:FindFirstChild("Tools")
         if not toolsFolder then return {} end
@@ -75,7 +77,6 @@ return function(ctx)
         table.sort(eatItems, function(a, b) return a.price > b.price end)
         table.sort(otherItems, function(a, b) return a.price > b.price end)
 
-        -- Utamakan item yang punya remote .eat (Broken Rod=11, Bread=7, Apple=5) agar bersih di Server & Client
         if #eatItems >= 2 then
             return eatItems
         end
@@ -103,7 +104,6 @@ return function(ctx)
         local planCounts = {}
         local rem = targetReduce
 
-        -- Untuk angka besar (> 220), potong dulu menggunakan item termahal supaya DP selalu instan (< 220 elemen)
         if rem > 220 and maxPrice >= 5 then
             local bulk = math.floor((rem - 110) / maxPrice)
             if bulk > 0 then
@@ -112,7 +112,6 @@ return function(ctx)
             end
         end
 
-        -- Exact Dynamic Programming untuk sisa nominal
         local dp = { [0] = 0 }
         local choice = {}
         for amt = 1, rem do
@@ -153,84 +152,204 @@ return function(ctx)
         return order, totalItems
     end
 
-    local function findToolShopRemoteAndButton(toolName)
+    -- Temukan elemen ToolShop & BuyButton untuk item tertentu
+    local function getToolShopNodes(toolName)
         local pgui = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
         local toolShop = pgui and pgui:FindFirstChild("ToolShop")
-        if not toolShop then return nil, nil end
+        if not toolShop then return nil end
 
         local ls = toolShop:FindFirstChild("LocalScript")
         local remote = ls and ls:FindFirstChildOfClass("RemoteEvent") or nil
-
-        local buyBtn = nil
         local shopFrame = toolShop:FindFirstChild("ShopFrame")
         local listFrame = shopFrame and shopFrame:FindFirstChild("Frame")
+
+        local targetTF = nil
+        local buyBtn = nil
         if listFrame then
             for _, tf in ipairs(listFrame:GetChildren()) do
-                if tf.Name == "ToolFrame" and tf:FindFirstChild(toolName) then
-                    buyBtn = tf:FindFirstChild("BuyButton")
-                    if buyBtn then break end
+                if tf.Name == "ToolFrame" then
+                    local matched = (tf:FindFirstChild(toolName) ~= nil)
+                    if not matched then
+                        for _, sub in ipairs(tf:GetChildren()) do
+                            if sub:IsA("TextLabel") and sub.Text == toolName then
+                                matched = true
+                                break
+                            end
+                        end
+                    end
+                    if matched then
+                        targetTF = tf
+                        local rawBuy = tf:FindFirstChild("BuyButton")
+                        if rawBuy and rawBuy:IsA("GuiButton") then
+                            buyBtn = rawBuy
+                        elseif rawBuy then
+                            buyBtn = rawBuy:FindFirstChildWhichIsA("GuiButton", true)
+                        end
+                        if not buyBtn then
+                            buyBtn = tf:FindFirstChildWhichIsA("GuiButton", true)
+                        end
+                        if buyBtn then break end
+                    end
                 end
             end
         end
 
-        return remote, buyBtn
+        return {
+            toolShop  = toolShop,
+            shopFrame = shopFrame,
+            listFrame = listFrame,
+            toolFrame = targetTF,
+            buyBtn    = buyBtn,
+            remote    = remote,
+        }
     end
 
-    local function fireGuiBuyButton(buyBtn)
-        if not buyBtn then return false end
-        local fired = false
-        if typeof(firesignal) == "function" then
+    -- Pastikan ShopFrame terbuka, item ter-scroll ke tengah, & tidak tertutup window UI lain
+    local function focusShopItemOnScreen(nodes)
+        if not nodes or not nodes.shopFrame or not nodes.buyBtn then return end
+        local sf = nodes.shopFrame
+        local lf = nodes.listFrame
+        local tf = nodes.toolFrame
+        local btn = nodes.buyBtn
+
+        pcall(function()
+            nodes.toolShop.Enabled = true
+            nodes.toolShop.DisplayOrder = 2147483640
+            sf.Visible = true
+            -- Geser ShopFrame sementara ke area kanan-atas yang bersih agar tidak tertutup window KurooUI / PlayerList
+            sf.AnchorPoint = Vector2.new(0.5, 0.5)
+            sf.Position = UDim2.fromScale(0.62, 0.44)
+        end)
+
+        if lf and lf:IsA("ScrollingFrame") and tf then
             pcall(function()
-                firesignal(buyBtn.MouseButton1Click)
-                fired = true
+                local relY = (tf.AbsolutePosition.Y - lf.AbsolutePosition.Y) + lf.CanvasPosition.Y
+                local targetY = math.max(0, relY - (lf.AbsoluteSize.Y * 0.35))
+                lf.CanvasPosition = Vector2.new(lf.CanvasPosition.X, targetY)
             end)
-            if not fired then
+        end
+
+        pcall(function()
+            btn.Visible = true
+            btn.Active = true
+            btn.Selectable = true
+        end)
+    end
+
+    local function triggerBuyByMode(mode, itemEntry, nodes)
+        local btn = nodes and nodes.buyBtn
+        local remote = nodes and nodes.remote
+
+        if mode == "replicatesignal" then
+            if typeof(replicatesignal) ~= "function" or not btn then return false end
+            local ok = pcall(replicatesignal, btn.MouseButton1Click)
+            return ok
+
+        elseif mode == "vim_mouse" then
+            if not VirtualInputManager or not btn then return false end
+            local insetY = 0
+            pcall(function()
+                if nodes.toolShop and not nodes.toolShop.IgnoreGuiInset then
+                    local inset = GuiService:GetGuiInset()
+                    insetY = inset.Y
+                end
+            end)
+            local absPos = btn.AbsolutePosition
+            local absSize = btn.AbsoluteSize
+            if absSize.X <= 1 or absSize.Y <= 1 then return false end
+            local cx = math.floor(absPos.X + (absSize.X * 0.5) + 0.5)
+            local cy = math.floor(absPos.Y + (absSize.Y * 0.5) + insetY + 0.5)
+            pcall(function()
+                VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
+            end)
+            task.wait(0.016)
+            pcall(function()
+                VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
+            end)
+            return true
+
+        elseif mode == "vim_return" then
+            if not VirtualInputManager or not btn then return false end
+            pcall(function()
+                GuiService.SelectedObject = btn
+            end)
+            task.wait(0.015)
+            pcall(function()
+                VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Return, false, game)
+            end)
+            task.wait(0.015)
+            pcall(function()
+                VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Return, false, game)
+                GuiService.SelectedObject = nil
+            end)
+            return true
+
+        elseif mode == "firesignal" then
+            if not btn then return false end
+            local fired = false
+            if typeof(firesignal) == "function" then
+                pcall(function() firesignal(btn.MouseButton1Click); fired = true end)
+                if not fired then pcall(function() firesignal(btn.Activated); fired = true end) end
+            end
+            if not fired and typeof(getconnections) == "function" then
                 pcall(function()
-                    firesignal(buyBtn.Activated)
-                    fired = true
+                    for _, conn in ipairs(getconnections(btn.MouseButton1Click)) do
+                        if conn.Fire then conn:Fire(); fired = true end
+                    end
                 end)
             end
+            return fired
+
+        elseif mode == "remote_price_first" then
+            if not remote then return false end
+            pcall(function() remote:FireServer(itemEntry.price, itemEntry.name) end)
+            return true
+
+        elseif mode == "remote_inst_price" then
+            if not remote then return false end
+            pcall(function() remote:FireServer(itemEntry.tool, itemEntry.price) end)
+            return true
         end
-        if not fired and typeof(getconnections) == "function" then
-            pcall(function()
-                for _, conn in ipairs(getconnections(buyBtn.MouseButton1Click)) do
-                    if conn.Fire then conn:Fire(); fired = true end
-                end
-            end)
-        end
-        return fired
+
+        return false
     end
 
-    local function executeSingleBuy(itemEntry)
-        local remote, buyBtn = findToolShopRemoteAndButton(itemEntry.name)
-
-        local function tryMode(mode)
-            if mode == "remote_name" and remote then
-                pcall(function() remote:FireServer(itemEntry.name) end)
-                return true
-            elseif mode == "remote_inst" and remote then
-                pcall(function() remote:FireServer(itemEntry.tool) end)
-                return true
-            elseif mode == "remote_name_price" and remote then
-                pcall(function() remote:FireServer(itemEntry.name, itemEntry.price) end)
-                return true
-            elseif mode == "gui_button" and buyBtn then
-                return fireGuiBuyButton(buyBtn)
-            end
-            return false
-        end
+    local function calibrateAndBuyFirst(itemEntry, nodes)
+        focusShopItemOnScreen(nodes)
+        task.wait(0.06)
 
         if cachedBuyMode then
-            return tryMode(cachedBuyMode)
-        end
-
-        -- Auto-kalibrasi pada pembelian pertama: cari metode yang benar-benar memotong saldo Coins
-        local candidates = { "remote_name", "remote_inst", "gui_button", "remote_name_price" }
-        for _, mode in ipairs(candidates) do
             local before = getCurrentCoins()
-            if tryMode(mode) then
+            if triggerBuyByMode(cachedBuyMode, itemEntry, nodes) then
                 local t0 = os.clock()
                 while (os.clock() - t0) < 0.35 do
+                    if getCurrentCoins() < before then
+                        return true
+                    end
+                    task.wait(0.03)
+                end
+            end
+            cachedBuyMode = nil
+        end
+
+        -- ToolShop.Script adalah Server Script di dalam PlayerGui yang mendengarkan BuyButton.MouseButton1Click di sisi Server!
+        -- Karena itu replicatesignal / VirtualInputManager click adalah jalur utama yang menembus Server Script.
+        local candidates = {
+            "replicatesignal",
+            "vim_mouse",
+            "vim_return",
+            "firesignal",
+            "remote_price_first",
+            "remote_inst_price",
+        }
+
+        for _, mode in ipairs(candidates) do
+            focusShopItemOnScreen(nodes)
+            task.wait(0.04)
+            local before = getCurrentCoins()
+            if triggerBuyByMode(mode, itemEntry, nodes) then
+                local t0 = os.clock()
+                while (os.clock() - t0) < 0.45 do
                     if getCurrentCoins() < before then
                         cachedBuyMode = mode
                         return true
@@ -239,6 +358,7 @@ return function(ctx)
                 end
             end
         end
+
         return false
     end
 
@@ -337,7 +457,6 @@ return function(ctx)
         Desc = buildReduceInfoText(),
     })
 
-    -- Live update saldo koin di deskripsi saat nilai Coins berubah
     local coinsValObj = getCoinsValueObj()
     local coinsChangedConn = nil
     if coinsValObj then
@@ -358,7 +477,7 @@ return function(ctx)
 
     secReduce:AddButton({
         Name = "Kurangi Koin",
-        Desc = "Klik lagi saat berjalan jika ingin membatalkan proses",
+        Desc = "Jangan geser mouse saat berjalan • Klik lagi jika ingin batal",
         Callback = function()
             if isReducingNow then
                 cancelReduce = true
@@ -388,26 +507,41 @@ return function(ctx)
                     return
                 end
 
-                local plan, totalItems = buildPurchasePlan(targetReduce, catalog)
-                if not plan then
+                local initialPlan, totalItems = buildPurchasePlan(targetReduce, catalog)
+                if not initialPlan then
                     notify("Pengurang Koin", "Nominal " .. tostring(targetReduce) .. " tidak pas dengan harga item Shop (gunakan >= 14, atau 5 / 7 / 10 / 11 / 12).", 3.5)
                     return
                 end
 
+                -- Simpan posisi & status awal ShopFrame agar dikembalikan rapi setelah selesai
+                local pgui = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+                local toolShopGui = pgui and pgui:FindFirstChild("ToolShop")
+                local shopFrame = toolShopGui and toolShopGui:FindFirstChild("ShopFrame")
+                local listFrame = shopFrame and shopFrame:FindFirstChild("Frame")
+                if not shopFrame then
+                    notify("Pengurang Koin", "UI ToolShop tidak ditemukan!", 3)
+                    return
+                end
+
+                local savedShopVisible = shopFrame.Visible
+                local savedShopPos     = shopFrame.Position
+                local savedShopAnchor  = shopFrame.AnchorPoint
+                local savedOrder       = toolShopGui.DisplayOrder
+                local savedCanvas      = (listFrame and listFrame:IsA("ScrollingFrame")) and listFrame.CanvasPosition or nil
+
                 isReducingNow = true
                 cancelReduce = false
 
-                -- Pantau Backpack.ChildAdded khusus untuk item yang kita beli agar langsung dihapus (Server .eat + Client Destroy)
-                local targetToolNames = {}
-                for _, step in ipairs(plan) do
-                    targetToolNames[step.item.name] = true
+                local desiredEndCoins = startCoins - targetReduce
+                local watchedToolNames = {}
+                for _, it in ipairs(catalog) do
+                    watchedToolNames[it.name] = true
                 end
 
                 local backpack = LocalPlayer:FindFirstChildOfClass("Backpack")
-                local cleanConn = nil
                 local function destroyBoughtTool(tool)
                     if not tool or not tool:IsA("Tool") then return end
-                    if not targetToolNames[tool.Name] then return end
+                    if not watchedToolNames[tool.Name] then return end
                     task.spawn(function()
                         local eatEv = tool:FindFirstChild("eat")
                         if eatEv and eatEv:IsA("RemoteEvent") then
@@ -420,41 +554,75 @@ return function(ctx)
                     end)
                 end
 
-                if backpack then
-                    cleanConn = backpack.ChildAdded:Connect(destroyBoughtTool)
-                end
+                local cleanConn = backpack and backpack.ChildAdded:Connect(destroyBoughtTool) or nil
 
                 notify("Pengurang Koin", string.format("Memproses -%s Koin (%dx item, auto-hapus)...", formatNumber(targetReduce), totalItems), 2.5)
 
-                local okFirst = true
-                local boughtCount = 0
-                for _, step in ipairs(plan) do
-                    for i = 1, step.count do
+                local calibratedOk = false
+                -- Maksimal 3 pass (pass utama + koreksi jika ada klik cepat yang terlewat karena ping)
+                for pass = 1, 3 do
+                    if cancelReduce then break end
+                    local neededNow = getCurrentCoins() - desiredEndCoins
+                    if neededNow <= 0 then break end
+
+                    local passPlan = (pass == 1) and initialPlan or buildPurchasePlan(neededNow, catalog)
+                    if not passPlan then break end
+
+                    for _, step in ipairs(passPlan) do
                         if cancelReduce then break end
-                        local okBuy = executeSingleBuy(step.item)
-                        if not okBuy then
-                            okFirst = false
+                        local nodes = getToolShopNodes(step.item.name)
+                        if not nodes or not nodes.buyBtn then
+                            calibratedOk = false
                             break
                         end
-                        boughtCount = boughtCount + 1
-                        if (boughtCount % 8) == 0 then
-                            task.wait(0.03)
+
+                        focusShopItemOnScreen(nodes)
+                        task.wait(0.05)
+
+                        for i = 1, step.count do
+                            if cancelReduce then break end
+                            if getCurrentCoins() <= desiredEndCoins then break end
+
+                            if not calibratedOk then
+                                if not calibrateAndBuyFirst(step.item, nodes) then
+                                    break
+                                end
+                                calibratedOk = true
+                            else
+                                focusShopItemOnScreen(nodes)
+                                triggerBuyByMode(cachedBuyMode, step.item, nodes)
+                                task.wait(pass == 1 and 0.025 or 0.05)
+                            end
                         end
+
+                        if not calibratedOk then break end
                     end
-                    if cancelReduce or not okFirst then break end
+
+                    if not calibratedOk then break end
+                    task.wait(0.25)
                 end
 
-                -- Tunggu sebentar agar item terakhir yang masuk ke Backpack ikut terhapus bersih
-                task.wait(0.25)
+                -- Pulihkan tampilan ShopFrame ke kondisi semula
+                pcall(function()
+                    GuiService.SelectedObject = nil
+                    shopFrame.AnchorPoint = savedShopAnchor
+                    shopFrame.Position = savedShopPos
+                    shopFrame.Visible = savedShopVisible
+                    toolShopGui.DisplayOrder = savedOrder
+                    if savedCanvas and listFrame and listFrame:IsA("ScrollingFrame") then
+                        listFrame.CanvasPosition = savedCanvas
+                    end
+                end)
+
+                task.wait(0.2)
                 if cleanConn then
                     pcall(function() cleanConn:Disconnect() end)
                     cleanConn = nil
                 end
 
-                -- Sapu bersih sisa item belanjaan jika masih ada yang tertinggal di Backpack
                 if backpack then
                     for _, ch in ipairs(backpack:GetChildren()) do
-                        if ch:IsA("Tool") and targetToolNames[ch.Name] then
+                        if ch:IsA("Tool") and watchedToolNames[ch.Name] then
                             destroyBoughtTool(ch)
                         end
                     end
@@ -464,8 +632,8 @@ return function(ctx)
                 local actualReduced = math.max(0, startCoins - endCoins)
                 isReducingNow = false
 
-                if not okFirst and actualReduced == 0 then
-                    notify("Pengurang Koin", "Gagal membeli item dari ToolShop! Coba buka menu Shop sekali lalu ulangi.", 3.5)
+                if not calibratedOk and actualReduced == 0 then
+                    notify("Pengurang Koin", "Gagal mengklik tombol beli ToolShop!", 3.5)
                 elseif cancelReduce then
                     notify("Pengurang Koin", string.format("Dibatalkan! Berkurang -%s Koin (Sisa: %s Koin).", formatNumber(actualReduced), formatNumber(endCoins)), 3)
                 else
@@ -477,6 +645,7 @@ return function(ctx)
 
     window:OnUnload(function()
         cancelReduce = true
+        pcall(function() GuiService.SelectedObject = nil end)
         if coinsChangedConn then
             pcall(function() coinsChangedConn:Disconnect() end)
             coinsChangedConn = nil
