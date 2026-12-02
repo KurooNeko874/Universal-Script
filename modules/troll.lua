@@ -571,38 +571,41 @@ return function(ctx)
         end)
     end
 
-    -- ========== 4. TARIK / BAWA TARGET PAKAI GEROBAK KITA (KHUSUS GAME HUTAN) ==========
+    -- ========== 4. TARIK PEMEGANG GEROBAK KE POSISI KITA (KHUSUS GAME HUTAN) ==========
     local isPullingNow = false
 
-    local function findCarryTarget(myRoot, queryText)
-        local plr = gerobakTargetPlr
-        if not plr or not plr.Parent then
-            plr = findPlayerByQuery(queryText or "")
+    local function findCartOwnerTarget(myRoot, queryText)
+        -- Prioritaskan target pilihan jika dia sedang mengeluarkan gerobak kosong
+        local preferred = gerobakTargetPlr
+        if not preferred or not preferred.Parent then
+            preferred = findPlayerByQuery(queryText or "")
         end
-        if plr and plr ~= LocalPlayer and plr.Parent then
-            return plr
+        if preferred and preferred ~= LocalPlayer and preferred.Parent then
+            local _, s, pr = getPlayerWheelBarrow(preferred)
+            if s and pr and pr.Enabled and s.Occupant == nil then
+                return preferred, s, pr
+            end
         end
 
-        -- Fallback: cari player terdekat yang masih hidup dan tidak sedang duduk
-        local bestPlr = nil
+        -- Jika target tidak punya gerobak kosong (atau belum pilih target), cari gerobak kosong terdekat di map
+        local bestPlr, bestSeat, bestPrompt = nil, nil, nil
         local bestDist = math.huge
         for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LocalPlayer and p.Character then
-                local r = p.Character:FindFirstChild("HumanoidRootPart")
-                local h = p.Character:FindFirstChildOfClass("Humanoid")
-                if r and h and h.Health > 0 and h.SeatPart == nil then
-                    local d = (r.Position - myRoot.Position).Magnitude
+            if p ~= LocalPlayer then
+                local _, s, pr = getPlayerWheelBarrow(p)
+                if s and pr and pr.Enabled and s.Occupant == nil then
+                    local d = (s.Position - myRoot.Position).Magnitude
                     if d < bestDist then
                         bestDist = d
-                        bestPlr = p
+                        bestPlr, bestSeat, bestPrompt = p, s, pr
                     end
                 end
             end
         end
-        return bestPlr
+        return bestPlr, bestSeat, bestPrompt
     end
 
-    local function executeCarryTarget(queryText)
+    local function executePullCartOwner(queryText)
         if not isHutanGame() then return end
         if isPullingNow or isFlingingNow then return end
 
@@ -610,65 +613,36 @@ return function(ctx)
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
         local myHum  = myChar and myChar:FindFirstChildOfClass("Humanoid")
         if not myRoot or not myHum or myHum.Health <= 0 then
-            notify("Tarik Player", "Karakter belum siap!", 2)
+            notify("Tarik Gerobak", "Karakter belum siap!", 2)
             return
         end
 
-        local targetPlr = findCarryTarget(myRoot, queryText)
-        if not targetPlr or not targetPlr.Character then
-            notify("Tarik Player", "Tidak ada target player yang valid.", 2.5)
-            return
-        end
-        local targetRoot = targetPlr.Character:FindFirstChild("HumanoidRootPart")
-        local targetHum  = targetPlr.Character:FindFirstChildOfClass("Humanoid")
-        if not targetRoot or not targetHum or targetHum.Health <= 0 then
-            notify("Tarik Player", targetPlr.DisplayName .. " belum siap / mati.", 2.5)
-            return
-        end
-        if targetHum.SeatPart ~= nil then
-            notify("Tarik Player", targetPlr.DisplayName .. " sedang duduk di tempat lain!", 2.5)
-            return
-        end
-
-        -- Pastikan kita yang memegang WheelBarrow agar Network Ownership ada di kita
-        local ownWB = myChar:FindFirstChild("WheelBarrow")
-        if not ownWB then
-            local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
-            local wbTool = bp and bp:FindFirstChild("WheelBarrow")
-            if wbTool and wbTool:IsA("Tool") then
-                pcall(function() myHum:EquipTool(wbTool) end)
-                local eqStart = os.clock()
-                while (os.clock() - eqStart) < 0.5 do
-                    ownWB = myChar:FindFirstChild("WheelBarrow")
-                    if ownWB then break end
-                    task.wait(0.05)
-                end
+        local inCart, cartMode = isInsideOrHoldingGerobak()
+        if inCart then
+            if cartMode == "Holding" then
+                notify("Tarik Gerobak", "Simpan dulu gerobak kamu sendiri sebelum menarik gerobak orang lain!", 3)
+            else
+                notify("Tarik Gerobak", "Turun dulu dari gerobak lalu klik dari posisi tujuan kamu!", 3)
             end
-        end
-        if not ownWB then
-            notify("Tarik Player", "Keluarkan / pegang gerobak kamu dulu!", 3)
             return
         end
 
-        local seat = ownWB:FindFirstChild("Seat") or ownWB:FindFirstChildWhichIsA("Seat", true)
-        if not seat or not seat:IsA("BasePart") then
-            notify("Tarik Player", "Seat di gerobak kamu tidak ditemukan!", 2.5)
-            return
-        end
-        if seat.Occupant ~= nil then
-            notify("Tarik Player", "Gerobak kamu sudah terisi penumpang!", 2.5)
+        local ownerPlr, seat, prompt = findCartOwnerTarget(myRoot, queryText)
+        if not ownerPlr or not seat or not prompt then
+            notify("Tarik Gerobak", "Tidak ada player lain yang sedang mengeluarkan gerobak kosong!", 3)
             return
         end
 
         isPullingNow = true
+        -- Simpan posisi berdiri terakhir kita + titik pendaratan gerobak tepat di depan kita
         local anchorCF = myRoot.CFrame
-        local invSeatOffset = myRoot.CFrame:ToObjectSpace(seat.CFrame):Inverse()
-        local seatWasDisabled = (seat:IsA("Seat") or seat:IsA("VehicleSeat")) and seat.Disabled or false
+        local safeMyCF = anchorCF * CFrame.new(0, 1.8, 0)
+        local dropCF   = anchorCF * CFrame.new(0, 2.2, -5.5)
 
         local wasAntiFling = antiFlingEnabled
         if wasAntiFling then setAntiFling(false) end
 
-        -- Kunci kamera di posisi awal agar layar kita tetap tenang di tempat
+        -- Kunci kamera di posisi awal agar layar tetap tenang (0% lompat render!)
         local cam = workspace.CurrentCamera
         local origCamType = cam and cam.CameraType or Enum.CameraType.Custom
         local origCamCF   = cam and cam.CFrame or anchorCF
@@ -679,64 +653,171 @@ return function(ctx)
             end)
         end
 
+        notify("Tarik Gerobak", "Mengambil alih gerobak " .. ownerPlr.DisplayName .. " & menarik ke posisi kamu...", 2.5)
+
         task.spawn(function()
-            local carried = false
-            local hasTouchFn = (typeof(firetouchinterest) == "function")
-            local lastTouchFire = 0
-
-            -- TAHAP 1: Tempelkan Seat gerobak kita ke tubuh target agar masuk ke gerobak kita
-            local scoopStart = os.clock()
-            local scoopDur = 0.90
-            while (os.clock() - scoopStart) < scoopDur do
-                if not myRoot or not myRoot.Parent or not seat or not seat.Parent then break end
-                if seat.Occupant ~= nil then
-                    carried = true
-                    break
+            -- Matikan collision karakter kita & karakter pemilik secara lokal agar 0% nyangkut pohon/tanah
+            local disabledCols = {}
+            for _, d in ipairs(myChar:GetDescendants()) do
+                if d:IsA("BasePart") and d.CanCollide then
+                    disabledCols[d] = true
+                    pcall(function() d.CanCollide = false end)
                 end
-                if not targetPlr.Parent or not targetRoot or not targetRoot.Parent or not targetHum or targetHum.Health <= 0 then
-                    break
+            end
+            local ownerChar = ownerPlr.Character
+            if ownerChar then
+                for _, d in ipairs(ownerChar:GetDescendants()) do
+                    if d:IsA("BasePart") and d.CanCollide then
+                        disabledCols[d] = true
+                        pcall(function() d.CanCollide = false end)
+                    end
                 end
+            end
 
-                local elapsed = os.clock() - scoopStart
-                local velPred = targetRoot.AssemblyLinearVelocity * 0.06
-                local yOff = math.sin(elapsed * 24) * 0.65
-                local desiredSeatCF = CFrame.new(targetRoot.Position + velPred + Vector3.new(0, yOff, 0)) * targetRoot.CFrame.Rotation
+            -- TAHAP 1: Teleport ke gerobak target & trigger ProximityPrompt sampai duduk
+            local seated = false
+            for attempt = 1, 2 do
+                if not myRoot or not myRoot.Parent or not myHum or not myHum.Parent then break end
+                if not seat or not seat.Parent or seat.Occupant ~= nil then break end
 
                 pcall(function()
                     myRoot.AssemblyLinearVelocity = Vector3.zero
                     myRoot.AssemblyAngularVelocity = Vector3.zero
-                    myRoot.CFrame = desiredSeatCF * invSeatOffset
+                    myRoot.CFrame = CFrame.new(seat.Position + Vector3.new(0, 2.2, 0))
                     if cam then cam.CFrame = origCamCF end
                 end)
+                task.wait(0.08)
+                triggerPromptInstant(prompt)
 
-                if hasTouchFn and (os.clock() - lastTouchFire) >= 0.07 then
-                    lastTouchFire = os.clock()
-                    pcall(firetouchinterest, seat, targetRoot, 0)
-                    pcall(firetouchinterest, seat, targetRoot, 1)
+                local sitWait = os.clock()
+                while (os.clock() - sitWait) < 0.32 do
+                    if not myHum or not myHum.Parent then break end
+                    if myHum.SeatPart == seat then
+                        seated = true
+                        break
+                    end
+                    if cam then pcall(function() cam.CFrame = origCamCF end) end
+                    RunService.Stepped:Wait()
+                end
+                if seated then break end
+            end
+
+            if seated and myRoot and myRoot.Parent then
+                -- TAHAP 2 (KUNCI UTAMA): Diam dulu di kursi gerobak (~0.55s) tanpa memaksa CFrame
+                -- agar Server menyelesaikan transfer Network Ownership rakitan ke kita (sama seperti sebelum Fling!)
+                local hasNetCheck = (typeof(isnetworkowner) == "function")
+                local settleStart = os.clock()
+                while (os.clock() - settleStart) < 0.80 do
+                    if not myHum or not myHum.Parent or myHum.SeatPart ~= seat then break end
+                    if cam then pcall(function() cam.CFrame = origCamCF end) end
+                    local elapsed = os.clock() - settleStart
+                    if elapsed >= 0.48 then
+                        if not hasNetCheck then break end
+                        local ok, owned = pcall(isnetworkowner, seat)
+                        if not ok or owned then break end
+                    end
+                    RunService.Stepped:Wait()
                 end
 
-                RunService.Stepped:Wait()
+                -- TAHAP 3A: Angkat +250 studs ke udara melewati pohon/bukit (membangunkan physics replicator!)
+                local startPos = myRoot.Position
+                local skyStart = startPos + Vector3.new(0, 250, 0)
+                local skyEnd   = dropCF.Position + Vector3.new(0, 250, 0)
+
+                local liftStart = os.clock()
+                local liftDur   = 0.12
+                while (os.clock() - liftStart) < liftDur do
+                    if not myRoot or not myRoot.Parent then break end
+                    local prog = math.clamp((os.clock() - liftStart) / liftDur, 0, 1)
+                    local curPos = startPos:Lerp(skyStart, prog)
+                    pcall(function()
+                        myRoot.CFrame = CFrame.new(curPos) * dropCF.Rotation
+                        myRoot.AssemblyLinearVelocity = Vector3.new(0, 2000, 0)
+                        myRoot.AssemblyAngularVelocity = Vector3.zero
+                        if cam then cam.CFrame = origCamCF end
+                    end)
+                    RunService.Stepped:Wait()
+                end
+
+                -- TAHAP 3B: Bawa melintasi langit menuju titik di atas posisi kita (velocity aktif agar 100% ter-replikasi ke target!)
+                local glideDur = 0.28
+                local glideVel = (skyEnd - skyStart) / glideDur
+                local glideStart = os.clock()
+                while (os.clock() - glideStart) < glideDur do
+                    if not myRoot or not myRoot.Parent then break end
+                    local prog = math.clamp((os.clock() - glideStart) / glideDur, 0, 1)
+                    local curPos = skyStart:Lerp(skyEnd, prog)
+                    pcall(function()
+                        myRoot.CFrame = CFrame.new(curPos) * dropCF.Rotation
+                        myRoot.AssemblyLinearVelocity = glideVel
+                        myRoot.AssemblyAngularVelocity = Vector3.zero
+                        if cam then cam.CFrame = origCamCF end
+                    end)
+                    RunService.Stepped:Wait()
+                end
+
+                -- TAHAP 3C: Turun mulus ke titik pendaratan (dropCF) dengan perlambatan halus
+                local descDur = 0.18
+                local descStart = os.clock()
+                while (os.clock() - descStart) < descDur do
+                    if not myRoot or not myRoot.Parent then break end
+                    local prog = math.clamp((os.clock() - descStart) / descDur, 0, 1)
+                    local ease = 1 - ((1 - prog) * (1 - prog))
+                    local curPos = skyEnd:Lerp(dropCF.Position, ease)
+                    pcall(function()
+                        myRoot.CFrame = CFrame.new(curPos) * dropCF.Rotation
+                        myRoot.AssemblyLinearVelocity = Vector3.new(0, -750 * (1 - prog), 0)
+                        myRoot.AssemblyAngularVelocity = Vector3.zero
+                        if cam then cam.CFrame = origCamCF end
+                    end)
+                    RunService.Stepped:Wait()
+                end
+
+                -- TAHAP 3D: Rem penuh di dropCF SEBELUM lepas kursi agar pemegang gerobak mendarat diam (tidak mental!)
+                local brakeStart = os.clock()
+                while (os.clock() - brakeStart) < 0.40 do
+                    if not myRoot or not myRoot.Parent then break end
+                    local elapsed = os.clock() - brakeStart
+                    -- Beri sedikit velocity aktif di awal rem supaya paket posisi akhir tidak di-skip oleh network sleep
+                    local settleVel = (elapsed < 0.22) and Vector3.new(0, -2, 0) or Vector3.zero
+                    pcall(function()
+                        myRoot.CFrame = dropCF
+                        myRoot.AssemblyLinearVelocity = settleVel
+                        myRoot.AssemblyAngularVelocity = Vector3.zero
+                        if cam then cam.CFrame = origCamCF end
+                    end)
+                    RunService.Stepped:Wait()
+                end
+
+                -- TAHAP 4: Lepas duduk dari gerobak tepat di dropCF lalu kembali berdiri di anchorCF
+                releaseWheelBarrow(myChar, myHum, "Seated")
             end
 
-            if not carried and seat and seat.Parent and seat.Occupant ~= nil then
-                carried = true
-            end
+            pcall(function()
+                myHum.PlatformStand = false
+                myHum:ChangeState(Enum.HumanoidStateType.GettingUp)
+            end)
 
-            -- TAHAP 2: Kembali ke posisi awal kita (karena kita pemegang gerobak, target ikut terbawa!)
-            local holdDur = carried and 0.30 or 0.15
-            local returnStart = os.clock()
-            while (os.clock() - returnStart) < holdDur do
+            local stabStart = os.clock()
+            while (os.clock() - stabStart) < 0.24 do
                 if not myRoot or not myRoot.Parent then break end
                 pcall(function()
                     myRoot.AssemblyLinearVelocity = Vector3.zero
                     myRoot.AssemblyAngularVelocity = Vector3.zero
-                    myRoot.CFrame = anchorCF
+                    myRoot.CFrame = safeMyCF
                     if cam then cam.CFrame = origCamCF end
                 end)
                 RunService.Stepped:Wait()
             end
 
-            -- Pulihkan kamera ke normal
+            -- Pulihkan collision
+            for p in pairs(disabledCols) do
+                if p and p.Parent then
+                    pcall(function() p.CanCollide = true end)
+                end
+            end
+
+            -- Pulihkan kamera
             if cam then
                 pcall(function()
                     if myHum and myHum.Parent then
@@ -750,12 +831,10 @@ return function(ctx)
             if wasAntiFling then setAntiFling(true) end
             isPullingNow = false
 
-            if carried then
-                notify("Tarik Player", "Berhasil membawa " .. targetPlr.DisplayName .. " ke posisi kamu!", 3)
-            elseif seatWasDisabled then
-                notify("Tarik Player", "Gagal naikkan " .. targetPlr.DisplayName .. " (Seat gerobak mode Disabled / hanya bisa naik lewat Prompt).", 4)
+            if seated then
+                notify("Tarik Gerobak", ownerPlr.DisplayName .. " berhasil ditarik ke depan posisi kamu!", 3)
             else
-                notify("Tarik Player", "Gagal menyerok " .. targetPlr.DisplayName .. ". Coba klik lagi saat target diam.", 3)
+                notify("Tarik Gerobak", "Gagal naik ke gerobak " .. ownerPlr.DisplayName .. "!", 2.5)
             end
         end)
     end
@@ -957,9 +1036,9 @@ return function(ctx)
     })
 
     secGerobak:AddButton({
-        Name = "Tarik Player (Gerobak Kita)",
+        Name = "Tarik Pemegang Gerobak",
         Callback = function()
-            executeCarryTarget(gerobakInput:Get())
+            executePullCartOwner(gerobakInput:Get())
         end,
     })
 
