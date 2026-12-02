@@ -399,14 +399,14 @@ return function(ctx)
 
     secCoin:AddParagraph({
         Title = "!!WARNING!! HARAP DI BACA",
-        Desc = "Penambahan coin bisa terdeteksi oleh sistem hutan jadi sehabis menambah koin pasti langsung di kick otomatis tapi gak di ban permanent, kalau di ban gw ga tanggung jawab ajg😂",
+        Desc = "Penambahan coin kadang bisa terdeteksi oleh sistem hutan, jadi sehabis menambah koin kalau terdeteksi kadang langsung di kick otomatis tapi gak di ban permanent, kalau di ban ama admin hutan gw ga tanggung jawab AWOKAWOKAWOK",
     })
 
     local coinInput = secCoin:AddInput({
         Name = "Masukkan Jumlah Koin",
-        Desc = "Minimal 100 • Kelipatan 100 (contoh: 100, 1000, 10000)",
-        Placeholder = "Masukkan jumlah koin (contoh: 1000)...",
-        Default = "1000",
+        Desc = "Minimal 100",
+        Placeholder = "Masukkan jumlah koin",
+        Default = "100",
         Callback = function() end,
     })
 
@@ -476,7 +476,7 @@ return function(ctx)
 
     local function buildReduceInfoText()
         return string.format(
-            "Saldo Koin Saat Ini: %s Koin\nMengurangi koin dengan membeli item sekali pakai dari Shop lalu otomatis menghapusnya dari Inventory agar tidak menumpuk & bebas lag.",
+            "Saldo Koin Saat Ini: %s Koin, selama proses pengurangan mohon jangan menggerakan cursor kalau di PC atau jangan tekan apapun kalau di HP biarkan proses sampai selesai yaa abang abangku",
             formatNumber(getCurrentCoins())
         )
     end
@@ -498,15 +498,15 @@ return function(ctx)
 
     local reduceInput = secReduce:AddInput({
         Name = "Masukkan Jumlah yang Ingin Dikurangi",
-        Desc = "Bisa angka bebas mulai 14 ke atas, atau 5 / 7 / 10 / 100 / 1000",
-        Placeholder = "Contoh: 100 atau 1000...",
+        Desc = "bisa di mulai dari pengurangan 14 ke atas king \natau kalau mau di bawah 14 harus pake kelipatan ini 5,7,10 \nkalau di luar dari kelipatan tadi ga bisa ya abangku AWOAKWOWAKOAK",
+        Placeholder = "Contoh: 100",
         Default = "100",
         Callback = function() end,
     })
 
     secReduce:AddButton({
         Name = "Kurangi Koin",
-        Desc = "Jangan geser mouse saat berjalan • Klik lagi jika ingin batal",
+        Desc = "Kata gw mah nyak kalau lagi ngurangin koin jangan klik apa apaa ya atau kalau mau di batalin tinggal Klik lagi aja nih tombol",
         Callback = function()
             if isReducingNow then
                 cancelReduce = true
