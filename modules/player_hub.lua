@@ -394,7 +394,7 @@ return function(ctx)
             un = LocalPlayer.Name,
             n = LocalPlayer.DisplayName,
             g = cachedGameName,
-            v = "1.2.3",
+            v = "1.2.4",
             t = getSyncTime(),
             bp = larpState.bp,
             items = larpState.items,
