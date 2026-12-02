@@ -1281,7 +1281,7 @@ return function(ctx)
     local togCartCtrl
     togCartCtrl = secGerobak:AddToggle({
         Name = "Kendali Gerobak (Jalan / Terbang)",
-        Desc = "gunakan avatar berat • WASD/Joystick jalan, dongak/E terbang, Q turun",
+        Desc = "gunakan avatar berat",
         Default = false,
         Callback = function(state)
             if isSyncingCartCtrlTog then return end
