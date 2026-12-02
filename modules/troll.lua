@@ -571,6 +571,200 @@ return function(ctx)
         end)
     end
 
+    -- ========== 4. TARIK PLAYER AUTO GEROBAK (KHUSUS GAME HUTAN) ==========
+    local pullCartEnabled = false
+    local isPullingNow    = false
+    local pullGlobalConns = {}
+    local pullPlayerConns = {} -- [Player] = { RBXScriptConnection, ... }
+    local pullCooldowns   = {} -- [Player] = os.clock()
+
+    local function disconnectPullPlayer(plr)
+        local list = pullPlayerConns[plr]
+        if list then
+            for _, c in ipairs(list) do pcall(function() c:Disconnect() end) end
+            pullPlayerConns[plr] = nil
+        end
+        pullCooldowns[plr] = nil
+    end
+
+    local function stopPullCartListeners()
+        for _, c in ipairs(pullGlobalConns) do pcall(function() c:Disconnect() end) end
+        table.clear(pullGlobalConns)
+        for plr in pairs(pullPlayerConns) do
+            disconnectPullPlayer(plr)
+        end
+        table.clear(pullCooldowns)
+    end
+
+    local function pullPlayerWithGerobak(ownerPlr, wb)
+        if not pullCartEnabled or isPullingNow or isFlingingNow then return end
+        if game.PlaceId ~= HUTAN_PLACE_ID then return end
+        if not ownerPlr or ownerPlr == LocalPlayer or not ownerPlr.Parent then return end
+
+        local now = os.clock()
+        if pullCooldowns[ownerPlr] and (now - pullCooldowns[ownerPlr]) < 2.5 then return end
+
+        local myChar = LocalPlayer.Character
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        local myHum  = myChar and myChar:FindFirstChildOfClass("Humanoid")
+        if not myRoot or not myHum or myHum.Health <= 0 then return end
+        if myHum.SeatPart ~= nil then return end
+
+        -- Tunggu Seat & ProximityPrompt siap di dalam WheelBarrow (maks 0.6s)
+        local seat, prompt = nil, nil
+        local waitStart = os.clock()
+        while (os.clock() - waitStart) < 0.6 do
+            if not pullCartEnabled or not wb or not wb.Parent then return end
+            seat = wb:FindFirstChild("Seat") or wb:FindFirstChildWhichIsA("Seat", true)
+            if seat then
+                prompt = seat:FindFirstChildOfClass("ProximityPrompt") or wb:FindFirstChildWhichIsA("ProximityPrompt", true)
+            end
+            if seat and prompt and prompt.Enabled then break end
+            task.wait(0.05)
+        end
+
+        if not seat or not prompt or not prompt.Enabled or seat.Occupant ~= nil then return end
+        if not pullCartEnabled or isPullingNow or isFlingingNow then return end
+
+        isPullingNow = true
+        pullCooldowns[ownerPlr] = os.clock()
+
+        local anchorCF = myRoot.CFrame
+        local wasAntiFling = antiFlingEnabled
+        if wasAntiFling then setAntiFling(false) end
+
+        -- Kunci kamera di posisi awal agar layar tetap diam di tempat kita
+        local cam = workspace.CurrentCamera
+        local origCamType = cam and cam.CameraType or Enum.CameraType.Custom
+        local origCamCF   = cam and cam.CFrame or anchorCF
+        if cam then
+            pcall(function()
+                cam.CameraType = Enum.CameraType.Scriptable
+                cam.CFrame = origCamCF
+            end)
+        end
+
+        task.spawn(function()
+            local seated = false
+
+            -- TAHAP 1: Teleport kilat ke gerobak target lalu langsung trigger prompt naik
+            for attempt = 1, 2 do
+                if not pullCartEnabled or not myRoot or not myRoot.Parent or not myHum or not myHum.Parent then break end
+                if not seat or not seat.Parent or seat.Occupant ~= nil then break end
+
+                pcall(function()
+                    myRoot.AssemblyLinearVelocity = Vector3.zero
+                    myRoot.AssemblyAngularVelocity = Vector3.zero
+                    myRoot.CFrame = CFrame.new(seat.Position + Vector3.new(0, 2.2, 0))
+                    if cam then cam.CFrame = origCamCF end
+                end)
+                task.wait(0.06)
+                triggerPromptInstant(prompt)
+
+                local sitWait = os.clock()
+                while (os.clock() - sitWait) < 0.30 do
+                    if not myHum or not myHum.Parent then break end
+                    if myHum.SeatPart == seat then
+                        seated = true
+                        break
+                    end
+                    if cam then pcall(function() cam.CFrame = origCamCF end) end
+                    RunService.Stepped:Wait()
+                end
+                if seated then break end
+            end
+
+            -- TAHAP 2: Tarik kembali ke posisi awal kita (membawa gerobak + pemiliknya ke anchorCF)
+            local holdDur = seated and 0.35 or 0.15
+            local pullStart = os.clock()
+            while (os.clock() - pullStart) < holdDur do
+                if not myRoot or not myRoot.Parent then break end
+                pcall(function()
+                    myRoot.AssemblyLinearVelocity = Vector3.zero
+                    myRoot.AssemblyAngularVelocity = Vector3.zero
+                    myRoot.CFrame = anchorCF
+                    if cam then cam.CFrame = origCamCF end
+                end)
+                RunService.Stepped:Wait()
+            end
+
+            -- Pulihkan kamera ke normal
+            if cam then
+                pcall(function()
+                    if myHum and myHum.Parent then
+                        cam.CameraSubject = myHum
+                    end
+                    cam.CameraType = (origCamType == Enum.CameraType.Scriptable) and Enum.CameraType.Custom or origCamType
+                    cam.CFrame = origCamCF
+                end)
+            end
+
+            if wasAntiFling then setAntiFling(true) end
+            isPullingNow = false
+
+            if seated then
+                notify("Tarik Player", "Berhasil tarik & naik gerobak " .. ownerPlr.DisplayName .. " ke posisi kamu!", 2.5)
+            end
+        end)
+    end
+
+    local function bindPullCharacter(plr, char)
+        if not pullCartEnabled or not plr or plr == LocalPlayer or not char then return end
+        local list = pullPlayerConns[plr]
+        if not list then
+            list = {}
+            pullPlayerConns[plr] = list
+        end
+
+        local existingWB = char:FindFirstChild("WheelBarrow")
+        if existingWB then
+            task.spawn(pullPlayerWithGerobak, plr, existingWB)
+        end
+
+        table.insert(list, char.ChildAdded:Connect(function(child)
+            if pullCartEnabled and child and child.Name == "WheelBarrow" then
+                task.spawn(pullPlayerWithGerobak, plr, child)
+            end
+        end))
+    end
+
+    local function bindPullPlayer(plr)
+        if not plr or plr == LocalPlayer then return end
+        disconnectPullPlayer(plr)
+        local list = {}
+        pullPlayerConns[plr] = list
+
+        if plr.Character then
+            bindPullCharacter(plr, plr.Character)
+        end
+
+        table.insert(list, plr.CharacterAdded:Connect(function(ch)
+            if pullCartEnabled and plr.Parent then
+                bindPullCharacter(plr, ch)
+            end
+        end))
+    end
+
+    local function setPullCart(state)
+        pullCartEnabled = state
+        stopPullCartListeners()
+        if not state then return end
+
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer then
+                bindPullPlayer(plr)
+            end
+        end
+        table.insert(pullGlobalConns, Players.PlayerAdded:Connect(function(plr)
+            if pullCartEnabled and plr ~= LocalPlayer then
+                bindPullPlayer(plr)
+            end
+        end))
+        table.insert(pullGlobalConns, Players.PlayerRemoving:Connect(function(plr)
+            disconnectPullPlayer(plr)
+        end))
+    end
+
     -- ========== UI: TAB TROLL ==========
     local tabTroll = window:AddTab({ Name = "Troll", Icon = "laugh" })
 
@@ -767,6 +961,29 @@ return function(ctx)
         Callback = executeGerobakFling,
     })
 
+    local isSyncingPullTog = false
+    local togPullCart
+    togPullCart = secGerobak:AddToggle({
+        Name = "Tarik Player (Auto Gerobak)",
+        Default = false,
+        Callback = function(state)
+            if isSyncingPullTog then return end
+            if state then
+                if not isHutanGame() then
+                    isSyncingPullTog = true
+                    if togPullCart and togPullCart.Set then pcall(function() togPullCart:Set(false) end) end
+                    isSyncingPullTog = false
+                    return
+                end
+                setPullCart(true)
+                notify("Tarik Player", "Aktif! Menunggu player mengeluarkan gerobak...", 2.5)
+            else
+                setPullCart(false)
+                notify("Tarik Player", "OFF", 2)
+            end
+        end,
+    })
+
     -- Bersihkan target jika player target keluar dari server (TANPA auto-refresh dropdown tiap ada yg join/leave agar 0% leak CPU!)
     local listConns = {}
     table.insert(listConns, Players.PlayerRemoving:Connect(function(p)
@@ -785,6 +1002,7 @@ return function(ctx)
         copyChatEnabled = false
         stopCopyChatListeners()
         setAntiFling(false)
+        setPullCart(false)
         for _, c in ipairs(listConns) do pcall(function() c:Disconnect() end) end
         table.clear(listConns)
     end)
