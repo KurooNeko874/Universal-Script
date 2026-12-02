@@ -4177,41 +4177,6 @@ sectionShader:AddButton({
     end,
 })
 
-local sectionTheme = tabVisuals:AddSection({ Name = "UI Theme" })
-sectionTheme:AddDropdown({
-    Name = "Tema",
-    Options = {
-        "Persona5",
-        "Dark",
-        "Light",
-        "Crimson",
-        "Midnight",
-        "Red",
-        "Violet",
-        "Indigo",
-        "Sky",
-        "Emerald",
-        "Rose",
-        "Amber",
-        "Monokai Pro",
-        "Cotton Candy",
-        "Rainbow",
-    },
-    Default = "Persona5",
-    Callback = function(themeName)
-        window:SetTheme(themeName)
-        notify("UI Theme", "Tema diganti ke " .. themeName, 2)
-    end,
-})
-
-sectionTheme:AddColorPicker({
-    Name = "Custom Neon Accent",
-    Color = Color3.fromRGB(255, 130, 20),
-    Callback = function(color)
-        window:ModifyTheme({ Neon = color })
-    end,
-})
-
     window:OnUnload(function()
         pcall(function()
             if Season and Season.Active ~= "Normal (OFF)" and Season.Disable then
