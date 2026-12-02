@@ -1,13 +1,17 @@
 return function(ctx)
     local Players           = ctx.Players
     local RunService        = ctx.RunService
+    local UserInputService  = ctx.UserInputService or game:GetService("UserInputService")
     local ReplicatedStorage = game:GetService("ReplicatedStorage")
     local TextChatService   = game:GetService("TextChatService")
     local LocalPlayer       = ctx.LocalPlayer
+    local isMobile          = ctx.isMobile
+    local getCamera         = ctx.getCamera or function() return workspace.CurrentCamera end
     local notify            = ctx.notify
     local window            = ctx.window
 
     local HUTAN_PLACE_ID = 17577256698
+    local isCartDrivingActive = false
 
     -- ========== HELPER UMUM ==========
     local function sendChatMessage(msg)
@@ -249,7 +253,7 @@ return function(ctx)
             -- (itulah penyebab utama lonjakan CPU broadphase fisika!). Hanya netralkan player
             -- yang dekat (< 28 studs) DAN berkecepatan ekstrem, serta jaga karakter sendiri.
             antiFlingConn = RunService.Stepped:Connect(function()
-                if not antiFlingEnabled or isFlingingNow then return end
+                if not antiFlingEnabled or isFlingingNow or isCartDrivingActive then return end
                 local myChar = LocalPlayer.Character
                 local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
                 if not myRoot then return end
@@ -839,6 +843,236 @@ return function(ctx)
         end)
     end
 
+    -- ========== 5. KENDALI GEROBAK: JALAN & BAWA TERBANG (KHUSUS GAME HUTAN) ==========
+    local cartControlEnabled  = false
+    local cartControlSpeed    = 55
+    local cartControlConn     = nil
+    local cartDriveBV         = nil
+    local cartDriveBG         = nil
+    local cartCurrentRotCF    = nil
+    local cartActiveSeat      = nil
+    local cartSeatedSince     = 0
+    local cartOwnershipReady  = false
+    local isCartFlying        = false
+
+    local function destroyCartMovers()
+        isCartDrivingActive = false
+        if cartDriveBV then pcall(function() cartDriveBV:Destroy() end); cartDriveBV = nil end
+        if cartDriveBG then pcall(function() cartDriveBG:Destroy() end); cartDriveBG = nil end
+        cartCurrentRotCF = nil
+    end
+
+    local function getCartDriveState(myChar, myHum)
+        if not myChar or not myHum then return false, nil, nil, nil end
+        local sp = myHum.SeatPart
+        if sp then
+            local curr = sp.Parent
+            local depth = 0
+            while curr and curr ~= workspace and depth < 5 do
+                if curr.Name == "WheelBarrow" then
+                    return true, "Seated", sp, curr.Parent
+                end
+                curr = curr.Parent
+                depth = depth + 1
+            end
+        end
+        local ownWB = myChar:FindFirstChild("WheelBarrow")
+        if ownWB then
+            return true, "Holding", nil, nil
+        end
+        return false, nil, nil, nil
+    end
+
+    local function ensureCartMovers(myRoot)
+        if not cartDriveBV or cartDriveBV.Parent ~= myRoot then
+            if cartDriveBV then pcall(function() cartDriveBV:Destroy() end) end
+            local bv = Instance.new("BodyVelocity")
+            bv.Name = "KurooCartDriveBV"
+            bv.MaxForce = Vector3.new(1e9, 0, 1e9)
+            bv.P = 28000
+            bv.Velocity = Vector3.zero
+            bv.Parent = myRoot
+            cartDriveBV = bv
+        end
+        if not cartDriveBG or cartDriveBG.Parent ~= myRoot then
+            if cartDriveBG then pcall(function() cartDriveBG:Destroy() end) end
+            local bg = Instance.new("BodyGyro")
+            bg.Name = "KurooCartDriveBG"
+            bg.MaxTorque = Vector3.new(1e9, 1e9, 1e9)
+            bg.P = 32000
+            bg.D = 850
+            bg.CFrame = myRoot.CFrame
+            bg.Parent = myRoot
+            cartDriveBG = bg
+            cartCurrentRotCF = myRoot.CFrame.Rotation
+        end
+    end
+
+    local cartGroundRayParams = RaycastParams.new()
+    cartGroundRayParams.FilterType = Enum.RaycastFilterType.Exclude
+    cartGroundRayParams.IgnoreWater = true
+
+    local function setCartControl(state)
+        cartControlEnabled = state
+        if cartControlConn then pcall(function() cartControlConn:Disconnect() end); cartControlConn = nil end
+        destroyCartMovers()
+        cartActiveSeat = nil
+        cartSeatedSince = 0
+        cartOwnershipReady = false
+        isCartFlying = false
+
+        if not state then return end
+
+        local hasNetCheck = (typeof(isnetworkowner) == "function")
+
+        cartControlConn = RunService.RenderStepped:Connect(function(dt)
+            if not cartControlEnabled then return end
+            if isPullingNow or isFlingingNow then
+                destroyCartMovers()
+                return
+            end
+
+            local myChar = LocalPlayer.Character
+            local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+            local myHum  = myChar and myChar:FindFirstChildOfClass("Humanoid")
+            local cam    = getCamera()
+            if not myRoot or not myHum or myHum.Health <= 0 or not cam then
+                destroyCartMovers()
+                cartActiveSeat = nil
+                return
+            end
+
+            local inCart, mode, seatPart, ownerChar = getCartDriveState(myChar, myHum)
+            if not inCart then
+                destroyCartMovers()
+                if cartActiveSeat ~= nil then
+                    cartActiveSeat = nil
+                    cartOwnershipReady = false
+                    isCartFlying = false
+                end
+                return
+            end
+
+            -- Jika baru duduk di gerobak orang lain, tunggu ~0.48s agar Network Ownership resmi berpindah ke kita dulu
+            if mode == "Seated" then
+                if cartActiveSeat ~= seatPart then
+                    destroyCartMovers()
+                    cartActiveSeat = seatPart
+                    cartSeatedSince = os.clock()
+                    cartOwnershipReady = false
+                    isCartFlying = false
+                end
+                if not cartOwnershipReady then
+                    local elapsed = os.clock() - cartSeatedSince
+                    if elapsed < 0.48 then return end
+                    if hasNetCheck and elapsed < 0.85 then
+                        local ok, owned = pcall(isnetworkowner, seatPart)
+                        if ok and not owned then return end
+                    end
+                    cartOwnershipReady = true
+                    notify("Kendali Gerobak", "Kendali aktif! WASD/Joystick = Jalan, Dongak/E = Terbang, Q = Turun.", 2.5)
+                end
+            else
+                cartActiveSeat = nil
+                cartOwnershipReady = true
+            end
+
+            isCartDrivingActive = true
+            ensureCartMovers(myRoot)
+
+            local camCF = cam.CFrame
+            local lookVec = camCF.LookVector
+            local rightVec = camCF.RightVector
+            local lookFlat = Vector3.new(lookVec.X, 0, lookVec.Z)
+            local horizInput = Vector3.zero
+            local vertInput  = 0
+            local pressUp    = false
+            local pressDown  = false
+
+            if not UserInputService:GetFocusedTextBox() then
+                if isMobile then
+                    local md = myHum.MoveDirection
+                    if md.Magnitude > 0.05 then
+                        local camFlatLook = (lookFlat.Magnitude > 0.01) and lookFlat.Unit or Vector3.new(0, 0, -1)
+                        local camFlatRight = Vector3.new(rightVec.X, 0, rightVec.Z)
+                        camFlatRight = (camFlatRight.Magnitude > 0.01) and camFlatRight.Unit or Vector3.new(1, 0, 0)
+                        local fwdAmt = md:Dot(camFlatLook)
+                        local rightAmt = md:Dot(camFlatRight)
+                        horizInput = (lookVec * fwdAmt) + (rightVec * rightAmt)
+                    end
+                else
+                    if UserInputService:IsKeyDown(Enum.KeyCode.W) then horizInput = horizInput + lookVec end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.S) then horizInput = horizInput - lookVec end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.D) then horizInput = horizInput + rightVec end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.A) then horizInput = horizInput - rightVec end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.E) then
+                        vertInput = vertInput + 1
+                        pressUp = true
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.Q) or UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+                        vertInput = vertInput - 1
+                        pressDown = true
+                    end
+                end
+            end
+
+            -- Cek jarak ke tanah agar otomatis mulus berpindah antara Jalan di Tanah <-> Terbang 3D
+            if ownerChar then
+                cartGroundRayParams.FilterDescendantsInstances = { myChar, ownerChar }
+            else
+                cartGroundRayParams.FilterDescendantsInstances = { myChar }
+            end
+            local groundHit = workspace:Raycast(myRoot.Position, Vector3.new(0, -7.0, 0), cartGroundRayParams)
+            local groundDist = groundHit and (myRoot.Position.Y - groundHit.Position.Y) or math.huge
+
+            if pressUp or (horizInput.Magnitude > 0.05 and lookVec.Y >= 0.24 and horizInput.Y > 0.12) or groundDist > 6.5 then
+                isCartFlying = true
+            elseif isCartFlying and groundDist < 3.8 and (pressDown or horizInput.Y < -0.15) and not pressUp then
+                isCartFlying = false
+            end
+
+            local mult = (not isMobile and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)) and 1.8 or 1.0
+            local spd  = (cartControlSpeed or 55) * mult
+
+            if isCartFlying then
+                cartDriveBV.MaxForce = Vector3.new(1e9, 1e9, 1e9)
+                local move3D = horizInput + Vector3.new(0, vertInput, 0)
+                if move3D.Magnitude > 0.01 then
+                    cartDriveBV.Velocity = move3D.Unit * spd
+                else
+                    -- Micro-velocity saat hover di udara agar network physics tidak sleep di layar pemegang gerobak
+                    cartDriveBV.Velocity = Vector3.new(0, math.sin(os.clock() * 8) * 0.18, 0)
+                end
+            else
+                cartDriveBV.MaxForce = Vector3.new(1e9, 0, 1e9)
+                local flatMove = Vector3.new(horizInput.X, 0, horizInput.Z)
+                if flatMove.Magnitude > 0.01 then
+                    cartDriveBV.Velocity = flatMove.Unit * spd
+                else
+                    cartDriveBV.Velocity = Vector3.zero
+                end
+            end
+
+            local targetRot
+            if lookFlat.Magnitude > 0.01 then
+                local yawCF = CFrame.lookAt(Vector3.zero, lookFlat.Unit)
+                if isCartFlying and (horizInput.Magnitude > 0.05 or math.abs(vertInput) > 0.05) then
+                    local pitch = math.clamp(math.asin(math.clamp(lookVec.Y, -1, 1)), math.rad(-30), math.rad(30))
+                    targetRot = yawCF * CFrame.Angles(pitch, 0, 0)
+                else
+                    targetRot = yawCF
+                end
+            else
+                targetRot = cartCurrentRotCF or myRoot.CFrame.Rotation
+            end
+
+            local alpha = math.clamp(dt * 14, 0, 1)
+            local baseRot = cartCurrentRotCF or myRoot.CFrame.Rotation
+            cartCurrentRotCF = baseRot:Lerp(targetRot, alpha)
+            cartDriveBG.CFrame = CFrame.new(myRoot.Position) * cartCurrentRotCF
+        end)
+    end
+
     -- ========== UI: TAB TROLL ==========
     local tabTroll = window:AddTab({ Name = "Troll", Icon = "laugh" })
 
@@ -1037,8 +1271,43 @@ return function(ctx)
 
     secGerobak:AddButton({
         Name = "Tarik Pemegang Gerobak",
+        Desc = "gunakan avatar berat",
         Callback = function()
             executePullCartOwner(gerobakInput:Get())
+        end,
+    })
+
+    local isSyncingCartCtrlTog = false
+    local togCartCtrl
+    togCartCtrl = secGerobak:AddToggle({
+        Name = "Kendali Gerobak (Jalan / Terbang)",
+        Desc = "gunakan avatar berat • WASD/Joystick jalan, dongak/E terbang, Q turun",
+        Default = false,
+        Callback = function(state)
+            if isSyncingCartCtrlTog then return end
+            if state then
+                if not isHutanGame() then
+                    isSyncingCartCtrlTog = true
+                    if togCartCtrl and togCartCtrl.Set then pcall(function() togCartCtrl:Set(false) end) end
+                    isSyncingCartCtrlTog = false
+                    return
+                end
+                setCartControl(true)
+                notify("Kendali Gerobak", "ON! Naik ke gerobak untuk jalan / bawa terbang.", 2.5)
+            else
+                setCartControl(false)
+                notify("Kendali Gerobak", "OFF", 2)
+            end
+        end,
+    })
+
+    secGerobak:AddSlider({
+        Name = "Kecepatan Kendali Gerobak",
+        Min = 20,
+        Max = 200,
+        Default = 55,
+        Callback = function(val)
+            cartControlSpeed = val
         end,
     })
 
@@ -1060,6 +1329,7 @@ return function(ctx)
         copyChatEnabled = false
         stopCopyChatListeners()
         setAntiFling(false)
+        setCartControl(false)
         for _, c in ipairs(listConns) do pcall(function() c:Disconnect() end) end
         table.clear(listConns)
     end)
