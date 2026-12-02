@@ -35,8 +35,8 @@ return function(ctx)
     local secCoin = tabCoin:AddSection({ Name = "Penambah Koin" })
 
     secCoin:AddParagraph({
-        Title = "Penambah Koin Otomatis",
-        Desc = "Cukup masukkan total koin yang ingin ditambahkan (minimal 100 & kelipatan 100, maksimal bebas). Script akan otomatis menghitung jumlah pengulangan sampai koin yang masuk sesuai target.",
+        Title = "!!WARNING!! HARAP DI BACA",
+        Desc = "Penambahan coin bisa terdeteksi oleh sistem hutan jadi sehabis menambah koin pasti langsung di kick otomatis tapi gak di ban permanent, kalau di ban gw ga tanggung jawab ajg😂",
     })
 
     local coinInput = secCoin:AddInput({
