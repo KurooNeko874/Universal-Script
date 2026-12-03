@@ -24,6 +24,20 @@ return function(ctx)
         return OWNER_USERNAMES[string.lower(tostring(plr.Name or ""))] == true
     end
 
+    -- Cache daftar UserId member PREMIUM dari Firebase (/kuroohub_premium.json)
+    local premiumUsers = {} -- [UserId] = true
+
+    local function isPremiumPlayer(plr)
+        if not plr or isOwnerPlayer(plr) then return false end
+        return premiumUsers[plr.UserId] == true
+    end
+
+    local function getPlayerTagTier(plr)
+        if isOwnerPlayer(plr) then return "OWNER" end
+        if isPremiumPlayer(plr) then return "PREMIUM" end
+        return "USER"
+    end
+
     -- Helper HTTP Request lintas executor
     local function getHttpRequest()
         return (typeof(request) == "function" and request)
@@ -122,7 +136,10 @@ return function(ctx)
         if rec.Gui then pcall(function() rec.Gui:Destroy() end) end
 
         local iconAsset = resolveKurooIcon()
-        local isOwner = isOwnerPlayer(plr)
+        local tier = getPlayerTagTier(plr)
+        local isOwner = (tier == "OWNER")
+        local isPrem  = (tier == "PREMIUM")
+        rec.Tier = tier
 
         local bb = Instance.new("BillboardGui")
         bb.Name = "KurooTag_" .. tostring(plr.UserId)
@@ -134,11 +151,24 @@ return function(ctx)
         bb.LightInfluence = 0
         bb.MaxDistance = math.huge
         bb.StudsOffset = Vector3.new(0, 3.1, 0)
-        bb.Size = UDim2.fromOffset(isOwner and 280 or 220, 34)
+        bb.Size = UDim2.fromOffset((isOwner or isPrem) and 295 or 220, 34)
         bb.Parent = tagFolder
 
-        local baseBg = isOwner and Color3.fromRGB(22, 16, 8) or Color3.fromRGB(9, 9, 11)
-        local hoverBg = isOwner and Color3.fromRGB(44, 30, 12) or Color3.fromRGB(28, 12, 16)
+        local baseBg, hoverBg, baseTransp
+        if isOwner then
+            baseBg = Color3.fromRGB(22, 16, 8)
+            hoverBg = Color3.fromRGB(44, 30, 12)
+            baseTransp = 0.1
+        elseif isPrem then
+            -- Ungu Glassmorphism khusus Member PREMIUM
+            baseBg = Color3.fromRGB(36, 16, 62)
+            hoverBg = Color3.fromRGB(58, 26, 98)
+            baseTransp = 0.24
+        else
+            baseBg = Color3.fromRGB(9, 9, 11)
+            hoverBg = Color3.fromRGB(28, 12, 16)
+            baseTransp = 0.1
+        end
 
         local pill = Instance.new("TextButton")
         pill.Name = "Capsule"
@@ -147,7 +177,7 @@ return function(ctx)
         pill.AutomaticSize = Enum.AutomaticSize.X
         pill.Size = UDim2.fromOffset(0, 28)
         pill.BackgroundColor3 = baseBg
-        pill.BackgroundTransparency = 0.1
+        pill.BackgroundTransparency = baseTransp
         pill.AutoButtonColor = false
         pill.Text = ""
         pill.Parent = bb
@@ -156,9 +186,34 @@ return function(ctx)
         corner.CornerRadius = UDim.new(1, 0)
         corner.Parent = pill
 
+        if isPrem then
+            local glassGrad = Instance.new("UIGradient")
+            glassGrad.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(92, 42, 156)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(44, 18, 78)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 28, 122)),
+            })
+            glassGrad.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.14),
+                NumberSequenceKeypoint.new(0.5, 0.26),
+                NumberSequenceKeypoint.new(1, 0.16),
+            })
+            glassGrad.Rotation = 25
+            glassGrad.Parent = pill
+        end
+
         local stroke = Instance.new("UIStroke")
-        stroke.Color = isOwner and Color3.fromRGB(255, 204, 51) or Color3.fromRGB(230, 0, 18)
-        stroke.Thickness = isOwner and 2.0 or 1.6
+        if isOwner then
+            stroke.Color = Color3.fromRGB(255, 204, 51)
+            stroke.Thickness = 2.0
+        elseif isPrem then
+            stroke.Color = Color3.fromRGB(192, 132, 252)
+            stroke.Thickness = 1.9
+            stroke.Transparency = 0.12
+        else
+            stroke.Color = Color3.fromRGB(230, 0, 18)
+            stroke.Thickness = 1.6
+        end
         stroke.Parent = pill
 
         local pad = Instance.new("UIPadding")
@@ -199,28 +254,38 @@ return function(ctx)
             end
         end)
 
-        -- Badge Emas "OWNER" khusus untuk KurooNeko874 & KurooNeko1140
-        if isOwner then
-            local ownerBadge = Instance.new("TextLabel")
-            ownerBadge.Name = "OwnerBadge"
-            ownerBadge.AutomaticSize = Enum.AutomaticSize.X
-            ownerBadge.Size = UDim2.fromOffset(0, 18)
-            ownerBadge.BackgroundColor3 = Color3.fromRGB(255, 204, 51)
-            ownerBadge.Text = "OWNER"
-            ownerBadge.TextColor3 = Color3.fromRGB(18, 12, 4)
-            ownerBadge.Font = Enum.Font.GothamBlack
-            ownerBadge.TextSize = 10
-            ownerBadge.LayoutOrder = 2
-            ownerBadge.Parent = pill
+        -- Badge Emas "OWNER" atau Badge Ungu "PREMIUM"
+        if isOwner or isPrem then
+            local roleBadge = Instance.new("TextLabel")
+            roleBadge.Name = isOwner and "OwnerBadge" or "PremiumBadge"
+            roleBadge.AutomaticSize = Enum.AutomaticSize.X
+            roleBadge.Size = UDim2.fromOffset(0, 18)
+            roleBadge.BackgroundColor3 = isOwner and Color3.fromRGB(255, 204, 51) or Color3.fromRGB(147, 51, 234)
+            roleBadge.Text = isOwner and "OWNER" or "PREMIUM"
+            roleBadge.TextColor3 = isOwner and Color3.fromRGB(18, 12, 4) or Color3.fromRGB(255, 255, 255)
+            roleBadge.Font = Enum.Font.GothamBlack
+            roleBadge.TextSize = 10
+            roleBadge.LayoutOrder = 2
+            roleBadge.Parent = pill
 
-            local obCorner = Instance.new("UICorner")
-            obCorner.CornerRadius = UDim.new(1, 0)
-            obCorner.Parent = ownerBadge
+            local rbCorner = Instance.new("UICorner")
+            rbCorner.CornerRadius = UDim.new(1, 0)
+            rbCorner.Parent = roleBadge
 
-            local obPad = Instance.new("UIPadding")
-            obPad.PaddingLeft = UDim.new(0, 6)
-            obPad.PaddingRight = UDim.new(0, 6)
-            obPad.Parent = ownerBadge
+            if isPrem then
+                local rbGrad = Instance.new("UIGradient")
+                rbGrad.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0, Color3.fromRGB(192, 132, 252)),
+                    ColorSequenceKeypoint.new(1, Color3.fromRGB(124, 58, 237)),
+                })
+                rbGrad.Rotation = 15
+                rbGrad.Parent = roleBadge
+            end
+
+            local rbPad = Instance.new("UIPadding")
+            rbPad.PaddingLeft = UDim.new(0, 6)
+            rbPad.PaddingRight = UDim.new(0, 6)
+            rbPad.Parent = roleBadge
         end
 
         -- Nama Player di sebelah kanan ikon / badge
@@ -230,7 +295,8 @@ return function(ctx)
         nameLbl.Size = UDim2.fromOffset(0, 22)
         nameLbl.BackgroundTransparency = 1
         nameLbl.Text = plr.DisplayName
-        nameLbl.TextColor3 = isOwner and Color3.fromRGB(255, 224, 112) or Color3.fromRGB(255, 255, 255)
+        nameLbl.TextColor3 = isOwner and Color3.fromRGB(255, 224, 112)
+            or (isPrem and Color3.fromRGB(233, 213, 255) or Color3.fromRGB(255, 255, 255))
         nameLbl.Font = Enum.Font.GothamBold
         nameLbl.TextSize = 12
         nameLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -269,12 +335,13 @@ return function(ctx)
     local function ensureTag(plr)
         if not plr or not tagEnabled then return end
         if plr == LocalPlayer and not selfTagPreview then return end
+        local wantTier = getPlayerTagTier(plr)
         if activeTags[plr] then
-            if activeTags[plr].Gui and activeTags[plr].Gui.Parent then
+            if activeTags[plr].Gui and activeTags[plr].Gui.Parent and activeTags[plr].Tier == wantTier then
                 return
             end
         else
-            local rec = { Gui = nil, CharConn = nil }
+            local rec = { Gui = nil, CharConn = nil, Tier = wantTier }
             activeTags[plr] = rec
             rec.CharConn = plr.CharacterAdded:Connect(function(newChar)
                 task.wait(0.4)
@@ -716,13 +783,60 @@ return function(ctx)
         refreshAllTags()
     end)
 
-    -- Background Sync Loop (Ringan anti-frame-drop: poll tiap 8 detik, heartbeat PUT tiap 16 detik atau langsung saat state berubah)
+    local function fetchPremiumUsers()
+        if not syncRunning or firebaseUrl == "" or not httpReq then return end
+        local url = firebaseUrl .. "/kuroohub_premium.json?t=" .. tostring(os.time())
+        local okReq, res = pcall(function()
+            return httpReq({ Url = url, Method = "GET" })
+        end)
+        if not okReq or type(res) ~= "table" or type(res.Body) ~= "string" then return end
+        if tonumber(res.StatusCode) and res.StatusCode >= 400 then return end
+
+        local nextMap = {}
+        if res.Body ~= "" and res.Body ~= "null" then
+            local okDec, data = pcall(function() return HttpService:JSONDecode(res.Body) end)
+            if okDec and type(data) == "table" then
+                local nowSec = getSyncTime()
+                for uidStr, entry in pairs(data) do
+                    local uid = tonumber(uidStr)
+                    if uid and type(entry) == "table" and entry.active == true then
+                        local exp = tonumber(entry.expiresAt) or 0
+                        if exp == 0 or nowSec < exp then
+                            nextMap[uid] = true
+                        end
+                    end
+                end
+            end
+        end
+
+        local changed = false
+        for uid in pairs(nextMap) do
+            if not premiumUsers[uid] then changed = true; break end
+        end
+        if not changed then
+            for uid in pairs(premiumUsers) do
+                if not nextMap[uid] then changed = true; break end
+            end
+        end
+
+        premiumUsers = nextMap
+        if changed then
+            refreshAllTags()
+        end
+    end
+
+    -- Background Sync Loop (Ringan anti-frame-drop: poll tiap 8 detik, heartbeat PUT tiap 16 detik, premium tiap 24 detik)
     if firebaseUrl ~= "" and httpReq then
         task.spawn(function()
-            task.wait(1.5)
+            task.wait(1.0)
             local lastHeartbeat = 0
+            local lastPremPoll  = 0
             while syncRunning do
                 local now = os.clock()
+                if (now - lastPremPoll) >= 24 or lastPremPoll == 0 then
+                    lastPremPoll = now
+                    pcall(fetchPremiumUsers)
+                end
                 if (now - lastHeartbeat) >= 16 then
                     lastHeartbeat = now
                     pcall(pushLocalState, false)
