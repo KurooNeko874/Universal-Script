@@ -1,6 +1,7 @@
 return function(ctx)
     local Players           = ctx.Players
     local RunService        = ctx.RunService
+    local Workspace         = game:GetService("Workspace")
     local ReplicatedStorage = game:GetService("ReplicatedStorage")
     local TextChatService   = game:GetService("TextChatService")
     local LocalPlayer       = ctx.LocalPlayer
@@ -266,6 +267,183 @@ return function(ctx)
         SetPaused = function(paused) antiFlingPaused = (paused == true) end,
     }
 
+    -- ========== 3. MAGNET PART (NON-ANCHORED) ==========
+    local magnetEnabled  = false
+    local magnetMode     = "Tarik ke Tubuh"
+    local magnetRadius   = 80
+    local magnetStrength = 8
+    local magnetConn     = nil
+    local magnetTracked  = {}
+    local magnetLastScan = 0
+    local magnetOrbitClk = 0
+
+    local function magnetBoostSimRadius()
+        pcall(function()
+            if typeof(sethiddenproperty) == "function" then
+                sethiddenproperty(LocalPlayer, "SimulationRadius", math.huge)
+                sethiddenproperty(LocalPlayer, "MaxSimulationRadius", math.huge)
+            end
+        end)
+    end
+
+    local function magnetIsCharPart(part)
+        local cur = part.Parent
+        while cur and cur ~= Workspace do
+            if cur:IsA("Model") and cur:FindFirstChildOfClass("Humanoid") then
+                return true
+            end
+            cur = cur.Parent
+        end
+        return false
+    end
+
+    local function magnetApplyStrength(align)
+        if not align or not align.Parent then return end
+        align.MaxForce = math.huge
+        if magnetStrength >= 8 then
+            align.RigidityEnabled = true
+            align.MaxVelocity = math.huge
+            align.Responsiveness = 200
+        else
+            align.RigidityEnabled = false
+            align.MaxVelocity = 120 + (magnetStrength * 120)
+            align.Responsiveness = math.clamp(60 + (magnetStrength * 20), 60, 200)
+        end
+    end
+
+    local function magnetReleasePart(part)
+        local data = magnetTracked[part]
+        if not data then return end
+        if data.align and data.align.Parent then pcall(function() data.align:Destroy() end) end
+        if data.att and data.att.Parent then pcall(function() data.att:Destroy() end) end
+        if part and part.Parent then
+            pcall(function()
+                if data.origCollide ~= nil then part.CanCollide = data.origCollide end
+                if data.origMassless ~= nil then part.Massless = data.origMassless end
+            end)
+        end
+        magnetTracked[part] = nil
+    end
+
+    local function magnetReleaseAll()
+        for part in pairs(magnetTracked) do
+            magnetReleasePart(part)
+        end
+    end
+
+    local function magnetAttachPart(part)
+        if magnetTracked[part] then return end
+        if not part or not part.Parent then return end
+        if part.Anchored or part:IsA("Terrain") then return end
+        if magnetIsCharPart(part) then return end
+
+        local oldAlign = part:FindFirstChild("_KurooMagnetAlign")
+        if oldAlign then pcall(function() oldAlign:Destroy() end) end
+        local oldAtt = part:FindFirstChild("_KurooMagnetAtt")
+        if oldAtt then pcall(function() oldAtt:Destroy() end) end
+
+        local origCollide = part.CanCollide
+        local origMassless = part.Massless
+        pcall(function()
+            part.CanCollide = false
+            part.Massless = true
+        end)
+
+        local att = Instance.new("Attachment")
+        att.Name = "_KurooMagnetAtt"
+        att.Parent = part
+
+        local align = Instance.new("AlignPosition")
+        align.Name = "_KurooMagnetAlign"
+        align.Mode = Enum.PositionAlignmentMode.OneAttachment
+        align.Attachment0 = att
+        magnetApplyStrength(align)
+        align.Parent = part
+
+        magnetTracked[part] = {
+            att = att,
+            align = align,
+            origCollide = origCollide,
+            origMassless = origMassless,
+            angle = math.random() * math.pi * 2,
+        }
+    end
+
+    local function setMagnetEnabled(state)
+        magnetEnabled = (state == true)
+        if magnetConn then
+            pcall(function() magnetConn:Disconnect() end)
+            magnetConn = nil
+        end
+
+        if not magnetEnabled then
+            magnetReleaseAll()
+            return
+        end
+
+        magnetBoostSimRadius()
+        magnetLastScan = 0
+
+        magnetConn = RunService.Heartbeat:Connect(function(dt)
+            if not magnetEnabled then return end
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if not hrp then return end
+
+            magnetOrbitClk = magnetOrbitClk + dt * (1.2 + magnetStrength * 0.25)
+
+            local now = os.clock()
+            if now - magnetLastScan >= 0.25 then
+                magnetLastScan = now
+                magnetBoostSimRadius()
+
+                local params = OverlapParams.new()
+                params.FilterType = Enum.RaycastFilterType.Exclude
+                params.FilterDescendantsInstances = { char }
+
+                local nearby = Workspace:GetPartBoundsInRadius(hrp.Position, magnetRadius, params)
+                local inRadiusMap = {}
+
+                for _, part in ipairs(nearby) do
+                    if part:IsA("BasePart") and not part.Anchored and not part:IsA("Terrain") then
+                        inRadiusMap[part] = true
+                        magnetAttachPart(part)
+                    end
+                end
+
+                for part in pairs(magnetTracked) do
+                    if (not part or not part.Parent) or part.Anchored or not inRadiusMap[part] then
+                        magnetReleasePart(part)
+                    end
+                end
+            end
+
+            local targetBase = hrp.Position
+            local isOrbit = (magnetMode == "Rotasi (Orbit)")
+            for part, data in pairs(magnetTracked) do
+                if part and part.Parent and not part.Anchored and data.align and data.align.Parent then
+                    if isOrbit then
+                        local a = data.angle + magnetOrbitClk
+                        local offset = Vector3.new(math.cos(a) * 6, math.sin(a * 1.5) * 1.5, math.sin(a) * 6)
+                        data.align.Position = targetBase + offset
+                    else
+                        data.align.Position = targetBase
+                        if magnetStrength >= 8 then
+                            pcall(function()
+                                part.AssemblyAngularVelocity = Vector3.zero
+                                if (part.Position - targetBase).Magnitude < 6 then
+                                    part.AssemblyLinearVelocity = hrp.AssemblyLinearVelocity
+                                end
+                            end)
+                        end
+                    end
+                else
+                    magnetReleasePart(part)
+                end
+            end
+        end)
+    end
+
     -- ========== UI: TAB TROLL ==========
     local tabTroll = window:AddTab({ Name = "Troll", Icon = "laugh" })
 
@@ -361,6 +539,53 @@ return function(ctx)
         Callback = function(val) copyDelayMs = val end,
     })
 
+    -- Section 3: Magnet Part
+    local secMagnet = tabTroll:AddSection({ Name = "Magnet Part" })
+
+    secMagnet:AddToggle({
+        Name = "Magnet Part",
+        Default = false,
+        Callback = function(state)
+            setMagnetEnabled(state)
+            notify("Magnet Part", state and ("ON (" .. magnetMode .. ")") or "OFF", 2)
+        end,
+    })
+
+    secMagnet:AddDropdown({
+        Name = "Mode Magnet",
+        Options = { "Tarik ke Tubuh", "Rotasi (Orbit)" },
+        Default = "Tarik ke Tubuh",
+        Callback = function(val)
+            if val == "Rotasi (Orbit)" or val == "Tarik ke Tubuh" then
+                magnetMode = val
+                notify("Magnet Part", "Mode: " .. magnetMode, 2)
+            end
+        end,
+    })
+
+    secMagnet:AddSlider({
+        Name = "Jarak Magnet (Stud)",
+        Min = 10,
+        Max = 300,
+        Default = 80,
+        Callback = function(val)
+            magnetRadius = val
+        end,
+    })
+
+    secMagnet:AddSlider({
+        Name = "Kekuatan Tarikan",
+        Min = 1,
+        Max = 10,
+        Default = 8,
+        Callback = function(val)
+            magnetStrength = val
+            for _, data in pairs(magnetTracked) do
+                magnetApplyStrength(data.align)
+            end
+        end,
+    })
+
     local listConns = {}
     table.insert(listConns, Players.PlayerRemoving:Connect(function(p)
         if chatTargetPlr == p then
@@ -377,6 +602,7 @@ return function(ctx)
         copyChatEnabled = false
         stopCopyChatListeners()
         setAntiFling(false)
+        setMagnetEnabled(false)
         for _, c in ipairs(listConns) do pcall(function() c:Disconnect() end) end
         table.clear(listConns)
     end)
