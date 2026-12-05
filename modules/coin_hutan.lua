@@ -573,53 +573,120 @@ return function(ctx)
 
                 local cleanConn = backpack and backpack.ChildAdded:Connect(destroyBoughtTool) or nil
 
-                notify("Pengurang Koin", string.format("Menghabiskan %s Koin ke 0 (semua item Shop, auto-hapus)...", formatNumber(startCoins)), 2.5)
+                notify("Pengurang Koin", string.format("Menghabiskan %s Koin ke 0 (tembak remote langsung, auto-hapus)...", formatNumber(startCoins)), 2.5)
 
                 local calibratedOk = false
                 local diagMsg = ""
+                local directRemote = toolShopGui:FindFirstChild("LocalScript") and toolShopGui.LocalScript:FindFirstChildOfClass("RemoteEvent") or nil
+                local directRemoteMode = nil
 
-                while not cancelReduce do
-                    local coinsBeforePass = getCurrentCoins()
-                    if coinsBeforePass <= 0 or coinsBeforePass < minPrice then
-                        break
-                    end
-
-                    local boughtAnyInPass = false
-                    for _, item in ipairs(catalog) do
-                        if cancelReduce then break end
-                        local curCoins = getCurrentCoins()
-                        if curCoins <= 0 then break end
-
-                        if item.price <= curCoins then
-                            local nodes = getToolShopNodes(item.name)
-                            if nodes and nodes.buyBtn then
-                                focusShopItemOnScreen(nodes)
-                                if not calibratedOk then
-                                    if not calibrateAndBuyFirst(item, nodes) then
-                                        local b = nodes.buyBtn
-                                        diagMsg = string.format("btn=%s size=%dx%d", b.ClassName, math.floor(b.AbsoluteSize.X), math.floor(b.AbsoluteSize.Y))
-                                        break
-                                    end
-                                    calibratedOk = true
-                                    boughtAnyInPass = true
-                                else
-                                    triggerBuyByMode(cachedBuyMode, item, nodes, true)
-                                    boughtAnyInPass = true
-                                end
-                            elseif not calibratedOk then
-                                diagMsg = "BuyButton '" .. tostring(item.name) .. "' tidak ditemukan"
-                            end
+                -- Coba tembak RemoteEvent langsung tanpa buka/scroll UI ToolShop
+                if directRemote then
+                    local testItem = nil
+                    for _, it in ipairs(catalog) do
+                        if it.price <= getCurrentCoins() then
+                            testItem = it
+                            break
                         end
                     end
-
-                    if not calibratedOk or not boughtAnyInPass then
-                        break
+                    if testItem then
+                        for _, mode in ipairs({ "name", "tool" }) do
+                            local before = getCurrentCoins()
+                            pcall(function()
+                                if mode == "name" then
+                                    directRemote:FireServer(testItem.name)
+                                else
+                                    directRemote:FireServer(testItem.tool)
+                                end
+                            end)
+                            local deadline = os.clock() + 0.45
+                            while os.clock() < deadline do
+                                if getCurrentCoins() < before then
+                                    directRemoteMode = mode
+                                    calibratedOk = true
+                                    break
+                                end
+                                task.wait(0.03)
+                            end
+                            if directRemoteMode then break end
+                        end
                     end
+                end
 
-                    task.wait(0.15)
-                    if getCurrentCoins() >= coinsBeforePass then
-                        -- Jika koin tidak berkurang sama sekali dalam 1 putaran penuh, hentikan agar tidak infinite loop
-                        break
+                if directRemoteMode then
+                    -- Mode super cepat: tembak remote langsung untuk semua item terjangkau tanpa UI
+                    while not cancelReduce do
+                        local coinsBeforePass = getCurrentCoins()
+                        if coinsBeforePass <= 0 or coinsBeforePass < minPrice then
+                            break
+                        end
+
+                        local firedAny = false
+                        for _, item in ipairs(catalog) do
+                            if cancelReduce then break end
+                            local curCoins = getCurrentCoins()
+                            if curCoins <= 0 then break end
+                            if item.price <= curCoins then
+                                pcall(function()
+                                    if directRemoteMode == "name" then
+                                        directRemote:FireServer(item.name)
+                                    else
+                                        directRemote:FireServer(item.tool)
+                                    end
+                                end)
+                                firedAny = true
+                            end
+                        end
+
+                        if not firedAny then break end
+                        task.wait(0.05)
+                    end
+                else
+                    -- Fallback ke klik UI jika remote langsung tidak merespons
+                    while not cancelReduce do
+                        local coinsBeforePass = getCurrentCoins()
+                        if coinsBeforePass <= 0 or coinsBeforePass < minPrice then
+                            break
+                        end
+
+                        local boughtAnyInPass = false
+                        for _, item in ipairs(catalog) do
+                            if cancelReduce then break end
+                            local curCoins = getCurrentCoins()
+                            if curCoins <= 0 then break end
+
+                            if item.price <= curCoins then
+                                local nodes = getToolShopNodes(item.name)
+                                if nodes and nodes.buyBtn then
+                                    focusShopItemOnScreen(nodes)
+                                    while not cancelReduce and item.price <= getCurrentCoins() do
+                                        if not calibratedOk then
+                                            if not calibrateAndBuyFirst(item, nodes) then
+                                                local b = nodes.buyBtn
+                                                diagMsg = string.format("btn=%s size=%dx%d", b.ClassName, math.floor(b.AbsoluteSize.X), math.floor(b.AbsoluteSize.Y))
+                                                break
+                                            end
+                                            calibratedOk = true
+                                            boughtAnyInPass = true
+                                        else
+                                            triggerBuyByMode(cachedBuyMode, item, nodes, true)
+                                            boughtAnyInPass = true
+                                        end
+                                    end
+                                elseif not calibratedOk then
+                                    diagMsg = "BuyButton '" .. tostring(item.name) .. "' tidak ditemukan"
+                                end
+                            end
+                        end
+
+                        if not calibratedOk or not boughtAnyInPass then
+                            break
+                        end
+
+                        task.wait(0.15)
+                        if getCurrentCoins() >= coinsBeforePass then
+                            break
+                        end
                     end
                 end
 
