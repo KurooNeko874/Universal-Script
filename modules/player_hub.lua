@@ -727,13 +727,14 @@ return function(ctx)
         end
     end
 
-    local sectionUpdate = tabPlayer:AddSection({ Name = "Info Update (v1.2.4)" })
+    local sectionUpdate = tabPlayer:AddSection({ Name = "Info Update (KurooHUB v1.2.5)" })
     sectionUpdate:AddParagraph({
-        Title = "Apa yang Baru di v1.2.4",
-        Desc = "• Global Broadcast: Pengumuman real-time langsung dari Owner KurooHub.\n"
-            .. "• Tab Troll: Magnet Part (Tarik / Rotasi Orbit + Slider Jarak & Kekuatan).\n"
-            .. "• Tab PREMIUM: 3D Pet Tunggangan (Harimau Putih, Elang, Tarantula) + Sync.\n"
-            .. "• Tab PREMIUM: Fake VR (+ Mobile HUD), Gerobak & Auto Chess.",
+        Title = "Apa yang Baru di KurooHUB v1.2.5",
+        Desc = "• Rebrand resmi ke KurooHUB v1.2.5 + Tab Premium ungu transparan.\n"
+            .. "• [NEW PREMIUM] Tab Natural Disaster: Magnet Orbit + Semburan Depan (Auto Shift-Lock PC/HP) + Fly Animasi.\n"
+            .. "• [NEW] Global Broadcast: Pengumuman real-time langsung dari Owner KurooHUB.\n"
+            .. "• [NEW] Tab Troll: Magnet Part (Tarik / Rotasi Orbit + Slider Jarak & Kekuatan).\n"
+            .. "• [PREMIUM] 3D Pet Tunggangan (Harimau Putih, Elang, Tarantula), Fake VR, Gerobak & Auto Chess.",
     })
 
     local sectionDiscord = tabPlayer:AddSection({ Name = "Discord" })
