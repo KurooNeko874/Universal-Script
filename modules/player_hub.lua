@@ -9,6 +9,7 @@ return function(ctx)
     local window          = ctx.window
 
     local CoreGui = game:GetService("CoreGui")
+    local TweenService = game:GetService("TweenService")
 
     local DISCORD_INVITE = "https://discord.gg/3b2H9RXbS"
     local ICON_RAW_URL   = "https://raw.githubusercontent.com/KurooNeko874/Universal-Script/main/assets/kuroo-icon.png"
@@ -726,6 +727,15 @@ return function(ctx)
         end
     end
 
+    local sectionUpdate = tabPlayer:AddSection({ Name = "Info Update (v1.2.4)" })
+    sectionUpdate:AddParagraph({
+        Title = "Apa yang Baru di v1.2.4",
+        Desc = "• Global Broadcast: Pengumuman real-time langsung dari Owner KurooHub.\n"
+            .. "• Tab Troll: Magnet Part (Tarik / Rotasi Orbit + Slider Jarak & Kekuatan).\n"
+            .. "• Tab PREMIUM: 3D Pet Tunggangan (Harimau Putih, Elang, Tarantula) + Sync.\n"
+            .. "• Tab PREMIUM: Fake VR (+ Mobile HUD), Gerobak & Auto Chess.",
+    })
+
     local sectionDiscord = tabPlayer:AddSection({ Name = "Discord" })
     sectionDiscord:AddButton({
         Name = "Copy Link Discord",
@@ -825,6 +835,232 @@ return function(ctx)
         end
     end
 
+    -- ========== GLOBAL BROADCAST LISTENER (FIREBASE /kuroohub_broadcast.json) ==========
+    local lastBroadcastId = nil
+    local broadcastGui    = nil
+
+    local function clearBroadcastBanner()
+        if broadcastGui then
+            pcall(function() broadcastGui:Destroy() end)
+            broadcastGui = nil
+        end
+    end
+
+    local function showBroadcastBanner(titleText, messageText, authorText, durationSec)
+        clearBroadcastBanner()
+        local dur = math.clamp(tonumber(durationSec) or 10, 4, 30)
+
+        local sg = Instance.new("ScreenGui")
+        sg.Name = "KurooHubBroadcastBanner"
+        sg.ResetOnSpawn = false
+        sg.IgnoreGuiInset = true
+        sg.DisplayOrder = 999
+        local okP = pcall(function() sg.Parent = CoreGui end)
+        if not okP or not sg.Parent then
+            pcall(function() sg.Parent = LocalPlayer:WaitForChild("PlayerGui") end)
+        end
+        broadcastGui = sg
+
+        local banner = Instance.new("Frame")
+        banner.Name = "Banner"
+        banner.AnchorPoint = Vector2.new(0.5, 0)
+        banner.Position = UDim2.new(0.5, 0, 0, -130)
+        banner.Size = UDim2.new(0, 430, 0, 0)
+        banner.AutomaticSize = Enum.AutomaticSize.Y
+        banner.BackgroundColor3 = Color3.fromHex("#14121A")
+        banner.BackgroundTransparency = 0.06
+        banner.BorderSizePixel = 0
+        banner.Parent = sg
+
+        local bCorner = Instance.new("UICorner")
+        bCorner.CornerRadius = UDim.new(0, 12)
+        bCorner.Parent = banner
+
+        local bStroke = Instance.new("UIStroke")
+        bStroke.Color = Color3.fromHex("#E60012")
+        bStroke.Thickness = 2
+        bStroke.Parent = banner
+
+        local bGrad = Instance.new("UIGradient")
+        bGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(48, 14, 22)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(20, 18, 26)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 16, 22)),
+        })
+        bGrad.Rotation = 18
+        bGrad.Parent = banner
+
+        local body = Instance.new("Frame")
+        body.Size = UDim2.new(1, 0, 0, 0)
+        body.AutomaticSize = Enum.AutomaticSize.Y
+        body.BackgroundTransparency = 1
+        body.Parent = banner
+
+        local pad = Instance.new("UIPadding")
+        pad.PaddingLeft = UDim.new(0, 14)
+        pad.PaddingRight = UDim.new(0, 14)
+        pad.PaddingTop = UDim.new(0, 10)
+        pad.PaddingBottom = UDim.new(0, 14)
+        pad.Parent = body
+
+        local list = Instance.new("UIListLayout")
+        list.FillDirection = Enum.FillDirection.Vertical
+        list.SortOrder = Enum.SortOrder.LayoutOrder
+        list.Padding = UDim.new(0, 5)
+        list.Parent = body
+
+        -- Baris header (Badge + Judul + Tombol X)
+        local topRow = Instance.new("Frame")
+        topRow.Size = UDim2.new(1, 0, 0, 22)
+        topRow.BackgroundTransparency = 1
+        topRow.LayoutOrder = 1
+        topRow.Parent = body
+
+        local badge = Instance.new("TextLabel")
+        badge.AutomaticSize = Enum.AutomaticSize.X
+        badge.Size = UDim2.new(0, 0, 0, 18)
+        badge.Position = UDim2.new(0, 0, 0.5, 0)
+        badge.AnchorPoint = Vector2.new(0, 0.5)
+        badge.BackgroundColor3 = Color3.fromHex("#E60012")
+        badge.Text = "BROADCAST"
+        badge.TextColor3 = Color3.fromRGB(255, 255, 255)
+        badge.Font = Enum.Font.GothamBlack
+        badge.TextSize = 10
+        badge.Parent = topRow
+        Instance.new("UICorner", badge).CornerRadius = UDim.new(1, 0)
+        local bp = Instance.new("UIPadding", badge)
+        bp.PaddingLeft = UDim.new(0, 7)
+        bp.PaddingRight = UDim.new(0, 7)
+
+        local titleLbl = Instance.new("TextLabel")
+        titleLbl.Size = UDim2.new(1, -112, 1, 0)
+        titleLbl.Position = UDim2.new(0, 82, 0, 0)
+        titleLbl.BackgroundTransparency = 1
+        titleLbl.Text = tostring(titleText or "PENGUMUMAN KUROOHUB")
+        titleLbl.TextColor3 = Color3.fromRGB(255, 216, 102)
+        titleLbl.Font = Enum.Font.GothamBold
+        titleLbl.TextSize = 13
+        titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
+        titleLbl.Parent = topRow
+
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.Size = UDim2.fromOffset(22, 22)
+        closeBtn.Position = UDim2.new(1, -22, 0, 0)
+        closeBtn.BackgroundColor3 = Color3.fromRGB(45, 24, 30)
+        closeBtn.Text = "X"
+        closeBtn.TextColor3 = Color3.fromRGB(255, 220, 220)
+        closeBtn.Font = Enum.Font.GothamBold
+        closeBtn.TextSize = 11
+        closeBtn.Parent = topRow
+        Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+        -- Isi pesan
+        local msgLbl = Instance.new("TextLabel")
+        msgLbl.Size = UDim2.new(1, 0, 0, 0)
+        msgLbl.AutomaticSize = Enum.AutomaticSize.Y
+        msgLbl.BackgroundTransparency = 1
+        msgLbl.Text = tostring(messageText or "")
+        msgLbl.TextColor3 = Color3.fromRGB(245, 245, 250)
+        msgLbl.Font = Enum.Font.GothamMedium
+        msgLbl.TextSize = 13
+        msgLbl.TextWrapped = true
+        msgLbl.TextXAlignment = Enum.TextXAlignment.Left
+        msgLbl.LayoutOrder = 2
+        msgLbl.Parent = body
+
+        -- Footer author
+        local footLbl = Instance.new("TextLabel")
+        footLbl.Size = UDim2.new(1, 0, 0, 14)
+        footLbl.BackgroundTransparency = 1
+        footLbl.Text = "Dari: " .. tostring(authorText or "KurooNeko (OWNER)")
+        footLbl.TextColor3 = Color3.fromRGB(168, 168, 185)
+        footLbl.Font = Enum.Font.Gotham
+        footLbl.TextSize = 11
+        footLbl.TextXAlignment = Enum.TextXAlignment.Left
+        footLbl.LayoutOrder = 3
+        footLbl.Parent = body
+
+        -- Progress bar waktu tampil
+        local progTrack = Instance.new("Frame")
+        progTrack.Size = UDim2.new(1, -16, 0, 3)
+        progTrack.Position = UDim2.new(0, 8, 1, -5)
+        progTrack.BackgroundColor3 = Color3.fromRGB(45, 42, 54)
+        progTrack.BorderSizePixel = 0
+        progTrack.Parent = banner
+        Instance.new("UICorner", progTrack).CornerRadius = UDim.new(1, 0)
+
+        local progFill = Instance.new("Frame")
+        progFill.Size = UDim2.new(1, 0, 1, 0)
+        progFill.BackgroundColor3 = Color3.fromHex("#E60012")
+        progFill.BorderSizePixel = 0
+        progFill.Parent = progTrack
+        Instance.new("UICorner", progFill).CornerRadius = UDim.new(1, 0)
+
+        local dismissed = false
+        local function dismiss()
+            if dismissed then return end
+            dismissed = true
+            if banner and banner.Parent then
+                local twOut = TweenService:Create(banner, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                    Position = UDim2.new(0.5, 0, 0, -140),
+                })
+                twOut:Play()
+                twOut.Completed:Connect(function()
+                    if broadcastGui == sg then
+                        clearBroadcastBanner()
+                    elseif sg and sg.Parent then
+                        pcall(function() sg:Destroy() end)
+                    end
+                end)
+            else
+                if broadcastGui == sg then clearBroadcastBanner() end
+            end
+        end
+
+        closeBtn.MouseButton1Click:Connect(dismiss)
+
+        -- Animasi masuk + progress bar
+        TweenService:Create(banner, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0.5, 0, 0, 22),
+        }):Play()
+
+        TweenService:Create(progFill, TweenInfo.new(dur, Enum.EasingStyle.Linear), {
+            Size = UDim2.new(0, 0, 1, 0),
+        }):Play()
+
+        task.delay(dur, dismiss)
+        pcall(notify, tostring(titleText or "Broadcast"), tostring(messageText or ""), 5)
+    end
+
+    local function pollBroadcast()
+        if not syncRunning or firebaseUrl == "" or not httpReq then return end
+        local url = firebaseUrl .. "/kuroohub_broadcast.json?t=" .. tostring(os.time())
+        local okReq, res = pcall(function()
+            return httpReq({ Url = url, Method = "GET" })
+        end)
+        if not okReq or type(res) ~= "table" or type(res.Body) ~= "string" then return end
+        if tonumber(res.StatusCode) and res.StatusCode >= 400 then return end
+        if res.Body == "" or res.Body == "null" then return end
+
+        local okDec, data = pcall(function() return HttpService:JSONDecode(res.Body) end)
+        if not okDec or type(data) ~= "table" then return end
+
+        local bcId = tostring(data.id or "")
+        local msg = tostring(data.message or "")
+        if bcId == "" or msg == "" or bcId == lastBroadcastId then return end
+
+        local nowSec = getSyncTime()
+        local exp = tonumber(data.expiresAt) or 0
+        if exp > 0 and nowSec > exp then
+            lastBroadcastId = bcId
+            return
+        end
+
+        lastBroadcastId = bcId
+        task.spawn(showBroadcastBanner, data.title, msg, data.author, data.duration)
+    end
+
     -- Background Sync Loop (Ringan anti-frame-drop: poll tiap 8 detik, heartbeat PUT tiap 16 detik, premium tiap 24 detik)
     if firebaseUrl ~= "" and httpReq then
         task.spawn(function()
@@ -842,6 +1078,7 @@ return function(ctx)
                     pcall(pushLocalState, false)
                 end
                 pcall(pollRoomState)
+                pcall(pollBroadcast)
                 task.wait(8)
             end
         end)
@@ -849,6 +1086,7 @@ return function(ctx)
 
     window:OnUnload(function()
         syncRunning = false
+        clearBroadcastBanner()
         if removingConn then pcall(function() removingConn:Disconnect() end) end
         local toRemove = {}
         for p in pairs(activeTags) do table.insert(toRemove, p) end
