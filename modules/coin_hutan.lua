@@ -399,14 +399,14 @@ return function(ctx)
 
     secCoin:AddParagraph({
         Title = "!!WARNING!! HARAP DI BACA",
-        Desc = "Penambahan coin kadang bisa terdeteksi oleh sistem hutan, jadi sehabis menambah koin kalau terdeteksi kadang langsung di kick otomatis tapi gak di ban permanent, kalau di ban ama admin hutan gw ga tanggung jawab AWOKAWOKAWOK",
+        Desc = "Penambahan coin bisa terdeteksi oleh sistem hutan jadi sehabis menambah koin pasti langsung di kick otomatis tapi gak di ban permanent, kalau di ban gw ga tanggung jawab ajg😂",
     })
 
     local coinInput = secCoin:AddInput({
         Name = "Masukkan Jumlah Koin",
-        Desc = "Minimal 100",
-        Placeholder = "Masukkan jumlah koin",
-        Default = "100",
+        Desc = "Minimal 100 • Kelipatan 100 (contoh: 100, 1000, 10000)",
+        Placeholder = "Masukkan jumlah koin (contoh: 1000)...",
+        Default = "1000",
         Callback = function() end,
     })
 
@@ -476,7 +476,7 @@ return function(ctx)
 
     local function buildReduceInfoText()
         return string.format(
-            "Saldo Koin Saat Ini: %s Koin, selama proses pengurangan mohon jangan menggerakan cursor kalau di PC atau jangan tekan apapun kalau di HP biarkan proses sampai selesai yaa abang abangku",
+            "Saldo Koin Saat Ini: %s Koin\nMenghabiskan koin langsung hingga 0 dengan menekan semua item di Shop secara beruntun lalu otomatis menghapusnya dari Inventory.",
             formatNumber(getCurrentCoins())
         )
     end
@@ -496,17 +496,9 @@ return function(ctx)
         end)
     end
 
-    local reduceInput = secReduce:AddInput({
-        Name = "Masukkan Jumlah yang Ingin Dikurangi",
-        Desc = "bisa di mulai dari pengurangan 14 ke atas king \natau kalau mau di bawah 14 harus pake kelipatan ini 5,7,10 \nkalau di luar dari kelipatan tadi ga bisa ya abangku AWOAKWOWAKOAK",
-        Placeholder = "Contoh: 100",
-        Default = "100",
-        Callback = function() end,
-    })
-
     secReduce:AddButton({
-        Name = "Kurangi Koin",
-        Desc = "Kata gw mah nyak kalau lagi ngurangin koin jangan klik apa apaa ya atau kalau mau di batalin tinggal Klik lagi aja nih tombol",
+        Name = "Habiskan Koin ke 0",
+        Desc = "Tekan semua item Shop beruntun • Klik lagi jika ingin batal",
         Callback = function()
             if isReducingNow then
                 cancelReduce = true
@@ -517,16 +509,9 @@ return function(ctx)
             task.spawn(function()
                 task.wait(0.05)
 
-                local rawText = reduceInput and reduceInput:Get() or ""
-                local targetReduce = parseCoinInput(rawText)
-                if not targetReduce or targetReduce <= 0 then
-                    notify("Pengurang Koin", "Masukkan jumlah koin yang valid!", 3)
-                    return
-                end
-
                 local startCoins = getCurrentCoins()
-                if targetReduce > startCoins then
-                    notify("Pengurang Koin", string.format("Saldo koin tidak cukup! (Saldo kamu: %s Koin)", formatNumber(startCoins)), 3)
+                if startCoins <= 0 then
+                    notify("Pengurang Koin", "Koin kamu sudah 0!", 3)
                     return
                 end
 
@@ -536,9 +521,14 @@ return function(ctx)
                     return
                 end
 
-                local initialPlan, totalItems = buildPurchasePlan(targetReduce, catalog)
-                if not initialPlan then
-                    notify("Pengurang Koin", "Nominal " .. tostring(targetReduce) .. " tidak pas dengan harga item Shop (gunakan >= 14, atau 5 / 7 / 10 / 11 / 12).", 3.5)
+                local minPrice = math.huge
+                for _, it in ipairs(catalog) do
+                    if it.price < minPrice then
+                        minPrice = it.price
+                    end
+                end
+                if startCoins < minPrice then
+                    notify("Pengurang Koin", string.format("Saldo koin (%s) lebih kecil dari harga item termurah (%s)!", formatNumber(startCoins), formatNumber(minPrice)), 3)
                     return
                 end
 
@@ -560,7 +550,6 @@ return function(ctx)
                 isReducingNow = true
                 cancelReduce = false
 
-                local desiredEndCoins = startCoins - targetReduce
                 local watchedToolNames = {}
                 for _, it in ipairs(catalog) do
                     watchedToolNames[it.name] = true
@@ -584,55 +573,54 @@ return function(ctx)
 
                 local cleanConn = backpack and backpack.ChildAdded:Connect(destroyBoughtTool) or nil
 
-                notify("Pengurang Koin", string.format("Memproses -%s Koin (%dx item, auto-hapus)...", formatNumber(targetReduce), totalItems), 2.5)
+                notify("Pengurang Koin", string.format("Menghabiskan %s Koin ke 0 (semua item Shop, auto-hapus)...", formatNumber(startCoins)), 2.5)
 
                 local calibratedOk = false
                 local diagMsg = ""
 
-                for pass = 1, 3 do
-                    if cancelReduce then break end
-                    local neededNow = getCurrentCoins() - desiredEndCoins
-                    if neededNow <= 0 then break end
-
-                    local passPlan = (pass == 1) and initialPlan or buildPurchasePlan(neededNow, catalog)
-                    if not passPlan then break end
-
-                    for _, step in ipairs(passPlan) do
-                        if cancelReduce then break end
-                        local nodes = getToolShopNodes(step.item.name)
-                        if not nodes or not nodes.buyBtn then
-                            diagMsg = "BuyButton '" .. tostring(step.item.name) .. "' tidak ditemukan"
-                            calibratedOk = false
-                            break
-                        end
-
-                        -- Fokus & scroll hanya 1x per jenis item agar klik beruntun jauh lebih cepat & akurat!
-                        focusShopItemOnScreen(nodes)
-
-                        for i = 1, step.count do
-                            if cancelReduce then break end
-                            if getCurrentCoins() <= desiredEndCoins then break end
-
-                            if not calibratedOk then
-                                if not calibrateAndBuyFirst(step.item, nodes) then
-                                    local b = nodes.buyBtn
-                                    diagMsg = string.format("btn=%s size=%dx%d", b.ClassName, math.floor(b.AbsoluteSize.X), math.floor(b.AbsoluteSize.Y))
-                                    break
-                                end
-                                calibratedOk = true
-                            else
-                                triggerBuyByMode(cachedBuyMode, step.item, nodes, pass == 1)
-                                if pass > 1 then
-                                    task.wait(0.03)
-                                end
-                            end
-                        end
-
-                        if not calibratedOk then break end
+                while not cancelReduce do
+                    local coinsBeforePass = getCurrentCoins()
+                    if coinsBeforePass <= 0 or coinsBeforePass < minPrice then
+                        break
                     end
 
-                    if not calibratedOk then break end
-                    task.wait(0.30)
+                    local boughtAnyInPass = false
+                    for _, item in ipairs(catalog) do
+                        if cancelReduce then break end
+                        local curCoins = getCurrentCoins()
+                        if curCoins <= 0 then break end
+
+                        if item.price <= curCoins then
+                            local nodes = getToolShopNodes(item.name)
+                            if nodes and nodes.buyBtn then
+                                focusShopItemOnScreen(nodes)
+                                if not calibratedOk then
+                                    if not calibrateAndBuyFirst(item, nodes) then
+                                        local b = nodes.buyBtn
+                                        diagMsg = string.format("btn=%s size=%dx%d", b.ClassName, math.floor(b.AbsoluteSize.X), math.floor(b.AbsoluteSize.Y))
+                                        break
+                                    end
+                                    calibratedOk = true
+                                    boughtAnyInPass = true
+                                else
+                                    triggerBuyByMode(cachedBuyMode, item, nodes, true)
+                                    boughtAnyInPass = true
+                                end
+                            elseif not calibratedOk then
+                                diagMsg = "BuyButton '" .. tostring(item.name) .. "' tidak ditemukan"
+                            end
+                        end
+                    end
+
+                    if not calibratedOk or not boughtAnyInPass then
+                        break
+                    end
+
+                    task.wait(0.15)
+                    if getCurrentCoins() >= coinsBeforePass then
+                        -- Jika koin tidak berkurang sama sekali dalam 1 putaran penuh, hentikan agar tidak infinite loop
+                        break
+                    end
                 end
 
                 -- Pulihkan tampilan ShopFrame ke kondisi semula
