@@ -285,6 +285,27 @@ return function(ctx)
     do
         local parentContainer = tabTP and tabTP._raw and tabTP._raw.UIElements and tabTP._raw.UIElements.ContainerFrame
         if parentContainer then
+            local function getTpPalette()
+                if ctx.CurrentTheme == "DeathNote" then
+                    return {
+                        Accent = Color3.fromHex("#4F7CAC"),
+                        CardBg = Color3.fromHex("#0E121B"),
+                        CardHover = Color3.fromHex("#182030"),
+                        AvatarBg = Color3.fromHex("#1B2434"),
+                        Text = Color3.fromHex("#F8FAFC"),
+                        SubText = Color3.fromHex("#94A3B8"),
+                    }
+                end
+                return {
+                    Accent = Color3.fromHex("#E60012"),
+                    CardBg = Color3.fromHex("#16161B"),
+                    CardHover = Color3.fromHex("#221619"),
+                    AvatarBg = Color3.fromHex("#22222A"),
+                    Text = Color3.fromHex("#FFFFFF"),
+                    SubText = Color3.fromHex("#A8A8B3"),
+                }
+            end
+
             local listHolder = Instance.new("Frame")
             listHolder.Name = "KurooTpPlayerList"
             listHolder.Size = UDim2.new(1, 0, 0, 0)
@@ -298,12 +319,14 @@ return function(ctx)
             holderLayout.SortOrder = Enum.SortOrder.LayoutOrder
             holderLayout.Parent = listHolder
 
+            local initPal = getTpPalette()
+
             local countLabel = Instance.new("TextLabel")
             countLabel.Name = "PlayerCountHeader"
             countLabel.Size = UDim2.new(1, 0, 0, 22)
             countLabel.BackgroundTransparency = 1
             countLabel.Text = "Live Player di Server (0)"
-            countLabel.TextColor3 = Color3.fromHex("#E60012")
+            countLabel.TextColor3 = initPal.Accent
             countLabel.TextSize = 13
             countLabel.Font = Enum.Font.GothamBold
             countLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -315,7 +338,7 @@ return function(ctx)
             emptyLabel.Size = UDim2.new(1, 0, 0, 32)
             emptyLabel.BackgroundTransparency = 1
             emptyLabel.Text = "Tidak ada player lain yang cocok."
-            emptyLabel.TextColor3 = Color3.fromHex("#A8A8B3")
+            emptyLabel.TextColor3 = initPal.SubText
             emptyLabel.TextSize = 13
             emptyLabel.Font = Enum.Font.GothamMedium
             emptyLabel.Visible = false
@@ -325,6 +348,9 @@ return function(ctx)
             local currentQuery = ""
 
             local function rebuildCards(filterText)
+                local pal = getTpPalette()
+                countLabel.TextColor3 = pal.Accent
+                emptyLabel.TextColor3 = pal.SubText
                 currentQuery = string.lower(tostring(filterText or "")):gsub("^%s+", ""):gsub("%s+$", "")
 
                 for _, child in ipairs(listHolder:GetChildren()) do
@@ -363,7 +389,7 @@ return function(ctx)
                     local card = Instance.new("TextButton")
                     card.Name = "PlrCard_" .. plr.Name
                     card.Size = UDim2.new(1, 0, 0, 52)
-                    card.BackgroundColor3 = Color3.fromHex("#16161B")
+                    card.BackgroundColor3 = pal.CardBg
                     card.BackgroundTransparency = 0.08
                     card.Text = ""
                     card.AutoButtonColor = false
@@ -375,7 +401,7 @@ return function(ctx)
                     corner.Parent = card
 
                     local stroke = Instance.new("UIStroke")
-                    stroke.Color = Color3.fromHex("#E60012")
+                    stroke.Color = pal.Accent
                     stroke.Thickness = 1
                     stroke.Transparency = 0.65
                     stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -384,7 +410,7 @@ return function(ctx)
                     local avatar = Instance.new("ImageLabel")
                     avatar.Size = UDim2.fromOffset(36, 36)
                     avatar.Position = UDim2.new(0, 8, 0.5, -18)
-                    avatar.BackgroundColor3 = Color3.fromHex("#22222A")
+                    avatar.BackgroundColor3 = pal.AvatarBg
                     avatar.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(plr.UserId) .. "&w=100&h=100"
                     avatar.ScaleType = Enum.ScaleType.Crop
                     avatar.Parent = card
@@ -397,7 +423,7 @@ return function(ctx)
                     dispLbl.Position = UDim2.new(0, 52, 0, 8)
                     dispLbl.BackgroundTransparency = 1
                     dispLbl.Text = plr.DisplayName
-                    dispLbl.TextColor3 = Color3.fromHex("#FFFFFF")
+                    dispLbl.TextColor3 = pal.Text
                     dispLbl.Font = Enum.Font.GothamBold
                     dispLbl.TextSize = 13
                     dispLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -409,7 +435,7 @@ return function(ctx)
                     userLbl.Position = UDim2.new(0, 52, 0, 27)
                     userLbl.BackgroundTransparency = 1
                     userLbl.Text = "@" .. plr.Name
-                    userLbl.TextColor3 = Color3.fromHex("#A8A8B3")
+                    userLbl.TextColor3 = pal.SubText
                     userLbl.Font = Enum.Font.Gotham
                     userLbl.TextSize = 11
                     userLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -419,9 +445,9 @@ return function(ctx)
                     local badge = Instance.new("TextLabel")
                     badge.Size = UDim2.fromOffset(52, 24)
                     badge.Position = UDim2.new(1, -60, 0.5, -12)
-                    badge.BackgroundColor3 = Color3.fromHex("#E60012")
+                    badge.BackgroundColor3 = pal.Accent
                     badge.Text = "TP"
-                    badge.TextColor3 = Color3.fromHex("#FFFFFF")
+                    badge.TextColor3 = pal.Text
                     badge.Font = Enum.Font.GothamBold
                     badge.TextSize = 11
                     badge.Parent = card
@@ -430,11 +456,11 @@ return function(ctx)
                     bC.Parent = badge
 
                     card.MouseEnter:Connect(function()
-                        card.BackgroundColor3 = Color3.fromHex("#221619")
+                        card.BackgroundColor3 = getTpPalette().CardHover
                         stroke.Transparency = 0.1
                     end)
                     card.MouseLeave:Connect(function()
-                        card.BackgroundColor3 = Color3.fromHex("#16161B")
+                        card.BackgroundColor3 = getTpPalette().CardBg
                         stroke.Transparency = 0.65
                     end)
                     card.MouseButton1Click:Connect(function()
@@ -443,6 +469,11 @@ return function(ctx)
                     end)
                 end
             end
+
+            ctx._themeListeners = ctx._themeListeners or {}
+            table.insert(ctx._themeListeners, function()
+                rebuildCards(currentQuery)
+            end)
 
             -- Filter real-time saat mengetik di kotak pencarian
             task.defer(function()

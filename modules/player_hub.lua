@@ -714,6 +714,32 @@ return function(ctx)
             statusSyncLabel.TextXAlignment = Enum.TextXAlignment.Left
             statusSyncLabel.TextTruncate = Enum.TextTruncate.AtEnd
             statusSyncLabel.Parent = card
+
+            local function applyProfileCardTheme()
+                if ctx.CurrentTheme == "DeathNote" then
+                    card.BackgroundColor3 = Color3.fromHex("#0E121B")
+                    cStroke.Color = Color3.fromHex("#4F7CAC")
+                    avFrame.BackgroundColor3 = Color3.fromHex("#080A0F")
+                    avStroke.Color = Color3.fromHex("#4F7CAC")
+                    dispLbl.TextColor3 = Color3.fromHex("#F8FAFC")
+                    userLbl.TextColor3 = Color3.fromHex("#94A3B8")
+                    ageLbl.TextColor3 = Color3.fromHex("#CBD5E1")
+                    statusSyncLabel.TextColor3 = Color3.fromHex("#7FA8D6")
+                else
+                    card.BackgroundColor3 = Color3.fromHex("#16161B")
+                    cStroke.Color = Color3.fromHex("#E60012")
+                    avFrame.BackgroundColor3 = Color3.fromHex("#0D0D11")
+                    avStroke.Color = Color3.fromHex("#E60012")
+                    dispLbl.TextColor3 = Color3.fromHex("#FFFFFF")
+                    userLbl.TextColor3 = Color3.fromHex("#A8A8B3")
+                    ageLbl.TextColor3 = Color3.fromHex("#D4D4DC")
+                    statusSyncLabel.TextColor3 = Color3.fromHex("#FF4D5A")
+                end
+            end
+
+            applyProfileCardTheme()
+            ctx._themeListeners = ctx._themeListeners or {}
+            table.insert(ctx._themeListeners, applyProfileCardTheme)
         else
             local sectionProfile = tabPlayer:AddSection({ Name = "Profile" })
             statusParagraph = sectionProfile:AddParagraph({
