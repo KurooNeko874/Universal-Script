@@ -297,6 +297,29 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
     local parentContainer = tabWrapper and tabWrapper._raw and tabWrapper._raw.UIElements and tabWrapper._raw.UIElements.ContainerFrame
     if not parentContainer then return end
 
+    local function getListPalette()
+        if ctx.CurrentTheme == "DeathNote" then
+            return {
+                Accent = Color3.fromHex("#4F7CAC"),
+                CardBg = Color3.fromHex("#0E121B"),
+                CardHover = Color3.fromHex("#182030"),
+                AvatarBg = Color3.fromHex("#080A0F"),
+                BadgeBg = Color3.fromHex("#1B2434"),
+                Text = Color3.fromHex("#F8FAFC"),
+                SubText = Color3.fromHex("#94A3B8"),
+            }
+        end
+        return {
+            Accent = Color3.fromHex("#E60012"),
+            CardBg = Color3.fromHex("#16161B"),
+            CardHover = Color3.fromHex("#202028"),
+            AvatarBg = Color3.fromHex("#0D0D11"),
+            BadgeBg = Color3.fromHex("#22222A"),
+            Text = Color3.fromHex("#FFFFFF"),
+            SubText = Color3.fromHex("#A8A8B3"),
+        }
+    end
+
     local listHolder = Instance.new("Frame")
     listHolder.Name = "KurooPlayerList"
     listHolder.Size = UDim2.new(1, 0, 0, 0)
@@ -310,12 +333,14 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
     holderLayout.SortOrder = Enum.SortOrder.LayoutOrder
     holderLayout.Parent = listHolder
 
+    local initPal = getListPalette()
+
     local countLabel = Instance.new("TextLabel")
     countLabel.Name = "PlayerCountHeader"
     countLabel.Size = UDim2.new(1, 0, 0, 22)
     countLabel.BackgroundTransparency = 1
     countLabel.Text = (headerTitle or "Daftar Player") .. " (0)"
-    countLabel.TextColor3 = Color3.fromHex("#E60012")
+    countLabel.TextColor3 = initPal.Accent
     countLabel.TextSize = 13
     countLabel.Font = Enum.Font.GothamBold
     countLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -327,7 +352,7 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
     emptyLabel.Size = UDim2.new(1, 0, 0, 32)
     emptyLabel.BackgroundTransparency = 1
     emptyLabel.Text = "Tidak ada player yang cocok."
-    emptyLabel.TextColor3 = Color3.fromHex("#A8A8B3")
+    emptyLabel.TextColor3 = initPal.SubText
     emptyLabel.TextSize = 13
     emptyLabel.Font = Enum.Font.GothamMedium
     emptyLabel.Visible = false
@@ -340,20 +365,26 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
     local isSelectingFromCard = false
 
     local function updateSelectedHighlight()
+        local pal = getListPalette()
         for plrName, info in pairs(cardRefs) do
             local isSel = (plrName == selectedName)
             if info.Stroke then
+                info.Stroke.Color = pal.Accent
                 info.Stroke.Thickness = isSel and 2 or 1
                 info.Stroke.Transparency = isSel and 0 or 0.6
             end
             if info.Badge then
-                info.Badge.BackgroundColor3 = isSel and Color3.fromHex("#E60012") or Color3.fromHex("#22222A")
+                info.Badge.BackgroundColor3 = isSel and pal.Accent or pal.BadgeBg
+                info.Badge.TextColor3 = pal.Text
                 info.Badge.Text = isSel and "Dipilih" or "Pilih"
             end
         end
     end
 
     local function rebuildPlayerCards(filterText)
+        local pal = getListPalette()
+        countLabel.TextColor3 = pal.Accent
+        emptyLabel.TextColor3 = pal.SubText
         currentQuery = string.lower(tostring(filterText or "")):gsub("^%s+", ""):gsub("%s+$", "")
 
         for _, child in ipairs(listHolder:GetChildren()) do
@@ -393,7 +424,7 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
             local card = Instance.new("TextButton")
             card.Name = "PlrCard_" .. plr.Name
             card.Size = UDim2.new(1, 0, 0, 52)
-            card.BackgroundColor3 = Color3.fromHex("#16161B")
+            card.BackgroundColor3 = pal.CardBg
             card.BackgroundTransparency = 0.08
             card.Text = ""
             card.AutoButtonColor = false
@@ -408,14 +439,14 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
             stroke.Thickness = 1
             stroke.Transparency = 0.6
             stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-            stroke.Color = Color3.fromHex("#E60012")
+            stroke.Color = pal.Accent
             stroke.Parent = card
 
             local avatar = Instance.new("ImageLabel")
             avatar.Size = UDim2.new(0, 38, 0, 38)
             avatar.Position = UDim2.new(0, 8, 0.5, 0)
             avatar.AnchorPoint = Vector2.new(0, 0.5)
-            avatar.BackgroundColor3 = Color3.fromHex("#0D0D11")
+            avatar.BackgroundColor3 = pal.AvatarBg
             avatar.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(plr.UserId) .. "&w=100&h=100"
             avatar.Parent = card
 
@@ -425,7 +456,7 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
 
             local avStroke = Instance.new("UIStroke")
             avStroke.Thickness = 1.5
-            avStroke.Color = Color3.fromHex("#E60012")
+            avStroke.Color = pal.Accent
             avStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
             avStroke.Parent = avatar
 
@@ -434,7 +465,7 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
             dispLbl.Position = UDim2.new(0, 54, 0, 8)
             dispLbl.BackgroundTransparency = 1
             dispLbl.Text = plr.DisplayName
-            dispLbl.TextColor3 = Color3.fromHex("#FFFFFF")
+            dispLbl.TextColor3 = pal.Text
             dispLbl.TextSize = 14
             dispLbl.Font = Enum.Font.GothamSemibold
             dispLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -446,7 +477,7 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
             userLbl.Position = UDim2.new(0, 54, 0, 27)
             userLbl.BackgroundTransparency = 1
             userLbl.Text = "@" .. plr.Name
-            userLbl.TextColor3 = Color3.fromHex("#A8A8B3")
+            userLbl.TextColor3 = pal.SubText
             userLbl.TextSize = 12
             userLbl.Font = Enum.Font.GothamMedium
             userLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -457,9 +488,9 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
             badge.Size = UDim2.new(0, 62, 0, 24)
             badge.Position = UDim2.new(1, -10, 0.5, 0)
             badge.AnchorPoint = Vector2.new(1, 0.5)
-            badge.BackgroundColor3 = Color3.fromHex("#22222A")
+            badge.BackgroundColor3 = pal.BadgeBg
             badge.Text = "Pilih"
-            badge.TextColor3 = Color3.fromHex("#FFFFFF")
+            badge.TextColor3 = pal.Text
             badge.TextSize = 12
             badge.Font = Enum.Font.GothamBold
             badge.Parent = card
@@ -471,10 +502,10 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
             cardRefs[plr.Name] = { Card = card, Stroke = stroke, Badge = badge }
 
             card.MouseEnter:Connect(function()
-                card.BackgroundColor3 = Color3.fromHex("#202028")
+                card.BackgroundColor3 = getListPalette().CardHover
             end)
             card.MouseLeave:Connect(function()
-                card.BackgroundColor3 = Color3.fromHex("#16161B")
+                card.BackgroundColor3 = getListPalette().CardBg
             end)
             card.MouseButton1Click:Connect(function()
                 selectedName = plr.Name
@@ -487,6 +518,11 @@ local function attachLivePlayerList(tabWrapper, inputObj, headerTitle)
 
         updateSelectedHighlight()
     end
+
+    ctx._themeListeners = ctx._themeListeners or {}
+    table.insert(ctx._themeListeners, function()
+        rebuildPlayerCards(currentQuery)
+    end)
 
     -- Hook live search ke TextBox input
     task.defer(function()

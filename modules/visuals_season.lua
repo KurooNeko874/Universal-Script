@@ -4187,8 +4187,14 @@ sectionTheme:AddDropdown({
     Default = "Persona 5",
     Callback = function(selected)
         local themeKey = (selected == "L Death Note") and "DeathNote" or "Persona5"
+        ctx.CurrentTheme = themeKey
         if window and window.SetTheme then
             window:SetTheme(themeKey)
+        end
+        if type(ctx._themeListeners) == "table" then
+            for _, fn in ipairs(ctx._themeListeners) do
+                pcall(fn, themeKey)
+            end
         end
         notify("Theme", selected, 2)
     end,
