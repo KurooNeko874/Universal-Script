@@ -404,8 +404,8 @@ return function(ctx)
 
     local coinInput = secCoin:AddInput({
         Name = "Masukkan Jumlah Koin",
-        Desc = "Minimal 100 • Kelipatan 100 (contoh: 100, 1000, 10000)",
-        Placeholder = "Masukkan jumlah koin (contoh: 1000)...",
+        Desc = "Kelipatan 100",
+        Placeholder = "Contoh: 1000...",
         Default = "1000",
         Callback = function() end,
     })
@@ -475,10 +475,7 @@ return function(ctx)
     local secReduce = tabCoin:AddSection({ Name = "Pengurang Koin" })
 
     local function buildReduceInfoText()
-        return string.format(
-            "Saldo Koin Saat Ini: %s Koin\nMenghabiskan koin langsung hingga 0 dengan menekan semua item di Shop secara beruntun lalu otomatis menghapusnya dari Inventory.",
-            formatNumber(getCurrentCoins())
-        )
+        return string.format("Saldo Koin: %s Koin", formatNumber(getCurrentCoins()))
     end
 
     local reduceInfoPara = secReduce:AddParagraph({
@@ -498,7 +495,7 @@ return function(ctx)
 
     secReduce:AddButton({
         Name = "Habiskan Koin ke 0",
-        Desc = "Tekan semua item Shop beruntun • Klik lagi jika ingin batal",
+        Desc = "Klik lagi untuk batal",
         Callback = function()
             if isReducingNow then
                 cancelReduce = true
