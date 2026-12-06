@@ -4177,6 +4177,23 @@ sectionShader:AddButton({
     end,
 })
 
+local sectionTheme = tabVisuals:AddSection({ Name = "Theme" })
+sectionTheme:AddDropdown({
+    Name = "UI Theme",
+    Options = {
+        "Persona 5",
+        "L Death Note",
+    },
+    Default = "Persona 5",
+    Callback = function(selected)
+        local themeKey = (selected == "L Death Note") and "DeathNote" or "Persona5"
+        if window and window.SetTheme then
+            window:SetTheme(themeKey)
+        end
+        notify("Theme", selected, 2)
+    end,
+})
+
     window:OnUnload(function()
         pcall(function()
             if Season and Season.Active ~= "Normal (OFF)" and Season.Disable then
