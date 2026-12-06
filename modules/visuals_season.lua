@@ -4177,28 +4177,73 @@ sectionShader:AddButton({
     end,
 })
 
+local THEME_FILE = "KurooHUB/theme.txt"
+local function loadSavedTheme()
+    local ok, data = pcall(function()
+        if isfile and readfile and isfile(THEME_FILE) then
+            return tostring(readfile(THEME_FILE)):gsub("%s+", "")
+        end
+        return nil
+    end)
+    if ok and (data == "DeathNote" or data == "Persona5") then
+        return data
+    end
+    return "Persona5"
+end
+
+local function saveTheme(themeKey)
+    pcall(function()
+        if makefolder and isfolder and not isfolder("KurooHUB") then
+            makefolder("KurooHUB")
+        end
+        if writefile then
+            writefile(THEME_FILE, themeKey)
+        end
+    end)
+end
+
+local function applyTheme(themeKey, shouldSave)
+    ctx.CurrentTheme = themeKey
+    if shouldSave then
+        saveTheme(themeKey)
+    end
+    if window and window.SetTheme then
+        window:SetTheme(themeKey)
+    end
+    if type(ctx._themeListeners) == "table" then
+        for _, fn in ipairs(ctx._themeListeners) do
+            pcall(fn, themeKey)
+        end
+    end
+end
+
+local savedThemeKey = loadSavedTheme()
+local savedThemeLabel = (savedThemeKey == "DeathNote") and "L Death Note" or "Persona 5"
+ctx.CurrentTheme = savedThemeKey
+
 local sectionTheme = tabVisuals:AddSection({ Name = "Theme" })
+local isInitTheme = true
 sectionTheme:AddDropdown({
     Name = "UI Theme",
     Options = {
         "Persona 5",
         "L Death Note",
     },
-    Default = "Persona 5",
+    Default = savedThemeLabel,
     Callback = function(selected)
+        if isInitTheme then return end
         local themeKey = (selected == "L Death Note") and "DeathNote" or "Persona5"
-        ctx.CurrentTheme = themeKey
-        if window and window.SetTheme then
-            window:SetTheme(themeKey)
-        end
-        if type(ctx._themeListeners) == "table" then
-            for _, fn in ipairs(ctx._themeListeners) do
-                pcall(fn, themeKey)
-            end
-        end
+        applyTheme(themeKey, true)
         notify("Theme", selected, 2)
     end,
 })
+isInitTheme = false
+
+if savedThemeKey ~= "Persona5" then
+    task.defer(function()
+        applyTheme(savedThemeKey, false)
+    end)
+end
 
     window:OnUnload(function()
         pcall(function()
