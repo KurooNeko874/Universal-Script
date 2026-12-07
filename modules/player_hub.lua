@@ -600,8 +600,8 @@ return function(ctx)
         end
     end)
 
-    -- ========== TAB 1 (PALING ATAS): PLAYER ==========
-    local tabPlayer = window:AddTab({ Name = "Player", Icon = "user" })
+    -- ========== TAB PLAYER (DIKUNCI SEMENTARA) ==========
+    local tabPlayer = window:AddTab({ Name = "Player", Icon = "user", Locked = true })
     ctx.playerTab = tabPlayer
 
     -- Kartu Profil + Avatar 2D di bagian paling atas Tab Player
