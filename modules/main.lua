@@ -36,7 +36,6 @@ local function toggleFreecam()
             LocalPlayer.Character.HumanoidRootPart.Anchored = true
         end
         cam.CameraType = Enum.CameraType.Scriptable
-        notify("Freecam", "ON", 2)
     else
         isRightClicking = false
         UserInputService.MouseBehavior = Enum.MouseBehavior.Default
@@ -45,7 +44,6 @@ local function toggleFreecam()
         end
         cam.CameraType = Enum.CameraType.Custom
         cam.FieldOfView = 70
-        notify("Freecam", "OFF", 2)
     end
 end
 
@@ -239,12 +237,10 @@ section1:AddToggle({
                 if espEnabled then addESP(player) end
             end)
             espConnection = RunService.RenderStepped:Connect(updateESP)
-            notify("ESP", "ON", 2)
         else
             if espConnection then espConnection:Disconnect(); espConnection = nil end
             if playerAddedConnection then playerAddedConnection:Disconnect(); playerAddedConnection = nil end
             clearESP()
-            notify("ESP", "OFF", 2)
         end
     end,
 })
@@ -256,10 +252,8 @@ section1:AddToggle({
         antiAfkEnabled = state
         if state then
             startAntiAfk()
-            notify("Anti AFK", "ON", 2)
         else
             stopAntiAfk()
-            notify("Anti AFK", "OFF", 2)
         end
     end,
 })
@@ -506,7 +500,7 @@ do
         return true
     end
 
-    -- Noclip (Cached BaseParts — 0% GetDescendants per frame!)
+    -- Noclip (Cached BaseParts â€” 0% GetDescendants per frame!)
     local noclipEnabled = false
     local noclipConn = nil
     local noclipCharConn = nil
@@ -688,11 +682,9 @@ do
         Callback = function(state)
             if state then
                 if startFly() then
-                    notify("Fly", "ON (Speed: " .. tostring(flySpeed) .. ")", 2)
                 end
             else
                 stopFly()
-                notify("Fly", "OFF", 2)
             end
         end,
     })
@@ -712,7 +704,6 @@ do
         Default = false,
         Callback = function(state)
             setNoclip(state)
-            notify("Noclip", state and "ON" or "OFF", 2)
         end,
     })
 
@@ -774,7 +765,6 @@ do
         Default = false,
         Callback = function(state)
             infJumpEnabled = state
-            notify("Infinite Jump", state and "ON" or "OFF", 2)
         end,
     })
 
@@ -783,7 +773,6 @@ do
         Default = false,
         Callback = function(state)
             setWaterWalk(state)
-            notify("Jalan di Atas Air", state and "ON" or "OFF", 2)
         end,
     })
 
@@ -813,7 +802,6 @@ do
         Default = false,
         Callback = function(state)
             setFpsBooster(state)
-            notify("FPS Booster", state and "ON" or "OFF", 2)
         end,
     })
 
@@ -875,7 +863,6 @@ do
                 notify("All Emote & Animasi", "Memuat KurooEmote...", 2)
             else
                 stopKurooEmote()
-                notify("All Emote & Animasi", "OFF", 2)
             end
         end,
     })

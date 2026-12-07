@@ -158,7 +158,6 @@ return function(ctx)
                 return
             end
             ctrlTpEnabled = state
-            notify("Teleport (Ctrl + Klik)", state and "ON" or "OFF", 2)
         end,
     })
 
