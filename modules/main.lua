@@ -130,9 +130,28 @@ end
 
 -- ========== ESP SYSTEM UNIVERSAL ==========
 local espEnabled = false
+local espColor = Color3.fromRGB(0, 150, 255)
 local espData = { highlights = {}, nameTags = {}, charConns = {} }
 local espConnection = nil
 local playerAddedConnection = nil
+
+local function applyEspColor(newColor)
+    if typeof(newColor) ~= "Color3" then return end
+    espColor = newColor
+    for _, highlight in pairs(espData.highlights) do
+        if highlight and highlight.Parent then
+            pcall(function()
+                highlight.OutlineColor = espColor
+                highlight.FillColor = espColor
+            end)
+        end
+    end
+    for _, nameTag in pairs(espData.nameTags) do
+        if nameTag then
+            pcall(function() nameTag.Color = espColor end)
+        end
+    end
+end
 
 local function addESP(player)
     if player == LocalPlayer then return end
@@ -142,8 +161,8 @@ local function addESP(player)
     highlight.Name = "UniversalESP"
     highlight.FillTransparency = 0.7
     highlight.OutlineTransparency = 0.2
-    highlight.OutlineColor = Color3.fromRGB(0, 150, 255)
-    highlight.FillColor = Color3.fromRGB(0, 150, 255)
+    highlight.OutlineColor = espColor
+    highlight.FillColor = espColor
 
     local nameTag = nil
     if typeof(Drawing) == "table" or typeof(Drawing) == "userdata" then
@@ -153,7 +172,7 @@ local function addESP(player)
             t.Center = true
             t.Outline = true
             t.OutlineColor = Color3.fromRGB(0, 0, 0)
-            t.Color = Color3.fromRGB(255, 255, 255)
+            t.Color = espColor
             t.Font = 2
             return t
         end)
@@ -242,6 +261,14 @@ section1:AddToggle({
             if playerAddedConnection then playerAddedConnection:Disconnect(); playerAddedConnection = nil end
             clearESP()
         end
+    end,
+})
+
+section1:AddColorPicker({
+    Name = "Warna ESP",
+    Default = espColor,
+    Callback = function(col)
+        applyEspColor(col)
     end,
 })
 
@@ -611,9 +638,28 @@ do
         GlobalShadows = nil,
         WaterWaveSize = nil,
         WaterWaveSpeed = nil,
+        WaterReflectance = nil,
+        TerrainDecoration = nil,
         PartShadows = {},
+        GrassParts = {},
         Effects = {},
+        LightingEffects = {},
+        Clouds = {},
     }
+
+    local function setTerrainDecoration(terrain, enabled)
+        if not terrain then return end
+        local ok = pcall(function()
+            if typeof(sethiddenproperty) == "function" then
+                sethiddenproperty(terrain, "Decoration", enabled)
+            else
+                terrain.Decoration = enabled
+            end
+        end)
+        if not ok then
+            pcall(function() terrain.Decoration = enabled end)
+        end
+    end
 
     local function setFpsBooster(state)
         fpsBoostEnabled = state
@@ -623,24 +669,60 @@ do
                 fpsSnapshots.GlobalShadows = Lighting.GlobalShadows
             end
             pcall(function() Lighting.GlobalShadows = false end)
+
+            -- Hilangkan rumput Terrain (Decoration = false) + hentikan gerakan air (Reduce Motion)
             if terrain then
                 if fpsSnapshots.WaterWaveSize == nil then
                     fpsSnapshots.WaterWaveSize = terrain.WaterWaveSize
                     fpsSnapshots.WaterWaveSpeed = terrain.WaterWaveSpeed
+                    fpsSnapshots.WaterReflectance = terrain.WaterReflectance
+                    local okDec, decVal = pcall(function()
+                        return (typeof(gethiddenproperty) == "function") and gethiddenproperty(terrain, "Decoration") or true
+                    end)
+                    fpsSnapshots.TerrainDecoration = (okDec and type(decVal) == "boolean") and decVal or true
                 end
                 pcall(function()
                     terrain.WaterWaveSize = 0
                     terrain.WaterWaveSpeed = 0
+                    terrain.WaterReflectance = 0
                 end)
+                setTerrainDecoration(terrain, false)
+
+                -- Matikan awan bergerak di Terrain
+                for _, ch in ipairs(terrain:GetChildren()) do
+                    if ch:IsA("Clouds") and ch.Enabled then
+                        fpsSnapshots.Clouds[ch] = true
+                        pcall(function() ch.Enabled = false end)
+                    end
+                end
             end
+
+            -- Reduce Motion: matikan post-processing (Blur, DepthOfField, Bloom, SunRays, dll.)
+            for _, eff in ipairs(Lighting:GetChildren()) do
+                if (eff:IsA("BlurEffect") or eff:IsA("DepthOfFieldEffect") or eff:IsA("SunRaysEffect") or eff:IsA("BloomEffect")) and eff.Enabled then
+                    fpsSnapshots.LightingEffects[eff] = true
+                    pcall(function() eff.Enabled = false end)
+                end
+            end
+
             task.spawn(function()
                 local processed = 0
                 for _, inst in ipairs(workspace:GetDescendants()) do
                     if not fpsBoostEnabled then return end
-                    if inst:IsA("BasePart") and inst.CastShadow then
-                        fpsSnapshots.PartShadows[inst] = true
-                        pcall(function() inst.CastShadow = false end)
-                    elseif (inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Smoke") or inst:IsA("Fire") or inst:IsA("Sparkles"))
+                    if inst:IsA("BasePart") then
+                        if inst.CastShadow then
+                            fpsSnapshots.PartShadows[inst] = true
+                            pcall(function() inst.CastShadow = false end)
+                        end
+                        -- Sembunyikan objek rumput / daun dekorasi tanpa kolisi untuk mengurangi lag
+                        local low = string.lower(inst.Name)
+                        if (not inst.CanCollide) and inst.Transparency < 1
+                            and (low == "grass" or low == "bush" or low == "foliage" or low:find("grass", 1, true) or low:find("rumput", 1, true))
+                            and not (LocalPlayer.Character and inst:IsDescendantOf(LocalPlayer.Character)) then
+                            fpsSnapshots.GrassParts[inst] = inst.Transparency
+                            pcall(function() inst.Transparency = 1 end)
+                        end
+                    elseif (inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") or inst:IsA("Smoke") or inst:IsA("Fire") or inst:IsA("Sparkles"))
                         and inst.Enabled and not string.find(inst.Name, "Kuroo", 1, true) then
                         fpsSnapshots.Effects[inst] = true
                         pcall(function() inst.Enabled = false end)
@@ -658,14 +740,34 @@ do
                 pcall(function()
                     terrain.WaterWaveSize = fpsSnapshots.WaterWaveSize
                     terrain.WaterWaveSpeed = fpsSnapshots.WaterWaveSpeed
+                    if fpsSnapshots.WaterReflectance ~= nil then
+                        terrain.WaterReflectance = fpsSnapshots.WaterReflectance
+                    end
                 end)
+                if fpsSnapshots.TerrainDecoration ~= nil then
+                    setTerrainDecoration(terrain, fpsSnapshots.TerrainDecoration)
+                end
                 fpsSnapshots.WaterWaveSize = nil
                 fpsSnapshots.WaterWaveSpeed = nil
+                fpsSnapshots.WaterReflectance = nil
+                fpsSnapshots.TerrainDecoration = nil
             end
+            for cl in pairs(fpsSnapshots.Clouds) do
+                if cl and cl.Parent then pcall(function() cl.Enabled = true end) end
+            end
+            table.clear(fpsSnapshots.Clouds)
+            for le in pairs(fpsSnapshots.LightingEffects) do
+                if le and le.Parent then pcall(function() le.Enabled = true end) end
+            end
+            table.clear(fpsSnapshots.LightingEffects)
             for part in pairs(fpsSnapshots.PartShadows) do
                 if part and part.Parent then pcall(function() part.CastShadow = true end) end
             end
             table.clear(fpsSnapshots.PartShadows)
+            for part, origTrans in pairs(fpsSnapshots.GrassParts) do
+                if part and part.Parent then pcall(function() part.Transparency = origTrans end) end
+            end
+            table.clear(fpsSnapshots.GrassParts)
             for eff in pairs(fpsSnapshots.Effects) do
                 if eff and eff.Parent then pcall(function() eff.Enabled = true end) end
             end
