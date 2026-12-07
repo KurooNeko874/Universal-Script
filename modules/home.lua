@@ -151,7 +151,7 @@ return function(ctx)
     end
 
     -- ========== BUAT TAB HOME (PALING ATAS, ICON RUMAH) ==========
-    local tabHome = window:AddTab({ Name = "Home", Icon = "home" })
+    local tabHome = window:AddTab({ Name = "Home", Icon = "house" })
     ctx.homeTab = tabHome
 
     local parentContainer = tabHome and tabHome._raw and tabHome._raw.UIElements and tabHome._raw.UIElements.ContainerFrame
