@@ -600,8 +600,8 @@ return function(ctx)
         end
     end)
 
-    -- ========== TAB PLAYER (DIKUNCI SEMENTARA) ==========
-    local tabPlayer = window:AddTab({ Name = "Player", Icon = "user", Locked = true })
+    -- ========== TAB PLAYER ==========
+    local tabPlayer = window:AddTab({ Name = "Player", Icon = "user" })
     ctx.playerTab = tabPlayer
 
     -- Kartu Profil + Avatar 2D di bagian paling atas Tab Player
@@ -752,6 +752,299 @@ return function(ctx)
             })
         end
     end
+
+    -- ========== SECTION: AVATAR REVIEW (KOLEKSI OUTFIT PLAYER) ==========
+    local secAvatarReview = tabPlayer:AddSection({ Name = "Avatar Review" })
+
+    local avatarTargetInput = secAvatarReview:AddInput({
+        Name = "Username / UserId Target",
+        Placeholder = "Ketik username Roblox...",
+        Default = "",
+        Callback = function() end,
+    })
+
+    local avatarReviewHolder = nil
+    local avatarHeaderLbl    = nil
+    local avatarGridFrame    = nil
+    local avatarStatusLbl    = nil
+    local avatarCards        = {}
+    local isFetchingOutfits  = false
+
+    local function getAvatarTheme()
+        if ctx.CurrentTheme == "DeathNote" then
+            return {
+                Accent   = Color3.fromHex("#4F7CAC"),
+                CardBg   = Color3.fromHex("#0E121B"),
+                TileBg   = Color3.fromHex("#141B29"),
+                Text     = Color3.fromHex("#F8FAFC"),
+                SubText  = Color3.fromHex("#94A3B8"),
+            }
+        end
+        return {
+            Accent   = Color3.fromHex("#E60012"),
+            CardBg   = Color3.fromHex("#16161B"),
+            TileBg   = Color3.fromHex("#1F1F27"),
+            Text     = Color3.fromHex("#FFFFFF"),
+            SubText  = Color3.fromHex("#A8A8B3"),
+        }
+    end
+
+    do
+        local parentContainer = tabPlayer._raw and tabPlayer._raw.UIElements and tabPlayer._raw.UIElements.ContainerFrame
+        if parentContainer then
+            local pal = getAvatarTheme()
+            avatarReviewHolder = Instance.new("Frame")
+            avatarReviewHolder.Name = "KurooAvatarReviewHolder"
+            avatarReviewHolder.Size = UDim2.new(1, 0, 0, 0)
+            avatarReviewHolder.AutomaticSize = Enum.AutomaticSize.Y
+            avatarReviewHolder.BackgroundTransparency = 1
+            avatarReviewHolder.LayoutOrder = 998
+            avatarReviewHolder.Visible = false
+            avatarReviewHolder.Parent = parentContainer
+
+            local listLay = Instance.new("UIListLayout")
+            listLay.Padding = UDim.new(0, 6)
+            listLay.SortOrder = Enum.SortOrder.LayoutOrder
+            listLay.Parent = avatarReviewHolder
+
+            avatarHeaderLbl = Instance.new("TextLabel")
+            avatarHeaderLbl.Size = UDim2.new(1, 0, 0, 20)
+            avatarHeaderLbl.BackgroundTransparency = 1
+            avatarHeaderLbl.Text = "Koleksi Avatar (0)"
+            avatarHeaderLbl.TextColor3 = pal.Accent
+            avatarHeaderLbl.Font = Enum.Font.GothamBold
+            avatarHeaderLbl.TextSize = 13
+            avatarHeaderLbl.TextXAlignment = Enum.TextXAlignment.Left
+            avatarHeaderLbl.LayoutOrder = 0
+            avatarHeaderLbl.Parent = avatarReviewHolder
+
+            avatarStatusLbl = Instance.new("TextLabel")
+            avatarStatusLbl.Size = UDim2.new(1, 0, 0, 24)
+            avatarStatusLbl.BackgroundTransparency = 1
+            avatarStatusLbl.Text = ""
+            avatarStatusLbl.TextColor3 = pal.SubText
+            avatarStatusLbl.Font = Enum.Font.GothamMedium
+            avatarStatusLbl.TextSize = 12
+            avatarStatusLbl.TextXAlignment = Enum.TextXAlignment.Left
+            avatarStatusLbl.Visible = false
+            avatarStatusLbl.LayoutOrder = 1
+            avatarStatusLbl.Parent = avatarReviewHolder
+
+            avatarGridFrame = Instance.new("Frame")
+            avatarGridFrame.Name = "OutfitGrid"
+            avatarGridFrame.Size = UDim2.new(1, 0, 0, 0)
+            avatarGridFrame.AutomaticSize = Enum.AutomaticSize.Y
+            avatarGridFrame.BackgroundTransparency = 1
+            avatarGridFrame.LayoutOrder = 2
+            avatarGridFrame.Parent = avatarReviewHolder
+
+            local gridLay = Instance.new("UIGridLayout")
+            gridLay.CellSize = UDim2.new(0.32, 0, 0, 134)
+            gridLay.CellPadding = UDim2.new(0.02, 0, 0, 8)
+            gridLay.SortOrder = Enum.SortOrder.LayoutOrder
+            gridLay.Parent = avatarGridFrame
+
+            ctx._themeListeners = ctx._themeListeners or {}
+            table.insert(ctx._themeListeners, function()
+                local p = getAvatarTheme()
+                if avatarHeaderLbl and avatarHeaderLbl.Parent then avatarHeaderLbl.TextColor3 = p.Accent end
+                if avatarStatusLbl and avatarStatusLbl.Parent then avatarStatusLbl.TextColor3 = p.SubText end
+                for _, item in ipairs(avatarCards) do
+                    if item.Card and item.Card.Parent then item.Card.BackgroundColor3 = p.CardBg end
+                    if item.Stroke and item.Stroke.Parent then item.Stroke.Color = p.Accent end
+                    if item.ImgBg and item.ImgBg.Parent then item.ImgBg.BackgroundColor3 = p.TileBg end
+                    if item.NameLbl and item.NameLbl.Parent then item.NameLbl.TextColor3 = p.Text end
+                end
+            end)
+        end
+    end
+
+    local function clearAvatarGrid()
+        table.clear(avatarCards)
+        if avatarGridFrame then
+            for _, ch in ipairs(avatarGridFrame:GetChildren()) do
+                if not ch:IsA("UIGridLayout") then
+                    ch:Destroy()
+                end
+            end
+        end
+    end
+
+    local function fetchOutfitsForUserId(uid)
+        local urls = {
+            string.format("https://avatar.roblox.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
+            string.format("https://avatar.roproxy.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
+            string.format("https://avatar.roproxy.com/v1/users/%d/outfits?page=1&itemsPerPage=50", uid),
+        }
+        for _, url in ipairs(urls) do
+            local rawBody = nil
+            if httpReq then
+                local ok, res = pcall(function()
+                    return httpReq({ Url = url, Method = "GET" })
+                end)
+                if ok and res and res.StatusCode == 200 and type(res.Body) == "string" then
+                    rawBody = res.Body
+                end
+            else
+                local ok, body = pcall(function() return game:HttpGet(url) end)
+                if ok and type(body) == "string" then rawBody = body end
+            end
+
+            if rawBody then
+                local okDec, decoded = pcall(function() return HttpService:JSONDecode(rawBody) end)
+                if okDec and type(decoded) == "table" and type(decoded.data) == "table" then
+                    return decoded.data
+                end
+            end
+        end
+        return nil
+    end
+
+    secAvatarReview:AddButton({
+        Name = "Lihat Koleksi Avatar",
+        Callback = function()
+            if isFetchingOutfits then return end
+            isFetchingOutfits = true
+
+            task.spawn(function()
+                local rawInput = tostring((avatarTargetInput and avatarTargetInput:Get()) or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("^@+", "")
+                if rawInput == "" then
+                    rawInput = LocalPlayer.Name
+                end
+
+                if avatarReviewHolder then
+                    avatarReviewHolder.Visible = true
+                    clearAvatarGrid()
+                    if avatarHeaderLbl then avatarHeaderLbl.Text = "Koleksi Avatar @" .. rawInput end
+                    if avatarStatusLbl then
+                        avatarStatusLbl.Text = "Memuat koleksi avatar..."
+                        avatarStatusLbl.Visible = true
+                    end
+                end
+
+                -- Resolve Username / UserId
+                local targetUid = tonumber(rawInput)
+                local targetName = rawInput
+                if not targetUid then
+                    local okId, uid = pcall(function()
+                        return Players:GetUserIdFromNameAsync(rawInput)
+                    end)
+                    if okId and uid then
+                        targetUid = uid
+                    end
+                else
+                    local okNm, nm = pcall(function()
+                        return Players:GetNameFromUserIdAsync(targetUid)
+                    end)
+                    if okNm and nm then targetName = nm end
+                end
+
+                if not targetUid then
+                    if avatarStatusLbl then
+                        avatarStatusLbl.Text = "Username tidak ditemukan."
+                        avatarStatusLbl.Visible = true
+                    end
+                    notify("Avatar Review", "Username '" .. rawInput .. "' tidak ditemukan!", 3)
+                    isFetchingOutfits = false
+                    return
+                end
+
+                local outfits = fetchOutfitsForUserId(targetUid)
+                if not outfits then
+                    if avatarStatusLbl then
+                        avatarStatusLbl.Text = "Gagal mengambil data avatar (API dibatasi / private)."
+                        avatarStatusLbl.Visible = true
+                    end
+                    notify("Avatar Review", "Gagal mengambil koleksi avatar.", 3)
+                    isFetchingOutfits = false
+                    return
+                end
+
+                if avatarHeaderLbl then
+                    avatarHeaderLbl.Text = string.format("Koleksi Avatar @%s (%d)", targetName, #outfits)
+                end
+
+                if #outfits == 0 then
+                    if avatarStatusLbl then
+                        avatarStatusLbl.Text = "Player ini belum memiliki koleksi avatar publik."
+                        avatarStatusLbl.Visible = true
+                    end
+                    notify("Avatar Review", "Tidak ada koleksi avatar publik.", 2.5)
+                    isFetchingOutfits = false
+                    return
+                end
+
+                if avatarStatusLbl then avatarStatusLbl.Visible = false end
+                local pal = getAvatarTheme()
+
+                for idx, outfit in ipairs(outfits) do
+                    if avatarGridFrame and avatarGridFrame.Parent then
+                        local oId   = tonumber(outfit.id) or 0
+                        local oName = tostring(outfit.name or ("Outfit #" .. idx))
+
+                        local card = Instance.new("TextButton")
+                        card.Name = "Outfit_" .. tostring(oId)
+                        card.BackgroundColor3 = pal.CardBg
+                        card.BackgroundTransparency = 0.06
+                        card.Text = ""
+                        card.AutoButtonColor = false
+                        card.LayoutOrder = idx
+                        card.Parent = avatarGridFrame
+
+                        local cCorner = Instance.new("UICorner")
+                        cCorner.CornerRadius = UDim.new(0, 8)
+                        cCorner.Parent = card
+
+                        local cStroke = Instance.new("UIStroke")
+                        cStroke.Color = pal.Accent
+                        cStroke.Thickness = 1
+                        cStroke.Transparency = 0.55
+                        cStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                        cStroke.Parent = card
+
+                        local imgBg = Instance.new("Frame")
+                        imgBg.Size = UDim2.new(1, -12, 0, 96)
+                        imgBg.Position = UDim2.new(0, 6, 0, 6)
+                        imgBg.BackgroundColor3 = pal.TileBg
+                        imgBg.BorderSizePixel = 0
+                        imgBg.Parent = card
+
+                        local ibC = Instance.new("UICorner")
+                        ibC.CornerRadius = UDim.new(0, 6)
+                        ibC.Parent = imgBg
+
+                        local img = Instance.new("ImageLabel")
+                        img.Size = UDim2.fromScale(1, 1)
+                        img.BackgroundTransparency = 1
+                        img.ScaleType = Enum.ScaleType.Fit
+                        img.Image = "rbxthumb://type=Outfit&id=" .. tostring(oId) .. "&w=150&h=150"
+                        img.Parent = imgBg
+
+                        local nameLbl = Instance.new("TextLabel")
+                        nameLbl.Size = UDim2.new(1, -10, 0, 24)
+                        nameLbl.Position = UDim2.new(0, 5, 0, 106)
+                        nameLbl.BackgroundTransparency = 1
+                        nameLbl.Text = oName
+                        nameLbl.TextColor3 = pal.Text
+                        nameLbl.Font = Enum.Font.GothamSemibold
+                        nameLbl.TextSize = 11
+                        nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+                        nameLbl.Parent = card
+
+                        table.insert(avatarCards, { Card = card, Stroke = cStroke, ImgBg = imgBg, NameLbl = nameLbl })
+
+                        card.MouseButton1Click:Connect(function()
+                            copyText(tostring(oId))
+                            notify("Avatar Review", oName .. " (ID: " .. tostring(oId) .. " disalin)", 2.5)
+                        end)
+                    end
+                end
+
+                notify("Avatar Review", string.format("Ditemukan %d koleksi avatar @%s", #outfits, targetName), 2.5)
+                isFetchingOutfits = false
+            end)
+        end,
+    })
 
     local sectionUpdate = tabPlayer:AddSection({ Name = "Info Update (KurooHUB v1.2.5)" })
     sectionUpdate:AddParagraph({
