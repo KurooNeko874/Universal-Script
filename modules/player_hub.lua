@@ -660,15 +660,21 @@ return function(ctx)
 
     local function fetchOutfitsForUserId(uid)
         local urls = {
-            string.format("https://avatar.roblox.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
+            string.format("https://avatar.roproxy.com/v2/users/%d/outfits?outfitType=Avatar&page=1&itemsPerPage=50&isEditable=true", uid),
+            string.format("https://avatar.roblox.com/v2/users/%d/outfits?outfitType=Avatar&page=1&itemsPerPage=50&isEditable=true", uid),
+            string.format("https://avatar.roproxy.com/v2/users/%d/outfits?page=1&itemsPerPage=50", uid),
             string.format("https://avatar.roproxy.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
-            string.format("https://avatar.roproxy.com/v1/users/%d/outfits?page=1&itemsPerPage=50", uid),
+            string.format("https://avatar.roblox.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
         }
         for _, url in ipairs(urls) do
             local rawBody = nil
             if httpReq then
                 local ok, res = pcall(function()
-                    return httpReq({ Url = url, Method = "GET" })
+                    return httpReq({
+                        Url = url,
+                        Method = "GET",
+                        Headers = { ["Accept"] = "application/json" },
+                    })
                 end)
                 if ok and res and res.StatusCode == 200 and type(res.Body) == "string" then
                     rawBody = res.Body
@@ -686,6 +692,67 @@ return function(ctx)
             end
         end
         return nil
+    end
+
+    local function addOutfitCardToGrid(idx, thumbUrl, titleText, copyVal, pal)
+        if not (avatarGridFrame and avatarGridFrame.Parent) then return end
+        local card = Instance.new("TextButton")
+        card.Name = "Outfit_" .. tostring(idx)
+        card.BackgroundColor3 = pal.CardBg
+        card.BackgroundTransparency = 0.06
+        card.Text = ""
+        card.AutoButtonColor = false
+        card.LayoutOrder = idx
+        card.Parent = avatarGridFrame
+
+        local cCorner = Instance.new("UICorner")
+        cCorner.CornerRadius = UDim.new(0, 8)
+        cCorner.Parent = card
+
+        local cStroke = Instance.new("UIStroke")
+        cStroke.Color = pal.Accent
+        cStroke.Thickness = 1
+        cStroke.Transparency = 0.55
+        cStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        cStroke.Parent = card
+
+        local imgBg = Instance.new("Frame")
+        imgBg.Size = UDim2.new(1, -12, 0, 96)
+        imgBg.Position = UDim2.new(0, 6, 0, 6)
+        imgBg.BackgroundColor3 = pal.TileBg
+        imgBg.BorderSizePixel = 0
+        imgBg.Parent = card
+
+        local ibC = Instance.new("UICorner")
+        ibC.CornerRadius = UDim.new(0, 6)
+        ibC.Parent = imgBg
+
+        local img = Instance.new("ImageLabel")
+        img.Size = UDim2.fromScale(1, 1)
+        img.BackgroundTransparency = 1
+        img.ScaleType = Enum.ScaleType.Fit
+        img.Image = thumbUrl
+        img.Parent = imgBg
+
+        local nameLbl = Instance.new("TextLabel")
+        nameLbl.Size = UDim2.new(1, -10, 0, 24)
+        nameLbl.Position = UDim2.new(0, 5, 0, 106)
+        nameLbl.BackgroundTransparency = 1
+        nameLbl.Text = titleText
+        nameLbl.TextColor3 = pal.Text
+        nameLbl.Font = Enum.Font.GothamSemibold
+        nameLbl.TextSize = 11
+        nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+        nameLbl.Parent = card
+
+        table.insert(avatarCards, { Card = card, Stroke = cStroke, ImgBg = imgBg, NameLbl = nameLbl })
+
+        card.MouseButton1Click:Connect(function()
+            if copyVal then
+                copyText(tostring(copyVal))
+                notify("Avatar Review", titleText .. " (ID: " .. tostring(copyVal) .. " disalin)", 2)
+            end
+        end)
     end
 
     local function runAvatarReview(overrideInput, overrideUid)
@@ -729,18 +796,29 @@ return function(ctx)
                     avatarStatusLbl.Text = "Username tidak ditemukan."
                     avatarStatusLbl.Visible = true
                 end
-                notify("Avatar Review", "Username '" .. rawInput .. "' tidak ditemukan!", 3)
                 isFetchingOutfits = false
                 return
             end
 
             local outfits = fetchOutfitsForUserId(targetUid)
-            if not outfits then
+            local pal = getAvatarTheme()
+
+            if not outfits or #outfits == 0 then
+                -- Fallback bersih: tampilkan Avatar Aktif player tanpa pesan error mengganggu
+                if avatarHeaderLbl then
+                    avatarHeaderLbl.Text = string.format("Avatar @%s", targetName)
+                end
                 if avatarStatusLbl then
-                    avatarStatusLbl.Text = "Gagal mengambil data avatar (API dibatasi / private)."
+                    avatarStatusLbl.Text = "Menampilkan avatar aktif (koleksi outfit belum ada / private)."
                     avatarStatusLbl.Visible = true
                 end
-                notify("Avatar Review", "Gagal mengambil koleksi avatar.", 3)
+                addOutfitCardToGrid(
+                    1,
+                    "rbxthumb://type=Avatar&id=" .. tostring(targetUid) .. "&w=150&h=150",
+                    "Current Avatar",
+                    targetUid,
+                    pal
+                )
                 isFetchingOutfits = false
                 return
             end
@@ -748,80 +826,18 @@ return function(ctx)
             if avatarHeaderLbl then
                 avatarHeaderLbl.Text = string.format("Koleksi Avatar @%s (%d)", targetName, #outfits)
             end
-
-            if #outfits == 0 then
-                if avatarStatusLbl then
-                    avatarStatusLbl.Text = "Player ini belum memiliki koleksi avatar publik."
-                    avatarStatusLbl.Visible = true
-                end
-                isFetchingOutfits = false
-                return
-            end
-
             if avatarStatusLbl then avatarStatusLbl.Visible = false end
-            local pal = getAvatarTheme()
 
             for idx, outfit in ipairs(outfits) do
-                if avatarGridFrame and avatarGridFrame.Parent then
-                    local oId   = tonumber(outfit.id) or 0
-                    local oName = tostring(outfit.name or ("Outfit #" .. idx))
-
-                    local card = Instance.new("TextButton")
-                    card.Name = "Outfit_" .. tostring(oId)
-                    card.BackgroundColor3 = pal.CardBg
-                    card.BackgroundTransparency = 0.06
-                    card.Text = ""
-                    card.AutoButtonColor = false
-                    card.LayoutOrder = idx
-                    card.Parent = avatarGridFrame
-
-                    local cCorner = Instance.new("UICorner")
-                    cCorner.CornerRadius = UDim.new(0, 8)
-                    cCorner.Parent = card
-
-                    local cStroke = Instance.new("UIStroke")
-                    cStroke.Color = pal.Accent
-                    cStroke.Thickness = 1
-                    cStroke.Transparency = 0.55
-                    cStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-                    cStroke.Parent = card
-
-                    local imgBg = Instance.new("Frame")
-                    imgBg.Size = UDim2.new(1, -12, 0, 96)
-                    imgBg.Position = UDim2.new(0, 6, 0, 6)
-                    imgBg.BackgroundColor3 = pal.TileBg
-                    imgBg.BorderSizePixel = 0
-                    imgBg.Parent = card
-
-                    local ibC = Instance.new("UICorner")
-                    ibC.CornerRadius = UDim.new(0, 6)
-                    ibC.Parent = imgBg
-
-                    local img = Instance.new("ImageLabel")
-                    img.Size = UDim2.fromScale(1, 1)
-                    img.BackgroundTransparency = 1
-                    img.ScaleType = Enum.ScaleType.Fit
-                    img.Image = "rbxthumb://type=Outfit&id=" .. tostring(oId) .. "&w=150&h=150"
-                    img.Parent = imgBg
-
-                    local nameLbl = Instance.new("TextLabel")
-                    nameLbl.Size = UDim2.new(1, -10, 0, 24)
-                    nameLbl.Position = UDim2.new(0, 5, 0, 106)
-                    nameLbl.BackgroundTransparency = 1
-                    nameLbl.Text = oName
-                    nameLbl.TextColor3 = pal.Text
-                    nameLbl.Font = Enum.Font.GothamSemibold
-                    nameLbl.TextSize = 11
-                    nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
-                    nameLbl.Parent = card
-
-                    table.insert(avatarCards, { Card = card, Stroke = cStroke, ImgBg = imgBg, NameLbl = nameLbl })
-
-                    card.MouseButton1Click:Connect(function()
-                        copyText(tostring(oId))
-                        notify("Avatar Review", oName .. " (ID: " .. tostring(oId) .. " disalin)", 2.5)
-                    end)
-                end
+                local oId   = tonumber(outfit.id) or 0
+                local oName = tostring(outfit.name or ("Outfit #" .. idx))
+                addOutfitCardToGrid(
+                    idx,
+                    "rbxthumb://type=Outfit&id=" .. tostring(oId) .. "&w=150&h=150",
+                    oName,
+                    oId,
+                    pal
+                )
             end
 
             isFetchingOutfits = false

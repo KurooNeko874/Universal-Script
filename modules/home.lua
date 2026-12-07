@@ -249,7 +249,7 @@ return function(ctx)
     end
 
     -- 1. WELCOME CARD (MUKA PLAYER + "Welcome back, <Nama>")
-    local welcomeCard = makeCard("KurooHomeWelcome", 82, 1)
+    local welcomeCard = makeCard("KurooHomeWelcome", 82, -10)
 
     local avFrame = Instance.new("Frame")
     avFrame.Size = UDim2.fromOffset(58, 58)
@@ -317,7 +317,7 @@ return function(ctx)
     table.insert(themedSubs, welcomeSub)
 
     -- 2. SERVER OVERVIEW CARD (Players, Max Server, Region, Latency)
-    local serverCard = makeCard("KurooHomeServerOverview", 142, 2)
+    local serverCard = makeCard("KurooHomeServerOverview", 142, -9)
     makeSectionHeader(serverCard, "SERVER OVERVIEW")
 
     local valPlayers = makeStatTile(serverCard, "Players", tostring(#Players:GetPlayers()), UDim2.new(0, 12, 0, 34), UDim2.new(0.5, -16, 0, 46))
@@ -333,7 +333,7 @@ return function(ctx)
     end)
 
     -- 3. SESSION CARD (Executor, Access, Version)
-    local sessionCard = makeCard("KurooHomeSession", 92, 3)
+    local sessionCard = makeCard("KurooHomeSession", 92, -8)
     makeSectionHeader(sessionCard, "SESSION")
 
     local valExec    = makeStatTile(sessionCard, "Executor", detectExecutorName(), UDim2.new(0, 12, 0, 34), UDim2.new(0.333, -12, 0, 46))
@@ -392,7 +392,7 @@ return function(ctx)
     end
 
     -- 4. UPDATE INFORMATION CARD
-    local updateCard = makeCard("KurooHomeUpdate", 96, 4)
+    local updateCard = makeCard("KurooHomeUpdate", 96, -7)
     makeSectionHeader(updateCard, "UPDATE INFORMATION")
 
     local updateBody = Instance.new("TextLabel")
@@ -416,7 +416,7 @@ return function(ctx)
     discordBtn.BackgroundColor3 = Color3.fromHex("#5865F2")
     discordBtn.AutoButtonColor = false
     discordBtn.Text = ""
-    discordBtn.LayoutOrder = 5
+    discordBtn.LayoutOrder = -6
     discordBtn.Parent = parentContainer
 
     local dCorner = Instance.new("UICorner")
