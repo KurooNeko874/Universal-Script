@@ -600,165 +600,16 @@ return function(ctx)
         end
     end)
 
-    -- ========== TAB PLAYER ==========
+    -- ========== TAB PLAYER (HANYA AVATAR REVIEW) ==========
     local tabPlayer = window:AddTab({ Name = "Player", Icon = "user" })
     ctx.playerTab = tabPlayer
 
-    -- Kartu Profil + Avatar 2D di bagian paling atas Tab Player
-    do
-        local parentContainer = tabPlayer._raw and tabPlayer._raw.UIElements and tabPlayer._raw.UIElements.ContainerFrame
-        if parentContainer then
-            local card = Instance.new("Frame")
-            card.Name = "KurooPlayerProfileCard"
-            card.Size = UDim2.new(1, 0, 0, 114)
-            card.BackgroundColor3 = Color3.fromHex("#16161B")
-            card.BackgroundTransparency = 0.06
-            card.LayoutOrder = -10
-            card.Parent = parentContainer
-
-            local cCorner = Instance.new("UICorner")
-            cCorner.CornerRadius = UDim.new(0, 10)
-            cCorner.Parent = card
-
-            local cStroke = Instance.new("UIStroke")
-            cStroke.Color = Color3.fromHex("#E60012")
-            cStroke.Thickness = 1.4
-            cStroke.Transparency = 0.35
-            cStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-            cStroke.Parent = card
-
-            local avFrame = Instance.new("Frame")
-            avFrame.Size = UDim2.fromOffset(92, 92)
-            avFrame.Position = UDim2.new(0, 11, 0.5, 0)
-            avFrame.AnchorPoint = Vector2.new(0, 0.5)
-            avFrame.BackgroundColor3 = Color3.fromHex("#0D0D11")
-            avFrame.Parent = card
-
-            local avCorner = Instance.new("UICorner")
-            avCorner.CornerRadius = UDim.new(0, 8)
-            avCorner.Parent = avFrame
-
-            local avStroke = Instance.new("UIStroke")
-            avStroke.Color = Color3.fromHex("#E60012")
-            avStroke.Thickness = 1.4
-            avStroke.Transparency = 0.25
-            avStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-            avStroke.Parent = avFrame
-
-            local avImg = Instance.new("ImageLabel")
-            avImg.Name = "Avatar2D"
-            avImg.Size = UDim2.fromScale(1, 1)
-            avImg.BackgroundTransparency = 1
-            avImg.Image = "rbxthumb://type=Avatar&id=" .. tostring(LocalPlayer.UserId) .. "&w=150&h=150"
-            avImg.ScaleType = Enum.ScaleType.Fit
-            avImg.Parent = avFrame
-
-            task.spawn(function()
-                local okT, urlT = pcall(function()
-                    return Players:GetUserThumbnailAsync(
-                        LocalPlayer.UserId,
-                        Enum.ThumbnailType.AvatarThumbnail,
-                        Enum.ThumbnailSize.Size150x150
-                    )
-                end)
-                if okT and type(urlT) == "string" and urlT ~= "" and avImg and avImg.Parent then
-                    avImg.Image = urlT
-                end
-            end)
-
-            local dispLbl = Instance.new("TextLabel")
-            dispLbl.Size = UDim2.new(1, -124, 0, 22)
-            dispLbl.Position = UDim2.new(0, 114, 0, 12)
-            dispLbl.BackgroundTransparency = 1
-            dispLbl.Text = LocalPlayer.DisplayName
-            dispLbl.TextColor3 = Color3.fromHex("#FFFFFF")
-            dispLbl.Font = Enum.Font.GothamBold
-            dispLbl.TextSize = 16
-            dispLbl.TextXAlignment = Enum.TextXAlignment.Left
-            dispLbl.TextTruncate = Enum.TextTruncate.AtEnd
-            dispLbl.Parent = card
-
-            local userLbl = Instance.new("TextLabel")
-            userLbl.Size = UDim2.new(1, -124, 0, 16)
-            userLbl.Position = UDim2.new(0, 114, 0, 34)
-            userLbl.BackgroundTransparency = 1
-            userLbl.Text = "@" .. LocalPlayer.Name .. "  •  ID: " .. tostring(LocalPlayer.UserId)
-            userLbl.TextColor3 = Color3.fromHex("#A8A8B3")
-            userLbl.Font = Enum.Font.GothamMedium
-            userLbl.TextSize = 12
-            userLbl.TextXAlignment = Enum.TextXAlignment.Left
-            userLbl.TextTruncate = Enum.TextTruncate.AtEnd
-            userLbl.Parent = card
-
-            local ageLbl = Instance.new("TextLabel")
-            ageLbl.Size = UDim2.new(1, -124, 0, 16)
-            ageLbl.Position = UDim2.new(0, 114, 0, 56)
-            ageLbl.BackgroundTransparency = 1
-            ageLbl.Text = "Umur Akun: " .. formatAccountAge(LocalPlayer.AccountAge)
-            ageLbl.TextColor3 = Color3.fromHex("#D4D4DC")
-            ageLbl.Font = Enum.Font.Gotham
-            ageLbl.TextSize = 12
-            ageLbl.TextXAlignment = Enum.TextXAlignment.Left
-            ageLbl.TextTruncate = Enum.TextTruncate.AtEnd
-            ageLbl.Parent = card
-
-            statusSyncLabel = Instance.new("TextLabel")
-            statusSyncLabel.Name = "SyncStatus"
-            statusSyncLabel.Size = UDim2.new(1, -124, 0, 18)
-            statusSyncLabel.Position = UDim2.new(0, 114, 0, 78)
-            statusSyncLabel.BackgroundTransparency = 1
-            statusSyncLabel.Text = "Sync: Memuat..."
-            statusSyncLabel.TextColor3 = Color3.fromHex("#FF4D5A")
-            statusSyncLabel.Font = Enum.Font.GothamSemibold
-            statusSyncLabel.TextSize = 12
-            statusSyncLabel.TextXAlignment = Enum.TextXAlignment.Left
-            statusSyncLabel.TextTruncate = Enum.TextTruncate.AtEnd
-            statusSyncLabel.Parent = card
-
-            local function applyProfileCardTheme()
-                if ctx.CurrentTheme == "DeathNote" then
-                    card.BackgroundColor3 = Color3.fromHex("#0E121B")
-                    cStroke.Color = Color3.fromHex("#4F7CAC")
-                    avFrame.BackgroundColor3 = Color3.fromHex("#080A0F")
-                    avStroke.Color = Color3.fromHex("#4F7CAC")
-                    dispLbl.TextColor3 = Color3.fromHex("#F8FAFC")
-                    userLbl.TextColor3 = Color3.fromHex("#94A3B8")
-                    ageLbl.TextColor3 = Color3.fromHex("#CBD5E1")
-                    statusSyncLabel.TextColor3 = Color3.fromHex("#7FA8D6")
-                else
-                    card.BackgroundColor3 = Color3.fromHex("#16161B")
-                    cStroke.Color = Color3.fromHex("#E60012")
-                    avFrame.BackgroundColor3 = Color3.fromHex("#0D0D11")
-                    avStroke.Color = Color3.fromHex("#E60012")
-                    dispLbl.TextColor3 = Color3.fromHex("#FFFFFF")
-                    userLbl.TextColor3 = Color3.fromHex("#A8A8B3")
-                    ageLbl.TextColor3 = Color3.fromHex("#D4D4DC")
-                    statusSyncLabel.TextColor3 = Color3.fromHex("#FF4D5A")
-                end
-            end
-
-            applyProfileCardTheme()
-            ctx._themeListeners = ctx._themeListeners or {}
-            table.insert(ctx._themeListeners, applyProfileCardTheme)
-        else
-            local sectionProfile = tabPlayer:AddSection({ Name = "Profile" })
-            statusParagraph = sectionProfile:AddParagraph({
-                Title = LocalPlayer.DisplayName .. " (@" .. LocalPlayer.Name .. ")",
-                Desc = string.format(
-                    "ID: %d\nUmur Akun: %s\nSync: Memuat...",
-                    LocalPlayer.UserId,
-                    formatAccountAge(LocalPlayer.AccountAge)
-                ),
-            })
-        end
-    end
-
-    -- ========== SECTION: AVATAR REVIEW (KOLEKSI OUTFIT PLAYER) ==========
+    -- ========== SECTION: AVATAR REVIEW (KOLEKSI OUTFIT + LIVE PLAYER) ==========
     local secAvatarReview = tabPlayer:AddSection({ Name = "Avatar Review" })
 
     local avatarTargetInput = secAvatarReview:AddInput({
         Name = "Username / UserId Target",
-        Placeholder = "Ketik username Roblox...",
+        Placeholder = "Ketik username Roblox atau pilih Live Player...",
         Default = "",
         Callback = function() end,
     })
@@ -770,25 +621,221 @@ return function(ctx)
     local avatarCards        = {}
     local isFetchingOutfits  = false
 
+    local liveListHolder     = nil
+    local liveCountLbl       = nil
+    local liveEmptyLbl       = nil
+    local livePlayerConns    = {}
+
     local function getAvatarTheme()
         if ctx.CurrentTheme == "DeathNote" then
             return {
-                Accent   = Color3.fromHex("#4F7CAC"),
-                CardBg   = Color3.fromHex("#0E121B"),
-                TileBg   = Color3.fromHex("#141B29"),
-                Text     = Color3.fromHex("#F8FAFC"),
-                SubText  = Color3.fromHex("#94A3B8"),
+                Accent    = Color3.fromHex("#4F7CAC"),
+                CardBg    = Color3.fromHex("#0E121B"),
+                CardHover = Color3.fromHex("#182030"),
+                TileBg    = Color3.fromHex("#141B29"),
+                Text      = Color3.fromHex("#F8FAFC"),
+                SubText   = Color3.fromHex("#94A3B8"),
             }
         end
         return {
-            Accent   = Color3.fromHex("#E60012"),
-            CardBg   = Color3.fromHex("#16161B"),
-            TileBg   = Color3.fromHex("#1F1F27"),
-            Text     = Color3.fromHex("#FFFFFF"),
-            SubText  = Color3.fromHex("#A8A8B3"),
+            Accent    = Color3.fromHex("#E60012"),
+            CardBg    = Color3.fromHex("#16161B"),
+            CardHover = Color3.fromHex("#221619"),
+            TileBg    = Color3.fromHex("#1F1F27"),
+            Text      = Color3.fromHex("#FFFFFF"),
+            SubText   = Color3.fromHex("#A8A8B3"),
         }
     end
 
+    local function clearAvatarGrid()
+        table.clear(avatarCards)
+        if avatarGridFrame then
+            for _, ch in ipairs(avatarGridFrame:GetChildren()) do
+                if not ch:IsA("UIGridLayout") then
+                    ch:Destroy()
+                end
+            end
+        end
+    end
+
+    local function fetchOutfitsForUserId(uid)
+        local urls = {
+            string.format("https://avatar.roblox.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
+            string.format("https://avatar.roproxy.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
+            string.format("https://avatar.roproxy.com/v1/users/%d/outfits?page=1&itemsPerPage=50", uid),
+        }
+        for _, url in ipairs(urls) do
+            local rawBody = nil
+            if httpReq then
+                local ok, res = pcall(function()
+                    return httpReq({ Url = url, Method = "GET" })
+                end)
+                if ok and res and res.StatusCode == 200 and type(res.Body) == "string" then
+                    rawBody = res.Body
+                end
+            else
+                local ok, body = pcall(function() return game:HttpGet(url) end)
+                if ok and type(body) == "string" then rawBody = body end
+            end
+
+            if rawBody then
+                local okDec, decoded = pcall(function() return HttpService:JSONDecode(rawBody) end)
+                if okDec and type(decoded) == "table" and type(decoded.data) == "table" then
+                    return decoded.data
+                end
+            end
+        end
+        return nil
+    end
+
+    local function runAvatarReview(overrideInput, overrideUid)
+        if isFetchingOutfits then return end
+        isFetchingOutfits = true
+
+        task.spawn(function()
+            local rawInput = tostring(overrideInput or (avatarTargetInput and avatarTargetInput:Get()) or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("^@+", "")
+            if rawInput == "" then
+                rawInput = LocalPlayer.Name
+            end
+
+            if avatarReviewHolder then
+                avatarReviewHolder.Visible = true
+                clearAvatarGrid()
+                if avatarHeaderLbl then avatarHeaderLbl.Text = "Koleksi Avatar @" .. rawInput end
+                if avatarStatusLbl then
+                    avatarStatusLbl.Text = "Memuat koleksi avatar..."
+                    avatarStatusLbl.Visible = true
+                end
+            end
+
+            local targetUid  = tonumber(overrideUid) or tonumber(rawInput)
+            local targetName = rawInput
+            if not targetUid then
+                local okId, uid = pcall(function()
+                    return Players:GetUserIdFromNameAsync(rawInput)
+                end)
+                if okId and uid then
+                    targetUid = uid
+                end
+            else
+                local okNm, nm = pcall(function()
+                    return Players:GetNameFromUserIdAsync(targetUid)
+                end)
+                if okNm and nm then targetName = nm end
+            end
+
+            if not targetUid then
+                if avatarStatusLbl then
+                    avatarStatusLbl.Text = "Username tidak ditemukan."
+                    avatarStatusLbl.Visible = true
+                end
+                notify("Avatar Review", "Username '" .. rawInput .. "' tidak ditemukan!", 3)
+                isFetchingOutfits = false
+                return
+            end
+
+            local outfits = fetchOutfitsForUserId(targetUid)
+            if not outfits then
+                if avatarStatusLbl then
+                    avatarStatusLbl.Text = "Gagal mengambil data avatar (API dibatasi / private)."
+                    avatarStatusLbl.Visible = true
+                end
+                notify("Avatar Review", "Gagal mengambil koleksi avatar.", 3)
+                isFetchingOutfits = false
+                return
+            end
+
+            if avatarHeaderLbl then
+                avatarHeaderLbl.Text = string.format("Koleksi Avatar @%s (%d)", targetName, #outfits)
+            end
+
+            if #outfits == 0 then
+                if avatarStatusLbl then
+                    avatarStatusLbl.Text = "Player ini belum memiliki koleksi avatar publik."
+                    avatarStatusLbl.Visible = true
+                end
+                isFetchingOutfits = false
+                return
+            end
+
+            if avatarStatusLbl then avatarStatusLbl.Visible = false end
+            local pal = getAvatarTheme()
+
+            for idx, outfit in ipairs(outfits) do
+                if avatarGridFrame and avatarGridFrame.Parent then
+                    local oId   = tonumber(outfit.id) or 0
+                    local oName = tostring(outfit.name or ("Outfit #" .. idx))
+
+                    local card = Instance.new("TextButton")
+                    card.Name = "Outfit_" .. tostring(oId)
+                    card.BackgroundColor3 = pal.CardBg
+                    card.BackgroundTransparency = 0.06
+                    card.Text = ""
+                    card.AutoButtonColor = false
+                    card.LayoutOrder = idx
+                    card.Parent = avatarGridFrame
+
+                    local cCorner = Instance.new("UICorner")
+                    cCorner.CornerRadius = UDim.new(0, 8)
+                    cCorner.Parent = card
+
+                    local cStroke = Instance.new("UIStroke")
+                    cStroke.Color = pal.Accent
+                    cStroke.Thickness = 1
+                    cStroke.Transparency = 0.55
+                    cStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                    cStroke.Parent = card
+
+                    local imgBg = Instance.new("Frame")
+                    imgBg.Size = UDim2.new(1, -12, 0, 96)
+                    imgBg.Position = UDim2.new(0, 6, 0, 6)
+                    imgBg.BackgroundColor3 = pal.TileBg
+                    imgBg.BorderSizePixel = 0
+                    imgBg.Parent = card
+
+                    local ibC = Instance.new("UICorner")
+                    ibC.CornerRadius = UDim.new(0, 6)
+                    ibC.Parent = imgBg
+
+                    local img = Instance.new("ImageLabel")
+                    img.Size = UDim2.fromScale(1, 1)
+                    img.BackgroundTransparency = 1
+                    img.ScaleType = Enum.ScaleType.Fit
+                    img.Image = "rbxthumb://type=Outfit&id=" .. tostring(oId) .. "&w=150&h=150"
+                    img.Parent = imgBg
+
+                    local nameLbl = Instance.new("TextLabel")
+                    nameLbl.Size = UDim2.new(1, -10, 0, 24)
+                    nameLbl.Position = UDim2.new(0, 5, 0, 106)
+                    nameLbl.BackgroundTransparency = 1
+                    nameLbl.Text = oName
+                    nameLbl.TextColor3 = pal.Text
+                    nameLbl.Font = Enum.Font.GothamSemibold
+                    nameLbl.TextSize = 11
+                    nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+                    nameLbl.Parent = card
+
+                    table.insert(avatarCards, { Card = card, Stroke = cStroke, ImgBg = imgBg, NameLbl = nameLbl })
+
+                    card.MouseButton1Click:Connect(function()
+                        copyText(tostring(oId))
+                        notify("Avatar Review", oName .. " (ID: " .. tostring(oId) .. " disalin)", 2.5)
+                    end)
+                end
+            end
+
+            isFetchingOutfits = false
+        end)
+    end
+
+    secAvatarReview:AddButton({
+        Name = "Lihat Koleksi Avatar",
+        Callback = function()
+            runAvatarReview()
+        end,
+    })
+
+    -- Container Hasil Koleksi Avatar + Live Player List di Server
     do
         local parentContainer = tabPlayer._raw and tabPlayer._raw.UIElements and tabPlayer._raw.UIElements.ContainerFrame
         if parentContainer then
@@ -798,7 +845,7 @@ return function(ctx)
             avatarReviewHolder.Size = UDim2.new(1, 0, 0, 0)
             avatarReviewHolder.AutomaticSize = Enum.AutomaticSize.Y
             avatarReviewHolder.BackgroundTransparency = 1
-            avatarReviewHolder.LayoutOrder = 998
+            avatarReviewHolder.LayoutOrder = 997
             avatarReviewHolder.Visible = false
             avatarReviewHolder.Parent = parentContainer
 
@@ -844,6 +891,185 @@ return function(ctx)
             gridLay.SortOrder = Enum.SortOrder.LayoutOrder
             gridLay.Parent = avatarGridFrame
 
+            -- LIVE PLAYER DI SERVER (KLIK LANGSUNG LIHAT KOLEKSI AVATAR)
+            liveListHolder = Instance.new("Frame")
+            liveListHolder.Name = "KurooAvatarLivePlayers"
+            liveListHolder.Size = UDim2.new(1, 0, 0, 0)
+            liveListHolder.AutomaticSize = Enum.AutomaticSize.Y
+            liveListHolder.BackgroundTransparency = 1
+            liveListHolder.LayoutOrder = 999
+            liveListHolder.Parent = parentContainer
+
+            local lpLayout = Instance.new("UIListLayout")
+            lpLayout.Padding = UDim.new(0, 6)
+            lpLayout.SortOrder = Enum.SortOrder.LayoutOrder
+            lpLayout.Parent = liveListHolder
+
+            liveCountLbl = Instance.new("TextLabel")
+            liveCountLbl.Size = UDim2.new(1, 0, 0, 22)
+            liveCountLbl.BackgroundTransparency = 1
+            liveCountLbl.Text = "Live Player di Map (0)"
+            liveCountLbl.TextColor3 = pal.Accent
+            liveCountLbl.Font = Enum.Font.GothamBold
+            liveCountLbl.TextSize = 13
+            liveCountLbl.TextXAlignment = Enum.TextXAlignment.Left
+            liveCountLbl.LayoutOrder = 0
+            liveCountLbl.Parent = liveListHolder
+
+            liveEmptyLbl = Instance.new("TextLabel")
+            liveEmptyLbl.Size = UDim2.new(1, 0, 0, 28)
+            liveEmptyLbl.BackgroundTransparency = 1
+            liveEmptyLbl.Text = "Tidak ada player yang cocok."
+            liveEmptyLbl.TextColor3 = pal.SubText
+            liveEmptyLbl.Font = Enum.Font.GothamMedium
+            liveEmptyLbl.TextSize = 12
+            liveEmptyLbl.Visible = false
+            liveEmptyLbl.LayoutOrder = 1
+            liveEmptyLbl.Parent = liveListHolder
+
+            local currentLiveQuery = ""
+            local function rebuildLivePlayers(filterText)
+                local p = getAvatarTheme()
+                liveCountLbl.TextColor3 = p.Accent
+                liveEmptyLbl.TextColor3 = p.SubText
+                currentLiveQuery = string.lower(tostring(filterText or "")):gsub("^%s+", ""):gsub("%s+$", "")
+
+                for _, ch in ipairs(liveListHolder:GetChildren()) do
+                    if ch:IsA("TextButton") and ch.Name:sub(1, 8) == "PlrCard_" then
+                        ch:Destroy()
+                    end
+                end
+
+                local matches = {}
+                local seen = {}
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if not seen[plr.UserId] then
+                        seen[plr.UserId] = true
+                        local uLow = string.lower(plr.Name)
+                        local dLow = string.lower(plr.DisplayName or "")
+                        if currentLiveQuery == "" then
+                            table.insert(matches, { plr = plr, rank = (plr == LocalPlayer) and 0 or 1 })
+                        elseif uLow:sub(1, #currentLiveQuery) == currentLiveQuery or dLow:sub(1, #currentLiveQuery) == currentLiveQuery then
+                            table.insert(matches, { plr = plr, rank = 0 })
+                        elseif uLow:find(currentLiveQuery, 1, true) or dLow:find(currentLiveQuery, 1, true) then
+                            table.insert(matches, { plr = plr, rank = 1 })
+                        end
+                    end
+                end
+
+                table.sort(matches, function(a, b)
+                    if a.rank ~= b.rank then return a.rank < b.rank end
+                    return string.lower(a.plr.Name) < string.lower(b.plr.Name)
+                end)
+
+                liveCountLbl.Text = "Live Player di Map (" .. tostring(#matches) .. ")"
+                liveEmptyLbl.Visible = (#matches == 0)
+
+                for idx, entry in ipairs(matches) do
+                    local plr = entry.plr
+                    local card = Instance.new("TextButton")
+                    card.Name = "PlrCard_" .. plr.Name
+                    card.Size = UDim2.new(1, 0, 0, 50)
+                    card.BackgroundColor3 = p.CardBg
+                    card.BackgroundTransparency = 0.08
+                    card.Text = ""
+                    card.AutoButtonColor = false
+                    card.LayoutOrder = idx + 1
+                    card.Parent = liveListHolder
+
+                    local cCorner = Instance.new("UICorner")
+                    cCorner.CornerRadius = UDim.new(0, 8)
+                    cCorner.Parent = card
+
+                    local cStroke = Instance.new("UIStroke")
+                    cStroke.Color = p.Accent
+                    cStroke.Thickness = 1
+                    cStroke.Transparency = 0.65
+                    cStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                    cStroke.Parent = card
+
+                    local av = Instance.new("ImageLabel")
+                    av.Size = UDim2.fromOffset(36, 36)
+                    av.Position = UDim2.new(0, 8, 0.5, -18)
+                    av.BackgroundColor3 = p.TileBg
+                    av.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(plr.UserId) .. "&w=100&h=100"
+                    av.ScaleType = Enum.ScaleType.Crop
+                    av.Parent = card
+                    local avC = Instance.new("UICorner")
+                    avC.CornerRadius = UDim.new(1, 0)
+                    avC.Parent = av
+
+                    local dispLbl = Instance.new("TextLabel")
+                    dispLbl.Size = UDim2.new(1, -124, 0, 18)
+                    dispLbl.Position = UDim2.new(0, 52, 0, 7)
+                    dispLbl.BackgroundTransparency = 1
+                    dispLbl.Text = plr.DisplayName .. ((plr == LocalPlayer) and " (You)" or "")
+                    dispLbl.TextColor3 = p.Text
+                    dispLbl.Font = Enum.Font.GothamBold
+                    dispLbl.TextSize = 13
+                    dispLbl.TextXAlignment = Enum.TextXAlignment.Left
+                    dispLbl.TextTruncate = Enum.TextTruncate.AtEnd
+                    dispLbl.Parent = card
+
+                    local userLbl = Instance.new("TextLabel")
+                    userLbl.Size = UDim2.new(1, -124, 0, 14)
+                    userLbl.Position = UDim2.new(0, 52, 0, 26)
+                    userLbl.BackgroundTransparency = 1
+                    userLbl.Text = "@" .. plr.Name
+                    userLbl.TextColor3 = p.SubText
+                    userLbl.Font = Enum.Font.Gotham
+                    userLbl.TextSize = 11
+                    userLbl.TextXAlignment = Enum.TextXAlignment.Left
+                    userLbl.TextTruncate = Enum.TextTruncate.AtEnd
+                    userLbl.Parent = card
+
+                    local badge = Instance.new("TextLabel")
+                    badge.Size = UDim2.fromOffset(58, 24)
+                    badge.Position = UDim2.new(1, -66, 0.5, -12)
+                    badge.BackgroundColor3 = p.Accent
+                    badge.Text = "Review"
+                    badge.TextColor3 = p.Text
+                    badge.Font = Enum.Font.GothamBold
+                    badge.TextSize = 11
+                    badge.Parent = card
+                    local bC = Instance.new("UICorner")
+                    bC.CornerRadius = UDim.new(0, 6)
+                    bC.Parent = badge
+
+                    card.MouseEnter:Connect(function()
+                        card.BackgroundColor3 = getAvatarTheme().CardHover
+                        cStroke.Transparency = 0.1
+                    end)
+                    card.MouseLeave:Connect(function()
+                        card.BackgroundColor3 = getAvatarTheme().CardBg
+                        cStroke.Transparency = 0.65
+                    end)
+                    card.MouseButton1Click:Connect(function()
+                        if avatarTargetInput and avatarTargetInput.Set then
+                            pcall(function() avatarTargetInput:Set(plr.Name, true) end)
+                        end
+                        runAvatarReview(plr.Name, plr.UserId)
+                    end)
+                end
+            end
+
+            task.defer(function()
+                local tb = avatarTargetInput and avatarTargetInput.GetTextBox and avatarTargetInput:GetTextBox()
+                if tb then
+                    table.insert(livePlayerConns, tb:GetPropertyChangedSignal("Text"):Connect(function()
+                        rebuildLivePlayers(tb.Text)
+                    end))
+                end
+            end)
+
+            table.insert(livePlayerConns, Players.PlayerAdded:Connect(function()
+                task.delay(0.4, function() rebuildLivePlayers(currentLiveQuery) end)
+            end))
+            table.insert(livePlayerConns, Players.PlayerRemoving:Connect(function()
+                task.delay(0.2, function() rebuildLivePlayers(currentLiveQuery) end)
+            end))
+            rebuildLivePlayers("")
+
             ctx._themeListeners = ctx._themeListeners or {}
             table.insert(ctx._themeListeners, function()
                 local p = getAvatarTheme()
@@ -855,224 +1081,20 @@ return function(ctx)
                     if item.ImgBg and item.ImgBg.Parent then item.ImgBg.BackgroundColor3 = p.TileBg end
                     if item.NameLbl and item.NameLbl.Parent then item.NameLbl.TextColor3 = p.Text end
                 end
+                rebuildLivePlayers(currentLiveQuery)
             end)
         end
     end
 
-    local function clearAvatarGrid()
-        table.clear(avatarCards)
-        if avatarGridFrame then
-            for _, ch in ipairs(avatarGridFrame:GetChildren()) do
-                if not ch:IsA("UIGridLayout") then
-                    ch:Destroy()
-                end
-            end
-        end
-    end
-
-    local function fetchOutfitsForUserId(uid)
-        local urls = {
-            string.format("https://avatar.roblox.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
-            string.format("https://avatar.roproxy.com/v1/users/%d/outfits?page=1&itemsPerPage=50&isEditable=true", uid),
-            string.format("https://avatar.roproxy.com/v1/users/%d/outfits?page=1&itemsPerPage=50", uid),
-        }
-        for _, url in ipairs(urls) do
-            local rawBody = nil
-            if httpReq then
-                local ok, res = pcall(function()
-                    return httpReq({ Url = url, Method = "GET" })
-                end)
-                if ok and res and res.StatusCode == 200 and type(res.Body) == "string" then
-                    rawBody = res.Body
-                end
-            else
-                local ok, body = pcall(function() return game:HttpGet(url) end)
-                if ok and type(body) == "string" then rawBody = body end
-            end
-
-            if rawBody then
-                local okDec, decoded = pcall(function() return HttpService:JSONDecode(rawBody) end)
-                if okDec and type(decoded) == "table" and type(decoded.data) == "table" then
-                    return decoded.data
-                end
-            end
-        end
-        return nil
-    end
-
-    secAvatarReview:AddButton({
-        Name = "Lihat Koleksi Avatar",
-        Callback = function()
-            if isFetchingOutfits then return end
-            isFetchingOutfits = true
-
-            task.spawn(function()
-                local rawInput = tostring((avatarTargetInput and avatarTargetInput:Get()) or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("^@+", "")
-                if rawInput == "" then
-                    rawInput = LocalPlayer.Name
-                end
-
-                if avatarReviewHolder then
-                    avatarReviewHolder.Visible = true
-                    clearAvatarGrid()
-                    if avatarHeaderLbl then avatarHeaderLbl.Text = "Koleksi Avatar @" .. rawInput end
-                    if avatarStatusLbl then
-                        avatarStatusLbl.Text = "Memuat koleksi avatar..."
-                        avatarStatusLbl.Visible = true
-                    end
-                end
-
-                -- Resolve Username / UserId
-                local targetUid = tonumber(rawInput)
-                local targetName = rawInput
-                if not targetUid then
-                    local okId, uid = pcall(function()
-                        return Players:GetUserIdFromNameAsync(rawInput)
-                    end)
-                    if okId and uid then
-                        targetUid = uid
-                    end
-                else
-                    local okNm, nm = pcall(function()
-                        return Players:GetNameFromUserIdAsync(targetUid)
-                    end)
-                    if okNm and nm then targetName = nm end
-                end
-
-                if not targetUid then
-                    if avatarStatusLbl then
-                        avatarStatusLbl.Text = "Username tidak ditemukan."
-                        avatarStatusLbl.Visible = true
-                    end
-                    notify("Avatar Review", "Username '" .. rawInput .. "' tidak ditemukan!", 3)
-                    isFetchingOutfits = false
-                    return
-                end
-
-                local outfits = fetchOutfitsForUserId(targetUid)
-                if not outfits then
-                    if avatarStatusLbl then
-                        avatarStatusLbl.Text = "Gagal mengambil data avatar (API dibatasi / private)."
-                        avatarStatusLbl.Visible = true
-                    end
-                    notify("Avatar Review", "Gagal mengambil koleksi avatar.", 3)
-                    isFetchingOutfits = false
-                    return
-                end
-
-                if avatarHeaderLbl then
-                    avatarHeaderLbl.Text = string.format("Koleksi Avatar @%s (%d)", targetName, #outfits)
-                end
-
-                if #outfits == 0 then
-                    if avatarStatusLbl then
-                        avatarStatusLbl.Text = "Player ini belum memiliki koleksi avatar publik."
-                        avatarStatusLbl.Visible = true
-                    end
-                    notify("Avatar Review", "Tidak ada koleksi avatar publik.", 2.5)
-                    isFetchingOutfits = false
-                    return
-                end
-
-                if avatarStatusLbl then avatarStatusLbl.Visible = false end
-                local pal = getAvatarTheme()
-
-                for idx, outfit in ipairs(outfits) do
-                    if avatarGridFrame and avatarGridFrame.Parent then
-                        local oId   = tonumber(outfit.id) or 0
-                        local oName = tostring(outfit.name or ("Outfit #" .. idx))
-
-                        local card = Instance.new("TextButton")
-                        card.Name = "Outfit_" .. tostring(oId)
-                        card.BackgroundColor3 = pal.CardBg
-                        card.BackgroundTransparency = 0.06
-                        card.Text = ""
-                        card.AutoButtonColor = false
-                        card.LayoutOrder = idx
-                        card.Parent = avatarGridFrame
-
-                        local cCorner = Instance.new("UICorner")
-                        cCorner.CornerRadius = UDim.new(0, 8)
-                        cCorner.Parent = card
-
-                        local cStroke = Instance.new("UIStroke")
-                        cStroke.Color = pal.Accent
-                        cStroke.Thickness = 1
-                        cStroke.Transparency = 0.55
-                        cStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-                        cStroke.Parent = card
-
-                        local imgBg = Instance.new("Frame")
-                        imgBg.Size = UDim2.new(1, -12, 0, 96)
-                        imgBg.Position = UDim2.new(0, 6, 0, 6)
-                        imgBg.BackgroundColor3 = pal.TileBg
-                        imgBg.BorderSizePixel = 0
-                        imgBg.Parent = card
-
-                        local ibC = Instance.new("UICorner")
-                        ibC.CornerRadius = UDim.new(0, 6)
-                        ibC.Parent = imgBg
-
-                        local img = Instance.new("ImageLabel")
-                        img.Size = UDim2.fromScale(1, 1)
-                        img.BackgroundTransparency = 1
-                        img.ScaleType = Enum.ScaleType.Fit
-                        img.Image = "rbxthumb://type=Outfit&id=" .. tostring(oId) .. "&w=150&h=150"
-                        img.Parent = imgBg
-
-                        local nameLbl = Instance.new("TextLabel")
-                        nameLbl.Size = UDim2.new(1, -10, 0, 24)
-                        nameLbl.Position = UDim2.new(0, 5, 0, 106)
-                        nameLbl.BackgroundTransparency = 1
-                        nameLbl.Text = oName
-                        nameLbl.TextColor3 = pal.Text
-                        nameLbl.Font = Enum.Font.GothamSemibold
-                        nameLbl.TextSize = 11
-                        nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
-                        nameLbl.Parent = card
-
-                        table.insert(avatarCards, { Card = card, Stroke = cStroke, ImgBg = imgBg, NameLbl = nameLbl })
-
-                        card.MouseButton1Click:Connect(function()
-                            copyText(tostring(oId))
-                            notify("Avatar Review", oName .. " (ID: " .. tostring(oId) .. " disalin)", 2.5)
-                        end)
-                    end
-                end
-
-                notify("Avatar Review", string.format("Ditemukan %d koleksi avatar @%s", #outfits, targetName), 2.5)
-                isFetchingOutfits = false
-            end)
-        end,
-    })
-
-    local sectionUpdate = tabPlayer:AddSection({ Name = "Info Update (KurooHUB v1.2.5)" })
-    sectionUpdate:AddParagraph({
-        Title = "Apa yang Baru di KurooHUB v1.2.5",
-        Desc = "• [NEW PREMIUM] Tab Natural Disaster: Orbit Part (Jarak Aman) + Dropkick [E] + Fly Animasi.",
-    })
-
-    local sectionDiscord = tabPlayer:AddSection({ Name = "Discord" })
-    sectionDiscord:AddButton({
-        Name = "Copy Link Discord",
-        Desc = DISCORD_INVITE,
-        Callback = function()
-            if copyText(DISCORD_INVITE) then
-                notify("Discord", "Link Discord disalin.", 2.5)
-            else
-                notify("Discord", DISCORD_INVITE, 4)
-            end
-        end,
-    })
-
-    local sectionSync = tabPlayer:AddSection({ Name = "Tag & Sync" })
+    -- ========== SECTION TAG & SYNC DIPINDAHKAN KE TAB HOME ==========
+    local syncTargetTab = ctx.homeTab or tabPlayer
+    local sectionSync = syncTargetTab:AddSection({ Name = "Tag & Sync" })
     sectionSync:AddToggle({
         Name = "Tag Kepala KurooHub",
         Default = true,
         Callback = function(state)
             tagEnabled = state
             refreshAllTags()
-            notify("Tag Kepala", state and "ON" or "OFF", 2)
         end,
     })
 
@@ -1098,7 +1120,6 @@ return function(ctx)
                 end
             end
             task.spawn(pushLocalState, true)
-            notify("Sync Larping", state and "ON" or "OFF", 2)
         end,
     })
 

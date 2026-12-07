@@ -454,7 +454,6 @@ return function(ctx)
         Default = false,
         Callback = function(state)
             setAntiFling(state)
-            notify("Anti Fling", state and "ON" or "OFF", 2)
         end,
     })
 
@@ -526,7 +525,6 @@ return function(ctx)
             else
                 copyChatEnabled = false
                 stopCopyChatListeners()
-                notify("Copy Chat", "OFF", 2)
             end
         end,
     })
@@ -547,7 +545,6 @@ return function(ctx)
         Default = false,
         Callback = function(state)
             setMagnetEnabled(state)
-            notify("Magnet Part", state and ("ON (" .. magnetMode .. ")") or "OFF", 2)
         end,
     })
 

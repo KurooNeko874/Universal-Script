@@ -642,7 +642,6 @@ togKorbloxRight = sectionLarpBody:AddToggle({
     Callback = function(state)
         if isSyncingBodyUI then return end
         setKorbloxLeg("Right", state)
-        notify("Body Part", "Korblox Kanan: " .. (state and "ON" or "OFF"), 2)
     end,
 })
 
@@ -652,7 +651,6 @@ togKorbloxLeft = sectionLarpBody:AddToggle({
     Callback = function(state)
         if isSyncingBodyUI then return end
         setKorbloxLeg("Left", state)
-        notify("Body Part", "Korblox Kiri: " .. (state and "ON" or "OFF"), 2)
     end,
 })
 
@@ -662,7 +660,6 @@ togHeadlessHorseman = sectionLarpBody:AddToggle({
     Callback = function(state)
         if isSyncingBodyUI then return end
         setHeadless(state)
-        notify("Body Part", "Headless: " .. (state and "ON" or "OFF"), 2)
     end,
 })
 

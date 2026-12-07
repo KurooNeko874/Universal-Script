@@ -383,7 +383,6 @@ return function(ctx)
         Callback = function(state)
             if syncingUI then return end
             setFocusHead(state)
-            notify("Camera", state and "Focus On Head ON" or "Focus On Head OFF", 2)
         end,
     })
 
@@ -414,7 +413,6 @@ return function(ctx)
         Callback = function(state)
             if syncingUI then return end
             setPresetCam(state)
-            notify("Camera", state and (activePreset .. " ON") or "OFF", 2)
         end,
     })
 

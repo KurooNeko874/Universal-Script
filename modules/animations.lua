@@ -235,7 +235,7 @@ end
 -- ========== Tab 3: Animations ==========
 local animTab = window:AddTab({ Name = "Animations" })
 
--- Section: All Emote (KurooEmote ON/OFF — Auto-Save State)
+-- Section: All Emote (KurooEmote ON/OFF â€” Auto-Save State)
 local emoteSec = animTab:AddSection({ Name = "All Emote" })
 local KUROO_EMOTE_URL = "https://raw.githubusercontent.com/KurooNeko874/Universal-Script/refs/heads/main/KurooEmote.lua"
 local ALL_EMOTE_CONFIG_FILE = "KurooUniversal_AllEmote.json"
@@ -334,7 +334,6 @@ autoAnimSec:AddToggle({
     Callback = function(state)
         autoApplyAnim = state
         saveAutoAnimData()
-        notify("Auto Apply Anim", state and "ON: Animasi otomatis dipasang ulang" or "OFF", 2)
     end,
 })
 
