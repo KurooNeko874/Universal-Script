@@ -600,9 +600,176 @@ return function(ctx)
         end
     end)
 
-    -- ========== TAB PLAYER (HANYA AVATAR REVIEW) ==========
+    -- ========== TAB PLAYER (AVATAR REVIEW + HIDE PLAYER) ==========
     local tabPlayer = window:AddTab({ Name = "Player", Icon = "user" })
     ctx.playerTab = tabPlayer
+
+    -- ========== ENGINE: HIDE / UNHIDE PLAYER (ALL & PER-PLAYER) ==========
+    local hideAllPlayers    = false
+    local hiddenPlayerIds   = {} -- [UserId] = true
+    local unhiddenOverrides = {} -- [UserId] = true (pengecualian saat Hide Semua ON)
+    local hiddenCharRecords = {} -- [Player] = { parts={}, decals={}, enabledObjs={}, descConn=nil, charConn=nil }
+    local togHideAllRef     = nil
+    local syncingHideUI     = false
+    local refreshLivePlayerCards = nil
+
+    local function isPlayerShouldBeHidden(plr)
+        if not plr or plr == LocalPlayer then return false end
+        if hideAllPlayers then
+            return not unhiddenOverrides[plr.UserId]
+        end
+        return hiddenPlayerIds[plr.UserId] == true
+    end
+
+    local function applyHideToObject(rec, inst)
+        if not inst or not inst.Parent then return end
+        if inst:IsA("BasePart") then
+            rec.parts[inst] = true
+            pcall(function() inst.LocalTransparencyModifier = 1 end)
+        elseif inst:IsA("Decal") or inst:IsA("Texture") then
+            if rec.decals[inst] == nil then
+                rec.decals[inst] = inst.Transparency
+            end
+            pcall(function() inst.Transparency = 1 end)
+        elseif inst:IsA("BillboardGui") or inst:IsA("SurfaceGui") or inst:IsA("Highlight")
+            or inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") then
+            if rec.enabledObjs[inst] == nil then
+                rec.enabledObjs[inst] = inst.Enabled
+            end
+            pcall(function() inst.Enabled = false end)
+        end
+    end
+
+    local function restoreHiddenPlayer(plr)
+        local rec = hiddenCharRecords[plr]
+        if not rec then return end
+        if rec.descConn then pcall(function() rec.descConn:Disconnect() end) rec.descConn = nil end
+        if rec.charConn then pcall(function() rec.charConn:Disconnect() end) rec.charConn = nil end
+        for part in pairs(rec.parts) do
+            if part and part.Parent then pcall(function() part.LocalTransparencyModifier = 0 end) end
+        end
+        for dec, origT in pairs(rec.decals) do
+            if dec and dec.Parent then pcall(function() dec.Transparency = origT end) end
+        end
+        for obj, origEn in pairs(rec.enabledObjs) do
+            if obj and obj.Parent then pcall(function() obj.Enabled = origEn end) end
+        end
+        hiddenCharRecords[plr] = nil
+        -- Pulihkan tag kepala KurooHub jika aktif
+        if tagEnabled then
+            pcall(function() createOrUpdateTag(plr) end)
+        end
+    end
+
+    local function applyHiddenPlayer(plr)
+        if not plr or plr == LocalPlayer then return end
+        local rec = hiddenCharRecords[plr]
+        if not rec then
+            rec = { parts = {}, decals = {}, enabledObjs = {}, descConn = nil, charConn = nil }
+            hiddenCharRecords[plr] = rec
+        end
+
+        local function hideChar(char)
+            if not char or not char.Parent then return end
+            if rec.descConn then pcall(function() rec.descConn:Disconnect() end) end
+            for _, d in ipairs(char:GetDescendants()) do
+                applyHideToObject(rec, d)
+            end
+            rec.descConn = char.DescendantAdded:Connect(function(d)
+                if isPlayerShouldBeHidden(plr) then
+                    applyHideToObject(rec, d)
+                end
+            end)
+        end
+
+        if plr.Character then
+            hideChar(plr.Character)
+        end
+        if not rec.charConn then
+            rec.charConn = plr.CharacterAdded:Connect(function(char)
+                task.defer(function()
+                    if isPlayerShouldBeHidden(plr) then
+                        hideChar(char)
+                    end
+                end)
+            end)
+        end
+        -- Sembunyikan juga tag kepala KurooHub milik player yang di-hide
+        removeTag(plr)
+    end
+
+    local function syncPlayerVisibility(plr)
+        if not plr or plr == LocalPlayer then return end
+        if isPlayerShouldBeHidden(plr) then
+            applyHiddenPlayer(plr)
+        else
+            restoreHiddenPlayer(plr)
+        end
+    end
+
+    local function syncAllPlayersVisibility()
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer then
+                syncPlayerVisibility(plr)
+            end
+        end
+        if refreshLivePlayerCards then
+            refreshLivePlayerCards()
+        end
+    end
+
+    local function toggleSinglePlayerHide(plr)
+        if not plr or plr == LocalPlayer then return end
+        local currentlyHidden = isPlayerShouldBeHidden(plr)
+        if hideAllPlayers then
+            if currentlyHidden then
+                unhiddenOverrides[plr.UserId] = true
+            else
+                unhiddenOverrides[plr.UserId] = nil
+            end
+        else
+            if currentlyHidden then
+                hiddenPlayerIds[plr.UserId] = nil
+            else
+                hiddenPlayerIds[plr.UserId] = true
+            end
+        end
+        syncPlayerVisibility(plr)
+        if refreshLivePlayerCards then
+            refreshLivePlayerCards()
+        end
+    end
+
+    local secHidePlr = tabPlayer:AddSection({ Name = "Hide Player" })
+
+    togHideAllRef = secHidePlr:AddToggle({
+        Name = "Hide Semua Player",
+        Default = false,
+        Callback = function(state)
+            if syncingHideUI then return end
+            hideAllPlayers = state
+            table.clear(unhiddenOverrides)
+            if not state then
+                table.clear(hiddenPlayerIds)
+            end
+            syncAllPlayersVisibility()
+        end,
+    })
+
+    secHidePlr:AddButton({
+        Name = "Unhide Semua Player",
+        Callback = function()
+            hideAllPlayers = false
+            table.clear(hiddenPlayerIds)
+            table.clear(unhiddenOverrides)
+            if togHideAllRef and togHideAllRef.Set then
+                syncingHideUI = true
+                pcall(function() togHideAllRef:Set(false) end)
+                syncingHideUI = false
+            end
+            syncAllPlayersVisibility()
+        end,
+    })
 
     -- ========== SECTION: AVATAR REVIEW (KOLEKSI OUTFIT + LIVE PLAYER) ==========
     local secAvatarReview = tabPlayer:AddSection({ Name = "Avatar Review" })
@@ -1015,12 +1182,16 @@ return function(ctx)
                     avC.CornerRadius = UDim.new(1, 0)
                     avC.Parent = av
 
+                    local isOther = (plr ~= LocalPlayer)
+                    local isHid   = isOther and isPlayerShouldBeHidden(plr) or false
+                    local textPad = isOther and -190 or -124
+
                     local dispLbl = Instance.new("TextLabel")
-                    dispLbl.Size = UDim2.new(1, -124, 0, 18)
+                    dispLbl.Size = UDim2.new(1, textPad, 0, 18)
                     dispLbl.Position = UDim2.new(0, 52, 0, 7)
                     dispLbl.BackgroundTransparency = 1
-                    dispLbl.Text = plr.DisplayName .. ((plr == LocalPlayer) and " (You)" or "")
-                    dispLbl.TextColor3 = p.Text
+                    dispLbl.Text = plr.DisplayName .. ((plr == LocalPlayer) and " (You)" or (isHid and " [Hidden]" or ""))
+                    dispLbl.TextColor3 = isHid and p.SubText or p.Text
                     dispLbl.Font = Enum.Font.GothamBold
                     dispLbl.TextSize = 13
                     dispLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1028,7 +1199,7 @@ return function(ctx)
                     dispLbl.Parent = card
 
                     local userLbl = Instance.new("TextLabel")
-                    userLbl.Size = UDim2.new(1, -124, 0, 14)
+                    userLbl.Size = UDim2.new(1, textPad, 0, 14)
                     userLbl.Position = UDim2.new(0, 52, 0, 26)
                     userLbl.BackgroundTransparency = 1
                     userLbl.Text = "@" .. plr.Name
@@ -1039,7 +1210,28 @@ return function(ctx)
                     userLbl.TextTruncate = Enum.TextTruncate.AtEnd
                     userLbl.Parent = card
 
-                    local badge = Instance.new("TextLabel")
+                    if isOther then
+                        local hideBtn = Instance.new("TextButton")
+                        hideBtn.Name = "HideToggleBtn"
+                        hideBtn.Size = UDim2.fromOffset(58, 24)
+                        hideBtn.Position = UDim2.new(1, -128, 0.5, -12)
+                        hideBtn.BackgroundColor3 = isHid and p.Accent or p.TileBg
+                        hideBtn.Text = isHid and "Unhide" or "Hide"
+                        hideBtn.TextColor3 = p.Text
+                        hideBtn.Font = Enum.Font.GothamBold
+                        hideBtn.TextSize = 11
+                        hideBtn.AutoButtonColor = true
+                        hideBtn.Parent = card
+                        local hC = Instance.new("UICorner")
+                        hC.CornerRadius = UDim.new(0, 6)
+                        hC.Parent = hideBtn
+
+                        hideBtn.MouseButton1Click:Connect(function()
+                            toggleSinglePlayerHide(plr)
+                        end)
+                    end
+
+                    local badge = Instance.new("TextButton")
                     badge.Size = UDim2.fromOffset(58, 24)
                     badge.Position = UDim2.new(1, -66, 0.5, -12)
                     badge.BackgroundColor3 = p.Accent
@@ -1047,10 +1239,18 @@ return function(ctx)
                     badge.TextColor3 = p.Text
                     badge.Font = Enum.Font.GothamBold
                     badge.TextSize = 11
+                    badge.AutoButtonColor = true
                     badge.Parent = card
                     local bC = Instance.new("UICorner")
                     bC.CornerRadius = UDim.new(0, 6)
                     bC.Parent = badge
+
+                    local function triggerReview()
+                        if avatarTargetInput and avatarTargetInput.Set then
+                            pcall(function() avatarTargetInput:Set(plr.Name, true) end)
+                        end
+                        runAvatarReview(plr.Name, plr.UserId)
+                    end
 
                     card.MouseEnter:Connect(function()
                         card.BackgroundColor3 = getAvatarTheme().CardHover
@@ -1060,13 +1260,13 @@ return function(ctx)
                         card.BackgroundColor3 = getAvatarTheme().CardBg
                         cStroke.Transparency = 0.65
                     end)
-                    card.MouseButton1Click:Connect(function()
-                        if avatarTargetInput and avatarTargetInput.Set then
-                            pcall(function() avatarTargetInput:Set(plr.Name, true) end)
-                        end
-                        runAvatarReview(plr.Name, plr.UserId)
-                    end)
+                    badge.MouseButton1Click:Connect(triggerReview)
+                    card.MouseButton1Click:Connect(triggerReview)
                 end
+            end
+
+            refreshLivePlayerCards = function()
+                rebuildLivePlayers(currentLiveQuery)
             end
 
             task.defer(function()
@@ -1078,10 +1278,14 @@ return function(ctx)
                 end
             end)
 
-            table.insert(livePlayerConns, Players.PlayerAdded:Connect(function()
-                task.delay(0.4, function() rebuildLivePlayers(currentLiveQuery) end)
+            table.insert(livePlayerConns, Players.PlayerAdded:Connect(function(newPlr)
+                task.delay(0.4, function()
+                    syncPlayerVisibility(newPlr)
+                    rebuildLivePlayers(currentLiveQuery)
+                end)
             end))
-            table.insert(livePlayerConns, Players.PlayerRemoving:Connect(function()
+            table.insert(livePlayerConns, Players.PlayerRemoving:Connect(function(remPlr)
+                restoreHiddenPlayer(remPlr)
                 task.delay(0.2, function() rebuildLivePlayers(currentLiveQuery) end)
             end))
             rebuildLivePlayers("")
@@ -1439,6 +1643,16 @@ return function(ctx)
 
     window:OnUnload(function()
         syncRunning = false
+        hideAllPlayers = false
+        table.clear(hiddenPlayerIds)
+        table.clear(unhiddenOverrides)
+        for plr in pairs(hiddenCharRecords) do
+            restoreHiddenPlayer(plr)
+        end
+        for _, c in ipairs(livePlayerConns) do
+            pcall(function() c:Disconnect() end)
+        end
+        table.clear(livePlayerConns)
         clearBroadcastBanner()
         if removingConn then pcall(function() removingConn:Disconnect() end) end
         local toRemove = {}
