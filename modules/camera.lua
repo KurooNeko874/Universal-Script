@@ -1,1 +1,1326 @@
-return(function(...)local R={"}o5cpPKtb";"}o6cxA6tgMoCN4ocbyKasMKA=","}C3TpMA==";"}oZchMIz+PTG1yICb","J#e.E";"}E6YNX5chO/NTPKaTXBeAokcGEccGOA==";"Jl03^NiAo76u5k","J_>C([$>,;6\'&","Jl0ee,\'&","J!\"1XrV\\Lue$Y4m?\'eV5","}o6GgMKcbz5ci";"J/l%C";"JfL(^qPq@%HVa;","J/-U\'";"}8KcxyK1=","JSP)[OMT";"J$>,^?";"JJ\"ri^\'pme5*GmUR";"}A6YiP3zeM3zTMF==";"JJ^","}INtiPZzTwF==","Jfr4):$9D","}A5Ts4KDkMIO=","}X3k=","}z6cxA6YiP3zgMKn=","}yKD2","JPuQ;+i%o&E","JJmrk9\'WB!WV\\.9+(_2T:/#J!.f8[";"JPdR7r","}M6TpyZds","Jl\"";"}C3TsCdaiM6Yx","}AKzkc3t2M67T","}C6tg45G1yKGT";"J*R#b3i%H","}CIF=","}c3TsC9Fp","}olaTPozgP6DTo3dk","J#.Rcj","JfJd#-V:.+7\'eVk.V8riX\'GQa5","J/Cks8","}C3tbCKNBMIO=","}KA==","}y6th";"JPomVq$>,L\\\'pmZ3","J/+?hei+";"Jf]9*fV0YV";"JP(hl+J!.*RVao";"}o3tgClaY4IA=","JJB:nkVaQL3","Ju^_IEiC";"}Ohz3GxGeA1==","J)Tp_+(_8","}AZdQ46CgP5cbMdzgyKDhX3dgMKDQwA==";"}oZcbM3cgo5zTXleTMF==";"}o3th4IziP6n=","}M3t5Pr==";"J$VR@*iqei4","}zKDNPA==";"}y67YPIF=";"}8ZcqPr==";"}45cgP6tbMKpqU8/xUF==";"}zlaqPZoraBeWyKNTXZ/rolaTX6cx","JJB:0DShCqN","}cZTTC5eqX2z84IiT","Js\"4U";"}A5cgXZcbC/GYPKcgyA==";"}AZtgM3cgo6TuMceiw3cs";"}ENcE8xtVz/doAct9AcGd";"}8ZdpMA==";"J/jLrpShB_5P&lr","JP(hl+";"}olcxyIOrniwF","J!BDjKV!","JPo\"HAJm.f0(_WL=iqUg1&Z\'i";"}cIGTXkTk";"JfL(ijJ\"ri^\'pme8Va1C/*RSn";"Jf=+Y:u5/cE";"}AKzko6cQC3TqPr==","Jf=+#","}niwFO/CTX6cg","}P5U=";"J\'QH`og7(kc\'e.","JfR$Weu5]HjVas\"lV0XFlPur";"J/jL:I/jLr:$SsHhu5A_.J,[M;i+";"JJ6[N;Vas&4S+O","JJ\"r&RVat";"}AIcxPxaNClzqPkGqP3tg";"JlDXQK$P$unVFYuZ$92Q\\";"}86DcPZ7qyKA=","JPq@%HVa.C";"}ClT1MKtZ","JShCqN","JVFXC?\'[$";"}c3cnC/7YyZcs","J/s";"JJB:ns$Hoe_";"JP(hl+l0N;5";"J/O&8?VWe0a$uaPM";"}odad8oTc8A==","J/C7[p\'&","J#fF%BVFXJZ";"}8KdxMIaiyK1=";"JfLo(6Jt2_G\'WC*R\'eV1kl0h>n\\s";"}M2aqPoYTwF==";"}Jgsk","JoJ","}ElzxXdGTX2Miy6o=";"}PKdn","}o5eYy6o=","JJtg!","J#eTW^$S3;GSl\"";"}A6tgPZcgoZdk4Ich","J/O&8gVa[o]J62MjSE";"}o3dgCdzDX3o=";"}c3cnC/GqP3tgU1==";"J/jL$7\'@!aP*nlF";"}C3TsC/7TM2A=";"JJmrk9\'WB!WV\\.9+(_WUJ\\s";"}aIUq45cgP6tLCKaVXlaTPKTNPERTM9DSX6tb+5AtaKA=","J*R8b0SjWB^","}o5zYX2zTXkCN4A==","J#eTenSl1.8","}45cgP6tbMKpqmWXx";"}o6GYP3o=";"}MZTbMF==","}coT8Claq46o=","}8KdhyEesyKD2M6dbyKnrodad8oTc8EeLyKaiXg/=","}4IeY4Iah","JP&VHR#eTW^$*bG>\'&";"Jf]Hhii(Y^XV*7)aVas(","JJ_$\')*J<[@VD%(Lu^_)7";"J\'QH`ol$:<","}z6chMIOrni46";"}8Kd2PZTxCKzT";"}cIGTXkTbXlcxo6cgCZTQMA==","}c3TsC9FH";"JP+";"}P3cZCF==","}E3TkMEecEA==";"J_Xo]$\\s","JfJd#-V:Kj:VDRBHi%%)M*RR`qSleL";"Jf;TJ9";"}yZtkwA==";"Jla&E5V*293(uQ7?VD=Ol(ua)A$i?lfu5/j","}MIY14IaTXxdx","}AxMgyKNT","JPo\"-5*i","J/O&8S\'eVX\\SO)","}o6cx";"JVD-Z","}E3cYMF==";"}46TbMF==";"Ju^P9rlDX19$u8=W$u)";"}C3dBP3o=","JJ6W0W*7IFa\'&","}83cZC/GqP2zgP61=";"JJt2_G\'eD";"}oZT24lz9yIO=","JS+A3-u*","}C3TsC/1=","JdL","J_PWZ*\\s";"}CKD1yKGH";"}ElzxX/CTCF==";"}83tQyK7oXZdbX5eYXZcby5TGP6ziMZTTXr==","}8Zdi4gWBTHO=","}A6dbA6tsP3TkMA==","JJt2MdVaeiZ","JJ6[N1u`5eqiqT:<";"}ClT1MA==";"JJmrk9\';%ad","}M5GNyr==","JfJd#-Vq6D%V(TVHVDRS_J^";"Jf]HXpiqei4Slc?f_XoDS__$","}zlaqPZor85aB4IA=","Jg^3L%\'eug9*9";"J&_Ho#","}o3cbM6dxCIaYPBek4ENgMIGTC9n=","}INt2y1==","JJ\"/bj/XE7";"J@R";"}c3Yiy6pbMIGh","JJtMGL$b(gC/#J!.f8ZGR\'/fJ+Sl*6b\'5$";"Jo_G2isF;P";"}MZ7qP5O=";"JPoU@H*@T2FLi`","J#eTW^$SsH7VFYIn","JV\\\\GZ","JPuu;P";"}ETG+8kzTy6tkMA==","JPuu;PMT","J";"}AZtkwA==";"J#eTW^$Su4B\'.n";"}X3dgCF==","}M2cby5ziP6n=","JJB:5ui:N4cV0b[?(\'\"n6#/%]!","J/CIiq$P$2OV`o1Z$4&D*l0f%C*n#N","}E3TkMEecEEFLoZtBP3tnO9yr8Kd1jA==","}8KtNX6c9MKYYCZTqXr==";"JJtMGL$b(gC/#J!.f9","JPoU@H*@T2FL$r","Jf=O8\"(L\'1r","JPAP@4V*.+>1V","}o37YwKcgX1==","}o6NqP5zLo37YX5ziy1==","}A6dpMIaYO/GqP2zgP67h","}y6dpMIaY","}o6TBP3TbM1==";"J_69m_(V,;Y*Rc[Y*]@ct^88:dl03^8u5mAe&)8H_","Jg^No`\'ee<aSle.+SE";"JJZ$7YSg*","Jl0h>-(*gm";"}X3GYP31=","JgIMV^Vash";"}M6cxA6dpMIaY";"JV!","Ji(YDUi+","JfRdEO\';D>8\'pRb+$#","}zKDYyZ7TMF==","JfL(i2uaZOj&ZVb";"J*Lp!#!\"WN6$HoCf","}A6dpMIaYclT1MA==";"}8Kcx43tk";"Jg7(kc\'e.","}8NCmzcO=";"J&)8H_gIN:";"}P2csPF==";"}83dbMlGQyIeT","}ElcpyKDq4KzEP6txo3dgCF==","}EKCbP5aTz5ciEKDhMIA=";"JJ,W-d*],e";"J)Tp_+()Z1:/p8TJ","J)Tp_+()b","Jfn0F";"}X6T2Pr==";"JJcPWNVD8_bfn\'*\"";"JiqesZ$#","}E6cx4KD2M6TYPr==","}MZ7Nwlch","J\'[/q";"}E6cpyZds4EeHMEeAP3dDMIO=","JsJlVjS[9H:VFbeOEQ@\"_","Ji%JTPiC";"}8KtNX6c9CIzxP6n7";"Ji:9F","}A6tgMoCN4czDX3o=";"}c3tdCK7TXkdbM67TXNTyKr==";"JfRdEO\'GgI1$VR<GJ,[D&u*";"J*Lp!#";"}z3chClaqwA==";"Jf;<`BJ_$r";"}X6Tb","}E5cgP6t/XZtbMoGYPKcgy8G/";"}X5zg4KD2";"JJ62$2";"JfRdEO\'GgI1$VR<;";"}c6diC/MqXkGL4K7k","}o3dgCF==";"}E6cQMIeYC3dbOdeNC3dgO9Y+XZaiC9k=","J$>,LkV!";"}o67YC3o=","J/jL:I/jLr:$SsHhu5Y","}cIGTXkTbXlcxo5zYC3o=","Jlt","JJ\"J8\"iK8";"JJ\"J8\"iC";"J*Lp!#$tnXAuIB\"fV0GfTEe\"?eSnV@T\'rQ`m$_5Ie\'/SsZ$4QT/$>L?u*G6h-$)@uc*Rc%QSPJb=SP)[0SPJb]Sl[E";"J\'QH`o/PIiBiN_phu5/\"=_*,","}XZc7CKchCF==";"}A6dpMIaYo5cB4ZcQCF==","}wZtqPoTb";"J&b6-=","}C3dh41==";"}AKzko67iM3cg";"}A6YYXZdQC3cgAKzkMKA=";"}wr==";"}8KtNX6cI43cTPF==";"}EZdgyKsrJge4P6tp","Jl01%.(SNf%u^_7!AQYV]J-T";"}A6tbPZcQCF==";"JlF*%C$*?XH$VRM";"J_4;Qe\';%ah$#","Jg=Un`i\"=\'AcW","Jd\'M+YV`>","JSgGu-d<u","JJZ$2Qi%@QAV`A4","JS+oNqiC","J/+IWHSlp)2u5Y","JJB:5ui:N40iqsP3$#";"J_f";"}o5CiC3GLO3pTO/zgP6DTO/GYPA==","}Kr==";"J#e.GfdXR.[V!";"JJBq<Bl0ee7V`>","}C3TsCdO=","J&b6-[";"}P3tq4xdx","}AKGx4IMT","}zlaqPZorA6dpMIaYOdpAokcGEccGIA==","Jg`-*hVWd";"}P6MZX6cx","JJtM.j\'-6`r(\'8>^$4Wdff]lcWi:K","}85aiMKDxyIGi","J*]@B`";"}X5Tb","JfJd#-V\"";"J/O&8kV0b[?\'.-qGd1\"#=dL";"JPo\"0mV\"";"}o2cbo6cgCZTQMA==";"JJZ$2r$9HHVV!","}oZcZP3cQC3dby6o=";"}A6dpMIaY","Jl0N;5","JP&>-`i9!X6$>7";"}A6YYXZdQC3cg","}83cZCdGL4KMx";"J)Tp_+(\'q=/(_W1ePc0","}8KtkMK1=","}KZtqPEFHO9Y38Nyi";"JJ6W6_$HR\\","J)ZIh*\'hUGL*GL3mVa;","}cZcQC3tgc3tIP5asMdG1yKGT";"Jf]HXpiqei4Slc?fPoUE=\\s","J\'QVNoSPl","JPq@%HVa.e";"Jg`-Jp*@>s>Jmrk9\'W,%Z(*>mR*9";"}cIas","J/O&8sVaeV\"$HGfNSg$<:\'o"}local function o(o)return R[o-28908]end for o,u in ipairs({{1,330};{1,25};{26,330}})do while u[1]<u[2]do R[u[1]],R[u[2]],u[1],u[2]=R[u[2]],R[u[1]],u[1]+1,u[2]-1 end end do local o=type local u=string.len local j=math.floor local E=table.concat local A={k=36;u=58,E=18,d=5;r=32;e=1,R=60,Y=33;J=11,L=40,l=7,m=14;["1"]=48,j=10;["7"]=49;P=27;N=53;t=61,z=17,i=41,G=13,y=24,V=31;C=29,S=42;["4"]=26,a=9;K=22,["6"]=54,["5"]=55;["8"]=19,x=52,["9"]=2,D=57;Z=38,["+"]=15;["3"]=6;h=51,f=59,["/"]=4,s=44;w=30,Q=35;O=8,F=0;T=37;q=47;g=50,M=25;n=56;b=46,v=63;W=3;X=28,o=20,["2"]=39;U=12,B=34;I=23,c=21,p=45;["0"]=62,A=16,H=43}local Z=R local f=string.sub local m={["-"]=77,l=26;n=74,U=3,a=69,_=28,[">"]=8,["\\"]=13;R=75;["\'"]=32;J=21,M=16;[")"]=29,S=31,["<"]=4;Y=9;["3"]=6,["?"]=17,["\""]=57;i=36;["1"]=60,["8"]=67,["/"]=22,c=58;q=65;["4"]=7;["`"]=70;E=14;W=42;["7"]=44;g=25,["9"]=63;V=35,k=18,A=12,m=84,["$"]=37,["]"]=19,r=76,K=59,["+"]=81,["6"]=83,j=53,P=27,t=2;H=62,C=54,o=11;f=24;I=45,s=15;N=61,u=34,["5"]=71;["0"]=68;["("]=10,[","]=56,B=55;Z=1;Q=78,["&"]=39;e=51;["*"]=33;b=0,X=82;D=40,["@"]=20,p=50,h=52,[":"]=64,G=46,O=80,["#"]=23,["["]=79,[";"]=47,["!"]=30;L=48;["."]=49;d=38;F=41;["="]=73,["2"]=43,["%"]=66,T=5,["^"]=72}local L=string.char local K=table.insert for R=1,#Z,1 do local J=Z[R]if o(J)=="string"then local o=f(J,1,1)if o=="}"then J=f(J,2)local o=u(J)local m={}local h=1 local e=0 local z=0 while h<=o do local R=f(J,h,h)local u=A[R]if u then e=e+u*(64^((3-z)))z=z+1 if z==4 then z=0 local R=j(e/65536)local o=j((e%65536)/256)local u=e%256 K(m,L(R,o,u))e=0 end elseif R=="="then K(m,L(j(e/65536)))if h>=o or f(J,h+1,h+1)~="="then K(m,L(j((e%65536)/256)))end break end h=h+1 end Z[R]=E(m)elseif o=="J"then J=f(J,2)local o=u(J)local A={}local h=1 while h<=o do local R=(o-h)+1 local u=R>=5 and 5 or R local E=0 local Z=u>1 for R=0,4,1 do local o if R<u then local u=f(J,h+R,h+R)o=m[u]if not o then Z=false break end else o=84 end E=E*85+o end if Z then local R=j(E/16777216)%256 local o=j(E/65536)%256 local Z=j(E/256)%256 local f=E%256 if u==5 then K(A,L(R,o,Z,f))elseif u==4 then K(A,L(R,o,Z))elseif u==3 then K(A,L(R,o))elseif u==2 then K(A,L(R))end end h=h+u end Z[R]=E(A)end end end end local u={o(29065);o(29083),o(29094);o(29001);o(29143);o(29038);o(28909);o(28999);o(29134);o(29063),o(29200),o(29140),o(29211),o(29157),o(29040),o(29227);o(29080),o(28957);o(29183);o(29172),o(28968);o(29116);o(29195),o(29171),o(29135),o(29013),o(29207);o(29102);o(29233),o(29113);o(28948),o(29161),o(29056),o(28976);o(29198);o(29216);o(28911);o(29212),o(29004),o(29223),o(29184),o(29037),o(29148);o(29121),o(29170),o(29060);o(29103),o(29236),o(29217);o(29028);o(29086);o(29132),o(29005);o(28938);o(29127),o(29130),o(29036),o(29152),o(28992);o(28974);o(29026);o(29222),o(29058),o(28950),o(29230),o(28966),o(29180);o(28993);o(29119),o(29062);o(29205);o(28935);o(29042);o(29151);o(28988),o(29206),o(28965),o(29163);o(29193);o(29045);o(28937);o(29231);o(29069);o(29066),o(29093);o(28944),o(29201);o(28980);o(29174),o(29181),o(28925),o(28943);o(29191),o(29088);o(29221),o(29196);o(29095);o(28936);o(29179);o(29091),o(28945),o(29208);o(28978);o(29125),o(29214);o(28912),o(29073);o(29018);o(29226);o(29123);o(29178);o(29187);o(29059),o(29139);o(29041);o(28940),o(28981);o(29021),o(29126),o(29068),o(29007),o(29008),o(29025);o(29169),o(29085),o(29176),o(29185);o(29156),o(29215);o(29122);o(29104);o(29147);o(29190),o(29225),o(29020);o(29015);o(29192),o(28982),o(29055);o(29209);o(29109);o(29049);o(28914);o(29031),o(28926);o(28997),o(29016),o(28918),o(29182),o(29003),o(29153);o(28954);o(29197),o(29235),o(29019);o(29046);o(29024);o(29129),o(29072),o(29166),o(28915),o(29114),o(29189);o(28963);o(28946);o(29149);o(29034),o(29044);o(29159),o(28959);o(28969),o(28960),o(29081),o(29175),o(28962),o(28989);o(29154),o(28990),o(29050);o(29155),o(29228),o(29110);o(29082);o(28910),o(28987),o(29051),o(29204),o(29084),o(29128),o(29012),o(28917)}return(function(R,j,E,A,Z,f,m,L,K,J,h,e,z,r,C,I,M,D,k,B,G,S,n,W,P,a,s,F,O,x,t,H,X)k,F,r,I,z,O,D,t,P,X,S,B,C,G,H,a,W,n,s,e,x,M=function(R,o,j)local E=n(o)local Z=function()return H(R,{[u[74]]=0},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,function(R)I[R]=I[R]-1 if I[R]==0 then I[R],G[R]=nil,nil end end,function(o)return R(o,1,o[u[74]])end,{},function()X=X+1 I[X]=1 return X end,function(R,o,...)if A and R==A then local R=...if R==nil or R==1 then return o end end return R(...)end,function(R,o,j)local E=n(o)local Z=function(Z,f,m,L)return H(R,{Z;f;m,L;[u[74]]=4},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,function(R,o,j)local E=n(o)local Z=function(Z,f,m,L,K,J,h,e,z,r,C,I)return H(R,{Z,f,m;L;K,J;h,e,z,r;C;I,[u[74]]=12},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,function(R,o,j)local E=n(o)local Z=function(Z)return H(R,{Z,[u[74]]=1},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,0,function(R,o,j)local E=n(o)local Z=function(Z,f,m,L,K)return H(R,{Z,f,m;L,K,[u[74]]=5},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,function(R,o,j)local E=n(o)local Z=function(Z,f,m)return H(R,{Z;f;m;[u[74]]=3},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,function(R,o,j)local E=n(o)local Z=function(Z,f,m,L,K,J)return H(R,{Z,f,m,L;K,J;[u[74]]=6},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,{},function(R,j,E,A,Z)local f={}local m,L,K,J,h,e,I,M,n,H,X,p,d,i,V,N,g,Y,U,w,T,v,c,q,Q,b,l,y,Ro,oo,uo,jo,Eo,Ao,Zo,fo,mo,Lo,Ko,Jo,ho,eo,zo,ro,Co,Io,Mo,Do,ko,Bo,Go,So,no,Wo,Po,ao,so,Fo,Oo,xo,to,Ho,Xo,po,io,Vo,No,go,Yo,Uo,wo,To,vo,co,qo,Qo,bo,lo,yo,Rf,of,uf,jf,Ef,Af,Zf,ff,mf,Lf,Kf,Jf,hf,ef,zf,rf,Cf,If,Mf,Df,kf while R do if R<8262039.0 then if R<4040225.5 then if R<2161395.5 then if R<1103136.0 then if 530276.0>R then if R<271130.5 then if R>127170.5 then if R>212932.5 then if R<252282.5 then No=nil No=nil eo=F(eo)eo=nil R=9133393 elseif 266623.5>R then R=ro ro=nil Lf,R=I,I and 6583481 or 7115609 I=nil else Q=G[E[4]]po=u[59]ro=Z[po]po=nil po=u[88]I=ro[po]ro,po=nil,nil ro=u[134]eo=I[ro]I,ro=nil,nil Lf=u[181]Lf=Q[Lf]Lf=O(Lf,Z,Q,eo)Q,eo=nil,nil R=Lf and 6697857 or 6666395 Lf=nil end else if R<148901.0 then Lf=G[E[2]]Q=No-Lf Lf=nil Lf=10 Ef=Q<Lf Lf,Q=nil,nil ff=Ef Ef=nil R=6228166 elseif 176767.0>R then Q=u[130]Ef=Z[Q]Q=nil Q=u[69]No=Ef[Q]Ef,Q=nil,nil eo=u[34]Lf=g[eo]eo=nil eo=.5625 Q=Lf*eo eo,Lf=nil,nil Ef=O(No,Z,Q)No,Q=nil,nil Lf=u[130]Q=Z[Lf]Lf=nil Lf=u[73]No=Q[Lf]Q,Lf=nil,nil ro=u[130]I=Z[ro]Lf=0 ro=nil ro=u[69]eo=I[ro]I,ro=nil,nil Jf=u[134]Ro=g[Jf]Jf=nil po=Ro-Ef Ro=nil Ro=2 ro=po/Ro Ro,po=nil,nil I=s(O(eo,Z,ro))eo,ro=nil,nil Q=O(No,Z,Lf,r(I))No,Lf,I=nil,nil,nil ro=u[104]Lf=u[148]No=G[E[1]]I=Z[ro]ro=nil ro=u[188]eo=I[ro]I,ro=nil,nil Ro,ro,po=0,0,1 I=O(eo,Z,ro,Q,po,Ro)eo,ro,po,Ro=nil,nil,nil,nil No[Lf]=I No,Lf,I=nil,nil,nil ro,Lf=u[104],u[148]No=G[E[2]]I=Z[ro]ro=nil ro=u[188]eo=I[ro]I,ro=nil,nil po,Ro,ro=1,0,0 I=O(eo,Z,ro,Q,po,Ro)eo,ro,po,Ro=nil,nil,nil,nil No[Lf]=I No,Lf,I=nil,nil,nil No=G[E[2]]Lf,ro=u[176],u[104]I=Z[ro]ro=nil ro=u[188]eo=I[ro]I,ro=nil,nil ro,Ro=1,0 po=-Q Jf=0 I=O(eo,Z,ro,po,Ro,Jf)eo,ro,po,Ro,Jf=nil,nil,nil,nil,nil No[Lf]=I No,Lf,I=nil,nil,nil No=G[E[5]]R=No and 10374161 or 14322120 No=nil else hf,ro=.58,Jf Go=of*hf hf=nil p,Wo=u[79],u[157]n=Z[Wo]Wo=nil Wo=u[188]Po=n[Wo]n,Wo=nil,nil Io,Wo,Kf=.08,.08,1.55 n=O(Po,Z,Wo,Io,Kf)Po,Wo,Io,Kf=nil,nil,nil,nil Io=u[17]Wo=Z[Io]Io=nil Io=u[188]Po=Wo[Io]Wo,Io=nil,nil Kf,Io=.02,-0.58 Wo=O(Po,Z,Go,Io,Kf)Po,Io,Kf=nil,nil,nil b=u[59]Kf=Z[b]b=nil b=u[57]Io=Kf[b]Kf,b=nil,nil Kf=u[96]Po=Io[Kf]Io,Kf=nil,nil hf=O(ff,Z,p,n,Wo,Q,Po)hf,p,n,Wo,Po=nil,nil,nil,nil,nil Wo=u[157]n=Z[Wo]p=u[79]Wo=nil Wo=u[188]Po=n[Wo]n,Wo=nil,nil Kf,Wo,Io=.08,.07,.46 n=O(Po,Z,Wo,Io,Kf)Po,Wo,Io,Kf=nil,nil,nil,nil Kf=u[17]Io=Z[Kf]Kf=nil Kf=u[188]Wo=Io[Kf]Io,Kf=nil,nil b=.85 Kf=Go*b b=nil v,b=-0.45,-0.34 Io=O(Wo,Z,Kf,b,v)Wo,Kf,b,v=nil,nil,nil,nil b=u[17]Kf=Z[b]b=nil b=u[100]Wo=Kf[b]Kf,b=nil,nil b,v,so=0,0,u[130]Ao=Z[so]so=nil so=u[67]If=Ao[so]Ao,so=nil,nil Ko=16 Co=-of so=Co*Ko Ko,Co=nil,nil Ao=s(O(If,Z,so))If,so=nil,nil Kf=O(Wo,Z,b,v,r(Ao))Wo,b,v,Ao=nil,nil,nil,nil Po=Io*Kf Kf,Io=nil,nil b=u[59]Kf=Z[b]b=nil b=u[57]Io=Kf[b]Kf,b=nil,nil Kf=u[96]Wo=Io[Kf]Io,Kf=nil,nil hf=O(ff,Z,p,n,Po,Ef,Wo)hf,p,n,Po,Wo=nil,nil,nil,nil,nil Wo,p=u[157],u[79]n=Z[Wo]Wo=nil Wo=u[188]Po=n[Wo]n,Wo=nil,nil Wo,Kf,Io=.07,.08,.46 n=O(Po,Z,Wo,Io,Kf)Po,Wo,Io,Kf=nil,nil,nil,nil Kf=u[17]Io=Z[Kf]Kf=nil Kf=u[188]Wo=Io[Kf]Io,Kf=nil,nil b=.85 Kf=Go*b b=nil b,v=-0.34,.48 Io=O(Wo,Z,Kf,b,v)Wo,Kf,b,v=nil,nil,nil,nil b=u[17]Kf=Z[b]b=nil b=u[100]Wo=Kf[b]Kf,b=nil,nil b,v,so=0,0,u[130]Ao=Z[so]so=nil so=u[67]If=Ao[so]Ao,so=nil,nil Co=-of Ko=16 so=Co*Ko Ko,Co=nil,nil Ao=s(O(If,Z,so))If,so=nil,nil Kf=O(Wo,Z,b,v,r(Ao))Wo,b,v,Ao=nil,nil,nil,nil Po=Io*Kf Kf,Io=nil,nil b=u[59]Kf=Z[b]b=nil b=u[57]Io=Kf[b]Kf,b=nil,nil Kf=u[96]Wo=Io[Kf]Io,Kf=nil,nil hf=O(ff,Z,p,n,Po,Ef,Wo)hf,p,n,Po,Wo=nil,nil,nil,nil,nil ro=nil ro=nil of=nil of=nil Go=nil Go=nil R=3294554 end end else if R>98783.0 then if 106258.0>R then I=nil I=nil ro=nil ro=nil R=16217433 elseif 117758.5>R then R=po po=nil R=ro and 11644926 or 11768259 ro=nil else Ro=G[E[4]]p=u[59]hf=Z[p]p=nil p=u[88]Go=hf[p]hf,p=nil,nil hf=o(29043)of=Go[hf]Go,hf=nil,nil Jf=u[181]Jf=Ro[Jf]Jf=O(Jf,Z,Ro,of)Ro,of=nil,nil ro=Jf Jf=nil R=110218 end else if 40775.0>R then R=No and 15080087 or 10480328 No=nil elseif 73385.0>R then Ef=u[154]No=G[E[6]]ff=No[Ef]No,Ef=nil,nil g=ff ff=nil R=16300322 else I=u[43]eo=Z[I]I=nil po=S(3513556,{ff},Z)Ro={O(eo,Z,po)}ro,I=Ro[2],Ro[1]Ro,eo,po=nil,nil,nil R=I and 7027847 or 8063651 eo=I end end end else if R<421789.0 then if R<332262.0 then if R<274830.5 then g=G[E[2]]Q={O(g,Z)}No,ff,Ef=Q[2],Q[1],Q[3]Q,g=nil,nil R=Ef and 10486946 or 15660719 elseif 299181.5>R then ff=G[g]G[E[5]]=ff ff=nil Ef=u[33]No=Z[Ef]Ef=nil Ef=u[188]ff=No[Ef]No,Ef=nil,nil Ef=u[167]No=O(ff,Z,Ef)ff,Ef=nil,nil ff=z()G[ff]=No No=nil No=G[ff]Ef,Q=u[150],o(29105)No[Ef]=Q No,Ef,Q=nil,nil,nil eo,Ef=u[104],u[148]No=G[ff]Lf=Z[eo]eo=nil eo=u[147]Q=Lf[eo]Lf,eo=nil,nil I,eo=134,186 Lf=O(Q,Z,eo,I)Q,eo,I=nil,nil,nil No[Ef]=Lf No,Ef,Lf=nil,nil,nil eo,Ef=u[104],u[176]No=G[ff]Lf=Z[eo]eo=nil eo=u[188]Q=Lf[eo]Lf,eo=nil,nil ro,I,eo,po=.5,-200,1,-67 Lf=O(Q,Z,eo,I,ro,po)Q,eo,I,ro,po=nil,nil,nil,nil,nil No[Ef]=Lf No,Ef,Lf=nil,nil,nil eo=u[11]No=G[ff]Lf=Z[eo]Ef=u[1]eo=nil eo=u[84]Q=Lf[eo]Lf,eo=nil,nil ro,I,eo=22,16,16 Lf=O(Q,Z,eo,I,ro)Q,eo,I,ro=nil,nil,nil,nil No[Ef]=Lf No,Ef,Lf=nil,nil,nil Ef,Q=u[185],.12 No=G[ff]No[Ef]=Q No,Ef,Q=nil,nil,nil No=G[ff]Ef,Q=u[4],0 No[Ef]=Q No,Ef,Q=nil,nil,nil No=G[ff]Ef,Q=u[29],8966405<16494258 No[Ef]=Q No,Ef,Q=nil,nil,nil Ef=u[154]No=G[ff]Q=G[g]No[Ef]=Q No,Ef,Q=nil,nil,nil Q=u[33]Ef=Z[Q]Q=nil Q=u[188]No=Ef[Q]Ef,Q=nil,nil Q=u[172]Ef=O(No,Z,Q)No,Q=nil,nil No,I,Q=Ef,u[110],u[156]eo=Z[I]I=nil I=u[188]Lf=eo[I]eo,I=nil,nil ro,I=10,0 eo=O(Lf,Z,I,ro)Lf,I,ro=nil,nil,nil No[Q]=eo No,Q,eo=nil,nil,nil Q,No=u[154],Ef Lf=G[ff]No[Q]=Lf No,Q,Lf=nil,nil,nil Lf=u[33]Q=Z[Lf]Lf=nil Lf=u[188]No=Q[Lf]Q,Lf=nil,nil Lf=u[46]Q=O(No,Z,Lf)No,Lf=nil,nil Lf,No=u[87],Q eo=G[E[6]]I=O(eo,Z)eo=nil No[Lf]=I No,Lf,I=nil,nil,nil eo,No,Lf=1.4,Q,u[22]No[Lf]=eo No,Lf,eo=nil,nil,nil No,Lf,eo=Q,u[103],.25 No[Lf]=eo No,Lf,eo=nil,nil,nil Lf=u[154]eo=G[ff]No=Q No[Lf]=eo No,Lf,eo=nil,nil,nil No=Q G[E[7]]=No No=nil eo=u[33]Lf=Z[eo]eo=nil eo=u[188]No=Lf[eo]Lf,eo=nil,nil eo=u[50]Lf=O(No,Z,eo)No,eo=nil,nil eo=u[148]No,po=Lf,u[104]ro=Z[po]po=nil po=u[188]I=ro[po]ro,po=nil,nil Jf,Ro,of,po=0,0,24,1 ro=O(I,Z,po,Ro,Jf,of)I,po,Ro,Jf,of=nil,nil,nil,nil,nil No[eo]=ro No,eo,ro=nil,nil,nil No,eo,po=Lf,u[1],u[11]ro=Z[po]po=nil po=u[84]I=ro[po]ro,po=nil,nil po,Jf,Ro=26,34,26 ro=O(I,Z,po,Ro,Jf)I,po,Ro,Jf=nil,nil,nil,nil No[eo]=ro No,eo,ro=nil,nil,nil No,I,eo=Lf,.1,u[185]No[eo]=I No,eo,I=nil,nil,nil I,eo,No=o(29141),u[53],Lf No[eo]=I No,eo,I=nil,nil,nil eo,No,po=u[142],Lf,u[11]ro=Z[po]po=nil po=u[84]I=ro[po]ro,po=nil,nil po,Jf,Ro=255,255,255 ro=O(I,Z,po,Ro,Jf)I,po,Ro,Jf=nil,nil,nil,nil No[eo]=ro No,eo,ro=nil,nil,nil No,Ro=Lf,u[59]po=Z[Ro]eo=u[60]Ro=nil Ro=u[60]ro=po[Ro]po,Ro=nil,nil po=u[40]I=ro[po]ro,po=nil,nil No[eo]=I No,eo,I=nil,nil,nil I,No,eo=11,Lf,u[144]No[eo]=I No,eo,I=nil,nil,nil I=G[ff]eo,No=u[154],Lf No[eo]=I No,eo,I=nil,nil,nil I=u[33]eo=Z[I]I=nil I=u[188]No=eo[I]eo,I=nil,nil I=u[172]eo=O(No,Z,I)No,I=nil,nil No,Ro,I=eo,u[110],u[156]po=Z[Ro]Ro=nil Ro=u[188]ro=po[Ro]po,Ro=nil,nil Ro,Jf=0,10 po=O(ro,Z,Ro,Jf)ro,Ro,Jf=nil,nil,nil No[I]=po No,I,po=nil,nil,nil I,ro,No=u[154],Lf,eo No[I]=ro No,I,ro=nil,nil,nil ro,I,No=nil,nil,41527>7117330 po=z()G[po]=No No=nil No=z()G[No]=I I=nil I=z()G[I]=ro ro=nil Ro=u[80]ro=Lf[Ro]Ro=nil Ro=u[129]Ro=ro[Ro]Jf=W(14380091,{po;No,ff;I},Z)Ro=O(Ro,Z,ro,Jf)Ro,ro,Jf=nil,nil,nil Jf=u[44]Ro=G[E[8]]ro=Ro[Jf]Ro,Jf=nil,nil Jf=D(2604270,{po,No;ff,I},Z)Ro=u[129]Ro=ro[Ro]Ro=O(Ro,Z,ro,Jf)Ro,ro,Jf=nil,nil,nil p=28 ro=t(13738227,{ff;E[9];E[6]},Z)hf,Go,Jf,Po,of=54,32,o(29074),u[186],8 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Po=nil n=B(2463301,{E[10];E[11];E[12]},Z)of,hf,Go,Jf,p=66,54,32,u[8],28 Ro=O(ro,Z,Jf,of,Go,hf,p,Po,n)Ro,Jf,of,Go,hf,p,Po,n=nil,nil,nil,nil,nil,nil,nil,nil Jf,Po,Go,of,hf,p=o(29096),u[77],32,124,54,28 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil hf,Po,of,Go,p,Jf=83,u[76],8,66,28,o(28986)Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil p,hf,of,Go,Jf,Po=28,83,95,66,o(29168),u[32]Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Go,of,Po,hf,p,Jf=100,8,u[171],83,28,o(29120)Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Go,of,Jf,Po,hf,p=100,95,o(29136),u[178],83,28 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil g=F(g)g=nil ff=F(ff)ff=nil Ef=nil Ef=nil Q=nil Q=nil Lf=nil Lf=nil eo=nil eo=nil po=F(po)po=nil No=F(No)No=nil I=F(I)I=nil ro=nil ro=nil mf=s()R=nil else R=ff and 5751203 or 6220905 ff=nil end else if 343366.5>R then eo,Lf=o(28919),u[153]Lf=g[Lf]Lf=O(Lf,Z,g,eo)eo=nil Ef=Lf Lf=nil R=9185328 elseif R<370796.0 then g=nil g=nil ff=nil ff=nil R=nil mf=s()else ro,eo,Q=u[184],R,R I=Z[ro]ro=nil Lf,R=I,I and 9797496 or 4872185 I=nil end end else if R<458676.5 then if 446160.5>R then g=12 G[E[1]]=g g=nil g=2 G[E[2]]=g g=nil g=18 G[E[3]]=g g=nil g=0 G[E[4]]=g g=nil g=G[E[5]]No=G[E[6]]Ef=G[E[1]]ff=O(g,Z,No,Ef)g,ff,No,Ef=nil,nil,nil,nil g=G[E[5]]No=G[E[7]]Ef=G[E[3]]ff=O(g,Z,No,Ef)g,ff,No,Ef=nil,nil,nil,nil g=G[E[5]]No=G[E[8]]Ef=G[E[4]]ff=O(g,Z,No,Ef)g,ff,No,Ef=nil,nil,nil,nil g=G[E[9]]Ef,Q,No=o(29112),2,u[191]ff=O(g,Z,No,Ef,Q)g,ff,No,Ef,Q=nil,nil,nil,nil,nil R=nil mf=s()elseif R<449499.0 then ff,ro,I=No,eo,u[71]ff[I]=ro ff,I,ro=nil,nil,nil R=628577 else g=j[1]No=G[E[1]]ff=not No No=nil R=ff and 14843732 or 12781835 ff=nil end else if R<482541.0 then g=G[E[1]]Lf=u[59]Q=Z[Lf]Lf=nil Lf=u[90]Ef=Q[Lf]Q,Lf=nil,nil Q=u[168]No=Ef[Q]Ef,Q=nil,nil ff=u[72]ff=g[ff]Ef=15999410<11404186 ff=O(ff,Z,g,No,Ef)ff,g,No,Ef=nil,nil,nil,nil R=nil mf=s()elseif 511682.5>R then R=eo and 15040376 or 102298 eo=nil else ff=G[E[1]]No=O(ff,Z)g=j[1]ff=nil R=No and 4064626 or 4557225 No=nil end end end end else if 860050.5>R then if R>632098.5 then if 797537.0>R then if 658124.0>R then Lf,eo=Ef(Q,Lf)R=Lf and 15811310 or 10484036 elseif 716611.0>R then g=z()G[g]=j[1]ff=z()G[ff]=j[2]Q=G[g]Ef=not Q Q=nil R,No=Ef and 30048 or 9657416,Ef Ef=nil else Ro=o(28975)po=Z[Ro]Ro=nil of=o(29079)Jf=ro[of]of=nil Ro=O(po,Z,Jf)po,Jf=nil,nil po=0 eo=Ro or po Ro,po=nil,nil of=0 Jf=eo>of Ro=R of=nil R,po=Jf and 11103499 or 8112981,Jf Jf=nil end else if R<846000.0 then Ef=u[43]No=Z[Ef]Ef=nil Q=S(8701977,{E[4]},Z)Ef=O(No,Z,Q)No,Ef,Q=nil,nil,nil R=1315044 elseif R<850223.0 then Ef=u[35]No=G[E[1]]ff=No[Ef]No,Ef=nil,nil Lf=u[59]Q=Z[Lf]Lf=nil Lf=u[35]Ef=Q[Lf]Q,Lf=nil,nil Q=u[101]No=Ef[Q]Ef,Q=nil,nil g=ff==No No,ff=nil,nil R=g and 15169817 or 8139166 g=nil else g=G[E[1]]ff=u[2]No=G[E[2]]ff=g[ff]ff=O(ff,Z,g,No)ff,g,No=nil,nil,nil mf=s()R=nil end end else if R>618291.5 then if 627750.0>R then g,eo=ff,u[71]I=G[E[5]]g[eo]=I g,eo,I=nil,nil,nil R=9345800 elseif 630277.0>R then ff=G[E[8]]R=ff and 10152094 or 1435700 ff=nil else R=g and 3635356 or 11720109 g=nil end else if R<566882.5 then g=G[E[1]]R=g and 4757589 or 9890781 g=nil elseif 603223.5>R then eo=z()G[eo]=No No=nil I=u[7]No=Z[I]I=nil ro,I=o(28941),u[183]I=No[I]I=O(I,Z,No,ro)No,ro=nil,nil No=z()G[No]=I I=nil ro=u[7]I=Z[ro]ro=nil ro,po=u[183],u[162]ro=I[ro]ro=O(ro,Z,I,po)I,po=nil,nil I=z()G[I]=ro ro=nil Ro=G[g]Jf=u[180]po=Ro[Jf]Ro,Jf=nil,nil R,ro=po and 11817483 or 10671523,po po=nil else Ef=G[E[2]]ff,No=Ef,R R=Ef and 3325080 or 14096925 Ef=nil end end end else if R<995522.0 then if R>920825.0 then if 973378.5>R then ff=G[E[2]]No=O(ff,Z,g)ff,No=nil,nil g=nil g=nil mf=s()R=nil elseif 977986.5>R then ff=nil ff=nil R=nil mf=s()else Q=7082504<=10798721 g=G[E[8]]Ef=O(g,Z,Q)g,Ef,Q=nil,nil,nil ff=nil ff=nil No=nil No=nil mf=s()R=nil end else if R<866472.5 then ff=G[E[6]]Ef=4701019>6540726 No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=6999186 elseif 869186.5>R then ff=G[E[20]]ro=G[E[21]]po=G[E[1]]I=O(ff,Z,ro,po)ff,I,ro,po=nil,nil,nil,nil g=nil g=nil No=nil No=nil Ef=nil Ef=nil Q=nil Q=nil Lf=nil Lf=nil eo=nil eo=nil R=nil mf=s()else ff=u[58]g=Z[ff]ff=nil Q=G[E[1]]Lf={O(g,Z,Q)}ff,Ef,No=Lf[1],Lf[3],Lf[2]Lf,g,Q=nil,nil,nil R=7852827 end end else if 1039613.0>R then if 1024604.5>R then R=Ef Ef=nil R,g=No and 168760 or 2281510,No No=nil elseif R<1038363.0 then R=eo and 9095057 or 14034732 eo=nil else g=nil g=nil mf=s()R=nil end else if R<1049818.5 then No=u[33]ff=Z[No]No=nil No=u[188]g=ff[No]ff,No=nil,nil No=u[86]ff=O(g,Z,No)g,No=nil,nil g=z()G[g]=ff ff=nil Ef,No=o(29075),u[150]ff=G[g]ff[No]=Ef ff,No,Ef=nil,nil,nil No=o(29165)ff=G[g]Ef=15689113>=14717085 ff[No]=Ef ff,No,Ef=nil,nil,nil ff=G[g]Ef,No=10491432<363817,u[81]ff[No]=Ef ff,No,Ef=nil,nil,nil Ef,No=5,u[47]ff=G[g]ff[No]=Ef ff,No,Ef=nil,nil,nil No=u[43]ff=Z[No]No=nil Ef=P(10003172,{g,E[3]},Z)No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil Q=u[154]Ef=G[g]No=Ef[Q]Ef,Q=nil,nil ff=not No No=nil R=ff and 15264261 or 9992936 ff=nil elseif R<1071983.5 then Q,I=R,u[10]eo=g[I]I=nil Ro=u[59]po=Z[Ro]Ro=nil Ro=u[10]ro=po[Ro]po,Ro=nil,nil po=u[173]I=ro[po]ro,po=nil,nil Lf=eo==I I,eo=nil,nil Ef,R=Lf,Lf and 13685584 or 15768749 Lf=nil else R=eo and 446936 or 9910048 end end end end end else if 1597491.5>R then if R>1369945.5 then if R<1447585.0 then if R>1433226.0 then if 1439623.0>R then R=2584701 elseif 1444456.0>R then No=G[E[1]]Ef=u[154]ff=No[Ef]No,Ef=nil,nil g=ff ff=nil R=4852536 else Lf=u[154]Q=G[E[1]]Ef=Q[Lf]Q,Lf=nil,nil No=not Ef Ef=nil ff=No No=nil R=4860803 end else if R<1392340.0 then ff=G[E[2]]Lf={O(ff,Z)}No,Q,Ef=Lf[1],Lf[3],Lf[2]Lf,ff=nil,nil R=Q and 11590261 or 7422914 elseif R<1415549.0 then No=G[E[3]]ff=No No=nil R=11449684 else No=u[154]ff=G[g]Ef=G[E[4]]Q,Lf=u[137],u[182]Q=Ef[Q]Q=O(Q,Z,Ef,Lf)Ef,Lf=nil,nil ff[No]=Q ff,No,Q=nil,nil,nil R=277173 end end else if 1492281.5>R then if R<1450102.0 then ro=G[E[8]]po=O(ro,Z)ro=nil eo=po po=nil R=7843969 elseif 1464538.0>R then po,Ro,Jf=nil,nil,nil hf,of,Ro,n,Go,Jf=u[170],u[13],u[97],u[130],-1.15,1.25 Po=Z[n]n=nil n=u[67]p=Po[n]Po,n=nil,nil n=-42 Po=O(p,Z,n)p,n=nil,nil p,n=u[64],1 po={[Ro]=Jf,[of]=Go;[hf]=Po;[p]=n}Jf,Ro,Go,of,Po,hf,n,p=nil,nil,nil,nil,nil,nil,nil,nil Go,of,hf,Wo,Jf=u[13],-1.25,-1.15,u[130],u[97]n=Z[Wo]p=u[170]Wo=nil Wo=u[67]Po=n[Wo]n,Wo=nil,nil Wo=42 n=O(Po,Z,Wo)Po,Wo=nil,nil Po,Wo=u[64],-1 Ro={[Jf]=of;[Go]=hf,[p]=n;[Po]=Wo}of,Jf,hf,Go,n,p,Wo,Po=nil,nil,nil,nil,nil,nil,nil,nil Po,p,hf,Go,Io=u[170],1.15,u[13],1.25,u[130]Wo=Z[Io]of=u[97]Io=nil Io=u[67]n=Wo[Io]Wo,Io=nil,nil Io=42 Wo=O(n,Z,Io)n,Io=nil,nil Io,n=-1,u[64]Jf={[of]=Go;[hf]=p;[Po]=Wo;[n]=Io}Go,of,p,hf,Wo,Po,Io,n=nil,nil,nil,nil,nil,nil,nil,nil hf,n,Po,Go,p,Kf=-1.25,u[170],1.15,u[97],u[13],u[130]Io=Z[Kf]Kf=nil Kf=u[67]Wo=Io[Kf]Io,Kf=nil,nil Kf=-42 Io=O(Wo,Z,Kf)Wo,Kf=nil,nil Wo,Kf=u[64],1 of={[Go]=hf,[p]=Po,[n]=Io,[Wo]=Kf}hf,Go,Po,p,Io,n,Kf,Wo=nil,nil,nil,nil,nil,nil,nil,nil ro={po;Ro,Jf,of}po,Ro,Jf,of=nil,nil,nil,nil Ro=u[70]po=Z[Ro]Ro=nil Go={O(po,Z,ro)}Jf,of,Ro=Go[2],Go[3],Go[1]Go,po=nil,nil R=2006631 else Q=u[176]Ef=g[Q]Q=nil Q=G[E[6]]No=Ef-Q Q,Ef=nil,nil Q=u[176]Ef=g[Q]Q=nil G[E[6]]=Ef Ef=nil I=u[134]Q=G[E[7]]eo=No[I]I=nil I=.0045 Lf=eo*I I,eo=nil,nil Ef=Q-Lf Lf,Q=nil,nil G[E[7]]=Ef Ef=nil Lf=u[130]Q=Z[Lf]Lf=nil Lf=u[68]Ef=Q[Lf]Q,Lf=nil,nil po=u[34]eo=G[E[8]]ro=No[po]po=nil po=.0045 I=ro*po po,ro=nil,nil Lf=eo-I I,eo=nil,nil I,eo=1.35,-1.35 Q=O(Ef,Z,Lf,eo,I)Ef,Lf,eo,I=nil,nil,nil,nil G[E[8]]=Q Q=nil No=nil No=nil R=11090812 end else if 1506234.5>R then g=G[E[5]]ff=O(g,Z)g,ff=nil,nil mf=s()R=nil elseif 1546913.0>R then R=ff and 4217387 or 8808300 ff=nil else ff=g G[E[2]]=ff ff=nil g=nil g=nil mf=s()R=nil end end end else if 1256922.5>R then if 1170226.0>R then if R<1133391.5 then No,ff,Q,Ef=nil,nil,nil,nil mf=s(ff,No,Ef,Q)ff,No,Ef,Q=nil,nil,nil,nil R=nil elseif 1152818.0>R then R=ff and 13475224 or 11343284 ff=nil else Q=u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[173]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff=No No=nil R=1145169 end else if R<1191236.0 then R=ff and 16753989 or 1640042 ff=nil elseif 1229284.5>R then R=b b=nil R,Wo=Kf and 11067777 or 8697310,Kf Kf=nil else g=j[1]ff=g G[E[1]]=ff ff=nil g=nil g=nil R=nil mf=s()end end else if 1272566.0>R then if R<1259658.0 then Ef=u[102]No=Z[Ef]Ef=nil Ef=u[23]ff=No[Ef]No,Ef=nil,nil Ef=W(7242501,{g;E[1],E[2],E[3]},Z)No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=16723569 elseif 1265217.5>R then Ef=o(29224)ff=G[E[3]]Q=2 No=O(ff,Z,Ef,g,Q)ff,No,Ef,Q=nil,nil,nil,nil R=9488589 else Q=G[E[1]]Lf=u[78]Ef=Q==Lf No=R Lf,Q=nil,nil Q=u[138]ff=Ef and Q No,Ef,Q=nil,nil,nil No=u[78]g=ff or No ff,No=nil,nil G[E[1]]=g g=nil ff=u[53]g=G[E[2]]No=G[E[1]]g[ff]=No g,ff,No=nil,nil,nil ff=R No=G[E[3]]g,R=No,No and 8050209 or 2762119 No=nil end else if 1295647.0>R then eo=u[130]Lf=Z[eo]eo=nil eo=u[68]Q=Lf[eo]Lf,eo=nil,nil Ro=55 I=G[E[8]]po=Ef*Ro Ro=nil ro=po*g po=nil eo=I+ro ro,I=nil,nil I,ro=-90,90 Lf=O(Q,Z,eo,I,ro)Q,eo,I,ro=nil,nil,nil,nil G[E[8]]=Lf Lf=nil Q=G[E[9]]eo=G[E[10]]po=u[130]ro=Z[po]po=nil po=u[69]I=ro[po]ro,po=nil,nil Jf=.5 Ro=G[E[8]]po=Ro+Jf Jf,Ro=nil,nil ro=s(O(I,Z,po))I,po=nil,nil Lf=O(Q,Z,eo,r(ro))Q,Lf,eo,ro=nil,nil,nil,nil R=4297327 elseif R<1335300.5 then Ef=u[58]No=Z[Ef]Ef=nil eo=G[E[5]]I={O(No,Z,eo)}Q,Ef,Lf=I[2],I[1],I[3]I,No,eo=nil,nil,nil R=3980361 else eo=G[E[6]]I=u[154]Lf=eo[I]eo,I=nil,nil Ef=Lf Lf=nil R=7668406 end end end end else if R>1926259.0 then if R>2068205.5 then if 2120594.5>R then if R<2094846.5 then Q=G[g]Lf=u[10]Ef=Q[Lf]Q,Lf=nil,nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[173]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff=No No=nil R=12802526 elseif R<2113885.0 then I[po]=Ro I,po,Ro=nil,nil,nil po,Ro,I=u[28],11516864~=13002382,ro I[po]=Ro I,po,Ro=nil,nil,nil po,Ro,I=o(29101),3156816>=16465541,ro I[po]=Ro I,po,Ro=nil,nil,nil Ro,po,I=5013754>=13218850,o(28983),ro I[po]=Ro I,po,Ro=nil,nil,nil I,Ro,po=ro,3245167>16102862,o(29030)I[po]=Ro I,po,Ro=nil,nil,nil Ro,I,po=701935<7228997,ro,o(29011)I[po]=Ro I,po,Ro=nil,nil,nil I,po,Ro=ro,o(29229),1913322>2727181 I[po]=Ro I,po,Ro=nil,nil,nil I,po=ro,u[154]Ro=G[E[1]]I[po]=Ro I,po,Ro=nil,nil,nil Ro=u[94]po=Z[Ro]Ro=nil Ro=u[21]I=po[Ro]po,Ro=nil,nil Ro=G[E[2]]of,Po,Go=u[158],o(29077),u[48]p,hf=Lf or Po,u[51]Po=nil Wo,Io,Po=R,1,u[45]n=eo or Io Wo,Io=nil,nil Jf={[of]=ro,[Go]=No;[hf]=p;[Po]=n}of,Go,p,hf,n,Po=nil,nil,nil,nil,nil,nil po=O(I,Z,Ro,Jf)I,po,Ro,Jf=nil,nil,nil,nil R=nil mf=s(ro)else v=G[E[6]]If=O(v,Z)v=nil Kf=If If=nil R=1202487 end else if R<2133234.5 then I=G[E[5]]ro=u[154]eo=I[ro]I,ro=nil,nil g=eo eo=nil R=16241929 elseif 2148282.0>R then No=G[E[2]]ff=not No No=nil g=ff ff=nil R=12149898 else n=u[130]Po=Z[n]n=nil n=u[68]p=Po[n]Po,n=nil,nil Io=.75 Wo=G[E[9]]n=Wo*Io Io,Wo=nil,nil Io,Wo=45,5 Po=O(p,Z,n,Wo,Io)p,n,Wo,Io=nil,nil,nil,nil hf=of*Po Po=nil Go=po+hf hf=nil Po=u[157]p=Z[Po]Po=nil Po=u[188]hf=p[Po]p,Po=nil,nil Io,Po=u[130],0 Wo=Z[Io]Io=nil Io=u[68]n=Wo[Io]Wo,Io=nil,nil v=G[E[11]]Kf,If=-2.5,.15 b=v*If If,v=nil,nil Io=Kf+b b,Kf=nil,nil Kf,b=-4,15 Wo=O(n,Z,Io,Kf,b)n,Io,Kf,b=nil,nil,nil,nil n=0 p=O(hf,Z,Po,Wo,n)hf,Po,Wo,n=nil,nil,nil,nil Jf=Go+p p,Go=nil,nil Ro=Jf Jf=nil of=nil of=nil R=16109824 end end else if 1985366.0>R then if R<1946352.0 then Jf=u[51]Ro=ro[Jf]Jf=nil Jf=u[164]po=Ro==Jf Jf,Ro=nil,nil R=po and 13782696 or 15706708 po=nil elseif R<1966401.0 then ff=G[E[4]]No=O(ff,Z)ff,No=nil,nil g=nil g=nil R=nil mf=s()else Ef=G[E[5]]g=not Ef Ef=nil R=g and 9634241 or 979663 g=nil end else if 1999124.5>R then Ef=u[58]No=Z[Ef]Ef=nil eo=G[E[3]]I={O(No,Z,eo)}Lf,Ef,Q=I[3],I[1],I[2]I,No,eo=nil,nil,nil R=6960355 elseif 2033539.0>R then of,Go=Ro(Jf,of)R=of and 7714769 or 4707194 else g=9730764>16254162 G[E[5]]=g g=nil g=nil G[E[6]]=g g=nil mf=s()R=nil end end end else if R>1782824.0 then if R<1840470.0 then if 1801325.5>R then po=u[154]ro=G[E[7]]I=ro[po]ro,po=nil,nil ff=I I=nil R=3965278 elseif R<1806205.0 then No,Ef=u[53],g ff=G[E[3]]ff[No]=Ef ff,No,Ef=nil,nil,nil R=1953688 else Jf=u[119]Ro=G[Lf]ro=R po=Ro==Jf Jf,Ro=nil,nil R,I=po and 14209039 or 11751111,po po=nil end else if 1881411.0>R then No=u[94]ff=Z[No]No=nil No=u[62]g=ff[No]ff,No=nil,nil No=G[E[1]]ff=O(g,Z,No)g,ff,No=nil,nil,nil g=nil G[E[2]]=g g=nil ff=G[E[3]]g,R=ff,ff and 4535262 or 4069500 ff=nil elseif 1901972.5>R then ff=G[E[3]]No,eo=u[9],u[59]Lf=Z[eo]eo=nil eo=u[9]Q=Lf[eo]Lf,eo=nil,nil Lf=u[91]Ef=Q[Lf]Q,Lf=nil,nil ff[No]=Ef ff,No,Ef=nil,nil,nil R=9596808 else Ef[Lf]=eo Ef,Lf,eo=nil,nil,nil R=13339788 end end else if R>1643710.0 then if R<1665409.0 then g=G[E[9]]ff=O(g,Z)g,ff=nil,nil g=G[E[10]]ff=O(g,Z)g,ff=nil,nil g=G[E[11]]ff=O(g,Z)g,ff=nil,nil g=G[E[12]]ff=O(g,Z)g,ff=nil,nil g=G[E[13]]ff=O(g,Z)g,ff=nil,nil g=G[E[14]]ff=O(g,Z)g,ff=nil,nil g=G[E[15]]ff=O(g,Z)g,ff=nil,nil mf=s()R=nil elseif 1725143.0>R then g=G[E[1]]ff=O(g,Z)g,ff=nil,nil No=u[33]ff=Z[No]No=nil No=u[188]g=ff[No]ff,No=nil,nil No=o(28923)ff=O(g,Z,No)g,No=nil,nil g=z()G[g]=ff ff=nil Ef,No=o(29188),u[150]ff=G[g]ff[No]=Ef ff,No,Ef=nil,nil,nil Ef=u[11]No=Z[Ef]Ef=nil Ef=u[84]ff=No[Ef]No,Ef=nil,nil Q,Ef,Lf=30,28,36 No=O(ff,Z,Ef,Q,Lf)ff,Ef,Q,Lf=nil,nil,nil,nil Q=u[11]Ef=Z[Q]Q=nil Q=u[84]ff=Ef[Q]Ef,Q=nil,nil eo,Lf,Q=66,56,52 Ef=O(ff,Z,Q,Lf,eo)ff,Q,Lf,eo=nil,nil,nil,nil Lf=u[11]Q=Z[Lf]Lf=nil Lf=u[84]ff=Q[Lf]Q,Lf=nil,nil Lf,eo,I=38,41,48 Q=O(ff,Z,Lf,eo,I)ff,Lf,eo,I=nil,nil,nil,nil eo=u[11]Lf=Z[eo]eo=nil eo=u[84]ff=Lf[eo]Lf,eo=nil,nil ro,eo,I=42,186,30 Lf=O(ff,Z,eo,I,ro)ff,eo,I,ro=nil,nil,nil,nil I=u[11]eo=Z[I]I=nil I=u[84]ff=eo[I]eo,I=nil,nil po,ro,I=28,24,22 eo=O(ff,Z,I,ro,po)ff,I,ro,po=nil,nil,nil,nil ro=u[11]I=Z[ro]ro=nil ro=u[84]ff=I[ro]I,ro=nil,nil Ro,po,ro=22,14,10 I=O(ff,Z,ro,po,Ro)ff,ro,po,Ro=nil,nil,nil,nil po=u[79]ff=a(12423397,{g,E[2]},Z)of=u[157]Jf=Z[of]of=nil of=u[188]Ro=Jf[of]Jf,of=nil,nil hf,Go,of=1.85,.34,1.15 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil Go=u[17]of=Z[Go]Go=nil Go=u[188]Ro=of[Go]of,Go=nil,nil p,hf,Go=0,0,0 of=O(Ro,Z,Go,hf,p)Ro,Go,hf,p=nil,nil,nil,nil p=u[59]hf=Z[p]p=nil p=u[57]Go=hf[p]hf,p=nil,nil hf=u[96]Ro=Go[hf]Go,hf=nil,nil ro=O(ff,Z,po,Jf,of,No,Ro)ro,po,Jf,of,Ro=nil,nil,nil,nil,nil po,of=u[79],u[157]Jf=Z[of]of=nil of=u[188]Ro=Jf[of]Jf,of=nil,nil hf,of,Go=1.25,.86,.2 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil Go=u[17]of=Z[Go]Go=nil Go=u[188]Ro=of[Go]of,Go=nil,nil Go,p,hf=0,.08,.24 of=O(Ro,Z,Go,hf,p)Ro,Go,hf,p=nil,nil,nil,nil p=u[59]hf=Z[p]p=nil p=u[57]Go=hf[p]hf,p=nil,nil hf=u[12]Ro=Go[hf]Go,hf=nil,nil ro=O(ff,Z,po,Jf,of,Ef,Ro)ro,po,Jf,of,Ro=nil,nil,nil,nil,nil po,of=u[49],u[157]Jf=Z[of]of=nil of=u[188]Ro=Jf[of]Jf,of=nil,nil Go,of,hf=.22,.86,.42 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil Go=u[17]of=Z[Go]Go=nil Go=u[188]Ro=of[Go]of,Go=nil,nil p,hf,Go=-0.75,.22,0 of=O(Ro,Z,Go,hf,p)Ro,Go,hf,p=nil,nil,nil,nil p=u[59]hf=Z[p]p=nil p=u[57]Go=hf[p]hf,p=nil,nil hf=u[96]Ro=Go[hf]Go,hf=nil,nil ro=O(ff,Z,po,Jf,of,Q,Ro)ro,po,Jf,of,Ro=nil,nil,nil,nil,nil of=u[157]Jf=Z[of]po=u[49]of=nil of=u[188]Ro=Jf[of]Jf,of=nil,nil Go,hf,of=.22,.36,.86 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil hf=u[17]Go=Z[hf]hf=nil hf=u[188]of=Go[hf]Go,hf=nil,nil Po,p,hf=.88,.22,0 Go=O(of,Z,hf,p,Po)of,hf,p,Po=nil,nil,nil,nil p=u[17]hf=Z[p]p=nil p=u[100]of=hf[p]hf,p=nil,nil Wo,p=u[130],0 n=Z[Wo]Wo=nil Wo=u[18]Po=n[Wo]n,Wo=nil,nil n=0 hf=O(of,Z,p,Po,n)of,p,Po,n=nil,nil,nil,nil Ro=Go*hf hf,Go=nil,nil p=u[59]hf=Z[p]p=nil p=u[57]Go=hf[p]hf,p=nil,nil hf=u[96]of=Go[hf]Go,hf=nil,nil ro=O(ff,Z,po,Jf,Ro,Q,of)ro,po,Jf,Ro,of=nil,nil,nil,nil,nil of,po=u[157],u[49]Jf=Z[of]of=nil of=u[188]Ro=Jf[of]Jf,of=nil,nil of,hf,Go=.95,.55,.16 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil hf=u[17]Go=Z[hf]hf=nil hf=u[188]of=Go[hf]Go,hf=nil,nil p,hf,Po=-0.22,0,-0.65 Go=O(of,Z,hf,p,Po)of,hf,p,Po=nil,nil,nil,nil p=u[17]hf=Z[p]p=nil p=u[100]of=hf[p]hf,p=nil,nil n=u[130]Po=Z[n]n=nil n=u[18]p=Po[n]Po,n=nil,nil Po,n=0,0 hf=O(of,Z,p,Po,n)of,p,Po,n=nil,nil,nil,nil Ro=Go*hf hf,Go=nil,nil p=u[59]hf=Z[p]p=nil p=u[57]Go=hf[p]hf,p=nil,nil hf=u[96]of=Go[hf]Go,hf=nil,nil ro=O(ff,Z,po,Jf,Ro,Q,of)ro,po,Jf,Ro,of=nil,nil,nil,nil,nil of=u[157]Jf=Z[of]po=u[49]of=nil of=u[188]Ro=Jf[of]Jf,of=nil,nil of,hf,Go=.95,.55,.16 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil hf=u[17]Go=Z[hf]hf=nil hf=u[188]of=Go[hf]Go,hf=nil,nil hf,Po,p=0,.65,-0.22 Go=O(of,Z,hf,p,Po)of,hf,p,Po=nil,nil,nil,nil p=u[17]hf=Z[p]p=nil p=u[100]of=hf[p]hf,p=nil,nil n=u[130]Po=Z[n]n=nil n=u[18]p=Po[n]Po,n=nil,nil Wo=u[130]n=Z[Wo]Wo=nil Wo=u[18]Po=n[Wo]n,Wo=nil,nil n=0 hf=O(of,Z,p,Po,n)of,p,Po,n=nil,nil,nil,nil Ro=Go*hf hf,Go=nil,nil p=u[59]hf=Z[p]p=nil p=u[57]Go=hf[p]hf,p=nil,nil hf=u[96]of=Go[hf]Go,hf=nil,nil ro=O(ff,Z,po,Jf,Ro,Q,of)ro,po,Jf,Ro,of=nil,nil,nil,nil,nil of,po=u[157],u[79]Jf=Z[of]of=nil of=u[188]Ro=Jf[of]Jf,of=nil,nil of,hf,Go=.18,1.15,.05 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil Go=u[17]of=Z[Go]Go=nil Go=u[188]Ro=of[Go]of,Go=nil,nil hf,p,Go=.35,.1,0 of=O(Ro,Z,Go,hf,p)Ro,Go,hf,p=nil,nil,nil,nil p=u[59]hf=Z[p]p=nil p=u[57]Go=hf[p]hf,p=nil,nil hf=u[12]Ro=Go[hf]Go,hf=nil,nil ro=O(ff,Z,po,Jf,of,Lf,Ro)ro,po,Jf,of,Ro=nil,nil,nil,nil,nil po,of=u[49],u[157]Jf=Z[of]of=nil of=u[188]Ro=Jf[of]Jf,of=nil,nil Go,of,hf=.24,.1,.3 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil Go=u[17]of=Z[Go]Go=nil Go=u[188]Ro=of[Go]of,Go=nil,nil hf,Go,p=.46,0,.52 of=O(Ro,Z,Go,hf,p)Ro,Go,hf,p=nil,nil,nil,nil p=u[59]hf=Z[p]p=nil p=u[57]Go=hf[p]hf,p=nil,nil hf=u[96]Ro=Go[hf]Go,hf=nil,nil ro=O(ff,Z,po,Jf,of,No,Ro)ro,po,Jf,of,Ro=nil,nil,nil,nil,nil po=u[70]ro=Z[po]po=nil hf,Go=1,-1 of={Go;hf}Go,hf=nil,nil Go={O(ro,Z,of)}po,Ro,Jf=Go[1],Go[2],Go[3]Go,ro,of=nil,nil,nil R=3294554 else No=G[E[4]]ff=g==No No=nil R=ff and 6351869 or 4623210 ff=nil end else if 1619613.0>R then I=u[163]eo=Z[I]I=nil I=u[113]Lf=eo[I]eo,I=nil,nil po=u[150]ro=G[g]I=ro[po]ro,po=nil,nil po,Ro,ro=1,6061390>=4460097,u[37]eo=O(Lf,Z,I,ro,po,Ro)Lf,I,ro,po,Ro=nil,nil,nil,nil,nil Q=not eo eo=nil No=Q Q=nil R=14647782 elseif 1635764.5>R then Ef=u[43]No=Z[Ef]Ef=nil Q=W(7400688,{E[6]},Z)Ef=O(No,Z,Q)No,Ef,Q=nil,nil,nil No=nil G[E[6]]=No No=nil R=12123670 else ro=10370685>=3006780 ff=G[E[10]]I=O(ff,Z,ro)ff,I,ro=nil,nil,nil ff=G[E[11]]I=O(ff,Z)ff,I=nil,nil R=5653101 end end end end end end else if R<3254543.0 then if R<2613289.5 then if R>2355928.0 then if 2516925.5>R then if R<2456395.0 then if R<2391702.0 then No=G[E[2]]R,ff=No and 1400346 or 11449684,No No=nil elseif R<2438438.0 then g=G[E[8]]R=g and 12009311 or 1647378 g=nil else ff=5035153~=2672848 G[E[1]]=ff ff=nil Ef=u[176]No=G[g]ff=No[Ef]No,Ef=nil,nil G[E[2]]=ff ff=nil Ef=u[176]No=G[E[3]]ff=No[Ef]No,Ef=nil,nil G[E[4]]=ff ff=nil No=G[g]Ef=u[160]ff=No[Ef]No,Ef=nil,nil No=u[129]Ef=k(846120,{g;E[1]},Z)No=ff[No]No=O(No,Z,ff,Ef)No,ff,Ef=nil,nil,nil R=8699786 end else if 2475173.5>R then g=0 G[E[1]]=g g=nil g=G[E[2]]No=G[E[3]]Ef=0 ff=O(g,Z,No,Ef)g,ff,No,Ef=nil,nil,nil,nil mf=s()R=nil elseif 2500612.0>R then of=u[59]Jf=Z[of]of=nil of=u[14]Ro=Jf[of]Jf,of=nil,nil Jf=u[135]po=Ro[Jf]Ro,Jf=nil,nil ro=po po=nil R=12581527 else g=G[E[4]]R=g and 15463055 or 2060447 g=nil end end else if R<2528664.0 then if 2520091.5>R then ff=G[E[4]]No=O(ff,Z)ff,No=nil,nil R=14248321 elseif 2522896.0>R then R,Go=8582728,Q else I,g,eo=Ef,ff,u[71]g[eo]=I g,eo,I=nil,nil,nil R=5917283 end else if R<2558373.5 then Lf=u[87]Ef=G[E[6]]po=G[E[7]]I,ro=po,R R=po and 10978551 or 9178589 po=nil elseif R<2594485.5 then ff=nil G[E[6]]=ff ff=nil ff=nil G[E[7]]=ff ff=nil ff=nil G[E[8]]=ff ff=nil R=5653101 else No=G[E[1]]g,R,ff=j[1],No and 10376780 or 16351144,No No=nil end end end else if R>2278029.0 then if R>2327146.0 then if R<2343820.5 then R=Ro Ro=nil Ro=nil I=po or Ro ro,po,Ro=nil,nil,nil Lf=I I=nil R=6583481 elseif 2354883.5>R then Jf=u[157]Ro=Z[Jf]Jf=nil Jf=u[188]po=Ro[Jf]Ro,Jf=nil,nil Go,Jf,of=-1,0,0 Ro=O(po,Z,Jf,of,Go)po,Jf,of,Go=nil,nil,nil,nil ro=eo+Ro Ro=nil eo=ro ro=nil R=9524874 else g=nil g=nil ff=nil ff=nil mf=s()R=nil end else if 2289974.0>R then Q=o(28930)Ef=Z[Q]Q=nil Q=u[188]No=Ef[Q]Ef,Q=nil,nil Lf,Q=720,1280 Ef=O(No,Z,Q,Lf)No,Q,Lf=nil,nil,nil g=Ef Ef=nil R=168760 elseif R<2309508.5 then Q=u[130]Ef=Z[Q]Q=nil Q=u[68]No=Ef[Q]Ef,Q=nil,nil Lf=G[E[2]]po=u[176]ro=g[po]po=nil po=u[16]I=ro[po]ro,po=nil,nil ro=4 eo=I*ro ro,I=nil,nil Q=Lf-eo eo,Lf=nil,nil eo,Lf=110,15 Ef=O(No,Z,Q,Lf,eo)No,Q,Lf,eo=nil,nil,nil,nil G[E[2]]=Ef Ef=nil No=G[E[3]]I=u[130]Q=G[E[4]]eo=Z[I]I=nil I=u[69]Lf=eo[I]eo,I=nil,nil ro=G[E[2]]po=.5 I=ro+po po,ro=nil,nil eo=s(O(Lf,Z,I))Lf,I=nil,nil Ef=O(No,Z,Q,r(eo))No,Ef,Q,eo=nil,nil,nil,nil R=11090812 else R=g and 9684847 or 11351586 g=nil end end else if R>2194382.0 then if 2200613.5>R then ff=G[E[1]]g,R=ff,ff and 6595495 or 13845542 ff=nil elseif 2238879.0>R then g,Q=j[1],u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[99]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil R,ff=No and 16327312 or 4340443,No No=nil else g=G[E[1]]ff=O(g,Z)g=nil g=not ff R=g and 16121028 or 9259713 g=nil end else if R<2167562.0 then I=nil I=nil ro=nil ro=nil R=5310578 elseif R<2180161.5 then Go=o(29220)of=ro[Go]Go=nil Go=11808733<14045051 Jf=of~=Go Go,of=nil,nil po=Jf Jf=nil R=16567113 else ff=G[E[1]]R,g=ff and 14069177 or 970447,j[1]ff=nil end end end end else if 2905700.0>R then if 2718741.0>R then if R<2640569.5 then if R<2622619.5 then ro=u[11]I=Z[ro]ro=nil ro=u[84]eo=I[ro]I,ro=nil,nil Ro,po,ro=42,32,32 I=O(eo,Z,ro,po,Ro)eo,ro,po,Ro=nil,nil,nil,nil Q=I I=nil R=11123989 elseif 2630004.0>R then No,ff=4269004>14507950,u[177]g=G[E[1]]g[ff]=No g,ff,No=nil,nil,nil mf=s()R=nil else Ef=11613218>=11690454 ff=G[E[1]]No=G[E[2]]ff[No]=Ef ff,No,Ef=nil,nil,nil Lf,No=u[11],u[1]ff=G[E[3]]Q=Z[Lf]Lf=nil Lf=u[84]Ef=Q[Lf]Q,Lf=nil,nil I,Lf,eo=42,32,32 Q=O(Ef,Z,Lf,eo,I)Ef,Lf,eo,I=nil,nil,nil,nil ff[No]=Q ff,No,Q=nil,nil,nil R=1038898 end else if R<2664263.5 then eo=7896464>12190332 G[E[3]]=eo eo=nil eo=o(29117)G[E[4]]=eo eo=nil eo=15995662<14870904 po=G[E[4]]mf=s(eo,po)eo,po=nil,nil R=nil elseif 2687398.5>R then R=Jf Jf=nil R,ro=Ro and 5709451 or 16050754,Ro Ro=nil else po=1 ro=Lf-po po=nil Lf=ro ro=nil R=12482651 end end else if R>2784887.5 then if 2821478.0>R then g=G[E[2]]eo={O(g,Z)}Ef,No,Lf,Q=eo[2],eo[1],eo[4],eo[3]eo,g=nil,nil g=G[E[3]]R=g and 13695267 or 16068149 g=nil elseif R<2858997.5 then R=nil mf=s()else R=g and 12541977 or 3253385 g=nil end else if 2754635.0>R then R=nil mf=s()elseif 2772817.5>R then R=ff ff=nil R=g and 11820737 or 1505887 g=nil else eo,ro,Ro=R,R,u[89]po=Z[Ro]Ro=nil R,I=po and 12121930 or 263474,po po=nil end end end else if R>3148134.0 then if 3222892.0>R then if R<3202639.0 then Q=G[E[4]]Ef=not Q Q=nil ff=Ef Ef=nil R=15522146 elseif R<3210159.0 then g=G[E[1]]Ef=G[E[2]]No=not Ef Ef=nil ff=O(g,Z,No)g,ff,No=nil,nil,nil mf=s()R=nil else ff=G[E[2]]No=O(ff,Z)ff,No=nil,nil ff=G[E[3]]No=O(ff,Z)ff=nil ff=G[E[4]]eo={O(ff,Z)}Ef,Q=eo[1],eo[2]Lf=eo[3]eo,ff=nil,nil ff,R=No,No and 9222084 or 1506582 end else if R<3238685.0 then g=j[1]ff=G[E[1]]R=ff and 15257175 or 7174113 ff=nil elseif R<3250917.5 then g=G[E[7]]No=13823894<5546664 ff=O(g,Z,No)g,ff,No=nil,nil,nil R=2427387 else ff=G[E[3]]g,R=ff,ff and 6252774 or 12321269 ff=nil end end else if 3040229.5>R then if R<2979367.0 then R=of of=nil po,R=Jf,Jf and 6877852 or 3057557 Jf=nil elseif 3023769.5>R then g=G[E[1]]ff=u[2]No=G[E[2]]ff=g[ff]ff=O(ff,Z,g,No)ff,g,No=nil,nil,nil R=nil mf=s()else g=14093196<9692842 G[E[1]]=g g=nil g=15381645<9006084 G[E[2]]=g g=nil g=183385>=306844 G[E[3]]=g g=nil g=G[E[4]]R=g and 14328321 or 15823381 g=nil end else if 3049554.5>R then ff=G[g]G[E[5]]=ff ff=nil Ef=u[33]No=Z[Ef]Ef=nil Ef=u[188]ff=No[Ef]No,Ef=nil,nil Ef=u[167]No=O(ff,Z,Ef)ff,Ef=nil,nil ff=z()G[ff]=No No=nil Q,Ef=o(28971),u[150]No=G[ff]No[Ef]=Q No,Ef,Q=nil,nil,nil No=G[ff]eo=u[104]Lf=Z[eo]Ef=u[148]eo=nil eo=u[147]Q=Lf[eo]Lf,eo=nil,nil I,eo=214,224 Lf=O(Q,Z,eo,I)Q,eo,I=nil,nil,nil No[Ef]=Lf No,Ef,Lf=nil,nil,nil No=G[ff]eo,Ef=u[104],u[176]Lf=Z[eo]eo=nil eo=u[188]Q=Lf[eo]Lf,eo=nil,nil ro,I,eo,po=.5,-238,1,-107 Lf=O(Q,Z,eo,I,ro,po)Q,eo,I,ro,po=nil,nil,nil,nil,nil No[Ef]=Lf No,Ef,Lf=nil,nil,nil eo,Ef=u[11],u[1]No=G[ff]Lf=Z[eo]eo=nil eo=u[84]Q=Lf[eo]Lf,eo=nil,nil eo,I,ro=16,16,22 Lf=O(Q,Z,eo,I,ro)Q,eo,I,ro=nil,nil,nil,nil No[Ef]=Lf No,Ef,Lf=nil,nil,nil No=G[ff]Q,Ef=.1,u[185]No[Ef]=Q No,Ef,Q=nil,nil,nil No=G[ff]Ef,Q=u[4],0 No[Ef]=Q No,Ef,Q=nil,nil,nil No=G[ff]Ef,Q=u[29],11022225~=10224396 No[Ef]=Q No,Ef,Q=nil,nil,nil Ef=u[154]No=G[ff]Q=G[g]No[Ef]=Q No,Ef,Q=nil,nil,nil Q=u[33]Ef=Z[Q]Q=nil Q=u[188]No=Ef[Q]Ef,Q=nil,nil Q=u[172]Ef=O(No,Z,Q)No,Q=nil,nil I=u[110]eo=Z[I]Q,No=u[156],Ef I=nil I=u[188]Lf=eo[I]eo,I=nil,nil I,ro=0,10 eo=O(Lf,Z,I,ro)Lf,I,ro=nil,nil,nil No[Q]=eo No,Q,eo=nil,nil,nil Lf=G[ff]Q,No=u[154],Ef No[Q]=Lf No,Q,Lf=nil,nil,nil Lf=u[33]Q=Z[Lf]Lf=nil Lf=u[188]No=Q[Lf]Q,Lf=nil,nil Lf=u[46]Q=O(No,Z,Lf)No,Lf=nil,nil eo=G[E[6]]I=O(eo,Z)Lf,No=u[87],Q eo=nil No[Lf]=I No,Lf,I=nil,nil,nil No,eo,Lf=Q,1.4,u[22]No[Lf]=eo No,Lf,eo=nil,nil,nil Lf,eo,No=u[103],.25,Q No[Lf]=eo No,Lf,eo=nil,nil,nil Lf=u[154]eo=G[ff]No=Q No[Lf]=eo No,Lf,eo=nil,nil,nil No=Q G[E[7]]=No No=nil eo=u[33]Lf=Z[eo]eo=nil eo=u[188]No=Lf[eo]Lf,eo=nil,nil eo=u[50]Lf=O(No,Z,eo)No,eo=nil,nil po,No,eo=u[104],Lf,u[148]ro=Z[po]po=nil po=u[188]I=ro[po]ro,po=nil,nil Ro,of,po,Jf=0,24,1,0 ro=O(I,Z,po,Ro,Jf,of)I,po,Ro,Jf,of=nil,nil,nil,nil,nil No[eo]=ro No,eo,ro=nil,nil,nil No,po,eo=Lf,u[11],u[1]ro=Z[po]po=nil po=u[84]I=ro[po]ro,po=nil,nil po,Jf,Ro=26,34,26 ro=O(I,Z,po,Ro,Jf)I,po,Ro,Jf=nil,nil,nil,nil No[eo]=ro No,eo,ro=nil,nil,nil eo,I,No=u[185],.1,Lf No[eo]=I No,eo,I=nil,nil,nil eo,I,No=u[53],o(29234),Lf No[eo]=I No,eo,I=nil,nil,nil po,No=u[11],Lf ro=Z[po]eo=u[142]po=nil po=u[84]I=ro[po]ro,po=nil,nil Ro,Jf,po=255,255,255 ro=O(I,Z,po,Ro,Jf)I,po,Ro,Jf=nil,nil,nil,nil No[eo]=ro No,eo,ro=nil,nil,nil No,eo,Ro=Lf,u[60],u[59]po=Z[Ro]Ro=nil Ro=u[60]ro=po[Ro]po,Ro=nil,nil po=u[40]I=ro[po]ro,po=nil,nil No[eo]=I No,eo,I=nil,nil,nil I,No,eo=11,Lf,u[144]No[eo]=I No,eo,I=nil,nil,nil eo,No=u[154],Lf I=G[ff]No[eo]=I No,eo,I=nil,nil,nil I=u[33]eo=Z[I]I=nil I=u[188]No=eo[I]eo,I=nil,nil I=u[172]eo=O(No,Z,I)No,I=nil,nil Ro=u[110]po=Z[Ro]No,I=eo,u[156]Ro=nil Ro=u[188]ro=po[Ro]po,Ro=nil,nil Jf,Ro=10,0 po=O(ro,Z,Ro,Jf)ro,Ro,Jf=nil,nil,nil No[I]=po No,I,po=nil,nil,nil No,ro,I=eo,Lf,u[154]No[I]=ro No,I,ro=nil,nil,nil ro=nil po=z()I,No=nil,13073160<4374996 G[po]=No No=nil No=z()G[No]=I I=nil I=z()G[I]=ro ro=nil Ro=u[80]ro=Lf[Ro]Ro=nil Ro=u[129]Jf=D(4902426,{po;No;ff,I},Z)Ro=ro[Ro]Ro=O(Ro,Z,ro,Jf)Ro,ro,Jf=nil,nil,nil Ro=G[E[8]]Jf=u[44]ro=Ro[Jf]Ro,Jf=nil,nil Ro=u[129]Ro=ro[Ro]Jf=P(4053395,{po;No;ff,I},Z)Ro=O(Ro,Z,ro,Jf)Ro,ro,Jf=nil,nil,nil hf=G[E[10]]ro=x(9323504,{ff;E[9];E[6]},Z)Go=R p=u[126]of=hf and p Go,hf,p=nil,nil,nil Go=u[109]Jf=of or Go of,Go=nil,nil p,b=28,R v=G[E[10]]n=k(3203454,{E[11];E[10]},Z)of,Io,Kf,hf,Po=8,R,v,208,nil R,Go=v and 16369921 or 11233302,30 v=nil elseif 3076000.5>R then Go=u[176]of=Lf[Go]Go=nil p=u[157]hf=Z[p]p=nil p=u[188]Go=hf[p]hf,p=nil,nil Po,n,p=1.5,0,0 hf=O(Go,Z,p,Po,n)Go,p,Po,n=nil,nil,nil,nil Jf=of+hf hf,of=nil,nil po=Jf Jf=nil R=6877852 else Jf=u[184]Ro=Z[Jf]Jf=nil Jf=u[187]po=Ro[Jf]Ro,Jf=nil,nil I=po po=nil R=9435020 end end end end end else if R>3643726.0 then if R>3875461.0 then if 3977521.5>R then if R>3951140.5 then if 3959698.0>R then ff=o(29202)G[E[1]]=ff ff=nil R=8032549 elseif 3969980.0>R then R=ff and 13792241 or 628577 ff=nil else No=Lf I=z()G[I]=No No=I I=nil I=z()G[I]=eo eo=I I=nil ro=u[43]I=Z[ro]ro=nil po=P(6885332,{E[4],No;eo},Z)ro=O(I,Z,po)I,ro,po=nil,nil,nil No=F(No)No=nil eo=F(eo)eo=nil R=6960355 end else if R<3907902.0 then g=0 G[E[1]]=g g=nil g=G[E[2]]No=G[E[3]]Ef=0 ff=O(g,Z,No,Ef)g,ff,No,Ef=nil,nil,nil,nil R=nil mf=s()elseif R<3928184.5 then ro=1 I=eo+ro ro=nil eo=I I=nil R=14348298 else Q,ro=R,u[176]I=g[ro]ro=nil ro=u[16]eo=I[ro]I,ro=nil,nil I=0 Lf=eo>I I,eo=nil,nil eo=-2.5 Ef=Lf and eo Q,Lf,eo=nil,nil,nil Q=2.5 No=Ef or Q Ef,Q=nil,nil Lf=u[130]Q=Z[Lf]Lf=nil Lf=u[68]Ef=Q[Lf]Q,Lf=nil,nil eo=G[E[2]]Lf=eo+No eo=nil eo,I=4,80 Q=O(Ef,Z,Lf,eo,I)Ef,Lf,eo,I=nil,nil,nil,nil G[E[2]]=Q Q=nil Ef=G[E[3]]ro=u[130]Lf=G[E[4]]I=Z[ro]ro=nil ro=u[69]eo=I[ro]I,ro=nil,nil po=G[E[2]]Ro=.5 ro=po+Ro Ro,po=nil,nil I=s(O(eo,Z,ro))eo,ro=nil,nil Q=O(Ef,Z,Lf,r(I))Ef,Q,Lf,I=nil,nil,nil,nil No=nil No=nil R=15176874 end end else if 4003377.5>R then if 3982359.5>R then Lf,eo=Ef(Q,Lf)R=Lf and 10662220 or 11737296 elseif R<3993132.0 then g=G[E[1]]mf=s(g)g=nil R=nil else Po=u[17]p=Z[Po]Po=nil Po=u[188]hf=p[Po]p,Po=nil,nil Po=G[E[14]]p=O(hf,Z,Po)hf,Po=nil,nil n=u[17]Po=Z[n]n=nil n=u[100]hf=Po[n]Po,n=nil,nil Wo=G[E[5]]n,Io=0,0 Po=O(hf,Z,n,Wo,Io)hf,n,Wo,Io=nil,nil,nil,nil Go=p*Po Po,p=nil,nil Po=u[17]p=Z[Po]Po=nil Po=u[100]hf=p[Po]p,Po=nil,nil Wo,n=0,0 Po=G[E[6]]p=O(hf,Z,Po,n,Wo)hf,Po,n,Wo=nil,nil,nil,nil of=Go*p p,Go=nil,nil p=u[17]hf=Z[p]p=nil p=u[188]Go=hf[p]hf,p=nil,nil Po,p,n=-0.38,0,-1.25 hf=O(Go,Z,p,Po,n)Go,p,Po,n=nil,nil,nil,nil Ro=of*hf hf,of=nil,nil n=u[59]Po=Z[n]of,Go=Jf,u[14]n=nil n=u[14]p=Po[n]Po,n=nil,nil Po=u[116]hf=p[Po]p,Po=nil,nil of[Go]=hf of,Go,hf=nil,nil,nil n,Go,of=u[17],u[17],Jf Po=Z[n]n=nil n=u[100]p=Po[n]Po,n=nil,nil b,n,Wo=u[130],0,0 Kf=Z[b]b=nil b=u[67]Io=Kf[b]Kf,b=nil,nil b=G[E[8]]Kf=s(O(Io,Z,b))Io,b=nil,nil Po=O(p,Z,n,Wo,r(Kf))p,n,Wo,Kf=nil,nil,nil,nil hf=Ro*Po Po=nil of[Go]=hf of,Go,hf=nil,nil,nil of=Jf hf=G[E[11]]Go=u[179]of[Go]=hf of,Go,hf=nil,nil,nil of=G[E[17]]Go=O(of,Z)of,Go=nil,nil Ro=nil Ro=nil R=9164713 end else if R<4011426.5 then R=ff and 1803849 or 1953688 ff=nil elseif R<4025645.0 then Ef=ff(No,Ef)R=Ef and 7247246 or 3754800 else No=13512226~=8842220 G[E[1]]=No No=nil Ef=u[43]No=Z[Ef]Ef=nil Q=B(854326,{g,ff},Z)Ef=O(No,Z,Q)No,Ef,Q=nil,nil,nil No=10108518<=6478849 G[E[1]]=No No=nil g=F(g)g=nil ff=F(ff)ff=nil R=nil mf=s()end end end else if 3730931.0>R then if R>3679010.5 then if R<3695547.5 then R=nil mf=s()elseif 3705878.5>R then R=13352274 else g,Q=j[1],u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[99]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff,R=No,No and 11595956 or 10631410 No=nil end else if 3654361.5>R then No=G[E[1]]Ef=u[154]ff=No[Ef]No,Ef=nil,nil g=ff ff=nil R=13841493 elseif 3664124.0>R then R=I I=nil R,Q=eo and 14644257 or 9112966,eo eo=nil else of=z()G[of]=Ro Ro=nil hf=o(29087)Go=G[g]Ro=Go[hf]Go,hf=nil,nil Go=z()G[Go]=Ro Ro=nil hf=G[g]p=o(29002)Ro=hf[p]hf,p=nil,nil hf=z()G[hf]=Ro Ro=nil p=G[g]Po=o(29219)Ro=p[Po]p,Po=nil,nil Po=o(29057)Io,n,Wo=730564<=16124004,7960323>5239259,o(28995)p={[Po]=n,[Wo]=Io}n,Po,Io,Wo=nil,nil,nil,nil Po=z()G[Po]=p p=nil n=P(16695725,{po;Po},Z)p=z()G[p]=n n=nil Wo=D(11312074,{},Z)n=z()G[n]=Wo Wo=nil Wo=nil Io=z()G[Io]=Wo Wo=nil Wo=z()Kf=B(6930151,{Io,Go;hf},Z)G[Wo]=Kf Kf=nil Kf=0 b=z()G[b]=Kf Kf=nil Kf=11814289<=6866141 v=z()G[v]=Kf Kf=nil Kf=u[119]If=z()G[If]=Kf Kf=nil Ao=C(523574,{p;b;v;If,Wo;po,n,Lf},Z)Kf=z()G[Kf]=Ao Ao=nil Ao=2933304>=7165557 so=z()G[so]=Ao Ao=nil Ao=1526260>1690006 Co=z()G[Co]=Ao Ao=nil Ao=u[141]Ko=z()G[Ko]=Ao Ao=nil Ho,Fo=R,13160675<=16238811 Xo=ro and Fo Ho,Fo=nil,nil Ho=1913554>9951939 Ao=Xo or Ho Xo,Ho=nil,nil Xo=z()G[Xo]=Ao Ao=nil Ao=12 Ho=z()G[Ho]=Ao Ao=nil Ao=2 Fo=z()G[Fo]=Ao Ao=nil Ao=18 Oo=z()G[Oo]=Ao Ao=nil Df=z()Ao=0 G[Df]=Ao Ao=nil Y=z()Ao=0 G[Y]=Ao Ao=nil Ao=nil ao=z()G[ao]=Ao Ao=nil uf=z()Ao=nil G[uf]=Ao Ao=nil Ao=nil oo=z()G[oo]=Ao Ao=nil qo=z()Ao=nil G[qo]=Ao Ao=nil Ao=nil L=z()G[L]=Ao Ao=nil Ao=nil N=z()G[N]=Ao Ao=nil Rf=z()Ao=nil G[Rf]=Ao Ao=nil c,U,i,Qo,y,Vo,ho,w,jf,Mf,xo,T=u[77],u[178],14026837>15877799,u[171],4348111<=3708988,8363861<4060949,11469946<9136723,912989>4505794,7127859<1862806,u[32],u[186],u[76]Ao={[xo]=y,[c]=Vo,[T]=jf;[Mf]=w,[Qo]=i,[U]=ho}y,xo,Vo,c,jf,T,w,Mf,i,Qo,ho,U=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil xo=z()G[xo]=Ao Ao=nil Vo=nil Mf=z()y,jf,Ao=nil,nil,nil G[Mf]=Vo T,c=nil,nil Vo=nil Vo=z()G[Vo]=T T=nil T=z()G[T]=jf jf=nil w=z()jf=9738765<3400890 G[w]=jf jf=nil jf=z()Qo=P(2198017,{po},Z)G[jf]=Qo Qo=nil Qo=z()i=W(11740232,{g},Z)G[Qo]=i i=nil U=k(2274548,{Jf;ao,uf},Z)i=z()G[i]=U U=nil U=z()ho=D(15680277,{Jf;ao,jf,so,uf;Co},Z)G[U]=ho ho=nil Zf=D(9288213,{Jf,jf,so},Z)ho=z()G[ho]=Zf Zf=nil e=D(12940733,{w},Z)Zf=z()G[Zf]=e e=nil J=P(4807027,{xo,Rf;N},Z)e=z()G[e]=J J=nil J=z()ef=W(9373083,{e,Co,Xo,po,N,Qo,Rf;Q;xo;Df;Zf;T},Z)G[J]=ef ef=nil zo=u[92]ef=G[g]no=R ko=G[g]co=u[92]H=ko[zo]ko,zo=nil,nil Yo,R=H,H and 7236283 or 3574104 H=nil end end else if 3804702.0>R then if 3773438.5>R then ff,No,Ef=nil,nil,nil g=nil G[E[2]]=g g=nil ff=G[E[3]]R,g=ff and 9780025 or 5886160,ff ff=nil elseif 3796276.0>R then I,ro=Lf(eo,I)R=I and 6808661 or 7919255 else Ef=G[E[6]]ff=Ef Ef=nil R=5352858 end else if 3815343.0>R then R=nil mf=s()elseif 3832540.5>R then po=10399229<=7131239 G[E[3]]=po po=nil po=o(29061)G[E[4]]=po po=nil po=11022764<10516767 Ro=G[E[4]]mf=s(po,Ro)po,Ro=nil,nil R=nil else ff=u[2]g=G[E[1]]No=G[E[2]]ff=g[ff]ff=O(ff,Z,g,No)ff,g,No=nil,nil,nil R=nil mf=s()end end end end else if R>3398380.0 then if R>3540007.0 then if R>3566380.0 then if R<3581723.0 then H={}Yo=H H=nil R=7236283 elseif 3612349.0>R then Ef=u[176]No=g[Ef]Ef=nil Ef=G[E[2]]ff=No-Ef Ef,No=nil,nil Ef=u[176]No=G[E[3]]eo=u[104]Lf=Z[eo]eo=nil eo=u[188]Q=Lf[eo]Lf,eo=nil,nil po=u[134]ro=G[E[4]]I=ro[po]ro,po=nil,nil ro=u[63]eo=I[ro]I,ro=nil,nil Jf=u[134]Ro=G[E[4]]po=Ro[Jf]Ro,Jf=nil,nil Ro=u[169]ro=po[Ro]po,Ro=nil,nil Ro=u[134]po=ff[Ro]Ro=nil I=ro+po po,ro=nil,nil Ro=G[E[4]]Jf=u[34]po=Ro[Jf]Ro,Jf=nil,nil Ro=u[63]ro=po[Ro]po,Ro=nil,nil Go=u[34]of=G[E[4]]Jf=of[Go]of,Go=nil,nil of=u[169]Ro=Jf[of]Jf,of=nil,nil of=u[34]Jf=ff[of]of=nil po=Ro+Jf Jf,Ro=nil,nil Lf=O(Q,Z,eo,I,ro,po)Q,eo,I,ro,po=nil,nil,nil,nil,nil No[Ef]=Lf No,Ef,Lf=nil,nil,nil ff=nil ff=nil R=10516071 else g,eo,I=ff,u[71],Ef g[eo]=I g,eo,I=nil,nil,nil R=9345800 end else if R<3545433.0 then Ef=u[108]Ef=g[Ef]Q=o(29035)Ef=O(Ef,Z,g,Q)Q=nil R=nil mf=s(g,ff,No,Ef)elseif 3552541.5>R then Go=u[131]of=Z[Go]Go=nil p=u[55]hf=ro[p]p=nil Go=O(of,Z,hf)of,hf=nil,nil of=u[163]Jf=Go==of of,Go=nil,nil po=Jf Jf=nil R=9677259 else g=F(g)g=nil R=nil mf=s()end end else if R<3492909.0 then if 3437456.5>R then g=G[E[1]]ff=u[155]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil mf=s()R=nil elseif 3475571.0>R then Lf=z()G[Lf]=No No=nil ro=u[139]I=G[g]eo=I[ro]I,ro=nil,nil R,No=eo and 596787 or 7772252,eo eo=nil else g=j[1]ff=G[E[1]]R=ff and 14195051 or 14348842 ff=nil end else if R<3507973.5 then of=P(15985253,{},Z)Ro=of of=nil R=3671621 elseif 3524565.5>R then ff=u[7]g=Z[ff]ff=nil Ef=o(29098)No=G[E[1]]Ef=g[Ef]ff=s(O(Ef,Z,g,No))Ef,g,No=nil,nil,nil mf=s(r(ff))ff=nil R=nil else g,Q=j[1],u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[99]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil R,ff=No and 1145169 or 1160467,No No=nil end end end else if R>3326712.5 then if 3358539.5>R then if 3331811.0>R then ff=G[E[2]]No=u[44]g=ff[No]ff,No=nil,nil ff=u[129]ff=g[ff]No=S(11697566,{E[3];E[4];E[5],E[6]},Z)ff=O(ff,Z,g,No)g,No=nil,nil G[E[7]]=ff ff=nil ff=G[E[8]]No=u[75]g=ff[No]ff,No=nil,nil No=P(452062,{E[3];E[9],E[10],E[2],E[11],E[12];E[5],E[13],E[4],E[6];E[14];E[15];E[16],E[17];E[18],E[19]},Z)ff=u[129]ff=g[ff]ff=O(ff,Z,g,No)g,No=nil,nil G[E[1]]=ff ff=nil R=nil mf=s()elseif 3340915.0>R then No=G[E[6]]g=not No No=nil R=g and 10859502 or 6556509 g=nil else Lf=G[g]eo=u[2]Q=Lf[eo]Lf,eo=nil,nil Ef=not Q Q=nil No=Ef Ef=nil R=7298967 end else if R<3378510.0 then ff=G[E[1]]R,g=ff and 13969182 or 13531904,j[1]ff=nil elseif R<3388028.0 then mf=s()R=nil else g=nil g=nil R=nil mf=s()end end else if R>3300212.0 then if R<3314155.0 then of=G[E[14]]Go=u[105]Jf=of==Go Go,of=nil,nil R=Jf and 8144156 or 5925945 Jf=nil elseif 3323760.0>R then R=g and 10502972 or 7430428 g=nil else Ef=G[E[2]]eo=G[E[3]]I=o(29177)Lf=eo..I I,eo=nil,nil eo=nil Q=O(Ef,Z,Lf,eo)Ef,Lf,eo=nil,nil,nil ff=Q Q=nil R=14096925 end else if 3263050.0>R then g=j[1]ff=g G[E[1]]=ff ff=nil ff=G[E[2]]No=O(ff,Z)ff,No=nil,nil g=nil g=nil R=nil mf=s()elseif 3282476.5>R then No,Ro=Lf,u[158]po=eo[Ro]ro=R Ro=nil I,R=po,po and 7890945 or 15323614 po=nil else Jf,of=po(Ro,Jf)R=Jf and 184774 or 1450400 end end end end end end end else if 6118270.0>R then if 5009494.5>R then if R<4445495.0 then if R<4208540.0 then if R>4084334.5 then if R>4128946.0 then if 4156860.0>R then R=Q Q=nil ff=Ef Ef=nil R=14083607 elseif 4182219.5>R then po=nil ro=G[E[9]]I=ro==po po,ro=nil,nil ff=I I=nil R=1179985 else g=nil G[E[1]]=g g=nil g=nil G[E[2]]=g g=nil g=nil G[E[3]]=g g=nil mf=s()R=nil end else if 4100084.0>R then ff=nil ff=nil No=nil No=nil Ef=nil Ef=nil Q=nil Q=nil Lf=nil Lf=nil mf=s()R=nil elseif R<4106258.5 then ff=G[E[1]]g,R=j[1],ff and 6880240 or 4072100 ff=nil else Q,No=u[137],u[154]ff=G[g]Lf=u[182]Ef=G[E[4]]Q=Ef[Q]Q=O(Q,Z,Ef,Lf)Ef,Lf=nil,nil ff[No]=Q ff,No,Q=nil,nil,nil R=3041552 end end else if R<4059010.5 then if R<4048158.0 then Ro=R of=G[E[5]]Go=u[32]Jf=of[Go]of,Go=nil,nil of=1 po=Jf and of Ro,Jf,of=nil,nil,nil Ro=0 ro=po or Ro po,Ro=nil,nil Ro,of,p=R,R,u[76]hf=G[E[5]]Go=hf[p]hf,p=nil,nil hf=1 Jf=Go and hf of,Go,hf=nil,nil,nil of=0 po=Jf or of Ro,Jf,of=nil,nil,nil I=ro-po po,ro=nil,nil po=0 ro=I~=po po=nil R=ro and 12004619 or 6675927 ro=nil elseif R<4051273.0 then ff=G[E[11]]R=ff and 6974406 or 6493163 ff=nil else g=j[1]No=G[E[1]]R,ff=No and 16150421 or 8292261,No No=nil end else if 4067063.0>R then ff,No=5224972<10540847,o(29160)mf=s(ff,No)ff,No=nil,nil R=nil elseif 4070800.0>R then R=g and 14776893 or 4360949 g=nil else R=g and 5606636 or 865775 end end end else if R>4331913.0 then if 4405644.5>R then if R<4350696.0 then Q=u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[173]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff=No No=nil R=16327312 elseif 4381588.5>R then g=nil G[E[3]]=g g=nil R=nil mf=s()else ff,No,Ef=nil,nil,nil g=nil G[E[2]]=g g=nil g=nil G[E[3]]=g g=nil g=nil G[E[4]]=g g=nil g=nil G[E[5]]=g g=nil ff=G[E[6]]g,R=ff,ff and 51502 or 16300322 ff=nil end else if R<4421447.5 then g=j[1]ff=G[E[1]]R=ff and 2856697 or 1587244 ff=nil elseif 4437791.5>R then ff=G[E[1]]g,R=ff,ff and 3652096 or 13841493 ff=nil else ff=2630409>6158255 G[E[12]]=ff ff=nil ff=nil G[E[13]]=ff ff=nil ff=G[E[14]]I,Jf=u[9],u[59]Ro=Z[Jf]Jf=nil Jf=u[9]po=Ro[Jf]Ro,Jf=nil,nil Ro=u[91]ro=po[Ro]po,Ro=nil,nil ff[I]=ro ff,I,ro=nil,nil,nil ff,R=Lf,Lf and 16659043 or 7903163 end end else if R<4284696.5 then if R<4230275.0 then ro=u[17]I=No[ro]ro=nil ro=u[176]eo=I[ro]I,ro=nil,nil ro=u[176]I=Lf[ro]ro=nil ff=eo-I I,eo=nil,nil ro=u[130]I=Z[ro]ro=nil ro=o(28949)eo=I[ro]I,ro=nil,nil po=u[16]ro=ff[po]po=nil Ro=u[134]po=ff[Ro]Ro=nil I=O(eo,Z,ro,po)eo,ro,po=nil,nil,nil G[E[5]]=I I=nil ff=nil ff=nil R=8808300 elseif R<4257614.5 then g=G[E[1]]No=G[E[2]]Ef=o(28933)Ef=g[Ef]ff=s(O(Ef,Z,g,No))Ef,g,No=nil,nil,nil mf=s(r(ff))ff=nil R=nil else ro=1 I=eo+ro ro=nil eo=I I=nil R=14680098 end else if R<4304453.5 then ro,eo,Jf=R,R,u[32]Ro=G[E[7]]po=Ro[Jf]Ro,Jf=nil,nil Ro=1 I=po and Ro ro,po,Ro=nil,nil,nil ro=0 Lf=I or ro eo,I,ro=nil,nil,nil of,po,I=u[76],R,R Jf=G[E[7]]Ro=Jf[of]Jf,of=nil,nil Jf=1 ro=Ro and Jf po,Ro,Jf=nil,nil,nil po=0 eo=ro or po I,ro,po=nil,nil,nil Q=Lf-eo eo,Lf=nil,nil eo=0 Lf=Q~=eo eo=nil R=Lf and 11852188 or 15835594 Lf=nil elseif 4317481.5>R then ff=u[43]g=Z[ff]ff=nil No=S(14882781,{E[1]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil g=nil G[E[1]]=g g=nil R=15415989 else Ef=u[176]No=g[Ef]Ef=nil Ef=G[E[2]]ff=No-Ef Ef,No=nil,nil eo=u[104]Ef=u[176]No=G[E[3]]Lf=Z[eo]eo=nil eo=u[188]Q=Lf[eo]Lf,eo=nil,nil po=u[134]ro=G[E[4]]I=ro[po]ro,po=nil,nil ro=u[63]eo=I[ro]I,ro=nil,nil Ro=G[E[4]]Jf=u[134]po=Ro[Jf]Ro,Jf=nil,nil Ro=u[169]ro=po[Ro]po,Ro=nil,nil Ro=u[134]po=ff[Ro]Ro=nil I=ro+po po,ro=nil,nil Ro=G[E[4]]Jf=u[34]po=Ro[Jf]Ro,Jf=nil,nil Ro=u[63]ro=po[Ro]po,Ro=nil,nil Go=u[34]of=G[E[4]]Jf=of[Go]of,Go=nil,nil of=u[169]Ro=Jf[of]Jf,of=nil,nil of=u[34]Jf=ff[of]of=nil po=Ro+Jf Jf,Ro=nil,nil Lf=O(Q,Z,eo,I,ro,po)Q,eo,I,ro,po=nil,nil,nil,nil,nil No[Ef]=Lf No,Ef,Lf=nil,nil,nil ff=nil ff=nil R=3389562 end end end end else if 4782308.0>R then if R>4590217.5 then if R>4683486.5 then if R<4711515.5 then Ro,Jf,of=nil,nil,nil Go,Ro=u[157],u[79]of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil hf,Go,p=.22,.3,.26 of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil hf=u[17]Go=Z[hf]hf=nil hf=u[188]Jf=Go[hf]Go,hf=nil,nil hf,p,Po=0,-0.24,-0.78 Go=O(Jf,Z,hf,p,Po)Jf,hf,p,Po=nil,nil,nil,nil Po=u[59]p=Z[Po]Po=nil Po=u[57]hf=p[Po]p,Po=nil,nil p=u[31]Jf=hf[p]hf,p=nil,nil hf=u[164]po=O(ff,Z,Ro,of,Go,Ef,Jf,hf)po,Ro,of,Go,Jf,hf=nil,nil,nil,nil,nil,nil Go,Ro=u[157],u[79]of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil hf,Go,p=.38,.46,.46 of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil hf=u[17]Go=Z[hf]hf=nil hf=u[188]Jf=Go[hf]Go,hf=nil,nil Po,hf,p=-0.9,0,-0.38 Go=O(Jf,Z,hf,p,Po)Jf,hf,p,Po=nil,nil,nil,nil Po=u[59]p=Z[Po]Po=nil Po=u[57]hf=p[Po]p,Po=nil,nil p=u[96]Jf=hf[p]hf,p=nil,nil hf=u[164]po=O(ff,Z,Ro,of,Go,No,Jf,hf)po,Ro,of,Go,Jf,hf=nil,nil,nil,nil,nil,nil Ro,Go=u[79],u[157]of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil Go,p,hf=.34,.28,.34 of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil hf=u[17]Go=Z[hf]hf=nil hf=u[188]Jf=Go[hf]Go,hf=nil,nil Po,p,hf=-1.16,-0.38,0 Go=O(Jf,Z,hf,p,Po)Jf,hf,p,Po=nil,nil,nil,nil Po=u[59]p=Z[Po]Po=nil Po=u[57]hf=p[Po]p,Po=nil,nil p=u[31]Jf=hf[p]hf,p=nil,nil hf=u[164]po=O(ff,Z,Ro,of,Go,Q,Jf,hf)Ro,of,Go,Jf,hf=nil,nil,nil,nil,nil Ro,p,Jf=po,u[59],o(28942)hf=Z[p]p=nil p=o(29048)Go=hf[p]hf,p=nil,nil hf=o(28956)of=Go[hf]Go,hf=nil,nil Ro[Jf]=of Ro,Jf,of=nil,nil,nil Jf=G[E[2]]Go=G[E[2]]of=#Go Go=nil Ro=Jf[of]Jf,of=nil,nil p,Jf=u[17],u[48]hf=Z[p]p=nil p=u[188]Go=hf[p]hf,p=nil,nil n,p,Po=-1.16,0,-0.38 hf=O(Go,Z,p,Po,n)Go,p,Po,n=nil,nil,nil,nil Po=u[17]p=Z[Po]Po=nil Po=u[100]Go=p[Po]p,Po=nil,nil Io=u[130]Wo=Z[Io]Po=0 Io=nil Io=u[67]n=Wo[Io]Wo,Io=nil,nil Io=90 Wo=O(n,Z,Io)n,Io=nil,nil n=0 p=O(Go,Z,Po,Wo,n)Go,Po,Wo,n=nil,nil,nil,nil of=hf*p p,hf=nil,nil Ro[Jf]=of Ro,Jf,of=nil,nil,nil hf,Jf=u[157],u[79]Go=Z[hf]hf=nil hf=u[188]of=Go[hf]Go,hf=nil,nil hf,Po,p=.24,.06,.24 Go=O(of,Z,hf,p,Po)of,hf,p,Po=nil,nil,nil,nil p=u[17]hf=Z[p]p=nil p=u[188]of=hf[p]hf,p=nil,nil Po,n,p=-0.38,-1.29,0 hf=O(of,Z,p,Po,n)of,p,Po,n=nil,nil,nil,nil n=u[59]Po=Z[n]n=nil n=u[57]p=Po[n]Po,n=nil,nil Po=o(28979)of=p[Po]p,Po=nil,nil p=u[164]Ro=O(ff,Z,Jf,Go,hf,I,of,p)Jf,Go,hf,of,p=nil,nil,nil,nil,nil Go,of,Jf=.25,o(28916),Ro Jf[of]=Go Jf,of,Go=nil,nil,nil of,p=u[79],u[157]hf=Z[p]p=nil p=u[188]Go=hf[p]hf,p=nil,nil Po,n,p=.06,.08,.12 hf=O(Go,Z,p,Po,n)Go,p,Po,n=nil,nil,nil,nil Po=u[17]p=Z[Po]Po=nil Po=u[188]Go=p[Po]p,Po=nil,nil Po,Wo,n=0,-1.04,-0.18 p=O(Go,Z,Po,n,Wo)Go,Po,n,Wo=nil,nil,nil,nil n=u[11]Po=Z[n]n=nil n=u[84]Go=Po[n]Po,n=nil,nil Wo,n,Io=210,60,110 Po=O(Go,Z,n,Wo,Io)Go,n,Wo,Io=nil,nil,nil,nil Io=u[59]Wo=Z[Io]Io=nil Io=u[57]n=Wo[Io]Wo,Io=nil,nil Wo=o(28994)Go=n[Wo]n,Wo=nil,nil n=u[164]Jf=O(ff,Z,of,hf,p,Po,Go,n)of,hf,p,Po,Go,n=nil,nil,nil,nil,nil,nil G[E[3]]=Jf Jf=nil of=u[154]Jf=G[g]Go=G[E[4]]Jf[of]=Go Jf,of,Go=nil,nil,nil Jf=G[g]G[E[5]]=Jf Jf=nil g=F(g)g=nil No=nil No=nil Ef=nil Ef=nil Q=nil Q=nil Lf=nil Lf=nil eo=nil eo=nil I=nil I=nil ff=nil ff=nil ro=nil ro=nil po=nil po=nil Ro=nil Ro=nil R=nil mf=s()elseif 4736713.0>R then No,R=ff,7747882 else ff=u[43]g=Z[ff]ff=nil No=B(13444648,{E[1]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil g=nil G[E[1]]=g g=nil R=9890781 end else if R<4630306.5 then g=nil g=nil mf=s()R=nil elseif R<4648591.0 then ff=j[2]Q=G[E[1]]Ef,g=not Q,j[1]Q=nil No,R=Ef,Ef and 7747882 or 4715837 Ef=nil else g=z()G[g]=j[1]Ef=G[g]Q=u[114]No=Ef[Q]Ef,Q=nil,nil R,ff=No and 12284766 or 9896003,No No=nil end end else if R<4537155.0 then if R<4480702.0 then g=nil g=nil ff=nil ff=nil No=nil No=nil Ef=nil Ef=nil Q=nil Q=nil eo=nil eo=nil Lf=nil Lf=nil I=nil I=nil po=nil po=nil ro=nil ro=nil mf=s()R=nil elseif R<4523712.5 then Jf=u[157]Ro=Z[Jf]Jf=nil Jf=u[188]po=Ro[Jf]Ro,Jf=nil,nil Go,of,Jf=0,0,-1 Ro=O(po,Z,Jf,of,Go)po,Jf,of,Go=nil,nil,nil,nil ro=eo+Ro Ro=nil eo=ro ro=nil R=13582990 else Ef=u[154]No=G[E[3]]ff=No[Ef]No,Ef=nil,nil g=ff ff=nil R=4069500 end else if 4543191.5>R then No=nil No=nil R=10020178 elseif 4552280.0>R then Q=u[187]Ef=Z[Q]Q=nil ff=Ef Ef=nil R=10603300 else Ef=u[136]No=Z[Ef]Ef=nil Ef=u[85]ff=No[Ef]No,Ef=nil,nil No=O(ff,Z)ff=nil Ef=not g R,ff=Ef and 129042 or 6228166,Ef Ef=nil end end end else if R<4911877.5 then if R>4866494.0 then if 4882122.5>R then R=eo eo=nil R,Ef=Lf and 4148974 or 2783516,Lf Lf=nil elseif 4897243.0>R then ff=10380717<=6325104 G[E[1]]=ff ff=nil ff=G[E[2]]R=ff and 1890443 or 9596808 ff=nil else g=z()Lf=u[10]G[g]=j[1]Q=G[g]Ef=Q[Lf]Q,Lf=nil,nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[99]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff,R=No,No and 12802526 or 2075964 No=nil end else if R<4829781.5 then ff=u[58]g=Z[ff]ff=nil Q=G[E[1]]Lf={O(g,Z,Q)}No,ff,Ef=Lf[2],Lf[1],Lf[3]Lf,g,Q=nil,nil,nil R=4018004 elseif 4856669.5>R then R=g and 14073761 or 1040328 g=nil else R=ff and 7218984 or 12077586 ff=nil end end else if 4961555.0>R then if 4929167.0>R then Jf=u[157]Ro=Z[Jf]Jf=nil Jf=u[188]po=Ro[Jf]Ro,Jf=nil,nil of,Go,Jf=0,1,0 Ro=O(po,Z,Jf,of,Go)po,Jf,of,Go=nil,nil,nil,nil ro=eo+Ro Ro=nil eo=ro ro=nil R=5023898 elseif 4944581.5>R then R=g and 12995265 or 3686400 g=nil else eo=not No Q=eo eo=nil R=10190942 end else if R<4977996.5 then R=ro ro=nil R=I and 16100697 or 12139681 I=nil elseif 4997199.5>R then ff=G[E[2]]No=u[80]g=ff[No]ff,No=nil,nil No=S(4637403,{E[3];E[4],E[2];E[5];E[6]},Z)ff=u[129]ff=g[ff]ff=O(ff,Z,g,No)g,No=nil,nil G[E[7]]=ff ff=nil No=u[189]ff=G[E[2]]g=ff[No]ff,No=nil,nil No=S(8267455,{E[4];E[3];E[2];E[5];E[6]},Z)ff=u[129]ff=g[ff]ff=O(ff,Z,g,No)g,No=nil,nil G[E[8]]=ff ff=nil ff=G[E[2]]No=u[44]g=ff[No]ff,No=nil,nil ff=u[129]ff=g[ff]No=W(10471699,{E[3],E[9],E[10],E[11];E[5],E[6],E[12],E[13]},Z)ff=O(ff,Z,g,No)g,No=nil,nil G[E[14]]=ff ff=nil ff=G[E[15]]No=u[75]g=ff[No]ff,No=nil,nil No=B(12654141,{E[16],E[3];E[4];E[2],E[12];E[13],E[17],E[18];E[10];E[19],E[9];E[11],E[20],E[21];E[22];E[23];E[24]},Z)ff=u[129]ff=g[ff]ff=O(ff,Z,g,No)g,No=nil,nil G[E[1]]=ff ff=nil R=nil mf=s()else No=8834079<=14158665 G[E[1]]=No No=nil Ef=u[43]No=Z[Ef]Ef=nil Q=B(5009631,{g,ff},Z)Ef=O(No,Z,Q)No,Ef,Q=nil,nil,nil No=12182309<10311866 G[E[1]]=No No=nil g=F(g)g=nil ff=F(ff)ff=nil R=nil mf=s()end end end end end else if 5615814.5>R then if R<5448713.5 then if R>5328950.5 then if 5379517.0>R then if R<5350090.5 then I=z()G[I]=eo No,eo=Lf,I I=nil po=G[eo]ro,Jf,Ro=R,u[86],u[54]Ro=po[Ro]Ro=O(Ro,Z,po,Jf)po,Jf=nil,nil I,R=Ro,Ro and 9915675 or 6172917 Ro=nil elseif R<5360658.5 then R=No No=nil g=ff ff=nil R=4937005 else g=G[E[1]]Ef=7673873<=16220841 Q={O(g,Z,Ef)}No,ff=Q[2],Q[1]Q,g,Ef=nil,nil,nil g=not ff R=g and 9648385 or 8364233 g=nil end else if 5399449.0>R then Go=u[130]of=Z[Go]Go=nil Go=u[73]Jf=of[Go]of,Go=nil,nil Wo=.85 p=G[E[11]]Go=8 n=G[E[9]]Po=n*Wo Wo,n=nil,nil hf=p+Po Po,p=nil,nil of=O(Jf,Z,Go,hf)Jf,Go,hf=nil,nil,nil p=u[157]hf=Z[p]p=nil p=u[188]Go=hf[p]hf,p=nil,nil p,Po=0,1.2 hf=O(Go,Z,p,of,Po)Go,p,Po=nil,nil,nil Jf=po+hf hf=nil Ro=Jf Jf=nil of=nil of=nil R=16109824 elseif R<5418802.5 then R,g=631977,Ef else ff=G[E[8]]No=O(ff,Z)ff,No=nil,nil ff=G[E[9]]No=O(ff,Z)ff,No=nil,nil ff=G[E[10]]No=O(ff,Z)ff,No=nil,nil R=9528569 end end else if R>5113548.0 then if 5213334.5>R then Go=u[175]Jf=of[Go]Go=nil of=Jf Jf=nil R=8766876 elseif R<5267024.5 then Ef=G[E[3]]Q=u[154]No=Ef[Q]Ef,Q=nil,nil ff=No No=nil R=4004849 else eo=No G[E[2]]=eo eo=nil ro=G[Lf]I=not ro ro=nil R,eo=I and 1037828 or 1808561,I I=nil end else if 5010858.0>R then g=G[E[1]]No=G[E[2]]ff=u[2]ff=g[ff]ff=O(ff,Z,g,No)ff,g,No=nil,nil,nil mf=s()R=nil elseif R<5017991.5 then ff=u[177]g=G[E[1]]No=G[E[2]]g[ff]=No g,ff,No=nil,nil,nil R=nil mf=s()else ro=G[E[4]]Go=u[59]of=Z[Go]Go=nil Go=u[88]Jf=of[Go]of,Go=nil,nil of=o(29115)Ro=Jf[of]Jf,of=nil,nil po=u[181]po=ro[po]po=O(po,Z,ro,Ro)ro,Ro=nil,nil R=po and 4512163 or 13582990 po=nil end end end else if R>5544181.0 then if 5572889.5>R then if R<5565367.0 then R=No and 2298438 or 16694259 No=nil elseif 5572433.0>R then No=u[14]g=ff[No]No=nil G[E[2]]=g g=nil No=u[71]g=ff[No]No=nil G[E[3]]=g g=nil R=976310 else Ef,Q,Lf=nil,nil,nil No=nil G[E[3]]=No No=nil R=1315044 end else if 5589923.5>R then ff=G[E[1]]g,R=j[1],ff and 13742175 or 12608766 ff=nil elseif 5608393.5>R then Ef=u[102]No=Z[Ef]Ef=nil Ef=u[23]ff=No[Ef]No,Ef=nil,nil Ef=D(12165976,{E[2],E[3];E[4];E[5],E[6]},Z)No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=6999186 else ro=G[E[5]]po=u[77]I=ro[po]ro,po=nil,nil R=I and 3908206 or 14348298 I=nil end end else if 5494550.5>R then if R<5470419.0 then po=u[186]ro=G[E[5]]I=ro[po]ro,po=nil,nil R=I and 9535057 or 5610151 I=nil elseif 5477652.5>R then R=ff and 10210788 or 14506074 ff=nil else Ef=11905784>=6770969 ff=G[E[1]]No=G[E[2]]ff[No]=Ef ff,No,Ef=nil,nil,nil No=u[1]ff=G[E[3]]Ef=G[E[4]]Q=O(Ef,Z)Ef=nil ff[No]=Q ff,No,Q=nil,nil,nil R=5701425 end else if 5515785.0>R then mf=s()R=nil elseif R<5527503.5 then R=po po=nil R=ro and 5941705 or 13654365 ro=nil else Jf=u[154]Ro=G[No]po=Ro[Jf]Ro,Jf=nil,nil I=po po=nil R=4970952 end end end end else if R<5780472.5 then if R>5687448.0 then if 5727060.0>R then if 5702560.0>R then g=nil g=nil mf=s()R=nil elseif R<5706573.0 then ff=G[E[9]]R=ff and 15390995 or 4049151 ff=nil else R=po po=nil ff[I]=ro ff,I,ro=nil,nil,nil R=867170 end else if R<5747936.0 then ff=u[127]g=G[E[1]]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil R=nil mf=s()elseif R<5764117.0 then R=nil mf=s()else R=eo and 11222367 or 11937337 end end else if R<5651180.5 then if R<5628788.5 then hf=G[E[6]]Wo=u[59]n=Z[Wo]Wo=nil Wo=u[14]Po=n[Wo]n,Wo=nil,nil n=u[116]p=Po[n]Po,n=nil,nil Go=hf~=p p,hf=nil,nil Jf=Go Go=nil R=9263357 elseif R<5642679.5 then g=G[E[3]]R=g and 7406324 or 2514178 g=nil else Jf=u[19]Ro=G[I]ro=Ro[Jf]Ro,Jf=nil,nil Ro=u[129]Ro=ro[Ro]Ro=O(Ro,Z,ro,eo)Ro,ro=nil,nil R=15990990 end else if 5654493.5>R then I=G[E[18]]ff,R=I,I and 10196716 or 13592165 I=nil elseif 5664678.5>R then hf=u[176]Go=Q[hf]hf=nil Jf=Go Go=nil R=2950102 else Jf=G[E[6]]po=Jf Jf=nil R=12864677 end end end else if R>5912627.0 then if 5942146.0>R then if 5921614.0>R then R=4096569 elseif R<5933825.0 then of=G[E[14]]Go=u[42]Jf=of==Go Go,of=nil,nil R=Jf and 6960010 or 14829942 Jf=nil else ro=G[E[4]]Go=u[59]of=Z[Go]Go=nil Go=u[88]Jf=of[Go]of,Go=nil,nil of=o(29071)Ro=Jf[of]Jf,of=nil,nil po=u[181]po=ro[po]po=O(po,Z,ro,Ro)ro,Ro=nil,nil R=po and 2353928 or 9524874 po=nil end else if R<5971919.5 then g=G[E[1]]R=g and 12684673 or 4985041 g=nil elseif 6033868.5>R then g[No]=Ef g,No,Ef=nil,nil,nil g=G[E[3]]eo={O(g,Z)}Q,No,Ef,Lf=eo[3],eo[1],eo[2],eo[4]eo,g=nil,nil eo=G[E[4]]R,g=eo and 5408323 or 631977,eo eo=nil else Lf=u[10]Q=G[g]Ef=Q[Lf]Q,Lf=nil,nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[173]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff=No No=nil R=11591183 end end else if 5866667.0>R then if R<5803478.5 then eo=u[10]Lf=g[eo]eo=nil po=u[59]ro=Z[po]po=nil po=u[10]I=ro[po]ro,po=nil,nil ro=u[173]eo=I[ro]I,ro=nil,nil Q=Lf==eo eo,Lf=nil,nil No=Q Q=nil R=10950623 elseif R<5842994.5 then I=u[59]eo=Z[I]I=nil I=u[14]Lf=eo[I]eo,I=nil,nil eo=u[135]Q=Lf[eo]Lf,eo=nil,nil Ef=Q Q=nil R=6001252 else eo=ro G[Lf]=eo eo=nil R=2165548 end else if R<5878274.0 then Q=G[E[1]]g=Ef Lf,eo=g,12673408>13515500 Q[Lf]=eo Q,Lf,eo=nil,nil,nil g=nil g=nil R=7852827 elseif 5897065.5>R then R=g and 6385242 or 15556801 g=nil else Ro=G[E[16]]Jf=O(Ro,Z)Ro=nil R=Jf and 4001906 or 9164713 end end end end end end else if R<7071728.0 then if 6537245.5>R then if R<6349138.0 then if R<6255594.0 then if R<6203460.5 then if R<6171486.0 then Jf=z()G[Jf]=Ro Ro=nil hf=o(29027)Go=G[g]of=Go[hf]Go,hf=nil,nil R,Ro=of and 3671621 or 3502391,of of=nil elseif R<6179466.5 then R=ro ro=nil R=I and 7390648 or 241091 I=nil else No=G[E[1]]Ef=u[154]ff=No[Ef]No,Ef=nil,nil g=ff ff=nil R=2861298 end else if R<6224535.5 then eo=G[E[4]]I=u[106]I=eo[I]I=O(I,Z,eo)eo=nil eo=nil ff=I~=eo eo,I=nil,nil eo=0 I=not ff R=I and 14363425 or 5468145 I=nil elseif R<6240470.0 then R=ff and 14676661 or 7923007 ff=nil else No=R Q=G[E[3]]Lf=u[154]Ef=Q[Lf]Q,Lf=nil,nil ff,R=Ef,Ef and 3201824 or 15522146 Ef=nil end end else if 6309836.0>R then if 6269736.5>R then eo=u[10]Lf=g[eo]eo=nil po=u[59]ro=Z[po]po=nil po=u[10]I=ro[po]ro,po=nil,nil ro=u[173]eo=I[ro]I,ro=nil,nil Q=Lf==eo eo,Lf=nil,nil No=Q Q=nil R=14634267 elseif R<6293543.0 then g=j[1]ff=g G[E[1]]=ff ff=nil g=nil g=nil mf=s()R=nil else ro=u[43]I=Z[ro]ro=nil Ro=P(4243163,{E[4];eo},Z)Jf={O(I,Z,Ro)}ro,po=Jf[1],Jf[2]Jf,I,Ro=nil,nil,nil I=G[E[3]]of,Go=ro,R Ro=G[eo]R=ro and 7253889 or 15333551 end else if 6322415.0>R then ff=nil ff=nil No=nil No=nil Ef=nil Ef=nil R=nil mf=s()elseif 6339574.5>R then of=u[59]I=G[E[4]]Jf=Z[of]of=nil of=u[88]Ro=Jf[of]Jf,of=nil,nil Jf=u[134]po=Ro[Jf]Ro,Jf=nil,nil ro=u[181]ro=I[ro]ro=O(ro,Z,I,po)I,po=nil,nil R=ro and 4272066 or 14680098 ro=nil else hf=u[11]Go=Z[hf]hf=nil hf=u[84]of=Go[hf]Go,hf=nil,nil Po,hf,p=42,32,32 Go=O(of,Z,hf,p,Po)of,hf,p,Po=nil,nil,nil,nil Jf=Go Go=nil R=12235453 end end end else if 6395424.5>R then if R>6363728.0 then if 6379367.0>R then ff=G[E[5]]R,g=ff and 8347273 or 4937005,ff ff=nil elseif 6386491.5>R then ff=u[43]g=Z[ff]ff=nil No=D(5744669,{E[3]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil R=15556801 else R=ff and 14844687 or 16181543 ff=nil end else if 6351090.5>R then Ef=G[E[5]]eo=1.8 Lf=ff*eo eo=nil Q=Lf*g Lf=nil No=Ef+Q Q,Ef=nil,nil G[E[5]]=No No=nil R=12318106 elseif 6352916.5>R then ff=nil G[E[4]]=ff ff=nil ff=nil G[E[5]]=ff ff=nil R=4623210 else Jf=u[130]Ro=Z[Jf]Jf=nil Jf=u[68]po=Ro[Jf]Ro,Jf=nil,nil p=18 of=G[E[11]]hf=ro*p p=nil Go=hf*g hf=nil Jf=of+Go Go,of=nil,nil of,Go=-10,80 Ro=O(po,Z,Jf,of,Go)po,Jf,of,Go=nil,nil,nil,nil G[E[11]]=Ro Ro=nil po=G[E[7]]hf=u[130]Jf=G[E[12]]Go=Z[hf]hf=nil hf=u[69]of=Go[hf]Go,hf=nil,nil Po=.5 p=G[E[11]]hf=p+Po Po,p=nil,nil Go=s(O(of,Z,hf))of,hf=nil,nil Ro=O(po,Z,Jf,r(Go))po,Ro,Jf,Go=nil,nil,nil,nil R=6452187 end end else if R>6463818.0 then if R<6484306.0 then R=nil mf=s()elseif 6505572.5>R then ff=G[E[15]]No=O(ff,Z)ff,No=nil,nil ff=G[E[16]]No=O(ff,Z)ff,No=nil,nil ff=G[E[17]]No=O(ff,Z)ff,No=nil,nil ff=G[E[18]]No=O(ff,Z)ff,No=nil,nil R=11671980 else g,I,eo=ff,Lf,u[71]g[eo]=I g,eo,I=nil,nil,nil R=15012561 end else if R<6418164.5 then ff=Lf ro=G[E[9]]I=u[28]ff[I]=ro ff,I,ro=nil,nil,nil ff=nil G[E[9]]=ff ff=nil R=15254349 elseif R<6442704.0 then Go=u[175]Jf=of[Go]Go=nil of=Jf Jf=nil R=2157243 else of,hf,Ro=R,R,R p=G[E[13]]Go,R=p,p and 2520510 or 8582728 p=nil end end end end else if 6843256.5>R then if R>6613646.5 then if R>6686892.0 then if R<6741103.5 then Lf=1 Q=Ef+Lf Lf=nil Ef=Q Q=nil R=6666395 elseif R<6796505.5 then g=G[E[1]]ff=u[127]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil mf=s()R=nil else Ef,Jf=I,u[158]Ro=ro[Jf]Jf=nil R,po=Ro and 13769959 or 11270036,Ro Ro=nil end else if 6641904.0>R then Ef,Q=u[108],u[182]No=G[E[2]]Ef=No[Ef]Ef=O(Ef,Z,No,Q)No,Q=nil,nil ff=Ef Ef=nil R=11336101 elseif 6671161.0>R then R=7899261 else p,of=u[171],R hf=G[E[5]]Ro=R Go=hf[p]hf,p=nil,nil hf=1 Jf=Go and hf of,Go,hf=nil,nil,nil of=0 po=Jf or of Ro,Jf,of=nil,nil,nil Go,Jf=R,R p=G[E[5]]Po=u[178]hf=p[Po]p,Po=nil,nil p=1 of=hf and p Go,hf,p=nil,nil,nil Go=0 Ro=of or Go Jf,of,Go=nil,nil,nil ro=po-Ro Ro,po=nil,nil Ro=0 po=ro~=Ro Ro=nil R=po and 6353964 or 6452187 po=nil end end else if 6572039.5>R then if R<6557650.5 then ff=nil ff=nil mf=s()R=nil elseif R<6559695.0 then R=No No=nil R=ff and 10561203 or 3954118 ff=nil else g=j[1]ff=g G[E[1]]=ff ff=nil ff=G[E[2]]R=ff and 14881577 or 9505631 ff=nil end else if R<6589488.0 then R=eo eo=nil Ef=Lf Lf=nil R=4148974 elseif 6602687.5>R then No=G[E[1]]Ef=o(28920)ff=No[Ef]No,Ef=nil,nil g=ff ff=nil R=13845542 else g=nil g=nil R=nil mf=s()end end end else if R<6960182.5 then if 6907741.5>R then if 6879046.0>R then R=Ro Ro=nil Ro,Go=nil,u[122]of=G[E[14]]Jf=of==Go Go,of=nil,nil R=Jf and 5390575 or 8876785 Jf=nil elseif R<6882786.0 then mf=s()R=nil else g=G[E[1]]ff=u[72]No=G[E[2]]Ef=G[E[3]]ff=g[ff]ff=O(ff,Z,g,No,Ef)ff,g,No,Ef=nil,nil,nil,nil R=nil mf=s()end else if R<6943189.5 then No=nil ff=G[E[1]]g=ff~=No No,ff=nil,nil R=g and 3984358 or 609660 g=nil elseif R<6958119.0 then No=u[33]ff=Z[No]No=nil No=u[188]g=ff[No]ff,No=nil,nil No=u[86]ff=O(g,Z,No)g,No=nil,nil g=z()G[g]=ff ff=nil ff=G[g]No,Ef=u[150],o(29107)ff[No]=Ef ff,No,Ef=nil,nil,nil ff=G[g]No,Ef=u[81],2568428>=4729643 ff[No]=Ef ff,No,Ef=nil,nil,nil ff=G[g]Ef,No=20,u[47]ff[No]=Ef ff,No,Ef=nil,nil,nil ff=G[g]No,eo=u[145],u[59]Lf=Z[eo]eo=nil eo=u[145]Q=Lf[eo]Lf,eo=nil,nil Lf=u[5]Ef=Q[Lf]Q,Lf=nil,nil ff[No]=Ef ff,No,Ef=nil,nil,nil No=u[43]ff=Z[No]No=nil Ef=P(11398296,{g,E[3]},Z)No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil Q=u[154]Ef=G[g]No=Ef[Q]Ef,Q=nil,nil ff=not No No=nil R=ff and 4108918 or 3041552 ff=nil else Go=u[157]of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil n=u[17]Po=Lf[n]n=nil n=u[165]p=Po[n]Po,n=nil,nil Po=u[134]hf=p[Po]p,Po=nil,nil Go=-hf hf=nil Io,hf=u[17],0 Wo=Lf[Io]Io=nil Io=u[165]n=Wo[Io]Wo,Io=nil,nil Wo=u[16]Po=n[Wo]n,Wo=nil,nil p=-Po Po=nil of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil hf=u[120]Go=of[hf]hf=nil hf=.01 Jf=Go<hf hf,Go=nil,nil R=Jf and 9681062 or 6433221 Jf=nil end end else if 6978848.5>R then if 6967380.5>R then Lf,eo=Ef(Q,Lf)R=Lf and 3974682 or 5572568 elseif 6975564.5>R then ff=G[E[12]]Ef=7252775>=7535476 No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil ff=G[E[13]]Q=550063>4423583 Ef=G[E[14]]No=O(ff,Z,Ef,Q)ff,No,Ef,Q=nil,nil,nil,nil R=6493163 else eo,Lf=u[86],u[54]Q=G[g]Ef=R Lf=Q[Lf]Lf=O(Lf,Z,Q,eo)Q,eo=nil,nil R,No=Lf and 1607739 or 14647782,Lf Lf=nil end else if R<6990080.0 then No=G[E[6]]R=No and 1631487 or 12123670 No=nil elseif R<7013516.5 then g=nil g=nil mf=s()R=nil else Jf=u[131]Ro=Z[Jf]Jf=nil Jf=O(Ro,Z,ro)Ro=nil Ro=u[163]po=Jf==Ro Ro,Jf=nil,nil eo=po po=nil R=8063651 end end end end end else if 7679621.0>R then if R<7362885.0 then if R<7244873.5 then if R>7217980.0 then if 7227633.5>R then mf=s()R=nil elseif R<7239392.0 then R=no no=nil ef[co]=Yo ef,co,Yo=nil,nil,nil Yo=u[94]co=Z[Yo]Yo=nil Yo=u[21]ef=co[Yo]co,Yo=nil,nil H=u[92]no=G[g]Yo=no[H]no,H=nil,nil no=P(16755962,{Rf,Qo},Z)co=O(ef,Z,Yo,no)ef,co,Yo,no=nil,nil,nil,nil ef=z()co=D(536978,{oo,qo},Z)G[ef]=co co=nil co=z()Yo=W(12444522,{oo,Q;Co;Oo,Zf;Vo,qo;Ef,Jf,jf,xo;Df,T;Ho,Mf,so;Ko;Y,Fo},Z)G[co]=Yo Yo=nil Yo=z()no=S(3255701,{so;ho},Z)G[Yo]=no no=nil no=z()H=S(10231884,{Co,i;Jf;jf,Y,co;J;e,ef,U},Z)G[no]=H H=nil zo=o(29210)ko=G[po]H=ko[zo]ko,zo=nil,nil zo=W(14665770,{so,Co,Jf},Z)ko=u[129]ko=H[ko]ko=O(ko,Z,H,zo)H,zo=nil,nil G[L]=ko ko=nil So,zo,Eo,h=o(29142),u[150],o(28972),u[191]ko={[zo]=h,[Eo]=So}h,zo,So,Eo=nil,nil,nil,nil H=o(29146)H=Ro[H]H=O(H,Z,Ro,ko)ko=nil h,Eo=u[150],u[191]zo={[h]=Eo}Eo,h=nil,nil ko=u[190]ko=H[ko]ko=O(ko,Z,H,zo)zo=nil So,Eo,go=o(29131),u[150],7454807<7201317 yo=u[146]l=P(12207317,{w;Yo},Z)uo=u[91]h={[Eo]=So;[uo]=go;[yo]=l}So,Eo,go,uo,l,yo=nil,nil,nil,nil,nil,nil zo=u[66]zo=ko[zo]zo=O(zo,Z,ko,h)h=nil Ao=zo zo=nil Eo,So=u[150],o(28996)h={[Eo]=So}So,Eo=nil,nil zo=u[190]zo=H[zo]zo=O(zo,Z,H,h)h=nil fo,Af,l,uo,So,io,go,zf=u[105],u[122],u[141],o(29145),u[150],u[52],u[166],u[42]yo={l,Af,io,fo;zf}l,Af,io,fo,zf=nil,nil,nil,nil,nil Af,io,l=u[141],u[146],u[91]fo=B(14474080,{Ko;Co;of},Z)Eo={[So]=uo,[go]=yo;[l]=Af;[io]=fo}uo,So,yo,go,Af,l,fo,io=nil,nil,nil,nil,nil,nil,nil,nil h=u[95]h=zo[h]h=O(h,Z,zo,Eo)h,Eo=nil,nil So=u[150]fo=P(2190747,{w;no},Z)uo,yo,Af,io,go,l=o(29237),o(29144),9279019<7630011,u[146],u[133],u[91]Eo={[So]=uo;[go]=yo;[l]=Af,[io]=fo}uo,So,yo,go,Af,l,fo,io=nil,nil,nil,nil,nil,nil,nil,nil h=u[66]h=zo[h]h=O(h,Z,zo,Eo)Eo=nil y=h h=nil fo=G[Ho]io,zf,uo,yo,l=u[91],u[146],o(29173),-10,u[26]Mo=S(3483427,{w;Ho},Z)go,Af,So=u[124],80,u[150]Eo={[So]=uo;[go]=yo,[l]=Af;[io]=fo;[zf]=Mo}uo,So,yo,go,Af,l,fo,io,Mo,zf=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil h=u[140]h=zo[h]h=O(h,Z,zo,Eo)Eo=nil G[Mf]=h h=nil l,uo,go,Af,io=u[26],o(29194),u[124],10,u[91]Mo=W(1256082,{Fo},Z)zf=u[146]fo=G[Fo]yo,So=-10,u[150]Eo={[So]=uo,[go]=yo,[l]=Af,[io]=fo,[zf]=Mo}uo,So,yo,go,Af,l,fo,io,Mo,zf=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil h=u[140]h=zo[h]h=O(h,Z,zo,Eo)h,Eo=nil,nil io,yo,uo,go,zf=u[91],4,o(29213),u[124],u[146]Mo=S(8016700,{w;Oo},Z)So,l=u[150],u[26]fo=G[Oo]Af=80 Eo={[So]=uo;[go]=yo;[l]=Af;[io]=fo,[zf]=Mo}uo,So,yo,go,Af,l,fo,io,Mo,zf=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil h=u[140]h=zo[h]h=O(h,Z,zo,Eo)Eo=nil G[Vo]=h h=nil zf,So,go=u[146],u[150],u[124]fo=G[Df]yo,l,uo,Af=-60,u[26],o(29108),60 Mo=W(11760669,{w,Df},Z)io=u[91]Eo={[So]=uo;[go]=yo,[l]=Af;[io]=fo,[zf]=Mo}uo,So,yo,go,Af,l,fo,io,Mo,zf=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil h=u[140]h=zo[h]h=O(h,Z,zo,Eo)Eo=nil G[T]=h h=nil So,uo=u[150],o(29017)Af=B(6560598,{Xo,Co;J,e},Z)yo=G[Xo]go,l=u[91],u[146]Eo={[So]=uo,[go]=yo,[l]=Af}uo,So,yo,go,Af,l=nil,nil,nil,nil,nil,nil h=u[66]h=zo[h]h=O(h,Z,zo,Eo)Eo=nil c=h h=nil go=u[146]yo=P(445385,{Ho;Fo,Oo,Df;Zf,Mf,Vo,T,of},Z)uo,So=o(29022),u[150]Eo={[So]=uo,[go]=yo}uo,So,yo,go=nil,nil,nil,nil h=u[161]h=zo[h]h=O(h,Z,zo,Eo)h,Eo=nil,nil h=11422366>=13586083 Eo=z()G[Eo]=h h=nil h=9248339<5176364 So=z()G[So]=h h=nil uo=z()h=u[78]G[uo]=h h=nil go=z()h=8023308<3213481 G[go]=h h=nil yo=z()h=70 G[yo]=h h=nil h=0 l=z()G[l]=h h=nil Af=z()h=24 G[Af]=h h=nil fo=u[157]io=Z[fo]fo=nil fo=u[188]h=io[fo]io,fo=nil,nil Mo,fo,zf=0,0,10 io=O(h,Z,fo,zf,Mo)h,fo,zf,Mo=nil,nil,nil,nil h=z()G[h]=io io=nil io=0 fo=z()G[fo]=io io=nil zf=z()io=-0.12 G[zf]=io io=nil jo=u[157]Mo=Z[jo]jo=nil jo=o(29111)io=Mo[jo]Mo,jo=nil,nil Mo=nil jo=z()G[jo]=Mo Mo=nil X=z()Mo={}G[X]=Mo Mo=nil Mo=nil kf=z()G[kf]=Mo Mo=nil m=z()Mo=0 G[m]=Mo Mo=nil Jo=z()Mo=nil G[Jo]=Mo Mo=nil bo=z()Mo=nil G[bo]=Mo Mo=nil Mo=nil M=z()G[M]=Mo Mo=nil Lo=z()Mo=nil G[Lo]=Mo Mo=nil Mo=7581485<2418073 lo=z()G[lo]=Mo Mo=nil Mo=nil V=z()G[V]=Mo Mo=nil Mo=nil To=z()G[To]=Mo Mo=nil vo=z()Mo=nil G[vo]=Mo Mo=nil d=z()Mo=nil G[d]=Mo Mo=nil K=z()Mo=nil G[K]=Mo Mo=nil Mo=nil Uo=z()G[Uo]=Mo Mo=nil Mo=nil rf=z()G[rf]=Mo Mo=nil mo=z()Mo=nil G[mo]=Mo Mo=nil q=z()Mo=nil G[q]=Mo Mo=nil Do=z()Mo=nil G[Do]=Mo Mo=nil Mo=nil Cf=z()G[Cf]=Mo Mo=nil Mo=nil Zo=z()G[Zo]=Mo Mo=nil Bo=z()Mo=nil G[Bo]=Mo Mo=nil wo=z()Mo=nil G[wo]=Mo Mo=nil f[8],f[12],f[6],f[5],f[15],f[23],f[10],f[2],f[11],f[22],f[3],f[20],f[7],f[19],f[21],f[9],f[4],f[16],f[13],f[18],f[17],to,f[14],f[1]=u[171],u[27],u[20],16362453<5102082,11511184<=10621657,14931108<=321392,u[178],u[61],16097377<2278901,u[32],4410138>=12819989,u[76],13361603<8673141,8394764>8416068,13903538<9094317,1956363<1364606,u[159],u[3],8927882<=3402654,u[65],6086685<=4068148,u[174],u[82],8266549<=1136825 Mo={[to]=f[1];[f[2]]=f[3],[f[4]]=f[5];[f[6]]=f[7];[f[8]]=f[9],[f[10]]=f[11];[f[12]]=f[13];[f[14]]=f[15],[f[16]]=f[17];[f[18]]=f[19],[f[20]]=f[21];[f[22]]=f[23]}f[1],to,f[3],f[2],f[5],f[4],f[7],f[6],f[9],f[8],f[11],f[10],f[13],f[12],f[15],f[14],f[17],f[16],f[19],f[18],f[21],f[20],f[23],f[22]=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil to=z()G[to]=Mo Mo=nil f[1]=z()Mo=nil G[f[1]]=Mo Mo=nil Mo={}f[2]=z()G[f[2]]=Mo Mo=nil f[3]=z()Mo=nil G[f[3]]=Mo Mo=nil f[5]=nil f[6]=z()f[4],Mo=nil,nil G[f[6]]=Mo Mo=nil Mo=z()G[Mo]=f[4]f[4]=nil f[4]=z()G[f[4]]=f[5]f[5]=nil f[5],f[8]=nil,nil f[9]=z()G[f[9]]=f[5]f[7]=nil f[5]=nil f[5]=z()G[f[5]]=f[7]f[7]=nil f[7]=z()G[f[7]]=f[8]f[8]=nil f[10]=z()f[8]=14541442<=3223335 G[f[10]]=f[8]f[8]=nil f[8]=z()f[11]=W(684028,{f[10]},Z)G[f[8]]=f[11]f[11]=nil f[12]=D(13547215,{f[10]},Z)f[11]=z()G[f[11]]=f[12]f[12]=nil f[13]=D(1872379,{X;kf,jo},Z)f[12]=z()G[f[12]]=f[13]f[13]=nil f[13]=z()f[14]=P(1683440,{f[12],X,kf,No;jo},Z)G[f[13]]=f[14]f[14]=nil f[15]=D(10210606,{X},Z)f[14]=z()G[f[14]]=f[15]f[15]=nil f[15]=z()f[16]=P(11347601,{jo,m;h;fo;zf;kf;So;X},Z)G[f[15]]=f[16]f[16]=nil f[16]=z()f[17]=B(14687811,{Bo,wo;uo,So,Zo,Jf},Z)G[f[16]]=f[17]f[17]=nil f[18]=W(8818823,{Zo,f[16],I,po,Bo,wo},Z)f[17]=z()G[f[17]]=f[18]f[18]=nil f[19]=k(4433834,{Zo;Bo;wo},Z)f[18]=z()G[f[18]]=f[19]f[19]=nil f[19]=z()f[20]=D(10299017,{go;po,f[1],eo,f[2];f[3];Do;Qo},Z)G[f[19]]=f[20]f[20]=nil f[20]=z()f[21]=W(12319192,{So,Jf;jf;Co;no,d,K;vo;Uo,f[14];f[17];lo,V;Q,f[16],so,ho,mo;Qo,f[8],Mo},Z)G[f[20]]=f[21]f[21]=nil f[21]=z()f[22]=P(871203,{to;mo,q,Do;Cf;rf},Z)G[f[21]]=f[22]f[22]=nil f[22]=z()f[23]=D(7216976,{f[21];Eo,I;po;rf;Qo,Cf;Q,to;So;f[20],mo,uo,q;f[9],f[10],f[16];go,f[19],f[8];f[4];Do,jf;h,fo;l,f[11],f[7]},Z)G[f[22]]=f[23]f[23]=nil f[24]=P(16332335,{Jo,bo,M,Lo,lo,V},Z)f[23]=z()G[f[23]]=f[24]f[24]=nil f[25]=B(5942587,{Jo;Q;So,lo;V,To,M,Lo;yo,f[11],f[5],fo,zf,bo;Ef;Eo,to;l,f[7];Af;h,f[15];Jf,f[16]},Z)f[24]=z()G[f[24]]=f[25]f[25]=nil f[25]=z()f[26]=B(13418683,{Eo,jf,h;fo;zf,f[13],f[22],f[24],So;f[20],go;f[19];f[8];f[4];f[18];f[21];f[23];f[12]},Z)G[f[25]]=f[26]f[26]=nil f[28]=u[94]f[27]=Z[f[28]]f[28]=nil f[28]=u[21]f[26]=f[27][f[28]]f[27],f[28]=nil,nil f[29]=G[g]f[30]=u[92]f[28]=f[29][f[30]]f[29],f[30]=nil,nil f[29]=W(9793449,{Cf,Qo,mo,So,Do,go},Z)f[27]=O(f[26],Z,f[28],f[29])f[26],f[27],f[28],f[29]=nil,nil,nil,nil f[29],f[28]=o(28961),u[150]f[27]={[f[28]]=f[29]}f[29],f[28]=nil,nil f[26]=u[190]f[26]=H[f[26]]f[26]=O(f[26],Z,H,f[27])f[27]=nil f[36]=P(7264673,{f[10],Kf;f[8],f[6],of;f[25]},Z)f[32],f[30],f[34],f[31],f[33],f[35]=o(29078),o(29052),8765488<2438650,u[133],u[91],u[146]f[29]=u[150]f[28]={[f[29]]=f[30],[f[31]]=f[32];[f[33]]=f[34],[f[35]]=f[36]}f[30],f[29],f[32],f[31],f[34],f[33],f[36],f[35]=nil,nil,nil,nil,nil,nil,nil,nil f[27]=u[66]f[27]=f[26][f[27]]f[27]=O(f[27],Z,f[26],f[28])f[28]=nil G[f[6]]=f[27]f[27]=nil f[33]=u[146]f[34]=P(3370526,{f[10];Kf,f[8];Mo,of,Eo;f[25];f[6],f[20]},Z)f[30],f[29],f[32],f[31]=u[109],u[150],12563214<=5274035,u[91]f[28]={[f[29]]=f[30];[f[31]]=f[32];[f[33]]=f[34]}f[30],f[29],f[32],f[31],f[34],f[33]=nil,nil,nil,nil,nil,nil f[27]=u[66]f[27]=f[26][f[27]]f[27]=O(f[27],Z,f[26],f[28])f[28]=nil G[Mo]=f[27]f[27]=nil f[30],f[33],f[29],f[34],f[31]=o(29238),u[78],u[150],u[138],u[166]f[32]={f[33],f[34]}f[33],f[34]=nil,nil f[36]=B(3228920,{f[10],uo,q,f[16]},Z)f[34],f[33],f[35]=u[78],u[91],u[146]f[28]={[f[29]]=f[30],[f[31]]=f[32],[f[33]]=f[34];[f[35]]=f[36]}f[30],f[29],f[32],f[31],f[34],f[33],f[36],f[35]=nil,nil,nil,nil,nil,nil,nil,nil f[27]=u[95]f[27]=f[26][f[27]]f[27]=O(f[27],Z,f[26],f[28])f[28]=nil G[f[9]]=f[27]f[27]=nil f[34]=B(4103599,{f[10],Kf;f[8];f[4],of,f[19]},Z)f[33],f[31],f[29],f[32],f[30]=u[146],u[91],u[150],11315113>13147091,o(29133)f[28]={[f[29]]=f[30];[f[31]]=f[32];[f[33]]=f[34]}f[30],f[29],f[32],f[31],f[34],f[33]=nil,nil,nil,nil,nil,nil f[27]=u[66]f[27]=f[26][f[27]]f[27]=O(f[27],Z,f[26],f[28])f[28]=nil G[f[4]]=f[27]f[27]=nil f[32],f[34],f[35],f[30]=15,110,u[91],o(28922)f[38]=W(5573211,{f[10];yo},Z)f[36]=G[yo]f[29],f[33],f[37],f[31]=u[150],u[26],u[146],u[124]f[28]={[f[29]]=f[30];[f[31]]=f[32],[f[33]]=f[34],[f[35]]=f[36];[f[37]]=f[38]}f[30],f[29],f[32],f[31],f[34],f[33],f[36],f[35],f[38],f[37]=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil f[27]=u[140]f[27]=f[26][f[27]]f[27]=O(f[27],Z,f[26],f[28])f[28]=nil G[f[5]]=f[27]f[27]=nil f[30],f[34]=o(28928),90 f[38]=W(4409061,{f[10];l},Z)f[35],f[32],f[37],f[33],f[29],f[31]=u[91],-90,u[146],u[26],u[150],u[124]f[36]=G[l]f[28]={[f[29]]=f[30];[f[31]]=f[32];[f[33]]=f[34],[f[35]]=f[36],[f[37]]=f[38]}f[30],f[29],f[32],f[31],f[34],f[33],f[36],f[35],f[38],f[37]=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil f[27]=u[140]f[27]=f[26][f[27]]f[27]=O(f[27],Z,f[26],f[28])f[28]=nil G[f[7]]=f[27]f[27]=nil f[29],f[34]=u[150],80 f[38]=C(6281059,{Af},Z)f[30],f[35],f[37]=o(29064),u[91],u[146]f[36]=G[Af]f[31],f[32],f[33]=u[124],5,u[26]f[28]={[f[29]]=f[30],[f[31]]=f[32],[f[33]]=f[34];[f[35]]=f[36];[f[37]]=f[38]}f[30],f[29],f[32],f[31],f[34],f[33],f[36],f[35],f[38],f[37]=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil f[27]=u[140]f[27]=f[26][f[27]]f[27]=O(f[27],Z,f[26],f[28])f[27],f[28]=nil,nil f[30]=o(28931)f[32]=S(11417125,{Eo;jf;h;fo},Z)f[31],f[29]=u[146],u[150]f[28]={[f[29]]=f[30],[f[31]]=f[32]}f[30],f[29],f[32],f[31]=nil,nil,nil,nil f[27]=u[161]f[27]=f[26][f[27]]f[27]=O(f[27],Z,f[26],f[28])f[27],f[28]=nil,nil f[27]=o(29023)f[27]=Ro[f[27]]f[28]=B(3038907,{so;Co;Eo;So,f[20],go;f[19],L,e,ef,U;f[18];f[21];f[23],f[12]},Z)f[27]=O(f[27],Z,Ro,f[28])f[27],f[28]=nil,nil g=F(g)g=nil ff=nil ff=nil Ef=F(Ef)Ef=nil Q=F(Q)Q=nil Lf=F(Lf)Lf=nil eo=F(eo)eo=nil No=F(No)No=nil I=F(I)I=nil po=F(po)po=nil ro=nil ro=nil Jf=F(Jf)Jf=nil of=F(of)of=nil Go=F(Go)Go=nil hf=F(hf)hf=nil Ro=nil Ro=nil Po=F(Po)Po=nil p=F(p)p=nil n=F(n)n=nil Io=F(Io)Io=nil Wo=F(Wo)Wo=nil b=F(b)b=nil v=F(v)v=nil If=F(If)If=nil Kf=F(Kf)Kf=nil so=F(so)so=nil Co=F(Co)Co=nil Ko=F(Ko)Ko=nil Xo=F(Xo)Xo=nil Ho=F(Ho)Ho=nil Fo=F(Fo)Fo=nil Oo=F(Oo)Oo=nil Df=F(Df)Df=nil Y=F(Y)Y=nil ao=F(ao)ao=nil uf=F(uf)uf=nil oo=F(oo)oo=nil qo=F(qo)qo=nil L=F(L)L=nil N=F(N)N=nil Rf=F(Rf)Rf=nil xo=F(xo)xo=nil Ao=nil Ao=nil y=nil y=nil c=nil c=nil Mf=F(Mf)Mf=nil Vo=F(Vo)Vo=nil T=F(T)T=nil w=F(w)w=nil jf=F(jf)jf=nil Qo=F(Qo)Qo=nil i=F(i)i=nil U=F(U)U=nil ho=F(ho)ho=nil Zf=F(Zf)Zf=nil e=F(e)e=nil J=F(J)J=nil ef=F(ef)ef=nil co=F(co)co=nil Yo=F(Yo)Yo=nil no=F(no)no=nil H=nil H=nil ko=nil ko=nil zo=nil zo=nil Eo=F(Eo)Eo=nil So=F(So)So=nil uo=F(uo)uo=nil go=F(go)go=nil yo=F(yo)yo=nil l=F(l)l=nil Af=F(Af)Af=nil h=F(h)h=nil fo=F(fo)fo=nil zf=F(zf)zf=nil io=nil io=nil jo=F(jo)jo=nil X=F(X)X=nil kf=F(kf)kf=nil m=F(m)m=nil Jo=F(Jo)Jo=nil bo=F(bo)bo=nil M=F(M)M=nil Lo=F(Lo)Lo=nil lo=F(lo)lo=nil V=F(V)V=nil To=F(To)To=nil vo=F(vo)vo=nil d=F(d)d=nil K=F(K)K=nil Uo=F(Uo)Uo=nil rf=F(rf)rf=nil mo=F(mo)mo=nil q=F(q)q=nil Do=F(Do)Do=nil Cf=F(Cf)Cf=nil Zo=F(Zo)Zo=nil Bo=F(Bo)Bo=nil wo=F(wo)wo=nil to=F(to)to=nil f[1]=F(f[1])f[1]=nil f[2]=F(f[2])f[2]=nil f[3]=F(f[3])f[3]=nil f[6]=F(f[6])f[6]=nil Mo=F(Mo)Mo=nil f[4]=F(f[4])f[4]=nil f[9]=F(f[9])f[9]=nil f[5]=F(f[5])f[5]=nil f[7]=F(f[7])f[7]=nil f[10]=F(f[10])f[10]=nil f[8]=F(f[8])f[8]=nil f[11]=F(f[11])f[11]=nil f[12]=F(f[12])f[12]=nil f[13]=F(f[13])f[13]=nil f[14]=F(f[14])f[14]=nil f[15]=F(f[15])f[15]=nil f[16]=F(f[16])f[16]=nil f[17]=F(f[17])f[17]=nil f[18]=F(f[18])f[18]=nil f[19]=F(f[19])f[19]=nil f[20]=F(f[20])f[20]=nil f[21]=F(f[21])f[21]=nil f[22]=F(f[22])f[22]=nil f[23]=F(f[23])f[23]=nil f[24]=F(f[24])f[24]=nil f[25]=F(f[25])f[25]=nil f[26]=nil f[26]=nil mf=s()R=nil else No,Ef=u[125],5 g=G[E[1]]ff=u[137]ff=g[ff]ff=O(ff,Z,g,No,Ef)g,No,Ef=nil,nil,nil g,R=ff,ff and 9208980 or 14965262 end else if R<7144861.0 then of,Ro,ro=u[41],R,R Jf=Z[of]of=nil R,po=Jf and 15023635 or 2333713,Jf Jf=nil elseif 7195544.5>R then ff=g G[E[2]]=ff ff=nil No=G[E[3]]R,ff=No and 5223471 or 4004849,No No=nil else g=G[E[1]]ff=O(g,Z)g,ff=nil,nil ff=G[E[2]]g=not ff ff=nil R=g and 3386494 or 6956228 g=nil end end else if R>7264536.5 then if 7281820.0>R then ff=G[E[1]]g,R=j[1],ff and 12773360 or 13248692 ff=nil elseif 7317044.5>R then R=No and 12576121 or 5009358 No=nil else No=nil No=nil eo=F(eo)eo=nil R=632220 end else if R<7250567.5 then g=Ef Lf,eo=g,2789750>=6131217 Q=G[E[1]]Q[Lf]=eo Q,Lf,eo=nil,nil,nil g=nil g=nil R=4018004 elseif 7259144.5>R then of,R=po,15333551 else Q=u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[93]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil R=No and 9528312 or 12184891 No=nil end end end else if R<7444747.0 then if R>7412205.0 then if R<7420500.0 then No=g G[E[4]]=No No=nil Ef=u[176]No=g[Ef]Ef=nil G[E[5]]=No No=nil R=2355839 elseif 7426671.0>R then ff=-0.1 G[E[5]]=ff ff=nil ff=G[E[6]]Lf=O(ff,Z)ff,Lf=nil,nil ff=G[E[7]]Lf=O(ff,Z)ff,Lf=nil,nil ff=G[E[8]]Lf=O(ff,Z)ff,Lf=nil,nil No=nil No=nil Ef=nil Ef=nil Q=nil Q=nil R=11671980 else g=G[E[6]]ff=O(g,Z)g=nil Ef=R R,No=ff and 13289770 or 1011381,ff end else if 7395668.0>R then po=G[E[5]]Ro=G[eo]ro=po[Ro]po,Ro=nil,nil po=nil I=ro==po po,ro=nil,nil R=I and 16019716 or 8853759 I=nil elseif 7403506.0>R then g=G[E[1]]ff=u[155]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil mf=s()R=nil else ff=u[43]g=Z[ff]ff=nil No=D(9069954,{E[3]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil g=nil G[E[3]]=g g=nil R=2514178 end end else if 7529377.0>R then if 7474098.0>R then ff=u[155]g=G[E[1]]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil mf=s()R=nil elseif R<7495726.5 then R=No and 7418086 or 2355839 No=nil else ff=u[127]g=G[E[1]]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil mf=s()R=nil end else if 7570871.0>R then Ef=407441<16264869 g=G[E[1]]Q={O(g,Z,Ef)}No,ff=Q[2],Q[1]Q,g,Ef=nil,nil,nil g=not ff R=g and 16576027 or 1979114 g=nil elseif R<7626858.5 then Ef=not ff R,No=Ef and 11126414 or 5558436,Ef Ef=nil else R=Ef and 2532046 or 13339788 Ef=nil end end end end else if R<7967579.0 then if R<7871886.0 then if R<7760067.0 then if 7702802.5>R then R=eo and 2644061 or 749194 eo=nil elseif R<7731325.5 then p,po,Wo=u[79],of,u[157]n=Z[Wo]Wo=nil Wo=u[188]Po=n[Wo]n,Wo=nil,nil Kf,Wo,Io=1.75,.16,.11 n=O(Po,Z,Wo,Io,Kf)Po,Wo,Io,Kf=nil,nil,nil,nil Kf=u[17]Io=Z[Kf]Kf=nil Kf=u[188]Wo=Io[Kf]Io,Kf=nil,nil v=u[97]b=Go[v]v=nil v=.52 Kf=b*v v,b=nil,nil Ao,b=u[13],.04 If=Go[Ao]Ao=nil Ao=.52 v=If*Ao Ao,If=nil,nil Io=O(Wo,Z,Kf,b,v)Wo,Kf,b,v=nil,nil,nil,nil b=u[17]Kf=Z[b]b=nil b=u[100]Wo=Kf[b]Kf,b=nil,nil b,If=0,u[170]v=Go[If]If=nil If=0 Kf=O(Wo,Z,b,v,If)Wo,b,v,If=nil,nil,nil,nil Po=Io*Kf Kf,Io=nil,nil b=u[59]Kf=Z[b]b=nil b=u[57]Io=Kf[b]Kf,b=nil,nil Kf=u[96]Wo=Io[Kf]Io,Kf=nil,nil hf=O(ff,Z,p,n,Po,No,Wo)hf,p,n,Po,Wo=nil,nil,nil,nil,nil p,Wo=u[79],u[157]n=Z[Wo]Wo=nil Wo=u[188]Po=n[Wo]n,Wo=nil,nil Wo,Io,Kf=.36,.24,.36 n=O(Po,Z,Wo,Io,Kf)Po,Wo,Io,Kf=nil,nil,nil,nil Io=u[17]Wo=Z[Io]Io=nil Io=u[188]Po=Wo[Io]Wo,Io=nil,nil Kf=u[97]Io=Go[Kf]Kf=nil Kf,v=.14,u[13]b=Go[v]v=nil Wo=O(Po,Z,Io,Kf,b)Po,Io,Kf,b=nil,nil,nil,nil b=u[59]Kf=Z[b]b=nil b=u[57]Io=Kf[b]Kf,b=nil,nil Kf=u[31]Po=Io[Kf]Io,Kf=nil,nil hf=O(ff,Z,p,n,Wo,Ef,Po)p,n,Wo,Po=nil,nil,nil,nil n=u[33]Po=Z[n]n=nil n=u[188]p=Po[n]Po,n=nil,nil n=u[24]Po=O(p,Z,n)p,n=nil,nil Wo,n=hf,u[154]p=Po p[n]=Wo p,n,Wo=nil,nil,nil Kf=u[157]Io=Z[Kf]n=u[79]Kf=nil Kf=u[188]Wo=Io[Kf]Io,Kf=nil,nil v,Kf,b=.14,.14,.1 Io=O(Wo,Z,Kf,b,v)Wo,Kf,b,v=nil,nil,nil,nil b=u[17]Kf=Z[b]b=nil b=u[188]Wo=Kf[b]Kf,b=nil,nil v=u[97]b=Go[v]v=nil Ao,v=u[13],.29 If=Go[Ao]Ao=nil Kf=O(Wo,Z,b,v,If)Wo,b,v,If=nil,nil,nil,nil If=u[59]v=Z[If]If=nil If=u[57]b=v[If]v,If=nil,nil v=u[12]Wo=b[v]b,v=nil,nil p=O(ff,Z,n,Io,Kf,Lf,Wo)n,Io,Kf,Wo=nil,nil,nil,nil Io=u[33]Wo=Z[Io]Io=nil Io=u[188]n=Wo[Io]Wo,Io=nil,nil Io=u[24]Wo=O(n,Z,Io)n,Io=nil,nil Io,n,Kf=u[154],Wo,p n[Io]=Kf n,Io,Kf=nil,nil,nil v,Io=u[157],u[79]b=Z[v]v=nil v=u[188]Kf=b[v]b,v=nil,nil If,Ao,v=.025,.14,1.55 b=O(Kf,Z,v,If,Ao)Kf,v,If,Ao=nil,nil,nil,nil If=u[17]v=Z[If]If=nil If=u[188]Kf=v[If]v,If=nil,nil Ao=u[97]If=Go[Ao]Ao=nil Ao,Co=.3,u[13]so=Go[Co]Co=nil v=O(Kf,Z,If,Ao,so)Kf,If,Ao,so=nil,nil,nil,nil so=u[59]Ao=Z[so]so=nil so=u[57]If=Ao[so]Ao,so=nil,nil Ao=u[12]Kf=If[Ao]If,Ao=nil,nil If,so=u[111],u[64]Ao=Go[so]so=nil n=O(ff,Z,Io,b,v,eo,Kf,If,Ao)n,Io,b,v,Kf,If,Ao=nil,nil,nil,nil,nil,nil,nil v,Io=u[157],u[79]b=Z[v]v=nil v=u[188]Kf=b[v]b,v=nil,nil v,Ao,If=.14,1.55,.025 b=O(Kf,Z,v,If,Ao)Kf,v,If,Ao=nil,nil,nil,nil If=u[17]v=Z[If]If=nil If=u[188]Kf=v[If]v,If=nil,nil Ao=u[97]If=Go[Ao]Ao=nil Ao,Co=.3,u[13]so=Go[Co]Co=nil v=O(Kf,Z,If,Ao,so)Kf,If,Ao,so=nil,nil,nil,nil so=u[59]Ao=Z[so]so=nil so=u[57]If=Ao[so]Ao,so=nil,nil Ao=u[12]Kf=If[Ao]If,Ao=nil,nil If,so=u[111],u[64]Ao=Go[so]so=nil n=O(ff,Z,Io,b,v,eo,Kf,If,Ao)n,Io,b,v,Kf,If,Ao=nil,nil,nil,nil,nil,nil,nil po=nil po=nil Go=nil Go=nil hf=nil hf=nil Po=nil Po=nil p=nil p=nil Wo=nil Wo=nil R=2006631 else R=No and 5506489 or 7264400 No=nil end else if 7808110.5>R then I=u[7]eo=Z[I]I=nil I,ro=u[183],u[139]I=eo[I]I=O(I,Z,eo,ro)eo,ro=nil,nil No=I I=nil R=596787 elseif R<7848398.0 then R=I I=nil R,Q=eo and 11123989 or 2622309,eo eo=nil else Ef=ff(No,Ef)R=Ef and 5870388 or 4402228 end end else if R>7911209.0 then if 7921131.0>R then Lf,eo,I=nil,nil,nil g=nil g=nil ff=nil ff=nil No=nil No=nil Q=nil Q=nil R=nil mf=s()elseif R<7931649.0 then ff=G[E[5]]Ef=O(ff,Z)ff=nil Lf=u[163]Q=Z[Lf]Lf=nil Lf=o(28929)ff=Q[Lf]Q,Lf=nil,nil Lf,ro=o(29053),o(29009)I=G[E[6]]eo=I[ro]I,ro=nil,nil po=u[136]ro=Z[po]po=nil po=u[98]I=ro[po]ro,po=nil,nil ro=s(O(I,Z))I=nil Q=O(ff,Z,Lf,Ef,eo,r(ro))ff,Lf,eo,ro=nil,nil,nil,nil ff=z()G[ff]=Q Q=nil Lf=z()Q=nil G[Lf]=Q Q=nil Q=G[E[7]]eo=O(Q,Z)Q=nil Q=z()G[Q]=eo eo=nil eo=G[Q]R=eo and 11384185 or 16217433 eo=nil else Jf=u[157]Ro=Z[Jf]Jf=nil Jf=u[188]po=Ro[Jf]Ro,Jf=nil,nil Go,Jf,of=0,1,0 Ro=O(po,Z,Jf,of,Go)po,Jf,of,Go=nil,nil,nil,nil ro=eo+Ro Ro=nil eo=ro ro=nil R=13499358 end else if 7895103.0>R then Jf=u[158]Ro=eo[Jf]Jf=nil Jf=u[154]po=Ro[Jf]Ro,Jf=nil,nil I=po po=nil R=15323614 elseif R<7901212.0 then Lf=0 Q=Ef~=Lf Lf=nil R=Q and 1276250 or 4297327 Q=nil else R=ff and 6403108 or 15254349 ff=nil end end end else if R>8057533.5 then if R<8126073.5 then if 8068731.5>R then R=eo and 5862946 or 2165548 eo=nil elseif 8093396.5>R then No=o(29047)ff=G[E[4]]No=ff[No]No=O(No,Z,ff)ff=nil eo=u[134]Ef=G[E[5]]Lf=No[eo]eo=nil eo=.004 Q=Lf*eo eo,Lf=nil,nil ff=Ef-Q Q,Ef=nil,nil G[E[5]]=ff ff=nil Q=u[130]Ef=Z[Q]Q=nil Q=u[68]ff=Ef[Q]Ef,Q=nil,nil ro=u[34]Lf=G[E[6]]I=No[ro]ro=nil ro=.004 eo=I*ro ro,I=nil,nil Q=Lf-eo eo,Lf=nil,nil Lf,eo=-1.35,1.35 Ef=O(ff,Z,Q,Lf,eo)ff,Q,Lf,eo=nil,nil,nil,nil G[E[6]]=Ef Ef=nil No=nil No=nil R=16749441 else R=Ro Ro=nil R=po and 3821757 or 9487127 po=nil end else if R<8141661.0 then R=nil mf=s()elseif R<8200389.5 then Go=u[157]of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil Po=u[17]p=Lf[Po]Po=nil Po=u[36]hf=p[Po]p,Po=nil,nil p=u[134]Go=hf[p]hf,p=nil,nil hf,Wo=0,u[17]n=Lf[Wo]Wo=nil Wo=u[36]Po=n[Wo]n,Wo=nil,nil n=u[16]p=Po[n]Po,n=nil,nil of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil hf=u[120]Go=of[hf]hf=nil hf=.01 Jf=Go<hf hf,Go=nil,nil R=Jf and 14823558 or 5203198 Jf=nil else Lf,eo=Ef(Q,Lf)R=Lf and 3270399 or 8486607 end end else if R>8038232.0 then if 8047062.0>R then No=G[E[3]]Ef=u[138]ff=No~=Ef Ef,No=nil,nil g,R=ff,ff and 3322440 or 15171040 ff=nil elseif R<8050812.5 then Ef=G[E[3]]Q=u[2]No=Ef[Q]Ef,Q=nil,nil g=No No=nil R=2762119 else R,ff=No and 9605054 or 5472693,No end else if 8005783.5>R then ff=u[43]g=Z[ff]ff=nil No=W(3407198,{E[2]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil g=nil G[E[2]]=g g=nil R=11788504 elseif 8024624.5>R then ff=G[E[1]]R,g=ff and 14530209 or 9386410,j[1]ff=nil else ff=G[E[1]]mf=s(ff)ff=nil R=nil end end end end end end end end else if R>12193352.5 then if 14711526.0>R then if R<13532592.5 then if R>12810307.5 then if R>13241041.0 then if R<13431665.5 then if 13314779.0>R then if R<13268694.5 then R=g and 9239667 or 11970220 elseif 13289233.5>R then Lf=u[163]No=G[E[2]]Q=Z[Lf]Lf=nil Lf=o(28984)Ef=Q[Lf]Q,Lf=nil,nil eo=o(28991)Lf=Z[eo]eo=nil Ro=u[150]po=G[E[1]]ro=po[Ro]po,Ro=nil,nil po=u[119]I=ro or po ro,po=nil,nil eo=s(O(Lf,Z,I))Lf,I=nil,nil Q=O(Ef,Z,r(eo))Ef,eo=nil,nil ff=No[Q]No,Q=nil,nil No=5606724~=13063408 g=ff==No No,ff=nil,nil mf=s(g)g=nil R=nil else Lf=o(28998)Q=ff[Lf]Lf=nil No=Q Q=nil R=1011381 end else if 13346031.0>R then Lf=u[70]Ef=Z[Lf]Lf=nil ro=G[E[8]]po={O(Ef,Z,ro)}Lf,I,eo=po[1],po[3],po[2]po,Ef,ro=nil,nil,nil R=3792077 elseif 13385478.5>R then Ef=nil Ef=nil ro=nil ro=nil R=3792077 else g=j[1]ff=g G[E[1]]=ff ff=nil R=g and 1384334 or 5703695 end end else if R<13487291.0 then if 13453316.0>R then ff=u[155]g=G[E[1]]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil R=nil mf=s()elseif 13468604.0>R then ff=u[127]g=G[E[1]]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil mf=s()R=nil else ff=G[E[1]]No=G[E[2]]Ef=224157<14199940 ff[No]=Ef ff,No,Ef=nil,nil,nil No=u[1]ff=G[E[3]]Ef=G[E[4]]Q=O(Ef,Z)Ef=nil ff[No]=Q ff,No,Q=nil,nil,nil R=11343284 end else if R<13501776.5 then po,p=R,u[59]Ro=G[E[4]]hf=Z[p]p=nil p=u[88]Go=hf[p]hf,p=nil,nil hf=o(29029)of=Go[hf]Go,hf=nil,nil Jf=u[181]Jf=Ro[Jf]Jf=O(Jf,Z,Ro,of)Ro,of=nil,nil ro,R=Jf,Jf and 110218 or 125299 Jf=nil elseif 13518049.5>R then Q=u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[173]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff=No No=nil R=6387741 else R=g and 15223354 or 9213492 end end end else if R<12912474.5 then if 12846698.5>R then if 12823995.0>R then R=nil mf=s()elseif 12835416.5>R then Lf=G[E[3]]Q=not Lf Lf=nil No=Q Q=nil R=11476907 else g=5700784>=8081330 mf=s(g)g=nil R=nil end else if 12858571.0>R then mf=s()R=nil elseif R<12880556.0 then R=Ro Ro=nil R,ro=po and 12581527 or 2487046,po po=nil else mf=s()R=nil end end else if 13105617.5>R then if 12934623.5>R then eo=u[154]Lf=G[E[7]]Q=Lf[eo]Lf,eo=nil,nil No=Q Q=nil R=16027758 elseif R<12967999.0 then g=z()ff=z()G[g]=j[1]G[ff]=j[2]Q=G[g]Ef=not Q Q=nil R,No=Ef and 7298967 or 3346553,Ef Ef=nil else ff=u[1]g=G[E[5]]No=G[E[2]]Ef=O(No,Z)No=nil g[ff]=Ef g,ff,Ef=nil,nil,nil R=3686400 end else if R<13219930.5 then R=po po=nil R=ro and 2690331 or 12482651 ro=nil elseif R<13228640.5 then R=13654365 else R=Q Q=nil ff=Ef Ef=nil R=6558792 end end end end else if 12556733.0>R then if 12320230.5>R then if R>12260109.5 then if 12301436.0>R then Q=G[g]Lf=u[143]Ef=Q[Lf]Q,Lf=nil,nil R,No=Ef and 15833722 or 12195080,Ef Ef=nil elseif 12318649.0>R then Q=u[106]Ef=G[E[4]]Q=Ef[Q]Q=O(Q,Z,Ef)Ef=nil Ef=nil No=Q~=Ef Ef,Q=nil,nil Lf=R po=G[E[7]]I,Ro=R,u[65]ro=po[Ro]po,Ro=nil,nil po=1 eo=ro and po I,ro,po=nil,nil,nil I=0 Q=eo or I Lf,eo,I=nil,nil,nil Ro=G[E[7]]Jf,ro,eo=u[3],R,R po=Ro[Jf]Ro,Jf=nil,nil Ro=1 I=po and Ro ro,po,Ro=nil,nil,nil ro=0 Lf=I or ro eo,I,ro=nil,nil,nil Ef=Q-Lf Lf,Q=nil,nil eo=G[E[2]]Q,Lf=eo,R R=eo and 4952158 or 10190942 eo=nil else g=j[1]ff=g G[E[1]]=ff ff=nil ff=G[E[2]]No=O(ff,Z)ff=nil ff=G[E[3]]I={O(ff,Z)}eo,Q,Lf,Ef=I[4],I[2],I[3],I[1]I,ff=nil,nil R=g and 13853374 or 4441749 end else if 12201198.5>R then Q=u[7]Ef=Z[Q]Q=nil Lf,Q=u[143],u[183]Q=Ef[Q]Q=O(Q,Z,Ef,Lf)Ef,Lf=nil,nil No=Q Q=nil R=15833722 elseif R<12221385.0 then ff=G[E[1]]g,R=j[1],ff and 8906137 or 15909669 ff=nil else po[Ro]=Jf po,Ro,Jf=nil,nil,nil Jf,Ro=g,u[53]po=G[ro]po[Ro]=Jf po,Ro,Jf=nil,nil,nil po=G[ro]Go=u[11]of=Z[Go]Ro=u[142]Go=nil Go=u[84]Jf=of[Go]of,Go=nil,nil hf,Go,p=255,255,255 of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil po[Ro]=of po,Ro,of=nil,nil,nil po=G[ro]Ro,hf=u[60],u[59]Go=Z[hf]hf=nil hf=u[60]of=Go[hf]Go,hf=nil,nil Go=u[40]Jf=of[Go]of,Go=nil,nil po[Ro]=Jf po,Ro,Jf=nil,nil,nil po=G[ro]Ro,Jf=u[144],11 po[Ro]=Jf po,Ro,Jf=nil,nil,nil po=G[ro]Jf,Ro=11460933<=15780765,u[118]po[Ro]=Jf po,Ro,Jf=nil,nil,nil Ro=u[154]po=G[ro]Jf=G[E[1]]po[Ro]=Jf po,Ro,Jf=nil,nil,nil Jf=u[33]Ro=Z[Jf]Jf=nil Jf=u[188]po=Ro[Jf]Ro,Jf=nil,nil Jf=u[172]Ro=O(po,Z,Jf)po,Jf=nil,nil Jf,hf=u[156],u[110]Go=Z[hf]po=Ro hf=nil hf=u[188]of=Go[hf]Go,hf=nil,nil p,hf=6,0 Go=O(of,Z,hf,p)of,hf,p=nil,nil,nil po[Jf]=Go po,Jf,Go=nil,nil,nil Jf=u[154]of=G[ro]po=Ro po[Jf]=of po,Jf,of=nil,nil,nil po=G[Lf]R=po and 8614224 or 5777031 po=nil end end else if R<12463586.5 then if 12372333.0>R then R=g and 10568821 or 6373492 g=nil elseif 12433959.5>R then Lf,ff,po,Ef=j[6],j[2],u[33],j[4]ro=Z[po]Q,eo,No,g=j[5],j[7],j[3],j[1]po=nil po=u[188]I=ro[po]ro,po=nil,nil ro=O(I,Z,g)I=nil Ro,po,I=ff,u[148],ro I[po]=Ro I,po,Ro=nil,nil,nil Ro,I,po=Ef,ro,u[87]I[po]=Ro I,po,Ro=nil,nil,nil Ro,R,po,I=Q,Q and 2113729 or 13728875,u[57],ro else g=G[E[1]]R=g and 14336754 or 3328345 g=nil end else if R<12512314.0 then Go=u[59]ro=G[E[4]]of=Z[Go]Go=nil Go=u[88]Jf=of[Go]of,Go=nil,nil of=o(28921)Ro=Jf[of]Jf,of=nil,nil po=u[181]po=ro[po]po=O(po,Z,ro,Ro)ro,Ro=nil,nil R=po and 9282968 or 13223891 po=nil elseif R<12544824.5 then g=G[E[1]]ff=u[87]No=G[E[2]]Ef=O(No,Z)No=nil g[ff]=Ef g,ff,Ef=nil,nil,nil R=3253385 else Q=G[E[7]]Ef=R R,No=Q and 12928514 or 16027758,Q Q=nil end end end else if 12666658.5>R then if R<12583028.5 then if 12570957.5>R then R=eo and 5649260 or 15990990 elseif R<12578824.0 then R=nil mf=s()else ff[I]=ro ff,I,ro=nil,nil,nil ff=G[E[16]]R=ff and 16432204 or 1084658 ff=nil end else if R<12596648.0 then eo=u[17]Lf=Ef[eo]eo=nil ro=u[17]I=Z[ro]ro=nil ro=u[188]eo=I[ro]I,ro=nil,nil Ro,po,ro=-5,3.5,0 I=O(eo,Z,ro,po,Ro)eo,ro,po,Ro=nil,nil,nil,nil Q=Lf*I I,Lf=nil,nil Lf=u[176]g=Q[Lf]Q,Lf=nil,nil G[E[2]]=g g=nil Q=u[17]g=Ef[Q]Q=nil eo=u[149]eo=g[eo]eo={O(eo,Z,g)}Lf,Q=eo[2],eo[1]eo,g=nil,nil g=Lf G[E[3]]=g g=nil Q=nil Q=nil Lf=nil Lf=nil R=6313645 elseif 12631453.5>R then ff=g G[E[2]]=ff ff=nil g=nil g=nil mf=s()R=nil else g=j[1]No=G[E[1]]ff=not No No=nil R=ff and 9410442 or 2356017 ff=nil end end else if R>12748773.5 then if 12777597.5>R then R=nil mf=s()elseif R<12792180.5 then ff=G[E[2]]No=O(ff,Z)ff=nil ff=G[E[3]]eo={O(ff,Z)}Lf,Ef,Q=eo[3],eo[1],eo[2]eo,ff=nil,nil eo=not No R,ff=eo and 321190 or 9890294,eo eo=nil else R=ff and 10945552 or 3558656 ff=nil end else if 12681924.5>R then Lf,No,I=R,u[14],R ro=G[E[2]]R,eo,g=ro and 16012894 or 3656627,ro,ff ro=nil elseif R<12704430.0 then mf=s()R=nil else g=F(g)g=nil mf=s()R=nil end end end end end else if 14090266.0>R then if R<13756067.0 then if R>13626786.5 then if R<13712071.0 then if 13669974.5>R then Ro=u[17]po=Z[Ro]Ro=nil Ro=o(29203)ro=po[Ro]po,Ro=nil,nil Ro=G[E[6]]Jf=G[E[5]]of=0 po=O(ro,Z,Ro,Jf,of)ro,Ro,Jf,of=nil,nil,nil,nil hf=G[E[13]]Go=eo*hf hf=nil of=Go*I Go=nil Jf=of*g of=nil Ro=o(28927)Ro=po[Ro]Ro=O(Ro,Z,po,Jf)Jf=nil Go=u[157]of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil Go=0 n=G[E[13]]Po=Lf*n n=nil p=Po*I Po=nil hf=p*g p=nil p=0 of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil ro=Ro+of of,Ro=nil,nil Jf=G[E[14]]Ro=Jf+ro Jf=nil G[E[14]]=Ro Ro=nil Ro=G[E[15]]Jf=O(Ro,Z,g)Ro,Jf=nil,nil Ro=G[E[2]]R=Ro and 5907971 or 4449241 Ro=nil elseif R<13690425.5 then Lf=G[E[6]]Ef=Lf Lf=nil R=15768749 else R=Ef and 2525282 or 5917283 end else if R<13733551.0 then hf=u[59]Go=Z[hf]hf=nil hf=u[57]of=Go[hf]Go,hf=nil,nil Go=u[96]Jf=of[Go]of,Go=nil,nil Ro=Jf Jf=nil R=2113729 elseif 13740201.0>R then po,Ef,g,Q=u[33],j[4],j[1],j[5]Lf=z()ff,eo=j[2],j[7]G[Lf]=j[6]ro=Z[po]No=j[3]po=nil po=u[188]I=ro[po]ro,po=nil,nil po=u[117]ro=O(I,Z,po)I,po=nil,nil I=z()G[I]=ro ro=nil ro=G[I]po,of=u[148],u[104]Jf=Z[of]of=nil of=u[147]Ro=Jf[of]Jf,of=nil,nil Jf=O(Ro,Z,Ef,Q)Ro=nil ro[po]=Jf ro,po,Jf=nil,nil,nil ro=G[I]po,of=u[176],u[104]Jf=Z[of]of=nil of=u[147]Ro=Jf[of]Jf,of=nil,nil Jf=O(Ro,Z,ff,No)Ro=nil ro[po]=Jf ro,po,Jf=nil,nil,nil ro=G[I]po,of=u[1],u[11]Jf=Z[of]of=nil of=u[84]Ro=Jf[of]Jf,of=nil,nil hf,of,Go=42,32,32 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil ro[po]=Jf ro,po,Jf=nil,nil,nil Ro,po=g,u[53]ro=G[I]ro[po]=Ro ro,po,Ro=nil,nil,nil ro=G[I]po,of=u[142],u[11]Jf=Z[of]of=nil of=u[84]Ro=Jf[of]Jf,of=nil,nil Go,of,hf=255,255,255 Jf=O(Ro,Z,of,Go,hf)Ro,of,Go,hf=nil,nil,nil,nil ro[po]=Jf ro,po,Jf=nil,nil,nil ro=G[I]Go,po=u[59],u[60]of=Z[Go]Go=nil Go=u[60]Jf=of[Go]of,Go=nil,nil of=u[40]Ro=Jf[of]Jf,of=nil,nil ro[po]=Ro ro,po,Ro=nil,nil,nil ro=G[I]po,Ro=u[144],11 ro[po]=Ro ro,po,Ro=nil,nil,nil ro=G[I]Ro,po=3933795<9814551,u[118]ro[po]=Ro ro,po,Ro=nil,nil,nil po=u[154]ro=G[I]Ro=G[E[1]]ro[po]=Ro ro,po,Ro=nil,nil,nil Ro=u[33]po=Z[Ro]Ro=nil Ro=u[188]ro=po[Ro]po,Ro=nil,nil Ro=u[172]po=O(ro,Z,Ro)ro,Ro=nil,nil Ro=u[156]Go,ro=u[110],po of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil Go,hf=0,6 of=O(Jf,Z,Go,hf)Jf,Go,hf=nil,nil,nil ro[Ro]=of ro,Ro,of=nil,nil,nil Ro,ro=u[154],po Jf=G[I]ro[Ro]=Jf ro,Ro,Jf=nil,nil,nil ro=G[Lf]R=ro and 8776647 or 12565794 ro=nil else mf=s()R=nil end end else if R>13565278.5 then if 13587577.5>R then ro=G[E[4]]Go=u[59]of=Z[Go]Go=nil Go=u[88]Jf=of[Go]of,Go=nil,nil of=o(28953)Ro=Jf[of]Jf,of=nil,nil po=u[181]po=ro[po]po=O(po,Z,ro,Ro)ro,Ro=nil,nil R=po and 7940291 or 13499358 po=nil elseif 13595686.5>R then R=ff and 10527268 or 867170 ff=nil else ff,of,Ro=No,R,R Go=G[E[6]]R,Jf,I=Go and 5621478 or 9263357,Go,u[14]Go=nil end else if R<13540248.0 then Lf=1 Q=Ef-Lf Lf=nil Ef=Q Q=nil R=269773 elseif R<13547391.0 then g=z()G[g]=j[1]ff=z()G[ff]=j[2]Q=G[g]Ef=not Q Q=nil No,R=Ef,Ef and 9230972 or 14469357 Ef=nil else R=12547672 end end end else if R>13911278.0 then if 14054048.0>R then if R<14001957.0 then mf=s()R=nil elseif R<14036825.5 then I=u[43]eo=Z[I]I=nil po=S(11283730,{E[8],Lf},Z)Ro={O(eo,Z,po)}I,ro=Ro[1],Ro[2]Ro,eo,po=nil,nil,nil po=not I R,eo=po and 7690836 or 12091334,po po=nil else g=G[E[1]]ff,Ef=u[154],u[7]No=Z[Ef]Ef=nil Ef=u[183]Ef=No[Ef]Q=u[162]Ef=O(Ef,Z,No,Q)No,Q=nil,nil g[ff]=Ef g,ff,Ef=nil,nil,nil mf=s()R=nil end else if R<14071469.0 then mf=s()R=nil elseif 14078684.0>R then g=G[E[2]]ff=O(g,Z)g,ff=nil,nil mf=s()R=nil else R=No No=nil g=ff ff=nil R=9510176 end end else if R>13816867.0 then if R<13843517.5 then R=g and 15649155 or 4199693 g=nil elseif R<13849458.0 then ff=not g R=ff and 1121614 or 10685043 ff=nil else ff=G[E[4]]R=ff and 14776987 or 8051416 ff=nil end else if 13776327.5>R then of=u[158]Jf=ro[of]of=nil of=u[154]Ro=Jf[of]Jf,of=nil,nil po=Ro Ro=nil R=11270036 elseif R<13787468.5 then hf=u[17]Go=Z[hf]hf=nil hf=u[188]of=Go[hf]Go,hf=nil,nil p,Po,hf=-0.24,-0.82,0 Go=O(of,Z,hf,p,Po)of,hf,p,Po=nil,nil,nil,nil Jf=No*Go Go=nil Ro=Jf*Q Jf=nil Go=u[17]of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil hf,Go,p=.24,0,.82 of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil po=Ro*of of,Ro=nil,nil Jf=u[158]Ro=ro[Jf]Jf=nil hf,Jf=u[48],u[17]Go=ro[hf]hf=nil of=po*Go Go=nil Ro[Jf]=of Ro,Jf,of=nil,nil,nil po=nil po=nil R=3704695 else I,ff=u[71],No ro=G[E[7]]ff[I]=ro ff,I,ro=nil,nil,nil R=628577 end end end end else if 14471718.5>R then if R>14332537.5 then if 14356133.5>R then if 14342526.0>R then mf=s()R=nil elseif R<14348570.0 then ro=0 I=eo~=ro ro=nil R=I and 11430941 or 4047165 I=nil else ff=g G[E[2]]=ff ff=nil g=nil g=nil mf=s()R=nil end else if 14371758.0>R then I=G[E[4]]of=u[59]Jf=Z[of]of=nil of=u[88]Ro=Jf[of]Jf,of=nil,nil Jf=u[16]po=Ro[Jf]Ro,Jf=nil,nil ro=u[181]ro=I[ro]ro=O(ro,Z,I,po)I,po=nil,nil R=ro and 15502090 or 6331185 ro=nil elseif 14424724.0>R then g=z()Lf=u[10]G[g]=j[1]Q=G[g]Ef=Q[Lf]Q,Lf=nil,nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[99]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil R,ff=No and 11591183 or 6066485,No No=nil else eo=u[2]Lf=G[g]Q=Lf[eo]Lf,eo=nil,nil Ef=not Q Q=nil No=Ef Ef=nil R=9230972 end end else if R<14228680.0 then if R<14145988.0 then R=No No=nil No=nil g=ff or No ff,No=nil,nil No,Lf=R,u[131]Q=Z[Lf]Lf=nil Lf=O(Q,Z,g)Q=nil Q=u[94]Ef=Lf==Q Q,Lf=nil,nil ff,R=Ef,Ef and 9993617 or 6558792 Ef=nil elseif R<14202045.0 then mf=s()R=nil else R=ro ro=nil eo=I I=nil R=1037828 end else if R<14285220.5 then R=9505631 elseif R<14325220.5 then ff=nil ff=nil g=nil g=nil Ef=nil Ef=nil Q=nil Q=nil R=nil mf=s()else g=G[E[5]]No=13311715<4128815 ff=O(g,Z,No)g,ff,No=nil,nil,nil R=15823381 end end end else if R<14646019.5 then if R>14547016.5 then if 14599045.5>R then Ef,Q,Lf=nil,nil,nil Ef=G[E[6]]No=not Ef Ef=nil R=No and 15291049 or 15703808 No=nil elseif R<14639262.0 then R=Ef Ef=nil ff=No No=nil R=16351144 else eo=G[E[2]]Q=eo eo=nil R=9112966 end else if R<14490077.0 then g=j[1]ff=g G[E[1]]=ff ff=nil ff=G[E[2]]R=ff and 1261553 or 9488589 ff=nil elseif R<14518141.5 then ff,R=Lf,Lf and 4164746 or 1179985 else mf=s()R=nil end end else if R<14678379.5 then if 14656776.0>R then R=Ef Ef=nil ff=No No=nil R=8962663 elseif R<14671215.5 then g=z()G[g]=j[1]ff=G[E[1]]R=ff and 1257763 or 16723569 ff=nil else ff=G[E[3]]Ef=G[E[4]]mf=s(ff,Ef)ff,Ef=nil,nil R=nil end else if 14683174.5>R then R=5468145 elseif R<14687031.0 then Ro,Go=R,u[131]of=Z[Go]Go=nil Go=O(of,Z,ro)of=nil of=u[94]Jf=Go==of of,Go=nil,nil R,po=Jf and 3546427 or 9677259,Jf Jf=nil else No=G[E[1]]ff=not No No=nil R,g=ff and 12149898 or 2139321,ff ff=nil end end end end end end else if R>15790029.5 then if R<16230999.0 then if R>16059451.5 then if R>16124238.5 then if 16165982.0>R then if R<16130797.5 then po=u[11]ro=Z[po]po=nil po=u[84]I=ro[po]ro,po=nil,nil Ro,Jf,po=210,110,60 ro=O(I,Z,po,Ro,Jf)I,po,Ro,Jf=nil,nil,nil,nil eo=ro ro=nil R=1913502 elseif R<16142283.5 then g=G[E[4]]No=O(g,Z)g=nil R=No and 11538675 or 4539048 else Ef,eo=R,u[10]Lf=g[eo]eo=nil po=u[59]ro=Z[po]po=nil po=u[10]I=ro[po]ro,po=nil,nil ro=u[151]eo=I[ro]I,ro=nil,nil Q=Lf==eo eo,Lf=nil,nil No,R=Q,Q and 10950623 or 5783914 Q=nil end else if 16199488.0>R then g=nil g=nil mf=s()R=nil elseif R<16218751.0 then I=G[Lf]eo=not I I=nil R=eo and 95268 or 5310578 eo=nil else g=z()G[g]=j[1]No=G[E[1]]R,ff=No and 6976723 or 8962663,No No=nil end end else if R<16092355.5 then if R<16073938.0 then R=Lf and 6517982 or 15012561 elseif R<16081870.5 then R=nil mf=s()else No=1178028>5838702 g=G[E[1]]ff=u[177]g[ff]=No g,ff,No=nil,nil,nil mf=s()R=nil end else if 16105260.5>R then ro=u[43]I=Z[ro]ro=nil po=W(5012085,{No;eo},Z)ro=O(I,Z,po)I,ro,po=nil,nil,nil R=12139681 elseif R<16115426.0 then hf=u[17]Go=Z[hf]hf=nil hf=o(29232)of=Go[hf]Go,hf=nil,nil Go=O(of,Z,Ro,po)of=nil p=u[17]hf=Z[p]p=nil p=u[100]of=hf[p]hf,p=nil,nil Io,Po=u[130],0 Wo=Z[Io]p=0 Io=nil Io=u[67]n=Wo[Io]Wo,Io=nil,nil Io=G[E[6]]Wo=s(O(n,Z,Io))n,Io=nil,nil hf=O(of,Z,p,Po,r(Wo))of,p,Po,Wo=nil,nil,nil,nil Jf=Go*hf hf,Go=nil,nil Go,n,of=u[14],u[59],No Po=Z[n]n=nil n=u[14]p=Po[n]Po,n=nil,nil Po=u[116]hf=p[Po]p,Po=nil,nil of[Go]=hf of,Go,hf=nil,nil,nil of,p,Go=No,u[17],u[17]hf=No[p]p=nil Wo=u[130]n=Z[Wo]Wo=nil Wo=u[68]Po=n[Wo]n,Wo=nil,nil Io=14 Wo=g*Io Io=nil Kf,Io=1,0 n=s(O(Po,Z,Wo,Io,Kf))Po,Wo,Io,Kf=nil,nil,nil,nil p=o(29076)p=hf[p]p=O(p,Z,hf,Jf,r(n))hf,n=nil,nil of[Go]=p of,Go,p=nil,nil,nil g=nil g=nil No=nil No=nil Ef=nil Ef=nil Q=nil Q=nil Lf=nil Lf=nil ff=nil ff=nil eo=nil eo=nil I=nil I=nil ro=nil ro=nil po=nil po=nil Ro=nil Ro=nil Jf=nil Jf=nil mf=s()R=nil else mf=s()R=nil end end end else if R>15947461.0 then if 16016305.0>R then if 15988121.5>R then mf=s()R=nil elseif 16001942.0>R then ro=G[I]mf=s(ro)ro=nil R=nil else po=G[E[2]]Go=u[59]of=Z[Go]Go=nil Go=u[14]Jf=of[Go]of,Go=nil,nil of=u[116]Ro=Jf[of]Jf,of=nil,nil ro=po~=Ro Ro,po=nil,nil eo=ro ro=nil R=3656627 end else if 16023737.0>R then I=G[E[5]]ro=G[eo]Jf=u[177]Ro=G[eo]po=Ro[Jf]Ro,Jf=nil,nil I[ro]=po I,ro,po=nil,nil,nil R=8853759 elseif 16039256.0>R then R=Ef Ef=nil R=No and 11703400 or 343399 No=nil else Ro=G[E[19]]Jf=O(Ro,Z)Ro=nil ro=Jf Jf=nil R=5709451 end end else if R>15834658.0 then if 15838785.0>R then I=u[157]eo=Z[I]I=nil I=u[188]Lf=eo[I]eo,I=nil,nil Go=G[E[7]]hf,Jf=u[20],R of=Go[hf]po=R Go,hf=nil,nil Go=1 Ro=of and Go Jf,of,Go=nil,nil,nil Jf=0 ro=Ro or Jf po,Ro,Jf=nil,nil,nil of=R hf=G[E[7]]Ro,p=R,u[159]Go=hf[p]hf,p=nil,nil hf=1 Jf=Go and hf of,Go,hf=nil,nil,nil of=0 po=Jf or of Ro,Jf,of=nil,nil,nil I=ro-po po,ro=nil,nil ro,Jf=0,R p=G[E[7]]Go,Po=R,u[61]hf=p[Po]p,Po=nil,nil p=1 of=hf and p Go,hf,p=nil,nil,nil Go=0 Ro=of or Go Jf,of,Go=nil,nil,nil of,n,hf=R,u[174],R Po=G[E[7]]p=Po[n]Po,n=nil,nil Po=1 Go=p and Po hf,p,Po=nil,nil,nil hf=0 Jf=Go or hf of,Go,hf=nil,nil,nil po=Ro-Jf Jf,Ro=nil,nil eo=O(Lf,Z,I,ro,po)Lf,I,ro,po=nil,nil,nil,nil of=G[E[7]]ro,Go,Ro=R,u[171],R Jf=of[Go]of,Go=nil,nil of=1 po=Jf and of Ro,Jf,of=nil,nil,nil Ro=0 I=po or Ro ro,po,Ro=nil,nil,nil po,Jf,hf=R,R,u[178]Go=G[E[7]]of=Go[hf]Go,hf=nil,nil Go=1 Ro=of and Go Jf,of,Go=nil,nil,nil Jf=0 ro=Ro or Jf po,Ro,Jf=nil,nil,nil Lf=I-ro ro,I=nil,nil I=1 Ro=G[E[2]]ro,po=Ro,R R=Ro and 15562501 or 5525081 Ro=nil elseif R<15875822.5 then R=No and 1478676 or 11090812 No=nil else ff=G[E[2]]No=O(ff,Z,g)ff,No=nil,nil g=nil g=nil mf=s()R=nil end else if 15817345.5>R then No=Lf I=z()G[I]=eo eo=I I=nil ro=G[eo]of=u[59]Jf=Z[of]of=nil of=u[90]Ro=Jf[of]Jf,of=nil,nil Jf=u[168]po=Ro[Jf]Ro,Jf=nil,nil I=ro~=po po,ro=nil,nil R=I and 6306027 or 7335122 I=nil elseif 15828551.5>R then g=G[E[6]]R=g and 3248450 or 2427387 g=nil else Ef=z()G[Ef]=No No=nil eo=u[83]Lf=G[g]Q=Lf[eo]Lf,eo=nil,nil No,R=Q,Q and 10282765 or 10668825 Q=nil end end end end else if R<16504512.5 then if R>16348689.5 then if 16401062.5>R then if R<16359539.0 then R=ff and 4323383 or 3389562 ff=nil elseif 16368927.5>R then p=u[41]hf=Z[p]p=nil p=u[187]Go=hf[p]hf,p=nil,nil Jf=Go Go=nil R=11067416 else Ao=u[11]If=Z[Ao]Ao=nil Ao=u[84]v=If[Ao]If,Ao=nil,nil Ao,so,Co=36,155,86 If=O(v,Z,Ao,so,Co)v,Ao,so,Co=nil,nil,nil,nil Kf=If If=nil R=11233302 end else if R<16432209.5 then ff=G[E[17]]I=O(ff,Z)ff,I=nil,nil R=628577 elseif R<16463093.0 then Ef=G[E[3]]Q=nil No=Ef==Q Q,Ef=nil,nil R=No and 11405603 or 8585246 No=nil else g=not ff ff=nil R=g and 6475449 or 9792734 g=nil end end else if 16313817.0>R then if R<16255902.5 then R=g and 626923 or 9345800 g=nil elseif 16285099.0>R then g=G[E[5]]ff,No=u[177],2516819>=8417761 g[ff]=No g,ff,No=nil,nil,nil R=11435176 else R=g and 10070669 or 9021904 g=nil end else if 16329823.5>R then R=ff and 5482612 or 5701425 ff=nil elseif 16339285.0>R then g=G[E[1]]R=g and 4311580 or 15415989 g=nil else Q=u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[38]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil R=No and 3948163 or 15176874 No=nil end end end else if R<16694992.0 then if R<16617535.0 then if R<16541083.5 then g=G[E[5]]Q=11399604~=15404683 Ef=O(g,Z,Q)g,Ef,Q=nil,nil,nil ff=nil ff=nil No=nil No=nil R=nil mf=s()elseif R<16571570.0 then R=Ro Ro=nil eo=po po=nil R=7690836 else g=G[E[2]]Lf=2341651>9358389 Q=G[E[3]]Ef=O(g,Z,Q,Lf)g,Ef,Q,Lf=nil,nil,nil,nil Lf=3.5 g=G[E[4]]Q=u[25]Ef=O(g,Z,Q,No,Lf)g,Ef,Q,Lf=nil,nil,nil,nil R=nil mf=s()end else if 16672594.0>R then po=nil ro=G[E[9]]I=ro~=po po,ro=nil,nil ff=I I=nil R=7903163 elseif R<16690202.0 then Jf=u[51]Ro=ro[Jf]Jf=nil Jf=u[111]po=Ro==Jf Jf,Ro=nil,nil R=po and 9317468 or 1939016 po=nil else Q=G[E[5]]Ef=g==Q Q=nil No,R=Ef,Ef and 1059309 or 15841976 Ef=nil end end else if R>16751715.0 then if 16754975.5>R then I=u[28]ff=Lf[I]I=nil G[E[9]]=ff ff=nil ro,I,ff=10017609~=153990,u[28],Lf ff[I]=ro ff,I,ro=nil,nil,nil R=1640042 else ff=G[E[1]]R,g=ff and 10248057 or 2320579,ff ff=nil end else if 16709647.0>R then ff=G[E[1]]g=not ff ff=nil R=g and 12840932 or 13288697 g=nil elseif 16736505.0>R then g=F(g)g=nil mf=s()R=nil else I=u[27]eo=G[E[7]]Q=R Lf=eo[I]eo,I=nil,nil eo=1 Ef=Lf and eo Q,Lf,eo=nil,nil,nil Q=0 No=Ef or Q Ef,Q=nil,nil eo=R ro=G[E[7]]po=u[82]I=ro[po]Q=R ro,po=nil,nil ro=1 Lf=I and ro eo,I,ro=nil,nil,nil eo=0 Ef=Lf or eo Q,Lf,eo=nil,nil,nil ff=No-Ef Ef,No=nil,nil Ef=0 No=ff~=Ef Ef=nil R=No and 6350312 or 12318106 No=nil end end end end end else if 15238851.5>R then if R>14921135.5 then if R<15048466.5 then if R<15013956.0 then if R<14955756.0 then g=G[E[1]]ff=u[155]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil R=nil mf=s()elseif 14988911.5>R then R=g and 16134146 or 10020178 g=nil else R=4096569 end else if 15019493.0>R then ff=G[E[3]]No=O(ff,Z)ff,No=nil,nil R=14248321 elseif R<15032005.5 then p=u[123]hf=Z[p]of=R p=nil Wo=u[41]n=Z[Wo]Wo=nil Wo=u[187]Po=n[Wo]n,Wo=nil,nil p=O(hf,Z,Po)hf,Po=nil,nil hf=u[56]Go=p==hf hf,p=nil,nil Jf,R=Go,Go and 16367934 or 11067416 Go=nil else po=u[55]eo=ro[po]po=nil G[Lf]=eo eo=nil R=102298 end end else if R>15170428.5 then if R<15173957.0 then No=G[E[4]]ff=not No No=nil g=ff ff=nil R=3322440 elseif R<15200114.0 then g=nil g=nil ff=nil ff=nil mf=s()R=nil else Ef=u[102]No=Z[Ef]Ef=nil Ef=u[23]ff=No[Ef]No,Ef=nil,nil Ef=k(7556431,{E[2];E[3],E[4],E[5],E[6],E[7],E[8],E[9]},Z)No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=6609880 end else if 15068322.0>R then I,eo,g=Lf,u[71],ff g[eo]=I g,eo,I=nil,nil,nil R=9345800 elseif R<15124952.0 then mf=s()R=nil else g=16355185<9108596 G[E[2]]=g g=nil R=8139166 end end end else if 14828489.5>R then if 14789044.5>R then if R<14756067.0 then ro=u[158]I=eo[ro]ro=nil ro,po=o(29099),ff I[ro]=po I,ro,po=nil,nil,nil R=14827037 elseif R<14776940.0 then ff=u[43]g=Z[ff]ff=nil No=B(13461984,{E[3]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil R=4360949 else ro=4838794<=2748749 ff=G[E[5]]I=O(ff,Z,ro)ff,I,ro=nil,nil,nil R=8051416 end else if 14812330.0>R then eo=u[128]Lf=Z[eo]eo=nil Ef=Lf Lf=nil R=11710590 elseif R<14825297.5 then hf=u[157]Go=Z[hf]hf=nil hf=u[188]Jf=Go[hf]Go,hf=nil,nil hf,Po,p=1,0,0 Go=O(Jf,Z,hf,p,Po)Jf,hf,p,Po=nil,nil,nil,nil of=Go Go=nil R=8766876 else No=nil No=nil eo=nil eo=nil R=8256623 end end else if R<14863132.0 then if 14836837.0>R then of=G[E[15]]p=G[E[16]]Po=.65 hf=p*Po Po,p=nil,nil Go=hf*g hf=nil Jf=of+Go Go,of=nil,nil G[E[15]]=Jf Jf=nil hf=u[157]Go=Z[hf]hf=nil hf=u[188]of=Go[hf]Go,hf=nil,nil n=u[130]Po=Z[n]n=nil n=o(28977)p=Po[n]Po,n=nil,nil n=G[E[15]]Po=O(p,Z,n)p,n=nil,nil p=G[E[9]]hf=Po*p p,Po=nil,nil p=G[E[11]]Io=u[130]Wo=Z[Io]Io=nil Io=u[112]n=Wo[Io]Wo,Io=nil,nil Io=G[E[15]]Wo=O(n,Z,Io)n,Io=nil,nil n=G[E[9]]Po=Wo*n n,Wo=nil,nil Go=O(of,Z,hf,p,Po)of,hf,p,Po=nil,nil,nil,nil Jf=po+Go Go=nil Ro=Jf Jf=nil R=16109824 elseif 14844209.5>R then R=nil mf=s()else Ef=4237539>=4445963 ff=G[E[1]]No=G[E[2]]ff[No]=Ef ff,No,Ef=nil,nil,nil Lf,No=u[11],u[1]ff=G[E[3]]Q=Z[Lf]Lf=nil Lf=u[84]Ef=Q[Lf]Q,Lf=nil,nil I,Lf,eo=42,32,32 Q=O(Ef,Z,Lf,eo,I)Ef,Lf,eo,I=nil,nil,nil,nil ff[No]=Q ff,No,Q=nil,nil,nil R=16181543 end else if 14882179.0>R then R=g and 15015351 or 2519673 elseif R<14889401.0 then g=G[E[1]]ff=u[155]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil mf=s()R=nil else g=nil g=nil R=nil mf=s()end end end end else if R>15496457.5 then if 15654937.0>R then if R<15551109.0 then if R<15512118.0 then ro=1 I=eo-ro ro=nil eo=I I=nil R=6331185 elseif 15533781.5>R then R=No No=nil g=ff ff=nil R=12321269 else hf=u[11]Go=Z[hf]hf=nil hf=u[84]of=Go[hf]Go,hf=nil,nil hf,Po,p=36,86,155 Go=O(of,Z,hf,p,Po)of,hf,p,Po=nil,nil,nil,nil Ro=Go Go=nil R=2684466 end else if 15559651.0>R then g=nil G[E[3]]=g g=nil R=nil mf=s()elseif 15605828.0>R then Ro=not No ro=Ro Ro=nil R=5525081 else ff=u[43]g=Z[ff]ff=nil No=B(6784350,{E[1]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil R=4199693 end end else if R<15703654.5 then if 15670498.0>R then ff=nil ff=nil No=nil No=nil Ef=nil Ef=nil R=nil mf=s()elseif 15691889.0>R then g=G[E[1]]ff=O(g,Z)g=nil R=ff and 12679176 or 3335277 else R=No and 12852465 or 16346235 No=nil end else if R<15705258.0 then R=13547567 elseif 15737728.5>R then Ro=u[158]po=ro[Ro]Ro=nil Ro,Go=u[17],u[48]of=ro[Go]Go=nil Jf=No*of of=nil po[Ro]=Jf po,Ro,Jf=nil,nil,nil R=3704695 else R=Q Q=nil No=Ef Ef=nil R=15841976 end end end else if R<15362273.0 then if 15277655.0>R then if 15255762.0>R then ff=G[E[10]]ro=6774597<=1663805 I=O(ff,Z,ro)ff,I,ro=nil,nil,nil ff=G[E[15]]I=O(ff,Z)ff,I=nil,nil R=No and 13599208 or 2584701 elseif R<15260718.0 then R=nil mf=s()else Q,Lf=u[137],u[182]ff=G[g]Ef=G[E[4]]Q=Ef[Q]Q=O(Q,Z,Ef,Lf)No=u[154]Ef,Lf=nil,nil ff[No]=Q ff,No,Q=nil,nil,nil R=9992936 end else if 15307331.5>R then Ef=o(28952)No=ff[Ef]Ef=nil Q=B(16220069,{E[1],E[5]},Z)Ef=u[129]Ef=No[Ef]Ef=O(Ef,Z,No,Q)No,Q=nil,nil G[E[6]]=Ef Ef=nil R=15703808 elseif R<15328582.5 then R=ro ro=nil R=I and 14735241 or 14827037 I=nil else R=Go Go=nil Go=15969584>=3507095 Jf=of or Go of,Go=nil,nil I[Ro]=Jf I,Ro,Jf=nil,nil,nil ro=nil ro=nil po=nil po=nil R=7335122 end end else if R>15413135.0 then if 15439522.0>R then g=G[E[2]]R=g and 11549669 or 5636099 g=nil elseif R<15476940.0 then ff=u[43]g=Z[ff]ff=nil No=W(11877800,{E[4]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil g=nil G[E[4]]=g g=nil R=2060447 else g=G[E[2]]Q=G[E[3]]Lf=9822716<7146980 Ef=O(g,Z,Q,Lf)g,Ef,Q,Lf=nil,nil,nil,nil Lf,Q=3.5,u[25]g=G[E[4]]Ef=O(g,Z,Q,No,Lf)g,Ef,Q,Lf=nil,nil,nil,nil mf=s()R=nil end else if 15399199.5>R then ff=G[E[10]]Ef=14184757<=9122979 No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=4049151 elseif R<15408842.5 then Kf=G[E[6]]b=O(Kf,Z)Kf=nil Wo=b b=nil R=9109990 else Ro=G[E[4]]p=u[59]hf=Z[p]p=nil p=u[88]Go=hf[p]hf,p=nil,nil hf=o(29090)of=Go[hf]Go,hf=nil,nil Jf=u[181]Jf=Ro[Jf]Jf=O(Jf,Z,Ro,of)Ro,of=nil,nil ro=Jf Jf=nil R=13215970 end end end end end end end else if R<10239970.5 then if R>9334652.0 then if R>9735995.0 then if 9993276.5>R then if 9890537.5>R then if R<9795472.5 then if R<9786379.5 then No=G[E[3]]Ef=u[154]ff=No[Ef]No,Ef=nil,nil g=ff ff=nil R=5886160 elseif R<9793091.5 then No=u[33]ff=Z[No]No=nil No=u[188]g=ff[No]ff,No=nil,nil No=u[86]ff=O(g,Z,No)g,No=nil,nil g=z()G[g]=ff ff=nil No=u[150]ff=G[g]Ef=o(28973)ff[No]=Ef ff,No,Ef=nil,nil,nil No=u[81]ff=G[g]Ef=3712146>=12955643 ff[No]=Ef ff,No,Ef=nil,nil,nil ff=G[g]eo=u[59]Lf=Z[eo]No=u[145]eo=nil eo=u[145]Q=Lf[eo]Lf,eo=nil,nil Lf=u[5]Ef=Q[Lf]Q,Lf=nil,nil ff[No]=Ef ff,No,Ef=nil,nil,nil No=u[43]ff=Z[No]No=nil Ef=S(14038919,{g},Z)No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil Ef=G[g]Q=u[154]No=Ef[Q]Ef,Q=nil,nil ff=not No No=nil R=ff and 1430752 or 277173 ff=nil else ff=G[E[1]]R,g=ff and 6186016 or 2861298,ff ff=nil end else if 9821405.0>R then Jf=u[123]Ro=Z[Jf]ro=R Jf=nil hf=u[184]Go=Z[hf]hf=nil hf=u[187]of=Go[hf]Go,hf=nil,nil Jf=O(Ro,Z,of)Ro,of=nil,nil Ro=u[56]po=Jf==Ro Ro,Jf=nil,nil R,I=po and 3094444 or 9435020,po po=nil elseif 9867804.0>R then Jf=W(9691965,{},Z)Ro=Jf Jf=nil R=6170055 else eo=not Lf ff=eo eo=nil R=321190 end end else if R>9905511.5 then if 9912861.5>R then I=G[E[7]]ff,R=I,I and 1798802 or 3965278 I=nil elseif R<9954305.5 then of=u[163]Jf=Z[of]of=nil of=u[113]Ro=Jf[of]Jf,of=nil,nil Go=G[eo]hf=u[150]of=Go[hf]Go,hf=nil,nil p,Go,hf=3157945<=7498884,u[37],1 Jf=O(Ro,Z,of,Go,hf,p)Ro,of,Go,hf,p=nil,nil,nil,nil,nil po=not Jf Jf=nil I=po po=nil R=6172917 else ff=G[g]G[E[1]]=ff ff=nil ff=P(8637105,{g},Z)Ef=o(29186)No=O(ff,Z,Ef)Ef=nil G[E[5]]=No No=nil Ef=o(29092)No=O(ff,Z,Ef)Ef=nil G[E[6]]=No No=nil No=G[E[2]]Ef=O(No,Z)No,Ef=nil,nil g=F(g)g=nil ff=nil ff=nil R=nil mf=s()end else if 9893392.0>R then g=G[E[2]]R=g and 7994867 or 11788504 g=nil elseif R<9898489.0 then Ef=u[7]No=Z[Ef]Ef=nil Ef=u[183]Ef=No[Ef]Q=u[114]Ef=O(Ef,Z,No,Q)No,Q=nil,nil ff=Ef Ef=nil R=12284766 else n=u[130]Po=Z[n]n=nil n=u[68]p=Po[n]Po,n=nil,nil Io=.55 Wo=G[E[9]]n=Wo*Io Io,Wo=nil,nil Io,Wo=35,4 Po=O(p,Z,n,Wo,Io)p,n,Wo,Io=nil,nil,nil,nil hf=of*Po Po=nil Go=po+hf hf=nil Po=u[157]p=Z[Po]Po=nil Po=u[188]hf=p[Po]p,Po=nil,nil Io=u[130]Wo=Z[Io]Po=0 Io=nil Io=u[68]n=Wo[Io]Wo,Io=nil,nil Kf=G[E[11]]b=.25 Io=Kf*b b,Kf=nil,nil Kf,b=-4,18 Wo=O(n,Z,Io,Kf,b)n,Io,Kf,b=nil,nil,nil,nil n=0 p=O(hf,Z,Po,Wo,n)hf,Po,Wo,n=nil,nil,nil,nil Jf=Go+p p,Go=nil,nil Ro=Jf Jf=nil of=nil of=nil R=16109824 end end end else if 10163080.0>R then if R>10045423.5 then if R<10078628.0 then ff=u[43]g=Z[ff]ff=nil No=S(7502323,{E[6]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil R=9021904 elseif 10119340.5>R then Q=G[E[4]]po=u[59]ro=Z[po]po=nil po=u[88]I=ro[po]ro,po=nil,nil ro=u[16]eo=I[ro]I,ro=nil,nil Lf=u[181]Lf=Q[Lf]Lf=O(Lf,Z,Q,eo)Q,eo=nil,nil R=Lf and 13533281 or 269773 Lf=nil else ro=G[E[8]]ff,I=No,u[179]ff[I]=ro ff,I,ro=nil,nil,nil R=1435700 end else if R<9998394.5 then I,Q=u[131],R eo=Z[I]I=nil po=u[39]ro=g[po]po=nil I=O(eo,Z,ro)eo,ro=nil,nil eo=u[163]Lf=I==eo eo,I=nil,nil R,Ef=Lf and 12033709 or 13233390,Lf Lf=nil elseif 10011675.0>R then ff=u[154]g=G[E[1]]No=G[E[2]]g[ff]=No g,ff,No=nil,nil,nil mf=s()R=nil else ff=nil ff=nil mf=s()R=nil end end else if R<10203661.0 then if R<10182504.0 then Go=u[157]of=Z[Go]Go=nil Go=u[188]Jf=of[Go]of,Go=nil,nil Po=u[17]p=Lf[Po]Po=nil Po=u[165]hf=p[Po]p,Po=nil,nil p=u[134]Go=hf[p]hf,p=nil,nil Wo=u[17]n=Lf[Wo]hf=0 Wo=nil Wo=u[165]Po=n[Wo]n,Wo=nil,nil n=u[16]p=Po[n]Po,n=nil,nil of=O(Jf,Z,Go,hf,p)Jf,Go,hf,p=nil,nil,nil,nil hf=u[120]Go=of[hf]hf=nil hf=.01 Jf=Go<hf hf,Go=nil,nil R=Jf and 11673780 or 9151054 Jf=nil elseif 10193829.0>R then R=Lf Lf=nil R=Q and 10086587 or 7899261 Q=nil else po=u[154]ro=G[E[18]]I=ro[po]ro,po=nil,nil ff=I I=nil R=13592165 end else if R<10210697.0 then Q,g,Ef=1,j[1],R No=g and Q Ef,Q=nil,nil Ef=0 ff=No or Ef No,Ef=nil,nil Ef=u[70]No=Z[Ef]Ef=nil eo=G[E[1]]I={O(No,Z,eo)}Ef,Q,Lf=I[1],I[2],I[3]I,No,eo=nil,nil,nil R=8256623 elseif 10221336.0>R then I=u[14]ff=No[I]I=nil G[E[6]]=ff ff=nil I=u[71]ff=No[I]I=nil G[E[7]]=ff ff=nil I=u[179]ff=No[I]I=nil G[E[8]]=ff ff=nil R=14506074 else g=j[1]ff=g G[E[1]]=ff ff=nil R=g and 3216864 or 5429282 end end end end else if 9526593.0>R then if R<9423744.5 then if R<9379746.5 then if 9353720.0>R then No=nil No=nil Ef=nil Ef=nil Q=nil Q=nil Lf=nil Lf=nil R=3335277 elseif R<9367361.5 then No=G[E[3]]ff=No No=nil R=16493971 else g=G[E[1]]ff=O(g,Z)g,ff=nil,nil No=G[E[2]]R,ff=No and 9361640 or 16493971,No No=nil end else if 9398426.0>R then ff=g G[E[2]]=ff ff=nil g=nil g=nil R=nil mf=s()elseif 9411455.5>R then R=nil mf=s()else Go=u[89]of=Z[Go]Go=nil Go=u[187]Jf=of[Go]of,Go=nil,nil po=Jf Jf=nil R=8683521 end end else if R<9497110.0 then if R<9461073.5 then R=ro ro=nil Lf=I I=nil R=4872185 elseif R<9487858.0 then po=5730240<8080640 G[E[3]]=po po=nil po=o(29033)G[E[4]]=po po=nil Ro=G[E[4]]po=5443944<=13139742 mf=s(po,Ro)po,Ro=nil,nil R=nil else g=nil g=nil mf=s()R=nil end else if R<9507903.5 then g=nil g=nil mf=s()R=nil elseif 9517525.0>R then mf=s(g)g=nil R=nil else Go=u[59]ro=G[E[4]]of=Z[Go]Go=nil Go=u[88]Jf=of[Go]of,Go=nil,nil of=o(28964)Ro=Jf[of]Jf,of=nil,nil po=u[181]po=ro[po]po=O(po,Z,ro,Ro)ro,Ro=nil,nil R=po and 4921329 or 5023898 po=nil end end end else if R>9641313.0 then if 9679160.5>R then if R<9652900.5 then g=G[E[2]]Q=G[E[3]]Lf=13462201<=4585124 Ef=O(g,Z,Q,Lf)g,Ef,Q,Lf=nil,nil,nil,nil Q,Lf=u[25],3.5 g=G[E[4]]Ef=O(g,Z,Q,No,Lf)g,Ef,Q,Lf=nil,nil,nil,nil mf=s()R=nil elseif R<9667337.5 then Lf=G[g]eo=u[2]Q=Lf[eo]Lf,eo=nil,nil Ef=not Q Q=nil No=Ef Ef=nil R=30048 else R=Ro Ro=nil eo=po po=nil R=499791 end else if R<9682954.5 then hf=u[157]Go=Z[hf]hf=nil hf=u[188]Jf=Go[hf]Go,hf=nil,nil p,hf,Po=0,0,1 Go=O(Jf,Z,hf,p,Po)Jf,hf,p,Po=nil,nil,nil,nil of=Go Go=nil R=2157243 elseif 9688406.0>R then ff=u[87]g=G[E[1]]No=G[E[2]]Ef=O(No,Z)No=nil g[ff]=Ef g,ff,Ef=nil,nil,nil R=11351586 else No=o(28967)ff=Z[No]No=nil No=o(29000)g=ff[No]ff,No=nil,nil mf=s(g)g=nil R=nil end end else if R<9565932.5 then if R<9528440.5 then No=8755061<=13909812 G[E[2]]=No No=nil No=G[E[3]]I,Ef=u[59],u[9]eo=Z[I]I=nil I=u[9]Lf=eo[I]eo,I=nil,nil eo=o(29010)Q=Lf[eo]Lf,eo=nil,nil No[Ef]=Q No,Ef,Q=nil,nil,nil R=2355839 elseif R<9531813.0 then g=nil g=nil mf=s()R=nil else ro=1 I=eo-ro ro=nil eo=I I=nil R=5610151 end else if 9600931.0>R then R=4623210 elseif 9619647.5>R then ro=G[E[6]]po=nil I=ro==po po,ro=nil,nil ff=I I=nil R=5472693 else Q=3872842<=13396007 g=G[E[6]]Ef=O(g,Z,Q)g,Ef,Q=nil,nil,nil g=G[E[2]]Lf=3350877<=7231291 Q=G[E[7]]Ef=O(g,Z,Q,Lf)g,Ef,Q,Lf=nil,nil,nil,nil R=979663 end end end end end else if 8992283.5>R then if 8690415.5>R then if R<8471043.0 then if R>8355753.0 then if 8383801.5>R then g=G[E[5]]Q=5700273<=15737259 Ef=O(g,Z,Q)g,Ef,Q=nil,nil,nil ff=nil ff=nil No=nil No=nil mf=s()R=nil elseif 8429424.5>R then No,Q,I=R,R,u[123]eo=Z[I]I=nil po=u[128]ro=Z[po]po=nil I=O(eo,Z,ro)eo,ro=nil,nil eo=u[56]Lf=I==eo eo,I=nil,nil R,Ef=Lf and 14801102 or 11710590,Lf Lf=nil else mf=s()R=nil end else if R<8279858.0 then g,Ef=j[1],u[10]No=g[Ef]Ef=nil eo=u[59]Lf=Z[eo]eo=nil eo=u[10]Q=Lf[eo]Lf,eo=nil,nil Lf=u[93]Ef=Q[Lf]Q,Lf=nil,nil ff=No==Ef Ef,No=nil,nil R=ff and 4892060 or 1766846 ff=nil elseif R<8319767.0 then R=ff and 3589342 or 10516071 ff=nil else No=R Q=G[E[5]]Lf=u[154]Ef=Q[Lf]Q,Lf=nil,nil R,ff=Ef and 3800475 or 5352858,Ef Ef=nil end end else if R<8599735.0 then if R<8534667.5 then Ef,Q,Lf=nil,nil,nil g=nil g=nil ff=nil ff=nil R=nil mf=s()elseif R<8583987.0 then R=hf hf=nil Jf,R=Go,Go and 5655886 or 2950102 Go=nil else Ef=u[43]No=Z[Ef]Ef=nil Q=D(465291,{E[4]},Z)Ef=O(No,Z,Q)No,Ef,Q=nil,nil,nil R=ff and 9289882 or 13547567 end else if R<8625664.5 then of=u[80]Jf=G[ro]po=Jf[of]Jf,of=nil,nil of=C(3535575,{E[2],Lf;ro;E[3]},Z)Jf=u[129]Jf=po[Jf]Jf=O(Jf,Z,po,of)Jf,po,of=nil,nil,nil of=u[189]Jf=G[ro]po=Jf[of]Jf,of=nil,nil of=W(10959770,{E[2],Lf;ro},Z)Jf=u[129]Jf=po[Jf]Jf=O(Jf,Z,po,of)Jf,po,of=nil,nil,nil R=11937337 elseif R<8660313.0 then Ef=u[33]No=Z[Ef]g=j[1]Ef=nil Ef=u[188]ff=No[Ef]No,Ef=nil,nil Ef=u[167]No=O(ff,Z,Ef)ff,Ef=nil,nil ff,Ef,Q=No,u[150],g ff[Ef]=Q ff,Ef,Q=nil,nil,nil eo,ff,Ef=u[11],No,u[1]Lf=Z[eo]eo=nil eo=u[84]Q=Lf[eo]Lf,eo=nil,nil ro,eo,I=0,0,0 Lf=O(Q,Z,eo,I,ro)Q,eo,I,ro=nil,nil,nil,nil ff[Ef]=Lf ff,Ef,Lf=nil,nil,nil ff,Q,Ef=No,0,u[4]ff[Ef]=Q ff,Ef,Q=nil,nil,nil eo,Ef,ff=u[104],u[176],No Lf=Z[eo]eo=nil eo=u[188]Q=Lf[eo]Lf,eo=nil,nil po,ro,I,eo=0,0,0,0 Lf=O(Q,Z,eo,I,ro,po)Q,eo,I,ro,po=nil,nil,nil,nil,nil ff[Ef]=Lf ff,Ef,Lf=nil,nil,nil ff=No Q=G[E[1]]Ef=u[154]ff[Ef]=Q ff,Ef,Q=nil,nil,nil mf=s(No)R=nil else R=Ro Ro=nil I=po po=nil R=263474 end end end else if R<8792473.5 then if R<8728953.0 then if 8698548.0>R then v=u[11]b=Z[v]v=nil v=u[84]Kf=b[v]b,v=nil,nil v,If,Ao=32,32,42 b=O(Kf,Z,v,If,Ao)Kf,v,If,Ao=nil,nil,nil,nil Wo=b b=nil R=11067777 elseif R<8700881.5 then g=F(g)g=nil mf=s()R=nil else g=G[E[1]]Lf=u[59]Q=Z[Lf]Lf=nil Lf=u[90]Ef=Q[Lf]Q,Lf=nil,nil Q=u[168]No=Ef[Q]Ef,Q=nil,nil Ef,ff=13992876>=8322967,u[72]ff=g[ff]ff=O(ff,Z,g,No,Ef)ff,g,No,Ef=nil,nil,nil,nil mf=s()R=nil end else if 8761402.5>R then Lf,Q=u[153],R Lf=g[Lf]eo=o(28913)Lf=O(Lf,Z,g,eo)eo=nil R,Ef=Lf and 9185328 or 343334,Lf Lf=nil elseif R<8771761.5 then p=G[E[9]]hf=of*p p=nil Go=po+hf hf=nil Po=u[157]p=Z[Po]Po=nil Po=u[188]hf=p[Po]p,Po=nil,nil Po,Io=0,u[130]Wo=Z[Io]Io=nil Io=u[68]n=Wo[Io]Wo,Io=nil,nil Kf=G[E[11]]b=.35 Io=Kf*b b,Kf=nil,nil b,Kf=30,-6 Wo=O(n,Z,Io,Kf,b)n,Io,Kf,b=nil,nil,nil,nil n=0 p=O(hf,Z,Po,Wo,n)hf,Po,Wo,n=nil,nil,nil,nil Jf=Go+p p,Go=nil,nil Ro=Jf Jf=nil of=nil of=nil R=16109824 else Ro=G[I]Jf=u[80]ro=Ro[Jf]Ro,Jf=nil,nil Jf=P(2203210,{E[2];Lf,I;E[3]},Z)Ro=u[129]Ro=ro[Ro]Ro=O(Ro,Z,ro,Jf)Ro,ro,Jf=nil,nil,nil Jf=u[189]Ro=G[I]ro=Ro[Jf]Ro,Jf=nil,nil Ro=u[129]Ro=ro[Ro]Jf=P(3707062,{E[2];Lf,I},Z)Ro=O(Ro,Z,ro,Jf)Ro,ro,Jf=nil,nil,nil R=15990990 end end else if R<8865272.0 then if 8813561.5>R then ff=G[E[6]]eo=O(ff,Z)ff,eo=nil,nil ff=G[E[7]]eo=O(ff,Z)ff,eo=nil,nil No=nil No=nil Ef=nil Ef=nil Q=nil Q=nil Lf=nil Lf=nil R=9528569 elseif 8836291.0>R then ff=G[E[1]]R,g=ff and 1443546 or 4852536,ff ff=nil else ro=u[43]I=Z[ro]ro=nil po=S(16084014,{eo},Z)ro=O(I,Z,po)I,ro,po=nil,nil,nil R=241091 end else if R<8891461.0 then of=G[E[14]]Go=u[52]Jf=of==Go Go,of=nil,nil R=Jf and 10174066 or 3305870 Jf=nil elseif 8934400.0>R then R=nil mf=s()else R=ff and 11025294 or 12724187 ff=nil end end end end else if 9211236.0>R then if R<9142223.5 then if R>9102523.5 then if R<9111478.0 then R=Io Io=nil Ro=O(ro,Z,Jf,of,Go,hf,p,Po,n,Wo)Jf,of,Go,hf,p,Po,n,Wo=nil,nil,nil,nil,nil,nil,nil,nil G[E[12]]=Ro Ro=nil p,Go,of=26,63,8 Jf=G[E[13]]Po=nil n=S(1268882,{E[13];E[14];E[15];E[16];E[17]},Z)hf=72 Ro=O(ro,Z,Jf,of,Go,hf,p,Po,n)Jf,of,Go,hf,p,Po,n=nil,nil,nil,nil,nil,nil,nil G[E[14]]=Ro Ro=nil Po,hf=u[132],R p=G[E[18]]Go,of=p and Po,R hf,p,Po=nil,nil,nil hf=u[107]Jf=Go or hf of,Go,hf=nil,nil,nil v=G[E[18]]p,b,Io,Kf,Po,Go=26,R,R,v,nil,63 n=B(11824201,{E[19],E[18];E[20],E[21]},Z)hf,of,R=64,84,v and 2114041 or 1202487 v=nil elseif R<9123179.5 then R=Lf Lf=nil R,Ef=Q and 6001252 or 5823043,Q Q=nil else Lf,eo=Ef(Q,Lf)R=Lf and 5347323 or 14563824 end else if 9045929.0>R then g=nil G[E[6]]=g g=nil R=nil mf=s()elseif R<9082505.5 then ff=u[155]g=G[E[1]]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil R=nil mf=s()else eo=12992119>=14399746 G[E[3]]=eo eo=nil eo=o(28939)G[E[4]]=eo eo=nil I=G[E[4]]eo=3844781>=7551502 mf=s(eo,I)eo,I=nil,nil R=nil end end else if 9180023.0>R then if R<9157883.5 then Go=u[175]Jf=of[Go]Go=nil of=Jf Jf=nil R=9900975 elseif 9171651.0>R then Jf=nil Jf=nil R=4449241 else R=ro ro=nil R,eo=I and 1913502 or 16127449,I I=nil end else if 9183392.5>R then eo=G[E[5]]g,R=eo,eo and 2127148 or 16241929 eo=nil elseif 9197154.0>R then R=Q Q=nil No=Ef Ef=nil R=3544439 else Q=G[E[2]]No,Ef=Q,R R=Q and 12829901 or 11476907 Q=nil end end end else if 9273162.5>R then if 9235319.5>R then if R<9217788.0 then Ef=8108800<=7763006 ff=G[E[9]]No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=6609880 elseif 9226528.0>R then ff,R=Lf,1506582 else R=No and 12896435 or 4033286 No=nil end else if 9249690.0>R then Ef=u[102]No=Z[Ef]Ef=nil Ef=u[23]ff=No[Ef]No,Ef=nil,nil Ef=W(5368459,{E[2];E[3];E[4],E[5],E[6]},Z)No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=14896021 elseif 9261535.0>R then No=G[E[2]]Ef=nil g=No==Ef Ef,No=nil,nil R=g and 5572298 or 976310 g=nil else R=of of=nil R,po=Jf and 5673471 or 12864677,Jf Jf=nil end end else if R<9303675.0 then if 9285590.5>R then ro=2 I=ro ro=nil R=13223891 elseif R<9289047.5 then g=G[E[1]]ff=O(g,Z)g=nil g=not ff R=g and 11168574 or 2786259 g=nil else Ef=u[70]No=Z[Ef]Ef=nil I=o(28958)I=ff[I]eo=s(O(I,Z,ff))I=nil I={O(No,Z,r(eo))}Lf,Ef,Q=I[3],I[1],I[2]I,No,eo=nil,nil,nil R=9133393 end else if 9318402.5>R then Ro=u[158]po=ro[Ro]Ro=nil Ro,hf=u[17],u[48]Go=ro[hf]hf=nil of=No*Go Go=nil p=u[17]hf=Z[p]p=nil p=u[100]Go=hf[p]hf,p=nil,nil n=G[E[2]]p,Io=0,u[45]Wo=ro[Io]Io=nil Po=n*Wo Wo,n=nil,nil n=0 hf=O(Go,Z,p,Po,n)Go,p,Po,n=nil,nil,nil,nil Jf=of*hf hf,of=nil,nil po[Ro]=Jf po,Ro,Jf=nil,nil,nil R=3704695 elseif R<9321420.5 then eo=u[7]Lf=Z[eo]eo=nil I,eo=u[115],u[183]eo=Lf[eo]eo=O(eo,Z,Lf,I)Lf,I=nil,nil No=eo eo=nil R=3467715 else Ro,Q,I,No,Ef,g=u[33],j[5],j[8],j[3],j[4],j[1]Lf=z()G[Lf]=j[6]po=Z[Ro]ff,eo=j[2],j[7]Ro=nil Ro=u[188]ro=po[Ro]po,Ro=nil,nil Ro=u[117]po=O(ro,Z,Ro)ro,Ro=nil,nil ro=z()G[ro]=po po=nil Ro,Go=u[148],u[104]po=G[ro]of=Z[Go]Go=nil Go=u[147]Jf=of[Go]of,Go=nil,nil of=O(Jf,Z,Ef,Q)Jf=nil po[Ro]=of po,Ro,of=nil,nil,nil Ro=u[176]po=G[ro]Go=u[104]of=Z[Go]Go=nil Go=u[147]Jf=of[Go]of,Go=nil,nil of=O(Jf,Z,ff,No)Jf=nil po[Ro]=of po,Ro,of=nil,nil,nil Jf=I po=G[ro]Ro,R=u[1],I and 12235453 or 6347964 end end end end end end else if 11401949.5>R then if 10905248.5>R then if 10521669.5>R then if R<10435079.0 then if R<10336589.0 then if 10265411.0>R then Ef=u[154]No=G[E[1]]ff=No[Ef]No,Ef=nil,nil g=ff ff=nil R=2320579 elseif R<10290891.0 then Q=z()G[Q]=No No=nil eo=G[g]I=u[115]Lf=eo[I]eo,I=nil,nil R,No=Lf and 3467715 or 9319337,Lf Lf=nil else g=j[1]ff=g G[E[1]]=ff ff=nil No=G[E[2]]ff,R=No,No and 6617413 or 11336101 No=nil end else if R<10375470.5 then No=G[E[5]]I,Lf=0,u[177]eo=Q>I I=nil No[Lf]=eo No,Lf,eo=nil,nil,nil R=14322120 elseif 10387619.5>R then Ef,eo=R,u[10]Lf=g[eo]eo=nil po=u[59]ro=Z[po]po=nil po=u[10]I=ro[po]ro,po=nil,nil ro=u[151]eo=I[ro]I,ro=nil,nil Q=Lf==eo eo,Lf=nil,nil R,No=Q and 14634267 or 6258414,Q Q=nil else g=G[E[1]]Ef,Lf,eo=o(28932),o(29158),o(28947)Q=G[E[2]]No={[Ef]=Q;[Lf]=eo}Q,Ef,eo,Lf=nil,nil,nil,nil ff=s(O(g,Z,No))g,No=nil,nil mf=s(r(ff))ff=nil R=nil end end else if 10485491.0>R then if R<10476013.5 then g,ff=j[1],j[2]Ef=G[E[1]]No=not Ef Ef=nil R=No and 12818089 or 7585311 No=nil elseif R<10482182.0 then No=14794913>=8223768 G[E[1]]=No No=nil Ef=u[43]No=Z[Ef]Ef=nil Q=k(3008632,{g;ff},Z)Ef=O(No,Z,Q)No,Ef,Q=nil,nil,nil No=9023081>=9345319 G[E[1]]=No No=nil g=F(g)g=nil ff=F(ff)ff=nil R=nil mf=s()else Ef,Q,Lf=nil,nil,nil R=8585246 end else if R<10494959.0 then eo=u[17]Lf=Ef[eo]eo=nil ro=u[17]I=Z[ro]ro=nil ro=u[188]eo=I[ro]I,ro=nil,nil po,Ro,ro=3.5,-5,0 I=O(eo,Z,ro,po,Ro)eo,ro,po,Ro=nil,nil,nil,nil Q=Lf*I I,Lf=nil,nil Lf=u[176]g=Q[Lf]Q,Lf=nil,nil G[E[3]]=g g=nil Q=u[17]g=Ef[Q]Q=nil eo=u[149]eo=g[eo]eo={O(eo,Z,g)}Q,Lf=eo[1],eo[2]eo,g=nil,nil g=Lf G[E[4]]=g g=nil Q=nil Q=nil Lf=nil Lf=nil R=15660719 elseif 10509521.5>R then g=G[E[5]]R=g and 16269876 or 11435176 g=nil else g=nil g=nil R=nil mf=s()end end end else if R>10659896.5 then if R>10678283.0 then if R<10772272.5 then No,ff=u[125],u[153]ff=g[ff]ff=O(ff,Z,g,No)No=nil Ef=u[153]Ef=g[Ef]Q=o(29164)Ef=O(Ef,Z,g,Q)Q=nil No,R=Ef,Ef and 3544439 or 8755929 Ef=nil elseif 10862223.5>R then g=nil G[E[2]]=g g=nil g=nil G[E[5]]=g g=nil R=6556509 else Ef=u[35]No=G[E[1]]ff=No[Ef]No,Ef=nil,nil Lf=u[59]Q=Z[Lf]Lf=nil Lf=u[35]Ef=Q[Lf]Q,Lf=nil,nil Q=u[101]No=Ef[Q]Ef,Q=nil,nil g=ff==No No,ff=nil,nil R=g and 10657573 or 2747151 g=nil end else if R<10665522.5 then No=Lf I=z()G[I]=No No=I I=nil I=z()G[I]=eo eo=I I=nil ro=R po=G[No]I,R=po,po and 5529926 or 4970952 po=nil elseif R<10670174.0 then Lf=u[7]Q=Z[Lf]Lf=nil eo,Lf=u[83],u[183]Lf=Q[Lf]Lf=O(Lf,Z,Q,eo)Q,eo=nil,nil No=Lf Lf=nil R=10282765 else Ro=u[180]po=ff[Ro]Ro=nil ro=po po=nil R=11817483 end end else if R>10586060.5 then if R<10617355.0 then R=No No=nil R,g=ff and 9510176 or 8403370,ff ff=nil elseif 10644491.5>R then Q=u[10]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[173]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff=No No=nil R=11595956 else g=10422850>=15447721 G[E[2]]=g g=nil R=2747151 end else if 10544235.5>R then I,Ro=u[53],R ff=G[E[18]]Jf=G[E[1]]of=u[126]po=Jf and of Ro,Jf,of=nil,nil,nil Ro=u[109]ro=po or Ro po,Ro=nil,nil ff[I]=ro ff,I,ro=nil,nil,nil po,I=R,u[1]ff=G[E[18]]Jf=R of=G[E[1]]Ro,R=of,of and 15545417 or 2684466 of=nil elseif R<10565012.0 then No=u[39]ff=g[No]No=nil No,Q=o(29106),u[119]No=ff[No]Ef=o(29039)No=O(No,Z,ff,Ef,Q)ff,Ef,Q=nil,nil,nil G[E[1]]=No No=nil R=8032549 else ff=u[1]g=G[E[3]]No=G[E[2]]Ef=O(No,Z)No=nil g[ff]=Ef g,ff,Ef=nil,nil,nil R=6373492 end end end end else if R<11195470.5 then if R>11067596.5 then if 11113744.0>R then if 11079294.5>R then R=Io Io=nil Ro=O(ro,Z,Jf,of,Go,hf,p,Po,n,Wo)Jf,of,Go,hf,p,Po,n,Wo=nil,nil,nil,nil,nil,nil,nil,nil G[E[22]]=Ro Ro=nil p,Jf,Go,Po=26,o(28934),63,nil n=k(11309132,{E[23];E[24],E[25]},Z)hf,of=64,152 Ro=O(ro,Z,Jf,of,Go,hf,p,Po,n)Ro,Jf,of,Go,hf,p,Po,n=nil,nil,nil,nil,nil,nil,nil,nil p,of,hf,Jf,Go,Po=26,8,50,o(29137),94,u[174]Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil hf,Jf,Po,p,of,Go=50,o(28955),u[61],26,61,94 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil of,p,hf,Go,Po,Jf=114,26,50,94,u[171],o(29100)Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Go,of,Po,hf,Jf,p=94,167,u[178],49,o(29138),26 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Jf,hf,p,Go,of,Po=o(29014),50,26,124,8,u[159]Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Jf,hf,of,Po,p,Go=o(29067),50,61,u[20],26,124 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil of,Po,Jf,Go,p,hf=114,u[27],o(29006),124,26,50 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Jf,of,hf,Go,Po,p=o(29218),167,49,124,u[82],26 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Go,of,hf,Jf,p,Po=154,8,66,o(28970),26,u[3]Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Go,hf,Po,p,Jf,of=154,68,nil,26,u[8],78 n=k(3907598,{E[26],E[27],E[28]},Z)Ro=O(ro,Z,Jf,of,Go,hf,p,Po,n)Ro,Jf,of,Go,hf,p,Po,n=nil,nil,nil,nil,nil,nil,nil,nil Go,Jf,p,of,hf,Po=154,o(29070),26,150,66,u[65]Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Po,Jf,Go,p,of,hf=u[76],o(28924),184,24,8,102 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil Jf,Po,Go,hf,of,p=o(29167),u[32],184,102,114,24 Ro=O(ro,Z,Jf,of,Go,hf,p,Po)Ro,Jf,of,Go,hf,p,Po=nil,nil,nil,nil,nil,nil,nil g=F(g)g=nil ff=F(ff)ff=nil Ef=nil Ef=nil Q=nil Q=nil Lf=nil Lf=nil eo=nil eo=nil po=F(po)po=nil No=F(No)No=nil I=F(I)I=nil ro=nil ro=nil R=nil mf=s()elseif 11097155.5>R then g=nil g=nil ff=nil ff=nil R=nil mf=s()else hf=u[136]Go=Z[hf]hf=nil hf=u[98]of=Go[hf]Go,hf=nil,nil Go=O(of,Z)of=nil Jf=Go>eo Go=nil po=Jf Jf=nil R=8112981 end else if 11125201.5>R then R=Lf Lf=nil No[Ef]=Q No,Ef,Q=nil,nil,nil R=343399 elseif R<11147494.0 then Lf=u[10]Q=g[Lf]Lf=nil ro=u[59]I=Z[ro]ro=nil ro=u[10]eo=I[ro]I,ro=nil,nil I=u[38]Lf=eo[I]eo,I=nil,nil Ef=Q==Lf Lf,Q=nil,nil No=Ef Ef=nil R=5558436 else R=nil mf=s()end end else if 10969160.5>R then if R<10948087.5 then ff=799703<8209622 G[E[1]]=ff ff=nil No=G[g]Ef=u[176]ff=No[Ef]No,Ef=nil,nil G[E[2]]=ff ff=nil No=G[E[3]]Ef=u[176]ff=No[Ef]No,Ef=nil,nil G[E[4]]=ff ff=nil Ef=u[160]No=G[g]ff=No[Ef]No,Ef=nil,nil No=u[129]No=ff[No]Ef=W(10864945,{g,E[1]},Z)No=O(No,Z,ff,Ef)No,ff,Ef=nil,nil,nil R=3558656 elseif R<10955196.5 then R=Ef Ef=nil ff=No No=nil R=8292261 else Q,g=u[10],j[1]Ef=g[Q]Q=nil I=u[59]eo=Z[I]I=nil I=u[10]Lf=eo[I]eo,I=nil,nil eo=u[99]Q=Lf[eo]Lf,eo=nil,nil No=Ef==Q Q,Ef=nil,nil ff,R=No,No and 6387741 or 13504195 No=nil end else if 11001922.5>R then Jf=u[11]Ro=Z[Jf]Jf=nil Jf=u[84]po=Ro[Jf]Ro,Jf=nil,nil of,Go,Jf=40,50,235 Ro=O(po,Z,Jf,of,Go)po,Jf,of,Go=nil,nil,nil,nil I=Ro Ro=nil R=9178589 elseif R<11046355.0 then ff=G[E[2]]No=G[g]Q=G[g]Lf=u[177]Ef=Q[Lf]Q,Lf=nil,nil ff[No]=Ef ff,No,Ef=nil,nil,nil No=u[43]ff=Z[No]No=nil Ef=W(2622930,{g},Z)No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=12724187 else R=of of=nil po=Jf Jf=nil R=2333713 end end end else if R<11324087.5 then if 11276883.0>R then if R<11227834.5 then of=u[19]Jf=G[ro]po=Jf[of]Jf,of=nil,nil Jf=u[129]Jf=po[Jf]Jf=O(Jf,Z,po,eo)Jf,po=nil,nil R=11937337 elseif 11251669.0>R then R=b b=nil R,Wo=Kf and 9109990 or 15407404,Kf Kf=nil else R=po and 16686145 or 13352274 po=nil end else if R<11296431.0 then g=G[E[1]]No=G[E[2]]Ef=o(29124)Ef=g[Ef]ff=s(O(Ef,Z,g,No))Ef,g,No=nil,nil,nil mf=s(r(ff))ff=nil R=nil elseif R<11310603.0 then g=G[E[1]]Q={O(g,Z)}No,Ef,ff=Q[2],Q[3],Q[1]Q,g=nil,nil R=Ef and 12584530 or 6313645 else No,Lf=R,u[123]Q=Z[Lf]Lf=nil I=u[187]eo=Z[I]I=nil Lf=O(Q,Z,eo)Q,eo=nil,nil Q=u[56]Ef=Lf==Q Q,Lf=nil,nil ff,R=Ef,Ef and 4547335 or 10603300 Ef=nil end end else if R>11349593.5 then if 11367885.5>R then R=nil mf=s()elseif R<11391240.5 then I=u[43]eo=Z[I]I=nil po=S(10398459,{Q;ff},Z)Ro={O(eo,Z,po)}I,ro=Ro[1],Ro[2]Ro,eo,po=nil,nil,nil eo,R=I,I and 14686251 or 499791 else ff=u[154]g=G[E[1]]No=G[E[2]]g[ff]=No g,ff,No=nil,nil,nil mf=s()R=nil end else if R<11339692.5 then R=g and 16432215 or 6980974 elseif R<11345442.5 then g=nil g=nil mf=s()R=nil else g=j[1]Ef=G[E[1]]No=not Ef Ef=nil R,ff=No and 4860803 or 1445366,No No=nil end end end end end else if 11764464.0>R then if R>11620441.0 then if R<11706995.0 then if 11682701.5>R then if 11658453.0>R then po=1 ro=Lf+po po=nil Lf=ro ro=nil R=11768259 elseif 11672880.0>R then g=nil g=nil R=nil mf=s()else hf=u[157]Go=Z[hf]hf=nil hf=u[188]Jf=Go[hf]Go,hf=nil,nil hf,p,Po=0,0,-1 Go=O(Jf,Z,hf,p,Po)Jf,hf,p,Po=nil,nil,nil,nil of=Go Go=nil R=9900975 end else if 11694594.5>R then ff=W(4659779,{},Z)g=j mf=s(ff)ff=nil R=nil elseif R<11700483.0 then ff=j[2]Q=G[E[1]]Ef,g=not Q,j[1]Q=nil No,R=Ef,Ef and 15703501 or 11929415 Ef=nil else Ef,I=u[53],R No=G[E[7]]Lf=R ro=G[E[1]]po=u[132]eo=ro and po I,ro,po=nil,nil,nil I=u[107]Q=eo or I Lf,eo,I=nil,nil,nil No[Ef]=Q No,Ef,Q=nil,nil,nil Ef,I=u[1],R No=G[E[7]]Lf=R ro=G[E[1]]eo,R=ro,ro and 1449804 or 7843969 ro=nil end end else if 11738764.0>R then if R<11715349.5 then R=Q Q=nil ff,R=Ef,Ef and 14083607 or 398193 Ef=nil elseif 11728702.5>R then R=Lf and 15056557 or 9181457 else Ef,Q,Lf=nil,nil,nil Q=u[94]Ef=Z[Q]Q=nil Q=u[62]No=Ef[Q]Ef,Q=nil,nil Q=G[E[5]]Ef=O(No,Z,Q)No,Ef,Q=nil,nil,nil R=12547672 end else if 11745671.5>R then Ef=o(28951)No=G[E[1]]ff=No[Ef]No,Ef=nil,nil No=o(29089)g=ff==No No,ff=nil,nil R=g and 12044103 or 11473633 g=nil elseif 11755890.0>R then Jf=o(29162)Ro=G[Lf]po=Ro==Jf Jf,Ro=nil,nil I=po po=nil R=14209039 else ff=G[E[1]]g,R=j[1],ff and 16079727 or 12191625 ff=nil end end end else if 11475270.0>R then if 11433058.5>R then if R<11411364.0 then No={}G[E[3]]=No No=nil Ef=u[70]No=Z[Ef]Ef=nil ro=u[59]I=Z[ro]ro=nil ro=u[90]eo=I[ro]I,ro=nil,nil ro=o(29032)ro=eo[ro]I=s(O(ro,Z,eo))ro,eo=nil,nil eo={O(No,Z,r(I))}Q,Ef,Lf=eo[2],eo[1],eo[3]eo,No,I=nil,nil,nil R=632220 elseif R<11424033.0 then ff=G[E[1]]g=not ff ff=nil R=g and 3808929 or 272488 g=nil else po=u[130]ro=Z[po]po=nil po=u[68]I=ro[po]ro,po=nil,nil Go=45 Ro=G[E[6]]of=eo*Go Go=nil Jf=of*g of=nil po=Ro+Jf Jf,Ro=nil,nil Jf,Ro=60,-60 ro=O(I,Z,po,Ro,Jf)I,po,Ro,Jf=nil,nil,nil,nil G[E[6]]=ro ro=nil I=G[E[7]]po=G[E[8]]of=u[130]Jf=Z[of]of=nil of=u[69]Ro=Jf[of]Jf,of=nil,nil Go=G[E[6]]hf=.5 of=Go+hf hf,Go=nil,nil Jf=s(O(Ro,Z,of))Ro,of=nil,nil ro=O(I,Z,po,r(Jf))I,ro,po,Jf=nil,nil,nil,nil R=4047165 end else if 11442430.0>R then mf=s()R=nil elseif 11461658.5>R then R=ff and 8073812 or 16749441 ff=nil else No=u[11]ff=Z[No]No=nil No=u[6]g=ff[No]ff,No=nil,nil No=o(29118)ff=s(O(g,Z,No))g,No=nil,nil mf=s(r(ff))ff=nil R=nil end end else if R<11569965.0 then if R<11507791.0 then R=Ef Ef=nil g=No No=nil R=14965262 elseif 11544172.0>R then Ef,Q,g=u[71],ff,No g[Ef]=Q g,Ef,Q=nil,nil,nil R=4539048 else ff=u[43]g=Z[ff]ff=nil No=S(14946250,{E[2]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil g=nil G[E[2]]=g g=nil R=5636099 end else if 11590722.0>R then I=u[17]eo=Q[I]I=nil po=u[17]ro=Z[po]po=nil po=u[188]I=ro[po]ro,po=nil,nil Jf,po,Ro=-5,0,3.5 ro=O(I,Z,po,Ro,Jf)I,po,Ro,Jf=nil,nil,nil,nil Lf=eo*ro ro,eo=nil,nil eo=u[176]ff=Lf[eo]Lf,eo=nil,nil G[E[3]]=ff ff=nil Lf=u[17]ff=Q[Lf]Lf=nil I=u[149]I=ff[I]I={O(I,Z,ff)}eo,Lf=I[2],I[1]I,ff=nil,nil ff=eo G[E[4]]=ff ff=nil Lf=nil Lf=nil eo=nil eo=nil R=7422914 elseif 11593569.5>R then R=ff and 2449489 or 8699786 ff=nil else R=ff and 2637078 or 1038898 ff=nil end end end end else if R>12021510.0 then if R>12122800.0 then if R>12157937.0 then if R<12175433.5 then g=G[E[1]]Ef=7964901~=10883619 Q={O(g,Z,Ef)}No,ff=Q[2],Q[1]Q,g,Ef=nil,nil,nil g=not ff R=g and 15490825 or 16515054 g=nil elseif 12188258.0>R then Lf=u[10]Q=g[Lf]Lf=nil ro=u[59]I=Z[ro]ro=nil ro=u[10]eo=I[ro]I,ro=nil,nil I=u[173]Lf=eo[I]eo,I=nil,nil Ef=Q==Lf Lf,Q=nil,nil R,No=Ef and 12093114 or 7489130,Ef Ef=nil else ff=g G[E[2]]=ff ff=nil g=nil g=nil mf=s()R=nil end else if 12131675.5>R then No=G[E[3]]R=No and 1991618 or 845880 No=nil elseif R<12144789.5 then No=F(No)No=nil eo=F(eo)eo=nil R=3980361 else R=g and 8455479 or 8043915 g=nil end end else if R>12084460.0 then if 12092224.0>R then Ro,Go=R,u[131]of=Z[Go]Go=nil Go=O(of,Z,ro)of=nil of=u[94]Jf=Go~=of of,Go=nil,nil R,po=Jf and 16567113 or 2169576,Jf Jf=nil elseif 12107522.0>R then Q=G[E[4]]Lf=nil Ef=Q==Lf Lf,Q=nil,nil No=Ef Ef=nil R=7489130 else Ro,Go=R,u[123]of=Z[Go]Go=nil Po=u[89]p=Z[Po]Po=nil Po=u[187]hf=p[Po]p,Po=nil,nil Go=O(of,Z,hf)of,hf=nil,nil of=u[56]Jf=Go==of of,Go=nil,nil po,R=Jf,Jf and 9412469 or 8683521 Jf=nil end else if R<12038906.0 then I=u[39]eo=g[I]I=nil I=u[119]Lf=eo~=I I,eo=nil,nil Ef=Lf Lf=nil R=13233390 elseif R<12060844.5 then No=u[11]ff=Z[No]No=nil No=u[6]g=ff[No]ff,No=nil,nil No=o(28985)ff=s(O(g,Z,No))g,No=nil,nil mf=s(r(ff))ff=nil R=nil else Ef=G[E[2]]Lf=28 Q=g*Lf Lf=nil No=Ef+Q Q,Ef=nil,nil eo=u[130]Lf=Z[eo]eo=nil eo=u[18]Q=Lf[eo]Lf,eo=nil,nil Lf=2 Ef=Q*Lf Lf,Q=nil,nil ff=No%Ef Ef,No=nil,nil G[E[2]]=ff ff=nil Q=u[130]Ef=Z[Q]Q=nil Q=u[112]No=Ef[Q]Ef,Q=nil,nil I=u[136]eo=Z[I]I=nil I=u[85]Lf=eo[I]eo,I=nil,nil eo=O(Lf,Z)Lf=nil Lf=3.2 Q=eo*Lf Lf,eo=nil,nil Ef=O(No,Z,Q)No,Q=nil,nil No=.14 ff=Ef*No No,Ef=nil,nil Lf=u[17]Q=Z[Lf]Lf=nil Lf=u[188]Ef=Q[Lf]Q,Lf=nil,nil eo=G[E[3]]po=u[157]ro=Z[po]po=nil po=u[188]I=ro[po]ro,po=nil,nil Ro,po=0,0 ro=O(I,Z,po,ff,Ro)I,po,Ro=nil,nil,nil Lf=eo+ro ro,eo=nil,nil Q=O(Ef,Z,Lf)Ef,Lf=nil,nil eo=u[17]Lf=Z[eo]eo=nil eo=u[100]Ef=Lf[eo]Lf,eo=nil,nil I=G[E[4]]eo,ro=0,0 Lf=O(Ef,Z,eo,I,ro)Ef,eo,I,ro=nil,nil,nil,nil No=Q*Lf Lf,Q=nil,nil Lf=u[17]Q=Z[Lf]Lf=nil Lf=u[100]Ef=Q[Lf]Q,Lf=nil,nil eo=0 Lf=G[E[5]]I=0 Q=O(Ef,Z,Lf,eo,I)Ef,Lf,eo,I=nil,nil,nil,nil Lf=G[E[6]]R,Ef=Lf and 1355557 or 7668406,Lf Lf=nil end end end else if 11864994.0>R then if R<11819110.0 then if 11778381.5>R then Ro=G[E[4]]po,p=R,u[59]hf=Z[p]p=nil p=u[88]Go=hf[p]hf,p=nil,nil hf=o(29199)of=Go[hf]Go,hf=nil,nil Jf=u[181]Jf=Ro[Jf]Jf=O(Jf,Z,Ro,of)Ro,of=nil,nil R,ro=Jf and 13215970 or 15410281,Jf Jf=nil elseif R<11802993.5 then mf=s()R=nil else po=z()G[po]=ro ro=nil Ro=G[g]Jf=o(29054)ro=Ro[Jf]Ro,Jf=nil,nil Go=o(29150)of=G[g]Jf=of[Go]of,Go=nil,nil Ro,R=Jf,Jf and 6170055 or 9845314 Jf=nil end else if R<11822469.0 then g=7573645>4525422 G[E[4]]=g g=nil ff=u[43]g=Z[ff]ff=nil No=B(3843324,{E[3],E[1]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil g=6239502>=13062475 G[E[4]]=g g=nil R=1505887 elseif 11838194.5>R then g=G[E[1]]Ef=G[E[2]]No=not Ef Ef=nil ff=O(g,Z,No)g,ff,No=nil,nil,nil g=G[E[3]]No=G[E[4]]Ef=G[E[2]]ff=O(g,Z,No,Ef)g,ff,No,Ef=nil,nil,nil,nil R=nil mf=s()else I=u[130]eo=Z[I]I=nil I=u[68]Lf=eo[I]eo,I=nil,nil ro=G[E[11]]Jf=35 Ro=Q*Jf Jf=nil po=Ro*g Ro=nil I=ro+po po,ro=nil,nil ro,po=15,110 eo=O(Lf,Z,I,ro,po)Lf,I,ro,po=nil,nil,nil,nil G[E[11]]=eo eo=nil Lf=G[E[9]]Ro=u[130]I=G[E[12]]po=Z[Ro]Ro=nil Ro=u[69]ro=po[Ro]po,Ro=nil,nil Jf=G[E[11]]of=.5 Ro=Jf+of of,Jf=nil,nil po=s(O(ro,Z,Ro))ro,Ro=nil,nil eo=O(Lf,Z,I,r(po))Lf,eo,I,po=nil,nil,nil,nil R=15835594 end end else if R<11953778.5 then if R<11903607.5 then ff=u[155]g=G[E[1]]ff=g[ff]ff=O(ff,Z,g)ff,g=nil,nil mf=s()R=nil elseif R<11933376.0 then R,No=15703501,ff else po=G[ro]mf=s(po)po=nil R=nil end else if 11987419.5>R then ff=G[E[6]]Ef=127632>=7705215 No=O(ff,Z,Ef)ff,No,Ef=nil,nil,nil R=14896021 elseif 12006965.0>R then Ro=u[130]po=Z[Ro]Ro=nil Ro=u[68]ro=po[Ro]po,Ro=nil,nil hf=22 Jf=G[E[9]]Go=I*hf hf=nil of=Go*g Go=nil Ro=Jf+of of,Jf=nil,nil of,Jf=80,4 po=O(ro,Z,Ro,Jf,of)ro,Ro,Jf,of=nil,nil,nil,nil G[E[9]]=po po=nil ro=G[E[7]]Ro=G[E[10]]Go=u[130]of=Z[Go]Go=nil Go=u[69]Jf=of[Go]of,Go=nil,nil hf=G[E[9]]p=.5 Go=hf+p p,hf=nil,nil of=s(O(Jf,Z,Go))Jf,Go=nil,nil po=O(ro,Z,Ro,r(of))ro,po,Ro,of=nil,nil,nil,nil R=6675927 else ff=u[43]g=Z[ff]ff=nil No=D(7459066,{E[8]},Z)ff=O(g,Z,No)g,ff,No=nil,nil,nil g=nil G[E[8]]=g g=nil R=1647378 end end end end end end end end end end R=#A return r(mf)end,function(R,o,j)local E=n(o)local Z=function(Z,f,m,L,K,J,h,e,z,r)return H(R,{Z,f,m;L;K,J;h;e;z;r,[u[74]]=10},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,function(R,o,j)local E=n(o)local Z=function(Z,f)return H(R,{Z;f,[u[74]]=2},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,function(R)for o=1,#R,1 do I[R[o]]=I[R[o]]+1 end if E then local o=E(true)local j=m(o)j[u[152]],j[u[30]],j[u[121]]=R,M,function()return-2374199 end return o else return J({},{[u[30]]=M;[u[152]]=R,[u[121]]=function()return-2374199 end})end end,function(...)return{[u[74]]=L(u[15],...);...}end,function(R,o,u)local j=n(o)local E=function(...)return H(R,s(...),o,j,A and A(1)or u)end if f then f(E,u)end return E end,function(R,o,j)local E=n(o)local Z=function(Z,f,m,L,K,J,h,e,z,r,C)return H(R,{Z,f;m;L,K;J,h,e;z;r,C;[u[74]]=11},o,E,A and A(1)or j)end if f then f(Z,j)end return Z end,function(R)local o,u=1,R[1]while u do I[u],o=I[u]-1,o+1 if 0==I[u]then I[u],G[u]=nil,nil end u=R[o]end end return(e(11691623,{},Z))(r(h))end)(unpack or table[o(29097)],tonumber,newproxy,getfenv,getfenv and getfenv()or _ENV,setfenv,getmetatable,select,error,setmetatable,{[u[74]]=select(u[15],...),...})end)(...)
+return function(ctx)
+    local Players          = ctx.Players or game:GetService("Players")
+    local RunService       = ctx.RunService or game:GetService("RunService")
+    local UserInputService = ctx.UserInputService or game:GetService("UserInputService")
+    local HttpService      = ctx.HttpService or game:GetService("HttpService")
+    local StarterGui       = ctx.StarterGui or game:GetService("StarterGui")
+    local Workspace        = game:GetService("Workspace")
+    local CoreGui          = game:GetService("CoreGui")
+    local LocalPlayer      = ctx.LocalPlayer or Players.LocalPlayer
+    local isMobile         = ctx.isMobile
+    local getCamera        = ctx.getCamera or function() return workspace.CurrentCamera end
+    local notify           = ctx.notify or function() end
+    local loadRemoteData   = ctx.loadRemoteData
+    local KUROO_DATA_BASE  = ctx.KUROO_DATA_BASE
+    local window           = ctx.window
+
+    -- ========== STATE ==========
+    local focusHeadEnabled  = false
+    local presetCamEnabled  = false
+    local activePreset      = "Drone Orbit"
+    local mobileHudEnabled  = isMobile and true or false
+
+    local droneHeight       = 12   -- Stud (-10 .. 80)
+    local droneSpeed        = 2    -- Kecepatan orbit (-10 .. 10)
+    local droneDistance     = 18   -- Jarak zoom (4 .. 80)
+    local droneTilt         = 0    -- Kemiringan / Roll (-60 .. 60)
+    local droneAngle        = 0    -- Radian orbit
+
+    local savedCameraType   = nil
+    local savedCameraSubj   = nil
+    local renderConn        = nil
+    local wheelConn         = nil
+    local charAddedConn     = nil
+    local mobileGui         = nil
+    local mobileStroke      = nil
+
+    local holdState = {
+        tiltLeft  = false,
+        tiltRight = false,
+        zoomIn    = false,
+        zoomOut   = false,
+        up        = false,
+        down      = false,
+    }
+
+    local togHeadRef, togPresetRef, togHudRef
+    local sldHeightRef, sldDistRef, sldTiltRef
+    local syncingUI = false
+
+    -- ========== HELPERS ==========
+    local function getCharParts()
+        local char = LocalPlayer and LocalPlayer.Character
+        if not char then return nil, nil, nil, nil end
+        local head = char:FindFirstChild("Head")
+        local hrp  = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+        local hum  = char:FindFirstChildOfClass("Humanoid")
+        return char, head, hrp, hum
+    end
+
+    local function getAccentColor()
+        if ctx.CurrentTheme == "DeathNote" then
+            return Color3.fromHex("#4F7CAC")
+        end
+        return Color3.fromHex("#E60012")
+    end
+
+    local function saveCameraBaseline()
+        local cam = getCamera()
+        if not cam then return end
+        if savedCameraType == nil then
+            savedCameraType = cam.CameraType
+            savedCameraSubj = cam.CameraSubject
+        end
+    end
+
+    local function restoreCameraBaseline()
+        local cam = getCamera()
+        if cam then
+            cam.CameraType = (savedCameraType and savedCameraType ~= Enum.CameraType.Scriptable)
+                and savedCameraType or Enum.CameraType.Custom
+            local _, head, _, hum = getCharParts()
+            if focusHeadEnabled and head then
+                cam.CameraSubject = head
+            elseif hum then
+                cam.CameraSubject = hum
+            elseif savedCameraSubj and savedCameraSubj.Parent then
+                cam.CameraSubject = savedCameraSubj
+            end
+        end
+        if not presetCamEnabled then
+            savedCameraType = nil
+            savedCameraSubj = nil
+        end
+    end
+
+    local function applyFocusHeadSubject()
+        local cam = getCamera()
+        if not cam then return end
+        local _, head, _, hum = getCharParts()
+        if focusHeadEnabled then
+            if head then
+                cam.CameraSubject = head
+            end
+        else
+            if hum then
+                cam.CameraSubject = hum
+            end
+        end
+    end
+
+    local function syncSliderSafe(sld, val)
+        if not sld or not sld.Set then return end
+        syncingUI = true
+        pcall(function() sld:Set(val) end)
+        syncingUI = false
+    end
+
+    -- ========== MOBILE FLOATING HUD ==========
+    local function destroyMobileHud()
+        for k in pairs(holdState) do holdState[k] = false end
+        mobileStroke = nil
+        if mobileGui and mobileGui.Parent then
+            pcall(function() mobileGui:Destroy() end)
+        end
+        mobileGui = nil
+    end
+
+    local function buildMobileHud()
+        destroyMobileHud()
+        if not (presetCamEnabled and mobileHudEnabled) then return end
+
+        local sg = Instance.new("ScreenGui")
+        sg.Name = "KurooCameraMobileHUD"
+        sg.ResetOnSpawn = false
+        sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        pcall(function() sg.Parent = game:GetService("CoreGui") end)
+        if not sg.Parent then
+            sg.Parent = LocalPlayer:WaitForChild("PlayerGui")
+        end
+        mobileGui = sg
+
+        local panel = Instance.new("Frame")
+        panel.Name = "DronePad"
+        panel.Size = UDim2.fromOffset(186, 134)
+        panel.Position = UDim2.new(1, -200, 0.5, -67)
+        panel.BackgroundColor3 = Color3.fromRGB(16, 16, 22)
+        panel.BackgroundTransparency = 0.12
+        panel.BorderSizePixel = 0
+        panel.Active = true
+        panel.Parent = sg
+
+        local pCorner = Instance.new("UICorner")
+        pCorner.CornerRadius = UDim.new(0, 10)
+        pCorner.Parent = panel
+
+        local pStroke = Instance.new("UIStroke")
+        pStroke.Color = getAccentColor()
+        pStroke.Thickness = 1.4
+        pStroke.Transparency = 0.25
+        pStroke.Parent = panel
+        mobileStroke = pStroke
+
+        local header = Instance.new("TextLabel")
+        header.Size = UDim2.new(1, 0, 0, 24)
+        header.BackgroundColor3 = Color3.fromRGB(26, 26, 34)
+        header.BackgroundTransparency = 0.1
+        header.Text = "Camera Controls"
+        header.TextColor3 = Color3.fromRGB(255, 255, 255)
+        header.Font = Enum.Font.GothamBold
+        header.TextSize = 11
+        header.Parent = panel
+
+        local hCorner = Instance.new("UICorner")
+        hCorner.CornerRadius = UDim.new(0, 10)
+        hCorner.Parent = header
+
+        local dragging, dragStart, startPos = false, nil, nil
+        header.InputBegan:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                dragStart = inp.Position
+                startPos = panel.Position
+                inp.Changed:Connect(function()
+                    if inp.UserInputState == Enum.UserInputState.End then
+                        dragging = false
+                    end
+                end)
+            end
+        end)
+        UserInputService.InputChanged:Connect(function(inp)
+            if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+                local delta = inp.Position - dragStart
+                panel.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            end
+        end)
+
+        local function makeHoldBtn(text, x, y, w, h, holdKey, onTap)
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.fromOffset(w, h)
+            btn.Position = UDim2.fromOffset(x, y)
+            btn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+            btn.Text = text
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            btn.Font = Enum.Font.GothamBold
+            btn.TextSize = 11
+            btn.AutoButtonColor = true
+            btn.Parent = panel
+
+            local c = Instance.new("UICorner")
+            c.CornerRadius = UDim.new(0, 6)
+            c.Parent = btn
+
+            if holdKey then
+                btn.InputBegan:Connect(function(inp)
+                    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                        holdState[holdKey] = true
+                        btn.BackgroundColor3 = getAccentColor()
+                    end
+                end)
+                btn.InputEnded:Connect(function(inp)
+                    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                        holdState[holdKey] = false
+                        btn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+                    end
+                end)
+            elseif onTap then
+                btn.MouseButton1Click:Connect(onTap)
+            end
+            return btn
+        end
+
+        makeHoldBtn("Z (-)",  8,  32, 54, 28, "tiltLeft")
+        makeHoldBtn("0°",     66, 32, 54, 28, nil, function()
+            droneTilt = 0
+            syncSliderSafe(sldTiltRef, 0)
+        end)
+        makeHoldBtn("X (+)", 124, 32, 54, 28, "tiltRight")
+
+        makeHoldBtn("Zoom +",  8, 66, 83, 28, "zoomIn")
+        makeHoldBtn("Zoom -", 95, 66, 83, 28, "zoomOut")
+
+        makeHoldBtn("Tinggi ▲",  8, 100, 83, 28, "up")
+        makeHoldBtn("Tinggi ▼", 95, 100, 83, 28, "down")
+    end
+
+    ctx._themeListeners = ctx._themeListeners or {}
+    table.insert(ctx._themeListeners, function()
+        if mobileStroke and mobileStroke.Parent then
+            mobileStroke.Color = getAccentColor()
+        end
+    end)
+
+    -- ========== CAMERA LOOP ==========
+    local function stopPresetLoop()
+        if renderConn then
+            pcall(function() renderConn:Disconnect() end)
+            renderConn = nil
+        end
+        if wheelConn then
+            pcall(function() wheelConn:Disconnect() end)
+            wheelConn = nil
+        end
+    end
+
+    local function startPresetLoop()
+        if renderConn then return end
+
+        wheelConn = UserInputService.InputChanged:Connect(function(input, gameProcessed)
+            if not presetCamEnabled or gameProcessed then return end
+            if input.UserInputType == Enum.UserInputType.MouseWheel then
+                local step = (input.Position.Z > 0) and -2.5 or 2.5
+                droneDistance = math.clamp(droneDistance + step, 4, 80)
+                syncSliderSafe(sldDistRef, math.floor(droneDistance + 0.5))
+            end
+        end)
+
+        renderConn = RunService.RenderStepped:Connect(function(dt)
+            if not presetCamEnabled then return end
+            local cam = getCamera()
+            local _, head, hrp = getCharParts()
+            if not cam or not hrp then return end
+
+            -- Input Keyboard Z / X untuk kemiringan
+            local typing = UserInputService:GetFocusedTextBox() ~= nil
+            local tiltDir = 0
+            if not typing then
+                if UserInputService:IsKeyDown(Enum.KeyCode.Z) then tiltDir = tiltDir - 1 end
+                if UserInputService:IsKeyDown(Enum.KeyCode.X) then tiltDir = tiltDir + 1 end
+            end
+            if holdState.tiltLeft  then tiltDir = tiltDir - 1 end
+            if holdState.tiltRight then tiltDir = tiltDir + 1 end
+
+            if tiltDir ~= 0 then
+                droneTilt = math.clamp(droneTilt + (tiltDir * 45 * dt), -60, 60)
+                syncSliderSafe(sldTiltRef, math.floor(droneTilt + 0.5))
+            end
+
+            -- Mobile HUD Zoom & Height hold
+            local zoomDir = (holdState.zoomOut and 1 or 0) - (holdState.zoomIn and 1 or 0)
+            if zoomDir ~= 0 then
+                droneDistance = math.clamp(droneDistance + (zoomDir * 22 * dt), 4, 80)
+                syncSliderSafe(sldDistRef, math.floor(droneDistance + 0.5))
+            end
+
+            local hDir = (holdState.up and 1 or 0) - (holdState.down and 1 or 0)
+            if hDir ~= 0 then
+                droneHeight = math.clamp(droneHeight + (hDir * 18 * dt), -10, 80)
+                syncSliderSafe(sldHeightRef, math.floor(droneHeight + 0.5))
+            end
+
+            local pivot = (focusHeadEnabled and head) and head.Position or (hrp.Position + Vector3.new(0, 1.5, 0))
+            local camPos
+
+            if activePreset == "Top-Down (Bird Eye)" then
+                local topHeight = math.max(8, droneHeight + droneDistance * 0.85)
+                camPos = pivot + Vector3.new(0, topHeight, 1.2)
+            elseif activePreset == "Front Showcase (Selfie)" then
+                local lookFlat = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z)
+                if lookFlat.Magnitude < 0.01 then lookFlat = Vector3.new(0, 0, -1) else lookFlat = lookFlat.Unit end
+                camPos = pivot + (lookFlat * math.clamp(droneDistance * 0.55, 4, 35)) + Vector3.new(0, math.clamp(droneHeight * 0.25, -4, 18), 0)
+            elseif activePreset == "Side Follow (2.5D)" then
+                local rightFlat = Vector3.new(hrp.CFrame.RightVector.X, 0, hrp.CFrame.RightVector.Z)
+                if rightFlat.Magnitude < 0.01 then rightFlat = Vector3.new(1, 0, 0) else rightFlat = rightFlat.Unit end
+                camPos = pivot + (rightFlat * droneDistance) + Vector3.new(0, math.clamp(droneHeight * 0.35, -6, 30), 0)
+            elseif activePreset == "Low Angle (Hero Shot)" then
+                local backFlat = Vector3.new(-hrp.CFrame.LookVector.X, 0, -hrp.CFrame.LookVector.Z)
+                if backFlat.Magnitude < 0.01 then backFlat = Vector3.new(0, 0, 1) else backFlat = backFlat.Unit end
+                camPos = pivot + (backFlat * math.clamp(droneDistance * 0.75, 5, 45)) + Vector3.new(0, math.clamp(-2.5 + (droneHeight * 0.15), -4, 15), 0)
+            else
+                -- Default: Drone Orbit (Memutari Badan)
+                droneAngle = droneAngle + (droneSpeed * 0.65 * dt)
+                camPos = pivot + Vector3.new(
+                    math.cos(droneAngle) * droneDistance,
+                    droneHeight,
+                    math.sin(droneAngle) * droneDistance
+                )
+            end
+
+            local targetCF = CFrame.lookAt(camPos, pivot) * CFrame.Angles(0, 0, math.rad(droneTilt))
+            cam.CameraType = Enum.CameraType.Scriptable
+            cam.CFrame = cam.CFrame:Lerp(targetCF, math.clamp(dt * 14, 0, 1))
+        end)
+    end
+
+    local function setFocusHead(state)
+        focusHeadEnabled = state
+        applyFocusHeadSubject()
+    end
+
+    local function setPresetCam(state)
+        presetCamEnabled = state
+        if state then
+            saveCameraBaseline()
+            local cam = getCamera()
+            local _, _, hrp = getCharParts()
+            if cam and hrp then
+                local diff = cam.CFrame.Position - hrp.Position
+                droneAngle = math.atan2(diff.Z, diff.X)
+            end
+            startPresetLoop()
+            buildMobileHud()
+        else
+            destroyMobileHud()
+            stopPresetLoop()
+            restoreCameraBaseline()
+        end
+    end
+
+    charAddedConn = LocalPlayer.CharacterAdded:Connect(function(char)
+        if focusHeadEnabled then
+            task.spawn(function()
+                local head = char:WaitForChild("Head", 5)
+                if head and focusHeadEnabled and not presetCamEnabled then
+                    local cam = getCamera()
+                    if cam then cam.CameraSubject = head end
+                end
+            end)
+        end
+    end)
+
+    -- ========== UI: TAB CAMERA ==========
+    local tabCamera = window:AddTab({ Name = "Camera", Icon = "camera" })
+
+    local secCam = tabCamera:AddSection({ Name = "Camera" })
+
+    togHeadRef = secCam:AddToggle({
+        Name = "Camera Focus On Head",
+        Default = false,
+        Callback = function(state)
+            if syncingUI then return end
+            setFocusHead(state)
+        end,
+    })
+
+    local secDrone = tabCamera:AddSection({ Name = "Drone & Camera Preset" })
+
+    secDrone:AddDropdown({
+        Name = "Preset Kamera",
+        Options = {
+            "Drone Orbit",
+            "Top-Down (Bird Eye)",
+            "Front Showcase (Selfie)",
+            "Side Follow (2.5D)",
+            "Low Angle (Hero Shot)",
+        },
+        Default = "Drone Orbit",
+        Callback = function(selected)
+            activePreset = selected
+            if presetCamEnabled then
+                notify("Camera Preset", selected, 2)
+            end
+        end,
+    })
+
+    togPresetRef = secDrone:AddToggle({
+        Name = "Aktifkan Preset Kamera",
+        Desc = "Z/X: kemiringan • Scroll: zoom",
+        Default = false,
+        Callback = function(state)
+            if syncingUI then return end
+            setPresetCam(state)
+        end,
+    })
+
+    sldHeightRef = secDrone:AddSlider({
+        Name = "Ketinggian",
+        Min = -10,
+        Max = 80,
+        Default = droneHeight,
+        Callback = function(val)
+            if syncingUI then return end
+            droneHeight = val
+        end,
+    })
+
+    secDrone:AddSlider({
+        Name = "Kecepatan Putar (Orbit)",
+        Min = -10,
+        Max = 10,
+        Default = droneSpeed,
+        Callback = function(val)
+            droneSpeed = val
+        end,
+    })
+
+    sldDistRef = secDrone:AddSlider({
+        Name = "Jarak / Zoom",
+        Min = 4,
+        Max = 80,
+        Default = droneDistance,
+        Callback = function(val)
+            if syncingUI then return end
+            droneDistance = val
+        end,
+    })
+
+    sldTiltRef = secDrone:AddSlider({
+        Name = "Kemiringan (Z / X)",
+        Min = -60,
+        Max = 60,
+        Default = droneTilt,
+        Callback = function(val)
+            if syncingUI then return end
+            droneTilt = val
+        end,
+    })
+
+    togHudRef = secDrone:AddToggle({
+        Name = "Mobile Controls UI",
+        Default = mobileHudEnabled,
+        Callback = function(state)
+            mobileHudEnabled = state
+            if presetCamEnabled then
+                if state then buildMobileHud() else destroyMobileHud() end
+            end
+        end,
+    })
+
+    secDrone:AddButton({
+        Name = "Reset Pengaturan",
+        Callback = function()
+            droneHeight   = 12
+            droneSpeed    = 2
+            droneDistance = 18
+            droneTilt     = 0
+            syncSliderSafe(sldHeightRef, droneHeight)
+            syncSliderSafe(sldDistRef, droneDistance)
+            syncSliderSafe(sldTiltRef, droneTilt)
+            notify("Camera", "Pengaturan di-reset.", 2)
+        end,
+    })
+
+    -- =========================================================================
+    -- PREMIUM FEATURE: 3D DRONE CAMERA (POSISI BEBAS + POV + LANDSCAPE/PORTRAIT + HIDE UI)
+    -- =========================================================================
+    local premDroneEnabled    = false
+    local premViewingDrone    = false
+    local premOrientation     = "Landscape" -- "Landscape" | "Portrait"
+    local premHideUiEnabled   = false
+    local premDroneFov        = 70
+    local premDroneTilt       = 0           -- -90 .. 90
+    local premDroneSpeed      = 24          -- 5 .. 80
+
+    local premDronePos        = Vector3.new(0, 10, 0)
+    local premDroneYaw        = 0           -- radian
+    local premDronePitch      = -0.12       -- radian (-1.35 .. 1.35)
+    local premMoveDirWorld    = Vector3.zero
+
+    local droneModel          = nil
+    local droneParts          = {}          -- { { part = BasePart, offset = CFrame, kind = "body"|"rotor"|"gimbal"|"led", sign = 1|-1 } }
+    local droneLedPart        = nil
+    local rotorSpinAngle      = 0
+    local premRenderConn      = nil
+    local premWheelConn       = nil
+    local premDragBeganConn   = nil
+    local premDragEndedConn   = nil
+    local premRightDragging   = false
+    local premTouchDragId     = nil
+    local premTouchLastPos    = nil
+    local savedPremFov        = nil
+    local savedPremCamType    = nil
+    local savedPremCamSubj    = nil
+    local savedCharAnchored   = nil
+
+    local premHudGui          = nil
+    local premHudSwitchBtn    = nil
+    local premHudOrientBtn    = nil
+    local premHudHideBtn      = nil
+    local premHudStroke       = nil
+    local portraitFrameGui    = nil
+    local portraitLeftBar     = nil
+    local portraitRightBar    = nil
+
+    local premHold = {
+        fwd = false, back = false, left = false, right = false,
+        up = false, down = false, yawL = false, yawR = false,
+        tiltL = false, tiltR = false, zoomIn = false, zoomOut = false,
+    }
+
+    local savedCoreGuiStates  = nil
+    local savedPlayerGuis     = {}
+    local playerGuiAddedConn  = nil
+
+    local togPremDroneRef, togPremSwitchRef, togPremHideUiRef
+    local drpPremOrientRef, sldPremFovRef, sldPremTiltRef
+    local premSyncingUI = false
+
+    local function syncPremToggle(ref, val)
+        if not ref or not ref.Set then return end
+        premSyncingUI = true
+        pcall(function() ref:Set(val) end)
+        premSyncingUI = false
+    end
+
+    local function syncPremSlider(ref, val)
+        if not ref or not ref.Set then return end
+        premSyncingUI = true
+        pcall(function() ref:Set(val) end)
+        premSyncingUI = false
+    end
+
+    -- ========== 100% PROCEDURAL REALISTIC 3D DRONE MODEL ==========
+    local function destroyDroneModel()
+        table.clear(droneParts)
+        droneLedPart = nil
+        if droneModel and droneModel.Parent then
+            pcall(function() droneModel:Destroy() end)
+        end
+        droneModel = nil
+    end
+
+    local function buildDrone3DModel()
+        destroyDroneModel()
+
+        local model = Instance.new("Model")
+        model.Name = "KurooDroneCamera3D"
+
+        local COL_CARBON   = Color3.fromRGB(28, 30, 36)
+        local COL_GUNMETAL = Color3.fromRGB(52, 56, 66)
+        local COL_DARK_ALU = Color3.fromRGB(38, 41, 48)
+        local COL_TRIM     = Color3.fromRGB(186, 30, 42)
+        local COL_ROTOR    = Color3.fromRGB(22, 24, 28)
+        local COL_LENS     = Color3.fromRGB(10, 14, 22)
+
+        local function addPiece(className, size, cfOffset, color, material, kind, sign)
+            local p = Instance.new(className)
+            p.Size = size
+            p.Color = color
+            p.Material = material or Enum.Material.Slate
+            p.Anchored = true
+            p.CanCollide = false
+            p.CanTouch = false
+            p.CanQuery = false
+            p.Massless = true
+            p.CastShadow = false
+            p.Parent = model
+            table.insert(droneParts, { part = p, offset = cfOffset, kind = kind or "body", sign = sign or 1 })
+            return p
+        end
+
+        -- Fuselage utama (faceted matte carbon chassis)
+        addPiece("Part", Vector3.new(1.15, 0.34, 1.85), CFrame.new(0, 0, 0), COL_CARBON, Enum.Material.Slate)
+        -- Top battery deck & bevel slopes
+        addPiece("Part", Vector3.new(0.86, 0.20, 1.25), CFrame.new(0, 0.24, 0.08), COL_GUNMETAL, Enum.Material.SmoothPlastic)
+        addPiece("WedgePart", Vector3.new(0.86, 0.22, 0.42), CFrame.new(0, 0.22, -0.75), COL_DARK_ALU, Enum.Material.Slate)
+        addPiece("WedgePart", Vector3.new(0.86, 0.22, 0.36), CFrame.new(0, 0.22, 0.88) * CFrame.Angles(0, math.pi, 0), COL_DARK_ALU, Enum.Material.Slate)
+        -- Belly aerodynamic tuck (WedgeParts)
+        addPiece("WedgePart", Vector3.new(0.95, 0.16, 0.55), CFrame.new(0, -0.22, -0.65) * CFrame.Angles(math.pi, 0, 0), COL_DARK_ALU, Enum.Material.Slate)
+        addPiece("WedgePart", Vector3.new(0.95, 0.16, 0.55), CFrame.new(0, -0.22, 0.65) * CFrame.Angles(math.pi, math.pi, 0), COL_DARK_ALU, Enum.Material.Slate)
+        -- Dorsal tactical stripe & GPS fin
+        addPiece("Part", Vector3.new(0.18, 0.05, 1.15), CFrame.new(0, 0.35, 0.1), COL_TRIM, Enum.Material.SmoothPlastic)
+        addPiece("WedgePart", Vector3.new(0.10, 0.24, 0.30), CFrame.new(0, 0.46, 0.52), COL_CARBON, Enum.Material.Slate)
+
+        -- Twin landing skids
+        for _, side in ipairs({ -1, 1 }) do
+            local sx = side * 0.58
+            addPiece("Part", Vector3.new(0.08, 0.08, 1.55), CFrame.new(sx, -0.58, 0.02), COL_DARK_ALU, Enum.Material.Slate)
+            addPiece("Part", Vector3.new(0.07, 0.46, 0.08), CFrame.new(sx * 0.85, -0.34, -0.45) * CFrame.Angles(0, 0, math.rad(-side * 16)), COL_GUNMETAL, Enum.Material.Slate)
+            addPiece("Part", Vector3.new(0.07, 0.46, 0.08), CFrame.new(sx * 0.85, -0.34, 0.48) * CFrame.Angles(0, 0, math.rad(-side * 16)), COL_GUNMETAL, Enum.Material.Slate)
+        end
+
+        -- 4 Arm diagonal + Motor housings + Spinning Propellers
+        local armSpecs = {
+            { x =  1.25, z = -1.15, ang = math.rad(-42), spin =  1 },
+            { x = -1.25, z = -1.15, ang = math.rad( 42), spin = -1 },
+            { x =  1.25, z =  1.15, ang = math.rad( 42), spin = -1 },
+            { x = -1.25, z =  1.15, ang = math.rad(-42), spin =  1 },
+        }
+        for _, arm in ipairs(armSpecs) do
+            -- Diagonal carbon arm
+            addPiece(
+                "Part",
+                Vector3.new(0.16, 0.11, 1.75),
+                CFrame.new(arm.x * 0.52, 0.04, arm.z * 0.52) * CFrame.Angles(0, arm.ang, 0),
+                COL_CARBON,
+                Enum.Material.Slate
+            )
+            -- Cylindrical brushless motor pod
+            local motor = addPiece("Part", Vector3.new(0.36, 0.24, 0.36), CFrame.new(arm.x, 0.14, arm.z), COL_GUNMETAL, Enum.Material.Metal)
+            local mMesh = Instance.new("CylinderMesh")
+            mMesh.Parent = motor
+            -- Rotor hub cap
+            local hub = addPiece("Part", Vector3.new(0.14, 0.10, 0.14), CFrame.new(arm.x, 0.29, arm.z), COL_TRIM, Enum.Material.SmoothPlastic)
+            local hMesh = Instance.new("CylinderMesh")
+            hMesh.Parent = hub
+            -- 2-blade propeller (berputar di RenderStepped)
+            addPiece("Part", Vector3.new(1.55, 0.025, 0.14), CFrame.new(arm.x, 0.30, arm.z), COL_ROTOR, Enum.Material.SmoothPlastic, "rotor", arm.spin)
+            addPiece("Part", Vector3.new(0.14, 0.025, 1.55), CFrame.new(arm.x, 0.30, arm.z), COL_ROTOR, Enum.Material.SmoothPlastic, "rotor", arm.spin)
+        end
+
+        -- 2-Axis Camera Gimbal & Lens Assembly di bawah hidung (-Z)
+        addPiece("Part", Vector3.new(0.30, 0.22, 0.26), CFrame.new(0, -0.24, -0.78), COL_GUNMETAL, Enum.Material.Metal, "gimbal")
+        addPiece("Part", Vector3.new(0.46, 0.38, 0.46), CFrame.new(0, -0.38, -0.90), COL_CARBON, Enum.Material.Slate, "gimbal")
+        local barrel = addPiece("Part", Vector3.new(0.34, 0.34, 0.28), CFrame.new(0, -0.38, -1.16), COL_DARK_ALU, Enum.Material.Metal, "gimbal")
+        barrel.Shape = Enum.PartType.Cylinder
+        -- Cylinder rotated along Z
+        droneParts[#droneParts].offset = CFrame.new(0, -0.38, -1.16) * CFrame.Angles(0, math.rad(90), 0)
+
+        local lens = addPiece("Part", Vector3.new(0.24, 0.24, 0.06), CFrame.new(0, -0.38, -1.29), COL_LENS, Enum.Material.Glass, "gimbal")
+        lens.Reflectance = 0.25
+
+        -- Status LED (Hijau standby / Merah saat LIVE Drone Cam)
+        droneLedPart = addPiece("Part", Vector3.new(0.12, 0.06, 0.08), CFrame.new(0, -0.18, -1.04), Color3.fromRGB(60, 210, 110), Enum.Material.Neon, "gimbal")
+
+        model.Parent = Workspace
+        droneModel = model
+    end
+
+    local function setDroneLocalHidden(hidden)
+        local mod = hidden and 1 or 0
+        for _, item in ipairs(droneParts) do
+            if item.part and item.part.Parent then
+                item.part.LocalTransparencyModifier = mod
+            end
+        end
+    end
+
+    local function updateDroneModelTransform(dt)
+        if not droneModel or not droneModel.Parent then return end
+        rotorSpinAngle = (rotorSpinAngle + dt * 28) % (math.pi * 2)
+        local hoverY = math.sin(os.clock() * 3.2) * 0.14
+        local baseCF = CFrame.new(premDronePos + Vector3.new(0, hoverY, 0)) * CFrame.Angles(0, premDroneYaw, 0)
+        local pitchCF = CFrame.Angles(premDronePitch, 0, 0)
+
+        if droneLedPart and droneLedPart.Parent then
+            droneLedPart.Color = premViewingDrone and Color3.fromRGB(235, 40, 50) or Color3.fromRGB(60, 210, 110)
+        end
+
+        for _, item in ipairs(droneParts) do
+            if item.part and item.part.Parent then
+                if item.kind == "rotor" then
+                    item.part.CFrame = baseCF * item.offset * CFrame.Angles(0, rotorSpinAngle * item.sign, 0)
+                elseif item.kind == "gimbal" then
+                    local pivotCF = baseCF * CFrame.new(0, -0.24, -0.82) * pitchCF * CFrame.new(0, 0.24, 0.82)
+                    item.part.CFrame = pivotCF * item.offset
+                else
+                    item.part.CFrame = baseCF * item.offset
+                end
+            end
+        end
+    end
+
+    -- ========== PORTRAIT (9:16) / LANDSCAPE (16:9) FRAMING ==========
+    local function updatePortraitBars()
+        if not portraitLeftBar or not portraitRightBar then return end
+        if premOrientation ~= "Portrait" or not premViewingDrone then
+            if portraitFrameGui then portraitFrameGui.Enabled = false end
+            return
+        end
+        local cam = getCamera()
+        local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+        local targetW = math.floor(vp.Y * (9 / 16))
+        local barW = math.max(0, math.floor((vp.X - targetW) / 2))
+        portraitLeftBar.Size = UDim2.new(0, barW, 1, 0)
+        portraitRightBar.Size = UDim2.new(0, barW, 1, 0)
+        portraitRightBar.Position = UDim2.new(1, -barW, 0, 0)
+        if portraitFrameGui then portraitFrameGui.Enabled = (barW > 0) end
+    end
+
+    local function ensurePortraitOverlay()
+        if portraitFrameGui and portraitFrameGui.Parent then
+            updatePortraitBars()
+            return
+        end
+        local sg = Instance.new("ScreenGui")
+        sg.Name = "KurooDronePortraitFrame"
+        sg.IgnoreGuiInset = true
+        sg.ResetOnSpawn = false
+        sg.DisplayOrder = 5
+        pcall(function() sg.Parent = CoreGui end)
+        if not sg.Parent then sg.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+        portraitFrameGui = sg
+
+        local function makeBar(name)
+            local f = Instance.new("Frame")
+            f.Name = name
+            f.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+            f.BorderSizePixel = 0
+            f.Position = UDim2.new(0, 0, 0, 0)
+            f.Parent = sg
+            return f
+        end
+        portraitLeftBar = makeBar("LeftBar")
+        portraitRightBar = makeBar("RightBar")
+        updatePortraitBars()
+    end
+
+    local function destroyPortraitOverlay()
+        if portraitFrameGui and portraitFrameGui.Parent then
+            pcall(function() portraitFrameGui:Destroy() end)
+        end
+        portraitFrameGui = nil
+        portraitLeftBar = nil
+        portraitRightBar = nil
+    end
+
+    -- ========== HIDE UI (ROBLOX COREGUI + MAP PLAYERGUI) ==========
+    local function setHideGameUi(state)
+        premHideUiEnabled = state
+        local pgui = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+        if state then
+            if savedCoreGuiStates == nil then
+                savedCoreGuiStates = {}
+                for _, cgType in ipairs(Enum.CoreGuiType:GetEnumItems()) do
+                    if cgType ~= Enum.CoreGuiType.All then
+                        local ok, cur = pcall(function() return StarterGui:GetCoreGuiEnabled(cgType) end)
+                        savedCoreGuiStates[cgType] = ok and cur or true
+                    end
+                end
+            end
+            pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
+
+            if pgui then
+                for _, gui in ipairs(pgui:GetChildren()) do
+                    if gui:IsA("ScreenGui") and not string.find(gui.Name, "Kuroo", 1, true) then
+                        if savedPlayerGuis[gui] == nil then
+                            savedPlayerGuis[gui] = gui.Enabled
+                        end
+                        pcall(function() gui.Enabled = false end)
+                    end
+                end
+                if not playerGuiAddedConn then
+                    playerGuiAddedConn = pgui.ChildAdded:Connect(function(ch)
+                        if premHideUiEnabled and ch:IsA("ScreenGui") and not string.find(ch.Name, "Kuroo", 1, true) then
+                            savedPlayerGuis[ch] = ch.Enabled
+                            pcall(function() ch.Enabled = false end)
+                        end
+                    end)
+                end
+            end
+        else
+            if playerGuiAddedConn then
+                pcall(function() playerGuiAddedConn:Disconnect() end)
+                playerGuiAddedConn = nil
+            end
+            if savedCoreGuiStates then
+                for cgType, wasOn in pairs(savedCoreGuiStates) do
+                    pcall(function() StarterGui:SetCoreGuiEnabled(cgType, wasOn) end)
+                end
+                savedCoreGuiStates = nil
+            else
+                pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true) end)
+            end
+            for gui, wasOn in pairs(savedPlayerGuis) do
+                if gui and gui.Parent then
+                    pcall(function() gui.Enabled = wasOn end)
+                end
+            end
+            table.clear(savedPlayerGuis)
+        end
+
+        if premHudHideBtn and premHudHideBtn.Parent then
+            premHudHideBtn.Text = premHideUiEnabled and "Show UI" or "Hide UI"
+            premHudHideBtn.BackgroundColor3 = premHideUiEnabled and getAccentColor() or Color3.fromRGB(32, 32, 42)
+        end
+    end
+
+    -- ========== SWITCH CAMERA KE DRONE POV / KEMBALI KE PLAYER ==========
+    local function setPremViewingDrone(state)
+        premViewingDrone = state
+        local cam = getCamera()
+        local _, _, hrp, hum = getCharParts()
+
+        if state then
+            if presetCamEnabled then setPresetCam(false) end
+            if cam and savedPremCamType == nil then
+                savedPremCamType = cam.CameraType
+                savedPremCamSubj = cam.CameraSubject
+                savedPremFov     = cam.FieldOfView
+            end
+            if hrp and savedCharAnchored == nil then
+                savedCharAnchored = hrp.Anchored
+                hrp.Anchored = true
+            end
+            setDroneLocalHidden(true)
+            ensurePortraitOverlay()
+        else
+            premRightDragging = false
+            premTouchDragId   = nil
+            UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+            if hrp and savedCharAnchored ~= nil then
+                hrp.Anchored = savedCharAnchored
+                savedCharAnchored = nil
+            end
+            setDroneLocalHidden(false)
+            updatePortraitBars()
+            if cam then
+                cam.CameraType = (savedPremCamType and savedPremCamType ~= Enum.CameraType.Scriptable)
+                    and savedPremCamType or Enum.CameraType.Custom
+                if focusHeadEnabled then
+                    applyFocusHeadSubject()
+                elseif hum then
+                    cam.CameraSubject = hum
+                elseif savedPremCamSubj and savedPremCamSubj.Parent then
+                    cam.CameraSubject = savedPremCamSubj
+                end
+                if savedPremFov then
+                    cam.FieldOfView = savedPremFov
+                end
+            end
+            savedPremCamType = nil
+            savedPremCamSubj = nil
+            savedPremFov     = nil
+        end
+
+        if premHudSwitchBtn and premHudSwitchBtn.Parent then
+            premHudSwitchBtn.Text = premViewingDrone and "Kembali ke Player" or "Switch ke Drone Cam"
+            premHudSwitchBtn.BackgroundColor3 = premViewingDrone and Color3.fromRGB(36, 155, 86) or getAccentColor()
+        end
+        syncPremToggle(togPremSwitchRef, premViewingDrone)
+    end
+
+    -- ========== FLOATING CONTROLLER HUD (PC & MOBILE) ==========
+    local function destroyPremHud()
+        for k in pairs(premHold) do premHold[k] = false end
+        premHudSwitchBtn = nil
+        premHudOrientBtn = nil
+        premHudHideBtn   = nil
+        premHudStroke    = nil
+        if premHudGui and premHudGui.Parent then
+            pcall(function() premHudGui:Destroy() end)
+        end
+        premHudGui = nil
+    end
+
+    local function buildPremHud()
+        destroyPremHud()
+        if not premDroneEnabled then return end
+
+        local sg = Instance.new("ScreenGui")
+        sg.Name = "KurooPremDroneHUD"
+        sg.ResetOnSpawn = false
+        sg.DisplayOrder = 20
+        sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        pcall(function() sg.Parent = CoreGui end)
+        if not sg.Parent then sg.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+        premHudGui = sg
+
+        local panel = Instance.new("Frame")
+        panel.Name = "PremDronePad"
+        panel.Size = UDim2.fromOffset(224, 214)
+        panel.Position = UDim2.new(1, -238, 0.5, -107)
+        panel.BackgroundColor3 = Color3.fromRGB(16, 16, 22)
+        panel.BackgroundTransparency = 0.1
+        panel.BorderSizePixel = 0
+        panel.Active = true
+        panel.Parent = sg
+
+        local pCorner = Instance.new("UICorner")
+        pCorner.CornerRadius = UDim.new(0, 10)
+        pCorner.Parent = panel
+
+        local pStroke = Instance.new("UIStroke")
+        pStroke.Color = getAccentColor()
+        pStroke.Thickness = 1.4
+        pStroke.Transparency = 0.25
+        pStroke.Parent = panel
+        premHudStroke = pStroke
+
+        local header = Instance.new("TextLabel")
+        header.Size = UDim2.new(1, 0, 0, 24)
+        header.BackgroundColor3 = Color3.fromRGB(26, 26, 34)
+        header.BackgroundTransparency = 0.1
+        header.Text = "Drone Camera 3D"
+        header.TextColor3 = Color3.fromRGB(255, 255, 255)
+        header.Font = Enum.Font.GothamBold
+        header.TextSize = 11
+        header.Parent = panel
+
+        local hCorner = Instance.new("UICorner")
+        hCorner.CornerRadius = UDim.new(0, 10)
+        hCorner.Parent = header
+
+        local dragging, dragStart, startPos = false, nil, nil
+        header.InputBegan:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                dragStart = inp.Position
+                startPos = panel.Position
+                inp.Changed:Connect(function()
+                    if inp.UserInputState == Enum.UserInputState.End then dragging = false end
+                end)
+            end
+        end)
+        UserInputService.InputChanged:Connect(function(inp)
+            if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+                local delta = inp.Position - dragStart
+                panel.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            end
+        end)
+
+        local function makeBtn(text, x, y, w, h, holdKey, onTap, bgOverride)
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.fromOffset(w, h)
+            btn.Position = UDim2.fromOffset(x, y)
+            btn.BackgroundColor3 = bgOverride or Color3.fromRGB(32, 32, 42)
+            btn.Text = text
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            btn.Font = Enum.Font.GothamBold
+            btn.TextSize = 11
+            btn.AutoButtonColor = true
+            btn.Parent = panel
+            local c = Instance.new("UICorner")
+            c.CornerRadius = UDim.new(0, 6)
+            c.Parent = btn
+
+            if holdKey then
+                btn.InputBegan:Connect(function(inp)
+                    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                        premHold[holdKey] = true
+                        btn.BackgroundColor3 = getAccentColor()
+                    end
+                end)
+                btn.InputEnded:Connect(function(inp)
+                    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                        premHold[holdKey] = false
+                        btn.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+                    end
+                end)
+            elseif onTap then
+                btn.MouseButton1Click:Connect(onTap)
+            end
+            return btn
+        end
+
+        -- Baris 1: Switch POV Button (Full Width)
+        premHudSwitchBtn = makeBtn(
+            premViewingDrone and "Kembali ke Player" or "Switch ke Drone Cam",
+            8, 30, 208, 28, nil,
+            function()
+                setPremViewingDrone(not premViewingDrone)
+            end,
+            premViewingDrone and Color3.fromRGB(36, 155, 86) or getAccentColor()
+        )
+
+        -- Baris 2: Landscape/Portrait + Hide UI + Summon
+        premHudOrientBtn = makeBtn(premOrientation, 8, 63, 72, 26, nil, function()
+            premOrientation = (premOrientation == "Landscape") and "Portrait" or "Landscape"
+            premHudOrientBtn.Text = premOrientation
+            if drpPremOrientRef and drpPremOrientRef.Set then
+                premSyncingUI = true
+                pcall(function() drpPremOrientRef:Set(premOrientation) end)
+                premSyncingUI = false
+            end
+            updatePortraitBars()
+        end)
+
+        premHudHideBtn = makeBtn(
+            premHideUiEnabled and "Show UI" or "Hide UI",
+            84, 63, 64, 26, nil,
+            function()
+                setHideGameUi(not premHideUiEnabled)
+                syncPremToggle(togPremHideUiRef, premHideUiEnabled)
+            end,
+            premHideUiEnabled and getAccentColor() or Color3.fromRGB(32, 32, 42)
+        )
+
+        makeBtn("Summon", 152, 63, 64, 26, nil, function()
+            local _, _, hrp = getCharParts()
+            if hrp then
+                premDronePos = (hrp.CFrame * CFrame.new(0, 3.5, -5)).Position
+                local _, yaw = hrp.CFrame:ToEulerAnglesYXZ()
+                premDroneYaw = yaw
+            end
+        end)
+
+        -- Baris 3: Posisi (Maju / Mundur / Naik / Turun)
+        makeBtn("Maju ▲",  8,   94, 50, 26, "fwd")
+        makeBtn("Mundur",  61,  94, 50, 26, "back")
+        makeBtn("Naik ▲",  114, 94, 50, 26, "up")
+        makeBtn("Turun ▼", 167, 94, 49, 26, "down")
+
+        -- Baris 4: Kiri / Kanan / Putar Yaw
+        makeBtn("◀ Geser", 8,   124, 50, 26, "left")
+        makeBtn("Geser ▶", 61,  124, 50, 26, "right")
+        makeBtn("Putar ◀", 114, 124, 50, 26, "yawL")
+        makeBtn("Putar ▶", 167, 124, 49, 26, "yawR")
+
+        -- Baris 5: Tilt (Kemiringan)
+        makeBtn("Tilt -",  8,   154, 66, 26, "tiltL")
+        makeBtn("0°",      78,  154, 68, 26, nil, function()
+            premDroneTilt = 0
+            syncPremSlider(sldPremTiltRef, 0)
+        end)
+        makeBtn("Tilt +",  150, 154, 66, 26, "tiltR")
+
+        -- Baris 6: Zoom POV (FOV)
+        makeBtn("Zoom + (FOV)", 8,   184, 102, 24, "zoomIn")
+        makeBtn("Zoom - (FOV)", 114, 184, 102, 24, "zoomOut")
+    end
+
+    -- ========== DRONE CAMERA RENDER LOOP ==========
+    local function stopPremDroneLoop()
+        if premRenderConn then pcall(function() premRenderConn:Disconnect() end) premRenderConn = nil end
+        if premWheelConn then pcall(function() premWheelConn:Disconnect() end) premWheelConn = nil end
+        if premDragBeganConn then pcall(function() premDragBeganConn:Disconnect() end) premDragBeganConn = nil end
+        if premDragEndedConn then pcall(function() premDragEndedConn:Disconnect() end) premDragEndedConn = nil end
+        premRightDragging = false
+        premTouchDragId   = nil
+    end
+
+    local function startPremDroneLoop()
+        if premRenderConn then return end
+
+        premDragBeganConn = UserInputService.InputBegan:Connect(function(inp, gp)
+            if not premViewingDrone or gp then return end
+            if inp.UserInputType == Enum.UserInputType.MouseButton2 then
+                premRightDragging = true
+                UserInputService.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
+            elseif inp.UserInputType == Enum.UserInputType.Touch and premTouchDragId == nil then
+                premTouchDragId = inp
+                premTouchLastPos = inp.Position
+            end
+        end)
+
+        premDragEndedConn = UserInputService.InputEnded:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.MouseButton2 then
+                premRightDragging = false
+                if premViewingDrone then
+                    UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+                end
+            elseif inp == premTouchDragId then
+                premTouchDragId = nil
+                premTouchLastPos = nil
+            end
+        end)
+
+        premWheelConn = UserInputService.InputChanged:Connect(function(inp, gp)
+            if not premViewingDrone then return end
+            if not gp and inp.UserInputType == Enum.UserInputType.MouseWheel then
+                premDroneFov = math.clamp(premDroneFov - (inp.Position.Z * 4), 15, 110)
+                syncPremSlider(sldPremFovRef, math.floor(premDroneFov + 0.5))
+            elseif inp == premTouchDragId and inp.UserInputType == Enum.UserInputType.Touch and premTouchLastPos then
+                local d = inp.Position - premTouchLastPos
+                premTouchLastPos = inp.Position
+                premDroneYaw   = premDroneYaw - (d.X * 0.0045)
+                premDronePitch = math.clamp(premDronePitch - (d.Y * 0.0045), -1.35, 1.35)
+            end
+        end)
+
+        premRenderConn = RunService.RenderStepped:Connect(function(dt)
+            if not premDroneEnabled then return end
+
+            -- Rotasi mouse kanan saat di dalam Drone POV
+            if premViewingDrone and premRightDragging then
+                local delta = UserInputService:GetMouseDelta()
+                premDroneYaw   = premDroneYaw - (delta.X * 0.004)
+                premDronePitch = math.clamp(premDronePitch - (delta.Y * 0.004), -1.35, 1.35)
+            end
+
+            -- Yaw dari tombol HUD
+            local yawDir = (premHold.yawL and 1 or 0) - (premHold.yawR and 1 or 0)
+            if yawDir ~= 0 then
+                premDroneYaw = premDroneYaw + (yawDir * 1.8 * dt)
+            end
+
+            -- Kemiringan (Tilt Z/X atau tombol HUD)
+            local typing = UserInputService:GetFocusedTextBox() ~= nil
+            local tiltDir = (premHold.tiltR and 1 or 0) - (premHold.tiltL and 1 or 0)
+            if premViewingDrone and not typing then
+                if UserInputService:IsKeyDown(Enum.KeyCode.Z) then tiltDir = tiltDir - 1 end
+                if UserInputService:IsKeyDown(Enum.KeyCode.X) then tiltDir = tiltDir + 1 end
+            end
+            if tiltDir ~= 0 then
+                premDroneTilt = math.clamp(premDroneTilt + (tiltDir * 55 * dt), -90, 90)
+                syncPremSlider(sldPremTiltRef, math.floor(premDroneTilt + 0.5))
+            end
+
+            -- Zoom FOV dari tombol HUD
+            local zDir = (premHold.zoomOut and 1 or 0) - (premHold.zoomIn and 1 or 0)
+            if zDir ~= 0 then
+                premDroneFov = math.clamp(premDroneFov + (zDir * 35 * dt), 15, 110)
+                syncPremSlider(sldPremFovRef, math.floor(premDroneFov + 0.5))
+            end
+
+            -- Gerak posisi drone (HUD + Keyboard WASD/EQ saat viewing)
+            local moveLocal = Vector3.new(
+                (premHold.right and 1 or 0) - (premHold.left and 1 or 0),
+                0,
+                (premHold.back and 1 or 0) - (premHold.fwd and 1 or 0)
+            )
+            local vert = (premHold.up and 1 or 0) - (premHold.down and 1 or 0)
+            local mult = 1
+
+            if premViewingDrone and not typing then
+                if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveLocal = moveLocal + Vector3.new(0, 0, -1) end
+                if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveLocal = moveLocal + Vector3.new(0, 0,  1) end
+                if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveLocal = moveLocal + Vector3.new(-1, 0, 0) end
+                if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveLocal = moveLocal + Vector3.new( 1, 0, 0) end
+                if UserInputService:IsKeyDown(Enum.KeyCode.E) or UserInputService:IsKeyDown(Enum.KeyCode.Space) then vert = vert + 1 end
+                if UserInputService:IsKeyDown(Enum.KeyCode.Q) or UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then vert = vert - 1 end
+                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then mult = 2 end
+            end
+
+            local rotCF = CFrame.fromEulerAnglesYXZ(premDronePitch, premDroneYaw, 0)
+            local stepMove = rotCF:VectorToWorldSpace(moveLocal * premDroneSpeed * mult * dt)
+                + Vector3.new(0, vert * premDroneSpeed * mult * dt, 0)
+            premDronePos = premDronePos + stepMove
+
+            updateDroneModelTransform(dt)
+
+            if premViewingDrone then
+                local cam = getCamera()
+                if cam then
+                    local lensOffset = (CFrame.new(premDronePos) * CFrame.Angles(0, premDroneYaw, 0) * CFrame.Angles(premDronePitch, 0, 0))
+                        * CFrame.new(0, -0.38, -1.25)
+                    cam.CameraType = Enum.CameraType.Scriptable
+                    cam.CFrame = lensOffset * CFrame.Angles(0, 0, math.rad(premDroneTilt))
+                    cam.FieldOfView = premDroneFov
+                    updatePortraitBars()
+                end
+            end
+        end)
+    end
+
+    local function setPremDroneEnabled(state)
+        premDroneEnabled = state
+        if state then
+            local _, _, hrp = getCharParts()
+            if hrp then
+                premDronePos = (hrp.CFrame * CFrame.new(0, 3.5, -5)).Position
+                local _, yaw = hrp.CFrame:ToEulerAnglesYXZ()
+                premDroneYaw = yaw
+            end
+            premDronePitch = -0.1
+            buildDrone3DModel()
+            buildPremHud()
+            startPremDroneLoop()
+        else
+            if premViewingDrone then setPremViewingDrone(false) end
+            if premHideUiEnabled then
+                setHideGameUi(false)
+                syncPremToggle(togPremHideUiRef, false)
+            end
+            destroyPortraitOverlay()
+            destroyPremHud()
+            stopPremDroneLoop()
+            destroyDroneModel()
+        end
+    end
+
+    table.insert(ctx._themeListeners, function()
+        if premHudStroke and premHudStroke.Parent then
+            premHudStroke.Color = getAccentColor()
+        end
+        if premHudSwitchBtn and premHudSwitchBtn.Parent and not premViewingDrone then
+            premHudSwitchBtn.BackgroundColor3 = getAccentColor()
+        end
+        if premHudHideBtn and premHudHideBtn.Parent and premHideUiEnabled then
+            premHudHideBtn.BackgroundColor3 = getAccentColor()
+        end
+    end)
+
+    local secPremDrone = tabCamera:AddSection({ Name = "Drone Camera 3D" })
+
+    togPremDroneRef = secPremDrone:AddToggle({
+        Name = "Drone Camera (3D)",
+        Desc = "Spawn 3D drone & controller",
+        Default = false,
+        Callback = function(state)
+            if premSyncingUI then return end
+            setPremDroneEnabled(state)
+        end,
+    })
+
+    togPremSwitchRef = secPremDrone:AddToggle({
+        Name = "Switch ke Drone Cam",
+        Default = false,
+        Callback = function(state)
+            if premSyncingUI then return end
+            if state then
+                if not premDroneEnabled then
+                    setPremDroneEnabled(true)
+                    syncPremToggle(togPremDroneRef, true)
+                end
+                setPremViewingDrone(true)
+            else
+                setPremViewingDrone(false)
+            end
+        end,
+    })
+
+    drpPremOrientRef = secPremDrone:AddDropdown({
+        Name = "Orientasi",
+        Options = { "Landscape", "Portrait" },
+        Default = "Landscape",
+        Callback = function(selected)
+            if premSyncingUI then return end
+            premOrientation = selected
+            if premHudOrientBtn and premHudOrientBtn.Parent then
+                premHudOrientBtn.Text = selected
+            end
+            updatePortraitBars()
+        end,
+    })
+
+    togPremHideUiRef = secPremDrone:AddToggle({
+        Name = "Hide UI (Roblox & Map)",
+        Default = false,
+        Callback = function(state)
+            if premSyncingUI then return end
+            setHideGameUi(state)
+        end,
+    })
+
+    sldPremFovRef = secPremDrone:AddSlider({
+        Name = "Zoom POV (FOV)",
+        Min = 15,
+        Max = 110,
+        Default = premDroneFov,
+        Callback = function(val)
+            if premSyncingUI then return end
+            premDroneFov = val
+        end,
+    })
+
+    sldPremTiltRef = secPremDrone:AddSlider({
+        Name = "Kemiringan (Tilt)",
+        Min = -90,
+        Max = 90,
+        Default = premDroneTilt,
+        Callback = function(val)
+            if premSyncingUI then return end
+            premDroneTilt = val
+        end,
+    })
+
+    secPremDrone:AddSlider({
+        Name = "Kecepatan Drone",
+        Min = 5,
+        Max = 80,
+        Default = premDroneSpeed,
+        Callback = function(val)
+            premDroneSpeed = val
+        end,
+    })
+
+    secPremDrone:AddButton({
+        Name = "Panggil Drone ke Sini",
+        Callback = function()
+            if not premDroneEnabled then return end
+            local _, _, hrp = getCharParts()
+            if hrp then
+                premDronePos = (hrp.CFrame * CFrame.new(0, 3.5, -5)).Position
+                local _, yaw = hrp.CFrame:ToEulerAnglesYXZ()
+                premDroneYaw = yaw
+            end
+        end,
+    })
+
+    window:OnUnload(function()
+        focusHeadEnabled = false
+        presetCamEnabled = false
+        premDroneEnabled = false
+        if premViewingDrone then setPremViewingDrone(false) end
+        if premHideUiEnabled then setHideGameUi(false) end
+        if charAddedConn then pcall(function() charAddedConn:Disconnect() end) charAddedConn = nil end
+        destroyMobileHud()
+        stopPresetLoop()
+        restoreCameraBaseline()
+        destroyPortraitOverlay()
+        destroyPremHud()
+        stopPremDroneLoop()
+        destroyDroneModel()
+    end)
+end
