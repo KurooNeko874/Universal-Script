@@ -24,7 +24,8 @@ return function(ctx)
     local droneSpeed        = 2    -- Kecepatan orbit (-10 .. 10)
     local droneDistance     = 18   -- Jarak zoom (4 .. 80)
     local droneTilt         = 0    -- Kemiringan / Roll (-60 .. 60)
-    local droneAngle        = 0    -- Radian orbit
+    local droneAngle        = 0
+    local cinematicTime     = 0    -- Radian orbit
 
     local savedCameraType   = nil
     local savedCameraSubj   = nil
@@ -311,21 +312,47 @@ return function(ctx)
             local pivot = (focusHeadEnabled and head) and head.Position or (hrp.Position + Vector3.new(0, 1.5, 0))
             local camPos
 
-            if activePreset == "Top-Down (Bird Eye)" then
-                local topHeight = math.max(8, droneHeight + droneDistance * 0.85)
-                camPos = pivot + Vector3.new(0, topHeight, 1.2)
-            elseif activePreset == "Front Showcase (Selfie)" then
-                local lookFlat = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z)
-                if lookFlat.Magnitude < 0.01 then lookFlat = Vector3.new(0, 0, -1) else lookFlat = lookFlat.Unit end
-                camPos = pivot + (lookFlat * math.clamp(droneDistance * 0.55, 4, 35)) + Vector3.new(0, math.clamp(droneHeight * 0.25, -4, 18), 0)
-            elseif activePreset == "Side Follow (2.5D)" then
-                local rightFlat = Vector3.new(hrp.CFrame.RightVector.X, 0, hrp.CFrame.RightVector.Z)
-                if rightFlat.Magnitude < 0.01 then rightFlat = Vector3.new(1, 0, 0) else rightFlat = rightFlat.Unit end
-                camPos = pivot + (rightFlat * droneDistance) + Vector3.new(0, math.clamp(droneHeight * 0.35, -6, 30), 0)
-            elseif activePreset == "Low Angle (Hero Shot)" then
-                local backFlat = Vector3.new(-hrp.CFrame.LookVector.X, 0, -hrp.CFrame.LookVector.Z)
-                if backFlat.Magnitude < 0.01 then backFlat = Vector3.new(0, 0, 1) else backFlat = backFlat.Unit end
-                camPos = pivot + (backFlat * math.clamp(droneDistance * 0.75, 5, 45)) + Vector3.new(0, math.clamp(-2.5 + (droneHeight * 0.15), -4, 15), 0)
+            if activePreset == "Cinematic Top-to-Front" then
+                local frontDir = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z)
+                if frontDir.Magnitude < 0.01 then frontDir = Vector3.new(0, 0, -1) else frontDir = frontDir.Unit end
+                local rightDir = Vector3.new(-frontDir.Z, 0, frontDir.X)
+
+                local speedMult = math.clamp(math.abs(droneSpeed) / 2, 0.25, 3.0)
+                local spinDir = (droneSpeed < 0) and -1 or 1
+                local dropDur = 3.2 / speedMult
+                local holdDur = 2.5
+                local riseDur = 3.2 / speedMult
+                local totalDur = dropDur + holdDur + riseDur
+
+                cinematicTime = (cinematicTime + dt) % totalDur
+
+                local topHeight = math.max(10, droneHeight + droneDistance * 0.65)
+                local topRadius = math.max(3, droneDistance * 0.28)
+                local frontRadius = math.clamp(droneDistance * 0.72, 5, 45)
+                local frontHeight = math.clamp(droneHeight * 0.1, -2, 6)
+
+                local theta, radius, height
+                if cinematicTime < dropDur then
+                    -- Fase 1: Dari atas turun sambil rotasi ke depan
+                    local u = 0.5 - 0.5 * math.cos(math.pi * (cinematicTime / dropDur))
+                    theta  = spinDir * math.pi * (1 - u)
+                    radius = topRadius + (frontRadius - topRadius) * u
+                    height = topHeight + (frontHeight - topHeight) * u
+                elseif cinematicTime < (dropDur + holdDur) then
+                    -- Fase 2: Tunggu 2.5 detik tepat di depan karakter
+                    theta  = 0
+                    radius = frontRadius
+                    height = frontHeight
+                else
+                    -- Fase 3: Rotasi kembali ke atas (menyambung mulus ke fase 1)
+                    local u = 0.5 - 0.5 * math.cos(math.pi * ((cinematicTime - dropDur - holdDur) / riseDur))
+                    theta  = -spinDir * math.pi * u
+                    radius = frontRadius + (topRadius - frontRadius) * u
+                    height = frontHeight + (topHeight - frontHeight) * u
+                end
+
+                local horizDir = (frontDir * math.cos(theta)) + (rightDir * math.sin(theta))
+                camPos = pivot + (horizDir * radius) + Vector3.new(0, height, 0)
             else
                 -- Default: Drone Orbit (Memutari Badan)
                 droneAngle = droneAngle + (droneSpeed * 0.65 * dt)
@@ -357,6 +384,7 @@ return function(ctx)
                 local diff = cam.CFrame.Position - hrp.Position
                 droneAngle = math.atan2(diff.Z, diff.X)
             end
+            cinematicTime = 0
             startPresetLoop()
             buildMobileHud()
         else
@@ -398,14 +426,12 @@ return function(ctx)
         Name = "Preset Kamera",
         Options = {
             "Drone Orbit",
-            "Top-Down (Bird Eye)",
-            "Front Showcase (Selfie)",
-            "Side Follow (2.5D)",
-            "Low Angle (Hero Shot)",
+            "Cinematic Top-to-Front",
         },
         Default = "Drone Orbit",
         Callback = function(selected)
             activePreset = selected
+            cinematicTime = 0
             if presetCamEnabled then
                 notify("Camera Preset", selected, 2)
             end
