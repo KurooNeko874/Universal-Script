@@ -29,6 +29,7 @@ local HttpService          = game:GetService("HttpService")
 local MarketplaceService   = game:GetService("MarketplaceService")
 local AvatarEditorService  = game:GetService("AvatarEditorService")
 local CoreGui              = game:GetService("CoreGui")
+local RunService           = game:GetService("RunService")
 
 -- ============================================================
 -- 2. PEMBERSIHAN INSTANCE LAMA (Agar Tidak Dobel Jika Dijalankan Ulang)
@@ -500,9 +501,11 @@ local function hentikanEmoteAktif(waktuFade)
         Status.TrackAktif = nil
         Status.IdEmoteAktif = nil
     end
+    Status.PosisiEmoteMulai = nil
+    Status.WaktuEmoteMulai = 0
 end
 
--- Pantau pergerakan karakter agar emote otomatis berhenti seperti bawaan Roblox
+-- Pantau pergerakan fisik karakter (berpindah posisi / kecepatan / melompat), bukan sekadar input WASD
 local function pasangDeteksiGerakKarakter(karakter)
     bersihkanKoneksiKarakter()
     if not karakter then return end
@@ -510,29 +513,69 @@ local function pasangDeteksiGerakKarakter(karakter)
     local humanoid = karakter:FindFirstChildOfClass("Humanoid") or karakter:WaitForChild("Humanoid", 5)
     if not humanoid then return end
 
-    -- Berhenti saat mulai berjalan / menggerakkan analog atau WASD
-    table.insert(Status.KoneksiKarakter, humanoid:GetPropertyChangedSignal("MoveDirection"):Connect(function()
-        if Status.TrackAktif and humanoid.MoveDirection.Magnitude > 0.05 then
+    local function getRoot()
+        return karakter:FindFirstChild("HumanoidRootPart") or karakter.PrimaryPart
+    end
+
+    -- Deteksi gerak fisik nyata (perpindahan posisi / kecepatan / loncatan), bukan hanya input WASD/MoveDirection
+    table.insert(Status.KoneksiKarakter, RunService.Heartbeat:Connect(function()
+        if not Status.TrackAktif then return end
+        local root = getRoot()
+        if not root or not root.Parent then return end
+
+        -- Jika karakter di-Anchor (misal saat pakai Drone Camera 3D / Freeze), karakter diam -> jangan stop emote
+        if root.Anchored then
+            Status.PosisiEmoteMulai = root.Position
+            return
+        end
+
+        if not Status.PosisiEmoteMulai then
+            Status.PosisiEmoteMulai = root.Position
+            return
+        end
+
+        if (os.clock() - (Status.WaktuEmoteMulai or 0)) < 0.12 then
+            return
+        end
+
+        local pos = root.Position
+        local startPos = Status.PosisiEmoteMulai
+        local dx = pos.X - startPos.X
+        local dz = pos.Z - startPos.Z
+        local dy = math.abs(pos.Y - startPos.Y)
+        local horizDist = math.sqrt(dx * dx + dz * dz)
+
+        local vel = root.AssemblyLinearVelocity
+        local horizSpeed = math.sqrt(vel.X * vel.X + vel.Z * vel.Z)
+
+        if horizDist > 0.65 or horizSpeed > 1.5 or dy > 0.85 or vel.Y > 4.0 then
             hentikanEmoteAktif(0.15)
         end
     end))
 
-    -- Berhenti saat melompat
+    -- Berhenti saat benar-benar melompat (diabaikan jika karakter sedang di-Anchor)
     table.insert(Status.KoneksiKarakter, humanoid.Jumping:Connect(function(aktif)
-        if aktif and Status.TrackAktif then
-            hentikanEmoteAktif(0.1)
-        end
+        if not aktif or not Status.TrackAktif then return end
+        local root = getRoot()
+        if root and root.Anchored then return end
+        hentikanEmoteAktif(0.1)
     end))
 
-    -- Berhenti saat memanjat, berenang, duduk, jatuh, ragdoll, atau mati
+    -- Berhenti saat melompat, memanjat, berenang, duduk, jatuh, ragdoll, atau mati
     table.insert(Status.KoneksiKarakter, humanoid.StateChanged:Connect(function(_, statusBaru)
         if not Status.TrackAktif then return end
-        if statusBaru == Enum.HumanoidStateType.Climbing
+        if statusBaru == Enum.HumanoidStateType.Dead then
+            hentikanEmoteAktif(0)
+            return
+        end
+        local root = getRoot()
+        if root and root.Anchored then return end
+        if statusBaru == Enum.HumanoidStateType.Jumping
+            or statusBaru == Enum.HumanoidStateType.Climbing
             or statusBaru == Enum.HumanoidStateType.Swimming
             or statusBaru == Enum.HumanoidStateType.Seated
             or statusBaru == Enum.HumanoidStateType.FallingDown
             or statusBaru == Enum.HumanoidStateType.Ragdoll
-            or statusBaru == Enum.HumanoidStateType.Dead
             or statusBaru == Enum.HumanoidStateType.Freefall
         then
             hentikanEmoteAktif(0.15)
@@ -592,6 +635,10 @@ end
 local function ikatSiklusTrack(track, idEmote)
     Status.TrackAktif = track
     Status.IdEmoteAktif = idEmote
+    Status.WaktuEmoteMulai = os.clock()
+    local kar = PemainLokal.Character
+    local root = kar and (kar:FindFirstChild("HumanoidRootPart") or kar.PrimaryPart)
+    Status.PosisiEmoteMulai = root and root.Position or nil
     pcall(function()
         track:AdjustSpeed(Status.Kecepatan)
     end)
@@ -599,6 +646,8 @@ local function ikatSiklusTrack(track, idEmote)
         if Status.TrackAktif == track then
             Status.TrackAktif = nil
             Status.IdEmoteAktif = nil
+            Status.PosisiEmoteMulai = nil
+            Status.WaktuEmoteMulai = 0
         end
     end)
 end
