@@ -14,16 +14,20 @@ return function(ctx)
     -- =========================================================================
     -- CONSTANTS & STATE
     -- =========================================================================
-    local DISASTER_INTERVAL = 300 -- 5 menit sekali random disaster
-    local GODZILLA_MAX_HP   = 15000
+    local COOLDOWN_DURATION = 300 -- Jeda 5 menit setelah pertarungan selesai
+    local GODZILLA_MAX_HP   = 18000
     local MUTANT_MAX_HP     = 10000
     local ZOMBIE_COUNT      = 50
     local ZOMBIE_MAX_HP     = 120
 
     local disasterEnabled   = false
     local isUnloaded        = false
+
+    -- Lifecycle state: "idle" | "active" | "cooldown"
+    local roundPhase        = "idle"
     local activeRoundId     = 0
     local activeDisaster    = nil  -- "Godzilla" | "ZombieApocalypse"
+    local activeSpawnPos    = nil
     local nextDisasterAt    = 0
     local bossMaxHp         = 0
     local bossRemoteDmg     = 0
@@ -31,6 +35,7 @@ return function(ctx)
     local bossLastSentDmg   = 0
     local bossDead          = false
     local coopPlayerCount   = 1
+    local activeDisasterIds = {} -- { [userId] = true } player yang sedang aktif di Disaster Mode
 
     local worldFolder       = nil
     local hudGui            = nil
@@ -46,8 +51,8 @@ return function(ctx)
 
     local godzillaObj       = nil
     local mutantObj         = nil
-    local zombies           = {} -- { { model, root, parts, pos, yaw, hp, maxHp, spd, phase, lastHit } }
-    local pickups           = {} -- { { kind, model, pos, basePos, active, respawnAt } }
+    local zombies           = {} -- { { id, model, torso, head, eyeL, eyeR, armL, armR, legL, legR, pos, yaw, hp, maxHp, spd, phase, lastHit, lastGnd, alive } }
+    local pickups           = {} -- { { kind, model, parts, basePos, active, respawnAt } }
     local projectiles       = {} -- { { part, pos, dir, speed, born, dmg, radius } }
     local activeConns       = {}
 
@@ -63,36 +68,36 @@ return function(ctx)
     local WEAPON_DEFS = {
         DE = {
             name    = "Desert Eagle (DE)",
-            damage  = 175,
+            damage  = 185,
             magSize = 7,
-            reserve = 56,
+            reserve = 63,
             rate    = 0.24,
             reload  = 1.25,
             auto    = false,
-            range   = 260,
+            range   = 440,
             color   = Color3.fromRGB(255, 225, 110),
         },
         AK = {
             name    = "AK-47 (AK)",
-            damage  = 60,
+            damage  = 65,
             magSize = 30,
-            reserve = 180,
+            reserve = 210,
             rate    = 0.095,
-            reload  = 1.6,
+            reload  = 1.55,
             auto    = true,
-            range   = 280,
+            range   = 460,
             color   = Color3.fromRGB(255, 190, 75),
         },
         RocketLauncher = {
             name    = "Rocket Launcher",
-            damage  = 700,
-            splash  = 24,
+            damage  = 750,
+            splash  = 26,
             magSize = 1,
-            reserve = 12,
-            rate    = 1.1,
-            reload  = 1.85,
+            reserve = 14,
+            rate    = 1.05,
+            reload  = 1.8,
             auto    = false,
-            range   = 320,
+            range   = 560,
             color   = Color3.fromRGB(255, 115, 40),
         },
     }
@@ -129,28 +134,38 @@ return function(ctx)
         return string.format("%s/kuroohub_disaster/%s_%s", getFirebaseBaseUrl(), tostring(game.PlaceId), job)
     end
 
+    -- Return (ok, data) agar bisa membedakan error jaringan vs room kosong!
     local function fbGetJson(url)
         local raw = nil
+        local okReq = false
         local req = getHttpRequest()
         if req then
             local ok, res = pcall(function() return req({ Url = url, Method = "GET" }) end)
-            if ok and type(res) == "table" and type(res.Body) == "string" then raw = res.Body end
+            if ok and type(res) == "table" and type(res.Body) == "string" then
+                okReq = true
+                raw = res.Body
+            end
         end
-        if not raw then
+        if not okReq then
             local ok, b = pcall(function() return game:HttpGet(url) end)
-            if ok and type(b) == "string" then raw = b end
+            if ok and type(b) == "string" then
+                okReq = true
+                raw = b
+            end
         end
-        if not raw or raw == "" or raw == "null" then return nil end
+        if not okReq then return false, nil end
+        if not raw or raw == "" or raw == "null" then return true, nil end
         local okD, dec = pcall(function() return HttpService:JSONDecode(raw) end)
-        return (okD and type(dec) == "table") and dec or nil
+        if not okD or type(dec) ~= "table" then return true, nil end
+        return true, dec
     end
 
     local function fbPutJson(url, tbl)
         local req = getHttpRequest()
-        if not req then return end
+        if not req then return false end
         local okE, body = pcall(function() return HttpService:JSONEncode(tbl) end)
-        if not okE then return end
-        pcall(function()
+        if not okE then return false end
+        local ok = pcall(function()
             req({
                 Url     = url,
                 Method  = "PUT",
@@ -158,6 +173,7 @@ return function(ctx)
                 Body    = body,
             })
         end)
+        return ok
     end
 
     local function fbDelete(url)
@@ -215,6 +231,22 @@ return function(ctx)
         return c and c:FindFirstChildOfClass("Humanoid") or nil
     end
 
+    -- Ambil daftar SEMUA player hidup yang sedang aktif dalam Disaster Mode
+    local function getActiveDisasterTargets()
+        local list = {}
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer or activeDisasterIds[p.UserId] then
+                local c = p.Character
+                local r = c and c:FindFirstChild("HumanoidRootPart")
+                local h = c and c:FindFirstChildOfClass("Humanoid")
+                if r and h and h.Health > 0 then
+                    table.insert(list, { player = p, root = r, hum = h, pos = r.Position })
+                end
+            end
+        end
+        return list
+    end
+
     local groundRayParams = RaycastParams.new()
     groundRayParams.FilterType = Enum.RaycastFilterType.Exclude
     groundRayParams.IgnoreWater = true
@@ -230,18 +262,19 @@ return function(ctx)
 
     local function findGroundY(x, yRef, z)
         refreshRayFilter()
-        local hit = Workspace:Raycast(Vector3.new(x, (yRef or 50) + 35, z), Vector3.new(0, -140, 0), groundRayParams)
+        local hit = Workspace:Raycast(Vector3.new(x, (yRef or 50) + 45, z), Vector3.new(0, -180, 0), groundRayParams)
         if hit then return hit.Position.Y end
         return (yRef or 0) - 3
     end
 
-    -- Deteksi air asli di map (Terrain Water Voxels + Part Water) untuk spawn Godzilla!
+    -- Scan air di seluruh map (BasePart air + Terrain Water Voxels jarak luas)
+    -- Hasilnya dikunci sebagai titik spawn Godzilla agar terlihat dari jauh dan tidak hilang!
     local function findWaterSpawnPosition(nearPos)
         local bestPos = nil
         local bestDist = math.huge
         local ref = nearPos or Vector3.new(0, 10, 0)
 
-        -- 1. Cek BasePart air di Workspace (Water material atau nama mengandung water/sea/ocean/lake/river/danau/laut)
+        -- 1. Cek seluruh BasePart air di Workspace (seluruh map)
         for _, inst in ipairs(Workspace:GetDescendants()) do
             if inst:IsA("BasePart") and (not worldFolder or not inst:IsDescendantOf(worldFolder)) then
                 local low = string.lower(inst.Name)
@@ -268,19 +301,18 @@ return function(ctx)
             end
         end
 
-        -- 2. Cek Terrain Water via ReadVoxels di grid sekitar player
+        -- 2. Cek Terrain Water Voxels dalam radius luas (hingga 640 studs)
         if not bestPos and Workspace.Terrain then
             pcall(function()
-                local step = 28
-                for ring = 1, 5 do
-                    local rad = ring * step
-                    for a = 0, 11 do
-                        local ang = (a / 12) * math.pi * 2
+                local radii = { 40, 80, 130, 190, 260, 350, 460, 600 }
+                for _, rad in ipairs(radii) do
+                    for a = 0, 15 do
+                        local ang = (a / 16) * math.pi * 2
                         local cx = math.floor((ref.X + math.cos(ang) * rad) / 4) * 4
                         local cz = math.floor((ref.Z + math.sin(ang) * rad) / 4) * 4
                         local reg = Region3.new(
-                            Vector3.new(cx - 4, math.floor((ref.Y - 40) / 4) * 4, cz - 4),
-                            Vector3.new(cx + 4, math.floor((ref.Y + 20) / 4) * 4, cz + 4)
+                            Vector3.new(cx - 4, math.floor((ref.Y - 80) / 4) * 4, cz - 4),
+                            Vector3.new(cx + 4, math.floor((ref.Y + 40) / 4) * 4, cz + 4)
                         )
                         local mats = Workspace.Terrain:ReadVoxels(reg, 4)
                         local sz = mats.Size
@@ -362,8 +394,8 @@ return function(ctx)
         -- 1. TOP-CENTER BOSS HP BAR
         local bf = Instance.new("Frame")
         bf.Name = "BossBar"
-        bf.Size = UDim2.fromOffset(420, 66)
-        bf.Position = UDim2.new(0.5, -210, 0, 16)
+        bf.Size = UDim2.fromOffset(440, 68)
+        bf.Position = UDim2.new(0.5, -220, 0, 16)
         bf.BackgroundColor3 = Color3.fromRGB(14, 14, 19)
         bf.BackgroundTransparency = 0.14
         bf.BorderSizePixel = 0
@@ -414,12 +446,12 @@ return function(ctx)
 
         local subLbl = Instance.new("TextLabel")
         subLbl.Size = UDim2.new(1, -20, 0, 16)
-        subLbl.Position = UDim2.fromOffset(10, 46)
+        subLbl.Position = UDim2.fromOffset(10, 48)
         subLbl.BackgroundTransparency = 1
         subLbl.Font = Enum.Font.GothamMedium
         subLbl.TextSize = 11
         subLbl.TextColor3 = Color3.fromRGB(185, 195, 210)
-        subLbl.Text = "Co-op: 1 Player • Next Disaster: 05:00"
+        subLbl.Text = "Co-op: 1 Player"
         subLbl.Parent = bf
         timerCoopLbl = subLbl
 
@@ -507,25 +539,45 @@ return function(ctx)
         if not bossBarFrame or not bossBarFrame.Parent then return end
         local totalDmg = bossRemoteDmg + bossLocalDmg
         local curHp = math.max(0, bossMaxHp - totalDmg)
-        local remain = math.max(0, math.floor(nextDisasterAt - os.time()))
-        local mm = math.floor(remain / 60)
-        local ss = remain % 60
 
-        if activeDisaster and bossMaxHp > 0 and not bossDead then
+        if roundPhase == "active" and activeDisaster then
             bossBarFrame.Visible = true
             local isGodzilla = (activeDisaster == "Godzilla")
-            bossTitleLbl.Text = isGodzilla and "GODZILLA • KAIJU BOSS" or string.format("MUTANT ZOMBIE • BOSS  (Zombies: %d)", #zombies)
-            bossHpFill.BackgroundColor3 = isGodzilla and Color3.fromRGB(46, 195, 255) or Color3.fromRGB(80, 225, 76)
-            bossHpFill.Size = UDim2.new(math.clamp(curHp / math.max(1, bossMaxHp), 0, 1), 0, 1, 0)
-            bossHpText.Text = string.format("%d / %d HP", math.floor(curHp), math.floor(bossMaxHp))
-            timerCoopLbl.Text = string.format("Co-op: %d Player(s)  •  Next Random Disaster: %02d:%02d", coopPlayerCount, mm, ss)
-        elseif disasterEnabled then
+            if isGodzilla then
+                bossTitleLbl.Text = "GODZILLA • KAIJU BOSS"
+                bossHpFill.BackgroundColor3 = Color3.fromRGB(46, 195, 255)
+                bossHpFill.Size = UDim2.new(math.clamp(curHp / math.max(1, bossMaxHp), 0, 1), 0, 1, 0)
+                bossHpText.Text = string.format("%d / %d HP", math.floor(curHp), math.floor(bossMaxHp))
+                local distStr = ""
+                local myRoot = getLocalRoot()
+                if myRoot and godzillaObj then
+                    distStr = string.format("  •  Jarak: %dM", math.floor((godzillaObj.basePos - myRoot.Position).Magnitude))
+                end
+                timerCoopLbl.Text = string.format("Co-op: %d Player(s)%s  •  Kalahkan untuk lanjut", coopPlayerCount, distStr)
+            else
+                if not bossDead then
+                    bossTitleLbl.Text = string.format("MUTANT ZOMBIE • BOSS  (Zombies: %d)", #zombies)
+                    bossHpFill.BackgroundColor3 = Color3.fromRGB(80, 225, 76)
+                    bossHpFill.Size = UDim2.new(math.clamp(curHp / math.max(1, bossMaxHp), 0, 1), 0, 1, 0)
+                    bossHpText.Text = string.format("%d / %d HP", math.floor(curHp), math.floor(bossMaxHp))
+                else
+                    bossTitleLbl.Text = string.format("MUTANT MATI! HABISI SISA ZOMBIE (%d)", #zombies)
+                    bossHpFill.BackgroundColor3 = Color3.fromRGB(245, 165, 45)
+                    bossHpFill.Size = UDim2.new(math.clamp(#zombies / math.max(1, ZOMBIE_COUNT), 0, 1), 0, 1, 0)
+                    bossHpText.Text = string.format("Sisa %d Zombie", #zombies)
+                end
+                timerCoopLbl.Text = string.format("Co-op: %d Player(s)  •  Selesaikan pertarungan", coopPlayerCount)
+            end
+        elseif roundPhase == "cooldown" and disasterEnabled then
+            local remain = math.max(0, math.floor(nextDisasterAt - os.time()))
+            local mm = math.floor(remain / 60)
+            local ss = remain % 60
             bossBarFrame.Visible = true
-            bossTitleLbl.Text = "DISASTER CLEARED! STAND BY..."
+            bossTitleLbl.Text = "PERTARUNGAN SELESAI! JEDA 5 MENIT"
             bossHpFill.BackgroundColor3 = Color3.fromRGB(235, 190, 50)
-            bossHpFill.Size = UDim2.new(math.clamp(remain / DISASTER_INTERVAL, 0, 1), 0, 1, 0)
-            bossHpText.Text = string.format("Next Disaster in %02d:%02d", mm, ss)
-            timerCoopLbl.Text = string.format("Co-op: %d Player(s) Connected", coopPlayerCount)
+            bossHpFill.Size = UDim2.new(math.clamp(remain / COOLDOWN_DURATION, 0, 1), 0, 1, 0)
+            bossHpText.Text = string.format("Next Disaster dalam %02d:%02d", mm, ss)
+            timerCoopLbl.Text = string.format("Co-op: %d Player(s) Terhubung", coopPlayerCount)
         else
             bossBarFrame.Visible = false
         end
@@ -538,7 +590,7 @@ return function(ctx)
     end
 
     -- =========================================================================
-    -- 1. 3D GODZILLA KAIJU BOSS (WATER-ONLY + ATOMIC BREATH)
+    -- 1. 3D GODZILLA KAIJU BOSS (Raksasa, Khusus Air, Terlihat Jauh, Multi-Target)
     -- =========================================================================
     local function destroyGodzilla()
         if godzillaObj then
@@ -550,7 +602,8 @@ return function(ctx)
 
     local function buildGodzilla(waterPos)
         destroyGodzilla()
-        local s = 2.4
+        -- Skala Kaiju raksasa (4.2x -> tinggi ~55+ studs di atas air agar terlihat dari jauh!)
+        local s = 4.2
         local model = Instance.new("Model")
         model.Name = "KurooDisaster_Godzilla"
 
@@ -570,7 +623,7 @@ return function(ctx)
 
         local bodyParts, headParts, jawParts, spines, tailSegs = {}, {}, {}, {}, {}
 
-        -- Torso & dada lapis baja Kaiju (queryable = true supaya bisa ditembak senjata!)
+        -- Torso & dada lapis baja Kaiju (queryable = true supaya bisa ditembak dari jauh!)
         addP(bodyParts, mkBlock(model, "TorsoCore",   Vector3.new(4.4 * s, 6.2 * s, 4.2 * s), C_SCALE, MAT_SC, true), CFrame.new(0, 5.2 * s, 0))
         addP(bodyParts, mkWedge(model, "UpperBack",   Vector3.new(3.8 * s, 2.2 * s, 3.6 * s), C_DARK, MAT_ARM, true), CFrame.new(0, 8.8 * s, 0.5 * s))
         addP(bodyParts, mkBlock(model, "BellyArmor",  Vector3.new(3.4 * s, 5.4 * s, 1.1 * s), C_BELLY, MAT_ARM, true), CFrame.new(0, 4.8 * s, -2.0 * s))
@@ -586,7 +639,7 @@ return function(ctx)
             addP(bodyParts, mkWedge(model, "Claw" .. tag,    Vector3.new(0.95 * s, 0.55 * s, 1.1 * s), C_TOOTH, Enum.Material.Marble, false), CFrame.new(sx * 2.7 * s, 4.7 * s, -3.7 * s))
         end
 
-        -- Kepala Godzilla buas + mata menyala + rahang bawah berengsel untuk Atomic Breath
+        -- Kepala Godzilla raksasa + mata menyala + rahang berengsel untuk Atomic Breath
         addP(headParts, mkBlock(model, "Skull",       Vector3.new(2.4 * s, 1.8 * s, 2.8 * s), C_SCALE, MAT_SC, true), CFrame.new(0, 0.55 * s, -0.8 * s))
         addP(headParts, mkWedge(model, "Snout",       Vector3.new(1.9 * s, 1.2 * s, 2.4 * s), C_DARK, MAT_ARM, true), CFrame.new(0, 0.35 * s, -2.9 * s))
         for _, sx in ipairs({ -1, 1 }) do
@@ -601,16 +654,16 @@ return function(ctx)
 
         -- 7 Duri Punggung (Dorsal Spines — menyala neon cyan saat charge Atomic Breath!)
         local spineOffsets = {
-            { y = 2.6, z = 2.6, sz = 1.6 },
-            { y = 4.2, z = 2.4, sz = 2.2 },
-            { y = 5.9, z = 2.3, sz = 2.7 },
-            { y = 7.6, z = 2.1, sz = 2.5 },
-            { y = 9.1, z = 1.4, sz = 1.9 },
-            { y = 10.2, z = 0.5, sz = 1.4 },
-            { y = 11.1, z = -0.3, sz = 1.0 },
+            { y = 2.6, z = 2.6, sz = 1.7 },
+            { y = 4.2, z = 2.4, sz = 2.4 },
+            { y = 5.9, z = 2.3, sz = 2.9 },
+            { y = 7.6, z = 2.1, sz = 2.7 },
+            { y = 9.1, z = 1.4, sz = 2.1 },
+            { y = 10.2, z = 0.5, sz = 1.5 },
+            { y = 11.1, z = -0.3, sz = 1.1 },
         }
         for i, sp in ipairs(spineOffsets) do
-            local p = mkWedge(model, "DorsalSpine" .. i, Vector3.new(0.65 * s, sp.sz * s, 1.55 * s), C_SPINE, MAT_ARM, true)
+            local p = mkWedge(model, "DorsalSpine" .. i, Vector3.new(0.75 * s, sp.sz * s, 1.65 * s), C_SPINE, MAT_ARM, true)
             p:SetAttribute("KurooDisasterTarget", "Boss")
             table.insert(spines, { part = p, offset = CFrame.new(0, sp.y * s, sp.z * s) * CFrame.Angles(math.rad(-26), math.rad(180), 0) })
         end
@@ -625,18 +678,18 @@ return function(ctx)
         end
 
         -- Riak / gelombang air di sekitar pinggang Godzilla
-        local waterRing = mkBlock(model, "WaterWake", Vector3.new(13 * s, 0.25, 13 * s), Color3.fromRGB(165, 225, 255), Enum.Material.Neon, false)
-        waterRing.Transparency = 0.55
+        local waterRing = mkBlock(model, "WaterWake", Vector3.new(13 * s, 0.35, 13 * s), Color3.fromRGB(165, 225, 255), Enum.Material.Neon, false)
+        waterRing.Transparency = 0.52
         Instance.new("CylinderMesh", waterRing)
 
-        -- Atomic Breath Beam Parts (disembunyikan saat tidak menembak)
+        -- Atomic Breath Beam Parts
         local beamModel = Instance.new("Model")
         beamModel.Name = "GodzillaAtomicBreath"
-        local beamCore = mkBlock(beamModel, "BeamCore", Vector3.new(1.8, 1.8, 1), Color3.fromRGB(220, 252, 255), Enum.Material.Neon, false)
+        local beamCore = mkBlock(beamModel, "BeamCore", Vector3.new(3.0, 3.0, 1), Color3.fromRGB(220, 252, 255), Enum.Material.Neon, false)
         beamCore.Transparency = 1
-        local beamOuter = mkBlock(beamModel, "BeamOuter", Vector3.new(4.2, 4.2, 1), C_GLOW, Enum.Material.Neon, false)
+        local beamOuter = mkBlock(beamModel, "BeamOuter", Vector3.new(7.2, 7.2, 1), C_GLOW, Enum.Material.Neon, false)
         beamOuter.Transparency = 1
-        local impactOrb = mkBlock(beamModel, "ImpactOrb", Vector3.new(10, 10, 10), C_GLOW, Enum.Material.Neon, false)
+        local impactOrb = mkBlock(beamModel, "ImpactOrb", Vector3.new(14, 14, 14), C_GLOW, Enum.Material.Neon, false)
         impactOrb.Shape = Enum.PartType.Ball
         impactOrb.Transparency = 1
         beamModel.Parent = ensureWorldFolder()
@@ -644,28 +697,55 @@ return function(ctx)
         model.Parent = ensureWorldFolder()
 
         godzillaObj = {
-            model       = model,
-            beamModel   = beamModel,
-            beamCore    = beamCore,
-            beamOuter   = beamOuter,
-            impactOrb   = impactOrb,
-            waterRing   = waterRing,
-            bodyParts   = bodyParts,
-            headParts   = headParts,
-            jawParts    = jawParts,
-            spines      = spines,
-            tailSegs    = tailSegs,
-            basePos     = waterPos,
-            yaw         = 0,
-            scale       = s,
-            sinkOffset  = 0,
-            nextBreath  = os.clock() + 5.5,
-            breathPhase = "idle", -- "idle" | "charge" | "fire"
-            phaseStart  = 0,
-            aimPos      = waterPos + Vector3.new(0, 4, -40),
-            lastDmgTick = 0,
+            model         = model,
+            beamModel     = beamModel,
+            beamCore      = beamCore,
+            beamOuter     = beamOuter,
+            impactOrb     = impactOrb,
+            waterRing     = waterRing,
+            bodyParts     = bodyParts,
+            headParts     = headParts,
+            jawParts      = jawParts,
+            spines        = spines,
+            tailSegs      = tailSegs,
+            basePos       = waterPos,
+            yaw           = 0,
+            scale         = s,
+            sinkOffset    = 0,
+            nextBreath    = os.clock() + 5.0,
+            breathPhase   = "idle", -- "idle" | "charge" | "fire"
+            phaseStart    = 0,
+            targetPlayer  = nil,
+            targetCycle   = 0,
+            aimPos        = waterPos + Vector3.new(0, 6, -60),
+            lastDmgTick   = 0,
         }
-        spawnBurstVFX(waterPos, Color3.fromRGB(120, 215, 255), 3.0, 50)
+        spawnBurstVFX(waterPos, Color3.fromRGB(120, 215, 255), 5.0, 65)
+    end
+
+    local function pickGodzillaTarget(g)
+        local targets = getActiveDisasterTargets()
+        if #targets == 0 then return nil, math.huge end
+        -- Filter yang berada dalam jarak serangan 480 studs
+        local inRange = {}
+        local closest, closestDist = nil, math.huge
+        for _, t in ipairs(targets) do
+            local d = (t.pos - g.basePos).Magnitude
+            if d < closestDist then
+                closestDist = d
+                closest = t
+            end
+            if d <= 480 then
+                table.insert(inRange, { t = t, d = d })
+            end
+        end
+        if #inRange == 0 then
+            return closest, closestDist
+        end
+        -- Rotasi target antar player yang sedang dalam Disaster Mode agar semua diserang!
+        table.sort(inRange, function(a, b) return a.t.player.UserId < b.t.player.UserId end)
+        local idx = (g.targetCycle % #inRange) + 1
+        return inRange[idx].t, inRange[idx].d
     end
 
     local function updateGodzilla(dt, now)
@@ -674,63 +754,72 @@ return function(ctx)
         local s = g.scale
 
         if bossDead then
-            g.sinkOffset = math.min(35 * s, g.sinkOffset + dt * 9.5)
+            g.sinkOffset = math.min(42 * s, g.sinkOffset + dt * 14)
             g.beamCore.Transparency = 1
             g.beamOuter.Transparency = 1
             g.impactOrb.Transparency = 1
         end
 
-        -- Cari player terdekat untuk diarahkan
-        local nearestRoot, nearestDist = nil, math.huge
-        for _, p in ipairs(Players:GetPlayers()) do
-            local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-            local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+        -- Tentukan target aktif (menyerang siapapun yang sedang dalam Disaster Mode)
+        local targetEntry, targetDist = nil, math.huge
+        if g.targetPlayer and g.targetPlayer.Parent and (g.targetPlayer == LocalPlayer or activeDisasterIds[g.targetPlayer.UserId]) then
+            local c = g.targetPlayer.Character
+            local r = c and c:FindFirstChild("HumanoidRootPart")
+            local h = c and c:FindFirstChildOfClass("Humanoid")
             if r and h and h.Health > 0 then
-                local d = (r.Position - g.basePos).Magnitude
-                if d < nearestDist then
-                    nearestDist = d
-                    nearestRoot = r
-                end
+                targetEntry = { player = g.targetPlayer, root = r, hum = h, pos = r.Position }
+                targetDist = (r.Position - g.basePos).Magnitude
             end
         end
-
-        if nearestRoot and not bossDead then
-            local toPlr = nearestRoot.Position - g.basePos
-            local desiredYaw = math.atan2(-toPlr.X, -toPlr.Z)
-            local diff = math.atan2(math.sin(desiredYaw - g.yaw), math.cos(desiredYaw - g.yaw))
-            g.yaw = g.yaw + diff * math.clamp(dt * (g.breathPhase == "fire" and 0.9 or 2.2), 0, 1)
+        if not targetEntry or targetDist > 500 then
+            targetEntry, targetDist = pickGodzillaTarget(g)
+            g.targetPlayer = targetEntry and targetEntry.player or nil
         end
 
-        local bobY = math.sin(now * 1.35) * 0.65 - g.sinkOffset
-        local rootCF = CFrame.new(g.basePos + Vector3.new(0, bobY, 0)) * CFrame.Angles(0, g.yaw, 0) * CFrame.Angles(g.sinkOffset > 0 and math.rad(g.sinkOffset * 1.4) or 0, 0, 0)
+        if targetEntry and not bossDead then
+            local toPlr = targetEntry.pos - g.basePos
+            local desiredYaw = math.atan2(-toPlr.X, -toPlr.Z)
+            local diff = math.atan2(math.sin(desiredYaw - g.yaw), math.cos(desiredYaw - g.yaw))
+            g.yaw = g.yaw + diff * math.clamp(dt * (g.breathPhase == "fire" and 0.95 or 2.2), 0, 1)
+        end
+
+        local bobY = math.sin(now * 1.25) * 0.9 - g.sinkOffset
+        local rootCF = CFrame.new(g.basePos + Vector3.new(0, bobY, 0)) * CFrame.Angles(0, g.yaw, 0) * CFrame.Angles(g.sinkOffset > 0 and math.rad(g.sinkOffset * 1.1) or 0, 0, 0)
 
         for _, it in ipairs(g.bodyParts) do it.part.CFrame = rootCF * it.offset end
-        g.waterRing.CFrame = CFrame.new(g.basePos + Vector3.new(0, 0.25, 0))
-        g.waterRing.Size = Vector3.new((13 + math.sin(now * 2.5) * 1.2) * s, 0.22, (13 + math.sin(now * 2.5) * 1.2) * s)
+        g.waterRing.CFrame = CFrame.new(g.basePos + Vector3.new(0, 0.3, 0))
+        g.waterRing.Size = Vector3.new((13 + math.sin(now * 2.2) * 1.4) * s, 0.3, (13 + math.sin(now * 2.2) * 1.4) * s)
 
         -- Atomic Breath State Machine
         local jawOpenRad = 0.08
         local chargeRatio = 0
         if not bossDead then
-            if g.breathPhase == "idle" and now >= g.nextBreath and nearestRoot and nearestDist < 260 then
+            if g.breathPhase == "idle" and now >= g.nextBreath and targetEntry and targetDist <= 480 then
+                -- Pilih target baru (rotasi antar pemain Disaster Mode)
+                g.targetCycle = g.targetCycle + 1
+                local nextT, nextD = pickGodzillaTarget(g)
+                if nextT and nextD <= 480 then
+                    targetEntry = nextT
+                    g.targetPlayer = nextT.player
+                end
                 g.breathPhase = "charge"
                 g.phaseStart = now
-                g.aimPos = nearestRoot.Position
+                g.aimPos = targetEntry.pos
             elseif g.breathPhase == "charge" then
                 chargeRatio = math.clamp((now - g.phaseStart) / 2.2, 0, 1)
-                jawOpenRad = 0.12 + chargeRatio * 0.45
-                if nearestRoot then g.aimPos = g.aimPos:Lerp(nearestRoot.Position, math.clamp(dt * 4, 0, 1)) end
+                jawOpenRad = 0.12 + chargeRatio * 0.48
+                if targetEntry then g.aimPos = g.aimPos:Lerp(targetEntry.pos, math.clamp(dt * 4, 0, 1)) end
                 if chargeRatio >= 1 then
                     g.breathPhase = "fire"
                     g.phaseStart = now
                 end
             elseif g.breathPhase == "fire" then
                 chargeRatio = 1
-                jawOpenRad = 0.65
-                if nearestRoot then g.aimPos = g.aimPos:Lerp(nearestRoot.Position, math.clamp(dt * 1.6, 0, 1)) end
-                if (now - g.phaseStart) >= 2.5 then
+                jawOpenRad = 0.68
+                if targetEntry then g.aimPos = g.aimPos:Lerp(targetEntry.pos, math.clamp(dt * 1.5, 0, 1)) end
+                if (now - g.phaseStart) >= 2.6 then
                     g.breathPhase = "idle"
-                    g.nextBreath = now + 7.5
+                    g.nextBreath = now + 7.0
                     g.beamCore.Transparency = 1
                     g.beamOuter.Transparency = 1
                     g.impactOrb.Transparency = 1
@@ -739,7 +828,7 @@ return function(ctx)
         end
 
         -- Kepala & Rahang
-        local headCF = rootCF * CFrame.new(0, 11.4 * s, -1.8 * s) * CFrame.Angles(math.sin(now * 1.5) * 0.04, 0, 0)
+        local headCF = rootCF * CFrame.new(0, 11.4 * s, -1.8 * s) * CFrame.Angles(math.sin(now * 1.4) * 0.04, 0, 0)
         for _, it in ipairs(g.headParts) do it.part.CFrame = headCF * it.offset end
         local jawCF = headCF * CFrame.new(0, -0.35 * s, -0.2 * s) * CFrame.Angles(-jawOpenRad, 0, 0)
         for _, it in ipairs(g.jawParts) do it.part.CFrame = jawCF * it.offset end
@@ -762,7 +851,7 @@ return function(ctx)
         -- Ekor mengayun
         local tailCF = rootCF * CFrame.new(0, 1.2 * s, 2.4 * s)
         for i, seg in ipairs(g.tailSegs) do
-            local sway = math.sin(now * 2.1 - i * 0.65) * math.rad(12)
+            local sway = math.sin(now * 1.9 - i * 0.65) * math.rad(12)
             tailCF = tailCF * CFrame.Angles(math.rad(-4), sway, 0)
             seg.part.CFrame = tailCF * CFrame.new(0, 0, seg.len * 0.5)
             tailCF = tailCF * CFrame.new(0, 0, seg.len * 0.9)
@@ -772,24 +861,24 @@ return function(ctx)
         if g.breathPhase == "fire" and not bossDead then
             local mouthPos = (headCF * CFrame.new(0, -0.2 * s, -3.4 * s)).Position
             local dir = (g.aimPos - mouthPos)
-            local dist = math.clamp(dir.Magnitude, 15, 240)
+            local dist = math.clamp(dir.Magnitude, 20, 460)
             local unitDir = (dir.Magnitude > 0.1) and dir.Unit or rootCF.LookVector
             local endPos = mouthPos + unitDir * dist
             local midPos = (mouthPos + endPos) * 0.5
             local beamCF = CFrame.lookAt(midPos, endPos)
 
             local pulse = 1 + math.sin(now * 35) * 0.18
-            g.beamCore.Size = Vector3.new(2.0 * pulse, 2.0 * pulse, dist)
+            g.beamCore.Size = Vector3.new(3.0 * pulse, 3.0 * pulse, dist)
             g.beamCore.CFrame = beamCF
             g.beamCore.Transparency = 0.05
 
-            g.beamOuter.Size = Vector3.new(4.8 * pulse, 4.8 * pulse, dist)
+            g.beamOuter.Size = Vector3.new(7.2 * pulse, 7.2 * pulse, dist)
             g.beamOuter.CFrame = beamCF
-            g.beamOuter.Transparency = 0.48
+            g.beamOuter.Transparency = 0.45
 
-            g.impactOrb.Size = Vector3.new(9 * pulse, 9 * pulse, 9 * pulse)
+            g.impactOrb.Size = Vector3.new(14 * pulse, 14 * pulse, 14 * pulse)
             g.impactOrb.CFrame = CFrame.new(endPos)
-            g.impactOrb.Transparency = 0.32
+            g.impactOrb.Transparency = 0.3
 
             -- Damage ke LocalPlayer jika terkena sinar Atomic Breath
             local myRoot = getLocalRoot()
@@ -798,16 +887,16 @@ return function(ctx)
                 local toMe = myRoot.Position - mouthPos
                 local proj = math.clamp(toMe:Dot(unitDir), 0, dist)
                 local closestPt = mouthPos + unitDir * proj
-                if (myRoot.Position - closestPt).Magnitude <= 6.5 then
+                if (myRoot.Position - closestPt).Magnitude <= 9.5 then
                     g.lastDmgTick = now
-                    pcall(function() myHum:TakeDamage(14) end)
+                    pcall(function() myHum:TakeDamage(16) end)
                 end
             end
         end
     end
 
     -- =========================================================================
-    -- 2. ZOMBIE APOCALYPSE (~50 ZOMBIES + 1 MUTANT BOSS)
+    -- 2. ZOMBIE APOCALYPSE (~50 ZOMBIES + 1 MUTANT BOSS — MULTI-TARGET)
     -- =========================================================================
     local function clearZombiesAndMutant()
         for _, z in ipairs(zombies) do
@@ -860,7 +949,7 @@ return function(ctx)
             yaw      = math.random() * math.pi * 2,
             hp       = ZOMBIE_MAX_HP,
             maxHp    = ZOMBIE_MAX_HP,
-            spd      = 10 + (idx % 6) * 1.4,
+            spd      = 10.5 + (idx % 6) * 1.4,
             phase    = math.random() * 6.28,
             lastHit  = 0,
             lastGnd  = 0,
@@ -870,7 +959,7 @@ return function(ctx)
     end
 
     local function buildMutantBoss(spawnPos)
-        local s = 2.35
+        local s = 2.45
         local model = Instance.new("Model")
         model.Name = "KurooDisaster_MutantBoss"
 
@@ -885,7 +974,6 @@ return function(ctx)
         end
 
         local bodyParts = {}
-        -- Tubuh Mutant Boss bungkuk kekar asimetris + pustula neon toxic
         addP(bodyParts, mkBlock(model, "Torso",       Vector3.new(3.2 * s, 3.0 * s, 2.2 * s), C_FLESH, Enum.Material.Slate, true), CFrame.new(0, 4.1 * s, 0) * CFrame.Angles(math.rad(14), 0, 0))
         addP(bodyParts, mkWedge(model, "HunchBack",   Vector3.new(2.9 * s, 1.4 * s, 2.4 * s), C_DARK, Enum.Material.Cobblestone, true), CFrame.new(0, 5.7 * s, 0.55 * s))
         addP(bodyParts, mkBlock(model, "Pelvis",      Vector3.new(2.5 * s, 1.4 * s, 1.7 * s), C_RAGS, Enum.Material.Fabric, true), CFrame.new(0, 2.3 * s, 0.1 * s))
@@ -894,12 +982,10 @@ return function(ctx)
         addP(bodyParts, mkBlock(model, "EyeL",        Vector3.new(0.28 * s, 0.22 * s, 0.15 * s), C_TOXIC, Enum.Material.Neon, false), CFrame.new(-0.42 * s, 5.55 * s, -2.28 * s))
         addP(bodyParts, mkBlock(model, "EyeR",        Vector3.new(0.28 * s, 0.22 * s, 0.15 * s), C_TOXIC, Enum.Material.Neon, false), CFrame.new(0.42 * s, 5.55 * s, -2.28 * s))
 
-        -- Pustula & urat hijau toxic menyala
         addP(bodyParts, mkBlock(model, "ToxicCore",   Vector3.new(1.1 * s, 1.2 * s, 0.35 * s), C_TOXIC, Enum.Material.Neon, false), CFrame.new(0, 4.2 * s, -1.08 * s))
         addP(bodyParts, mkBlock(model, "ToxicPodL",   Vector3.new(0.85 * s, 0.85 * s, 0.85 * s), C_TOXIC, Enum.Material.Neon, false), CFrame.new(-1.35 * s, 5.65 * s, 0.35 * s))
         addP(bodyParts, mkBlock(model, "ToxicPodR",   Vector3.new(1.05 * s, 1.05 * s, 1.05 * s), C_TOXIC, Enum.Material.Neon, false), CFrame.new(1.45 * s, 5.85 * s, 0.15 * s))
 
-        -- Lengan kanan raksasa penghancur (asimetris) & lengan kiri
         local armR = mkBlock(model, "MutantArmR", Vector3.new(1.55 * s, 4.1 * s, 1.55 * s), C_DARK, Enum.Material.Cobblestone, true)
         armR:SetAttribute("KurooDisasterTarget", "Boss")
         local armL = mkBlock(model, "MutantArmL", Vector3.new(0.95 * s, 3.2 * s, 0.95 * s), C_FLESH, Enum.Material.Slate, true)
@@ -935,7 +1021,7 @@ return function(ctx)
 
         for i = 1, ZOMBIE_COUNT do
             local ang = (i / ZOMBIE_COUNT) * math.pi * 2 + (i % 5) * 0.17
-            local rad = 22 + (i % 7) * 9
+            local rad = 24 + (i % 7) * 9
             local zx = centerPos.X + math.cos(ang) * rad
             local zz = centerPos.Z + math.sin(ang) * rad
             local zy = findGroundY(zx, centerPos.Y, zz)
@@ -943,34 +1029,47 @@ return function(ctx)
         end
     end
 
-    local function updateZombiesAndMutant(dt, now)
-        local myRoot = getLocalRoot()
-        local myHum  = getLocalHum()
-        local targetPos = myRoot and myRoot.Position or nil
+    local function findNearestTarget(fromPos, targets)
+        local best, bestDist = nil, math.huge
+        for _, t in ipairs(targets) do
+            local d = (t.pos - fromPos).Magnitude
+            if d < bestDist then
+                bestDist = d
+                best = t
+            end
+        end
+        return best, bestDist
+    end
 
-        -- Update 50 Zombies (ringan & terpisah agar tidak menumpuk)
-        local aliveCount = 0
+    -- Forward declaration untuk trigger jeda 5 menit setelah pertarungan selesai
+    local completeActiveBattle
+
+    local function updateZombiesAndMutant(dt, now)
+        local targets = getActiveDisasterTargets()
+        local myHum   = getLocalHum()
+
+        -- Update 50 Zombies (kejar player Disaster Mode terdekat, tidak pernah respawn ulang!)
         for i = #zombies, 1, -1 do
             local z = zombies[i]
             if not z.alive or not z.model or not z.model.Parent then
                 if z.model and z.model.Parent then pcall(function() z.model:Destroy() end) end
                 table.remove(zombies, i)
             else
-                aliveCount = aliveCount + 1
-                if targetPos then
-                    local toMe = Vector3.new(targetPos.X - z.pos.X, 0, targetPos.Z - z.pos.Z)
-                    local dist = toMe.Magnitude
+                local tgt = findNearestTarget(z.pos, targets)
+                if tgt then
+                    local toTgt = Vector3.new(tgt.pos.X - z.pos.X, 0, tgt.pos.Z - z.pos.Z)
+                    local dist = toTgt.Magnitude
                     if dist > 2.4 then
-                        local dir = toMe.Unit
+                        local dir = toTgt.Unit
                         z.pos = z.pos + dir * (z.spd * dt)
                         z.yaw = math.atan2(-dir.X, -dir.Z)
-                    elseif myHum and myHum.Health > 0 and (now - z.lastHit) >= 1.1 then
+                    elseif tgt.player == LocalPlayer and myHum and myHum.Health > 0 and (now - z.lastHit) >= 1.1 then
                         z.lastHit = now
                         pcall(function() myHum:TakeDamage(8) end)
                     end
                     if (now - z.lastGnd) >= 0.35 then
                         z.lastGnd = now
-                        z.pos = Vector3.new(z.pos.X, findGroundY(z.pos.X, targetPos.Y, z.pos.Z), z.pos.Z)
+                        z.pos = Vector3.new(z.pos.X, findGroundY(z.pos.X, tgt.pos.Y, z.pos.Z), z.pos.Z)
                     end
                 end
 
@@ -988,43 +1087,48 @@ return function(ctx)
             end
         end
 
-        -- Update Mutant Boss
+        -- Update Mutant Boss (kejar player Disaster Mode terdekat)
         local m = mutantObj
         if m and m.model and m.model.Parent then
             if bossDead then
                 spawnBurstVFX(m.pos + Vector3.new(0, 6, 0), Color3.fromRGB(92, 255, 72), 3.0, 55)
                 pcall(function() m.model:Destroy() end)
                 mutantObj = nil
-                return
-            end
-
-            local s = m.scale
-            if targetPos then
-                local toMe = Vector3.new(targetPos.X - m.pos.X, 0, targetPos.Z - m.pos.Z)
-                local dist = toMe.Magnitude
-                if dist > 6.5 then
-                    local dir = toMe.Unit
-                    m.pos = m.pos + dir * (13.5 * dt)
-                    m.yaw = math.atan2(-dir.X, -dir.Z)
-                elseif myHum and myHum.Health > 0 and (now - m.lastSlam) >= 1.6 then
-                    m.lastSlam = now
-                    pcall(function() myHum:TakeDamage(22) end)
-                    spawnBurstVFX(m.pos + Vector3.new(0, 1.5, 0), Color3.fromRGB(92, 255, 72), 2.2, 30)
+            else
+                local s = m.scale
+                local tgt = findNearestTarget(m.pos, targets)
+                if tgt then
+                    local toTgt = Vector3.new(tgt.pos.X - m.pos.X, 0, tgt.pos.Z - m.pos.Z)
+                    local dist = toTgt.Magnitude
+                    if dist > 6.5 then
+                        local dir = toTgt.Unit
+                        m.pos = m.pos + dir * (13.5 * dt)
+                        m.yaw = math.atan2(-dir.X, -dir.Z)
+                    elseif tgt.player == LocalPlayer and myHum and myHum.Health > 0 and (now - m.lastSlam) >= 1.6 then
+                        m.lastSlam = now
+                        pcall(function() myHum:TakeDamage(22) end)
+                        spawnBurstVFX(m.pos + Vector3.new(0, 1.5, 0), Color3.fromRGB(92, 255, 72), 2.2, 30)
+                    end
+                    if (now - m.lastGnd) >= 0.25 then
+                        m.lastGnd = now
+                        m.pos = Vector3.new(m.pos.X, findGroundY(m.pos.X, tgt.pos.Y, m.pos.Z), m.pos.Z)
+                    end
                 end
-                if (now - m.lastGnd) >= 0.25 then
-                    m.lastGnd = now
-                    m.pos = Vector3.new(m.pos.X, findGroundY(m.pos.X, targetPos.Y, m.pos.Z), m.pos.Z)
-                end
-            end
 
-            m.phase = m.phase + dt * 5.2
-            local sw = math.sin(m.phase) * 0.42
-            local cf = CFrame.new(m.pos + Vector3.new(0, math.abs(math.sin(m.phase)) * 0.35, 0)) * CFrame.Angles(0, m.yaw, 0)
-            for _, it in ipairs(m.bodyParts) do it.part.CFrame = cf * it.offset end
-            m.armR.CFrame = cf * CFrame.new(2.2 * s, 3.6 * s, -0.4 * s) * CFrame.Angles(math.rad(35) - sw, 0, math.rad(-10))
-            m.armL.CFrame = cf * CFrame.new(-2.0 * s, 3.7 * s, -0.3 * s) * CFrame.Angles(math.rad(25) + sw, 0, math.rad(8))
-            m.legL.CFrame = cf * CFrame.new(-0.85 * s, 1.2 * s, 0) * CFrame.Angles(sw, 0, 0)
-            m.legR.CFrame = cf * CFrame.new(0.85 * s, 1.2 * s, 0) * CFrame.Angles(-sw, 0, 0)
+                m.phase = m.phase + dt * 5.2
+                local sw = math.sin(m.phase) * 0.42
+                local cf = CFrame.new(m.pos + Vector3.new(0, math.abs(math.sin(m.phase)) * 0.35, 0)) * CFrame.Angles(0, m.yaw, 0)
+                for _, it in ipairs(m.bodyParts) do it.part.CFrame = cf * it.offset end
+                m.armR.CFrame = cf * CFrame.new(2.2 * s, 3.6 * s, -0.4 * s) * CFrame.Angles(math.rad(35) - sw, 0, math.rad(-10))
+                m.armL.CFrame = cf * CFrame.new(-2.0 * s, 3.7 * s, -0.3 * s) * CFrame.Angles(math.rad(25) + sw, 0, math.rad(8))
+                m.legL.CFrame = cf * CFrame.new(-0.85 * s, 1.2 * s, 0) * CFrame.Angles(sw, 0, 0)
+                m.legR.CFrame = cf * CFrame.new(0.85 * s, 1.2 * s, 0) * CFrame.Angles(-sw, 0, 0)
+            end
+        end
+
+        -- Cek apakah seluruh gelombang Zombie Apocalypse (Mutant Boss + 50 Zombie) sudah selesai!
+        if roundPhase == "active" and activeDisaster == "ZombieApocalypse" and bossDead and #zombies == 0 then
+            completeActiveBattle()
         end
     end
 
@@ -1070,13 +1174,13 @@ return function(ctx)
         clearPickups()
         for i = 1, 6 do
             local ang1 = (i / 6) * math.pi * 2
-            local mx = centerPos.X + math.cos(ang1) * (16 + (i % 3) * 14)
-            local mz = centerPos.Z + math.sin(ang1) * (16 + (i % 3) * 14)
+            local mx = centerPos.X + math.cos(ang1) * (18 + (i % 3) * 14)
+            local mz = centerPos.Z + math.sin(ang1) * (18 + (i % 3) * 14)
             buildPickup("Medkit", Vector3.new(mx, findGroundY(mx, centerPos.Y, mz), mz))
 
             local ang2 = ang1 + 0.52
-            local ax = centerPos.X + math.cos(ang2) * (20 + ((i + 1) % 3) * 14)
-            local az = centerPos.Z + math.sin(ang2) * (20 + ((i + 1) % 3) * 14)
+            local ax = centerPos.X + math.cos(ang2) * (22 + ((i + 1) % 3) * 14)
+            local az = centerPos.Z + math.sin(ang2) * (22 + ((i + 1) % 3) * 14)
             buildPickup("Ammo", Vector3.new(ax, findGroundY(ax, centerPos.Y, az), az))
         end
     end
@@ -1122,11 +1226,21 @@ return function(ctx)
     -- 4. PROCEDURAL 3D WEAPONS (DE, AK, ROCKET LAUNCHER) + DAMAGE ENGINE
     -- =========================================================================
     local function dealBossDamage(amount)
-        if bossDead or bossMaxHp <= 0 then return end
+        if bossDead or bossMaxHp <= 0 or roundPhase ~= "active" then return end
         bossLocalDmg = bossLocalDmg + amount
         if (bossRemoteDmg + bossLocalDmg) >= bossMaxHp then
             bossDead = true
-            notify("VICTORY!", (activeDisaster == "Godzilla" and "GODZILLA" or "MUTANT ZOMBIE BOSS") .. " berhasil dikalahkan!", 4)
+            if activeDisaster == "Godzilla" then
+                notify("VICTORY!", "GODZILLA berhasil dikalahkan! Jeda 5 menit sebelum disaster berikutnya.", 4.5)
+                completeActiveBattle()
+            else
+                if #zombies == 0 then
+                    notify("VICTORY!", "MUTANT BOSS & semua zombie dikalahkan! Jeda 5 menit.", 4.5)
+                    completeActiveBattle()
+                else
+                    notify("MUTANT BOSS KALAH!", "Habisi sisa " .. tostring(#zombies) .. " zombie untuk menyelesaikan pertarungan!", 4)
+                end
+            end
         end
     end
 
@@ -1165,7 +1279,6 @@ return function(ctx)
 
     local function explodeRocket(pos, dmg, radius)
         spawnBurstVFX(pos, Color3.fromRGB(255, 115, 35), 2.8, 45)
-        -- AoE damage ke semua Zombies
         for _, z in ipairs(zombies) do
             if z.alive and (z.pos - pos).Magnitude <= radius then
                 z.hp = z.hp - dmg
@@ -1175,10 +1288,9 @@ return function(ctx)
                 end
             end
         end
-        -- AoE damage ke Boss (Godzilla / Mutant)
-        if godzillaObj and not bossDead and (godzillaObj.basePos + Vector3.new(0, 12, 0) - pos).Magnitude <= (radius + 20) then
+        if godzillaObj and not bossDead and (godzillaObj.basePos + Vector3.new(0, 22, 0) - pos).Magnitude <= (radius + 34) then
             dealBossDamage(dmg)
-        elseif mutantObj and not bossDead and (mutantObj.pos + Vector3.new(0, 6, 0) - pos).Magnitude <= (radius + 10) then
+        elseif mutantObj and not bossDead and (mutantObj.pos + Vector3.new(0, 6, 0) - pos).Magnitude <= (radius + 12) then
             dealBossDamage(dmg)
         end
     end
@@ -1194,7 +1306,7 @@ return function(ctx)
             rParams.FilterDescendantsInstances = flt
 
             local hit = Workspace:Raycast(pr.pos, step, rParams)
-            if hit or (now - pr.born) >= 4.0 then
+            if hit or (now - pr.born) >= 5.5 then
                 local hitPos = hit and hit.Position or (pr.pos + step)
                 explodeRocket(hitPos, pr.dmg, pr.radius)
                 if pr.part and pr.part.Parent then pcall(function() pr.part:Destroy() end) end
@@ -1271,10 +1383,10 @@ return function(ctx)
                 part   = rkt,
                 pos    = muzzlePos,
                 dir    = aimDir,
-                speed  = 115,
+                speed  = 135,
                 born   = now,
                 dmg    = def.damage,
-                radius = def.splash or 24,
+                radius = def.splash or 26,
             })
         else
             local shotParams = RaycastParams.new()
@@ -1342,19 +1454,16 @@ return function(ctx)
         end
 
         if weaponKey == "DE" then
-            -- Desert Eagle: matte steel slide & heavy barrel
             weldPart("Slide",  Vector3.new(0.34, 0.42, 1.55), Color3.fromRGB(165, 172, 182), Enum.Material.Metal, CFrame.new(0, 0.46, -0.42))
             weldPart("Barrel", Vector3.new(0.24, 0.24, 0.45), Color3.fromRGB(40, 42, 48), Enum.Material.Metal, CFrame.new(0, 0.48, -1.25))
             weldPart("Guard",  Vector3.new(0.16, 0.28, 0.42), Color3.fromRGB(36, 38, 44), Enum.Material.Metal, CFrame.new(0, 0.14, -0.35))
         elseif weaponKey == "AK" then
-            -- AK-47: dark steel receiver, wood stock & handguard, curved mag
             weldPart("Receiver",  Vector3.new(0.36, 0.46, 1.65), Color3.fromRGB(36, 38, 44), Enum.Material.Metal, CFrame.new(0, 0.45, -0.45))
             weldPart("Stock",     Vector3.new(0.30, 0.48, 1.25), Color3.fromRGB(122, 74, 42), Enum.Material.Wood, CFrame.new(0, 0.34, 0.92) * CFrame.Angles(math.rad(-8), 0, 0))
             weldPart("Handguard", Vector3.new(0.34, 0.38, 1.05), Color3.fromRGB(128, 78, 44), Enum.Material.Wood, CFrame.new(0, 0.44, -1.72))
             weldPart("Barrel",    Vector3.new(0.16, 0.16, 1.15), Color3.fromRGB(28, 30, 34), Enum.Material.Metal, CFrame.new(0, 0.48, -2.65))
             weldPart("Mag",       Vector3.new(0.24, 0.95, 0.36), Color3.fromRGB(46, 44, 42), Enum.Material.Metal, CFrame.new(0, -0.18, -0.88) * CFrame.Angles(math.rad(18), 0, 0))
         else
-            -- Rocket Launcher: olive drab tube + flared exhaust + warhead tip
             weldPart("Tube",      Vector3.new(0.85, 0.85, 4.4), Color3.fromRGB(68, 84, 54), Enum.Material.Metal, CFrame.new(0, 0.65, -0.55))
             weldPart("Exhaust",   Vector3.new(1.05, 1.05, 0.65), Color3.fromRGB(42, 46, 40), Enum.Material.Metal, CFrame.new(0, 0.65, 1.85))
             weldPart("Warhead",   Vector3.new(0.68, 0.68, 0.85), Color3.fromRGB(200, 62, 36), Enum.Material.Metal, CFrame.new(0, 0.65, -2.95))
@@ -1389,15 +1498,17 @@ return function(ctx)
     end
 
     -- =========================================================================
-    -- 5. CO-OP DISASTER MANAGER (5-MENIT RANDOM CYCLE + SHARED BOSS HP)
+    -- 5. CO-OP DISASTER LIFECYCLE (FIGHT UNTIL CLEARED -> 5-MIN COOLDOWN -> NEXT)
     -- =========================================================================
-    local function startLocalDisasterRound(roundId, dType, spawnPos, nextAt)
+    local function startLocalDisasterRound(roundId, dType, spawnPos)
         destroyGodzilla()
         clearZombiesAndMutant()
 
+        roundPhase      = "active"
         activeRoundId   = roundId
         activeDisaster  = dType
-        nextDisasterAt  = nextAt
+        activeSpawnPos  = spawnPos
+        nextDisasterAt  = 0
         bossRemoteDmg   = 0
         bossLocalDmg    = 0
         bossLastSentDmg = 0
@@ -1406,50 +1517,93 @@ return function(ctx)
         if dType == "Godzilla" then
             bossMaxHp = GODZILLA_MAX_HP
             buildGodzilla(spawnPos)
-            notify("DISASTER: GODZILLA!", "Godzilla muncul di air! Tembak dengan senjata & hindari Atomic Breath!", 4.5)
+            notify("DISASTER: GODZILLA!", "Godzilla raksasa muncul di air! Kalahkan bersama sebelum jeda 5 menit!", 4.5)
         else
             bossMaxHp = MUTANT_MAX_HP
             spawnZombieApocalypse(spawnPos)
-            notify("DISASTER: ZOMBIE APOCALYPSE!", "50 Zombie & 1 Mutant Boss telah muncul! Bertahan hidup!", 4.5)
+            notify("DISASTER: ZOMBIE APOCALYPSE!", "50 Zombie & 1 Mutant Boss muncul! Habisi semua untuk menyelesaikan ronde!", 4.5)
         end
 
-        local myRoot = getLocalRoot()
-        spawnGroundPickups(myRoot and myRoot.Position or spawnPos)
+        -- Spawn pickups hanya sekali jika belum ada (tidak memindahkan atau mereset monster)
+        if #pickups == 0 then
+            local myRoot = getLocalRoot()
+            spawnGroundPickups(myRoot and myRoot.Position or spawnPos)
+        end
     end
 
-    local function publishNewDisasterRound(forcedType)
+    local function enterCooldownLocal(roundId, cooldownUntil)
+        roundPhase     = "cooldown"
+        activeRoundId  = roundId
+        nextDisasterAt = cooldownUntil
+        bossDead       = true
+        -- Biarkan Godzilla tenggelam sebentar lalu bersihkan
+        if activeDisaster == "ZombieApocalypse" then
+            clearZombiesAndMutant()
+        else
+            task.delay(4, function()
+                if roundPhase == "cooldown" then
+                    destroyGodzilla()
+                end
+            end)
+        end
+    end
+
+    completeActiveBattle = function()
+        if roundPhase ~= "active" then return end
+        local cooldownUntil = os.time() + COOLDOWN_DURATION
+        local finishedRound = activeRoundId
+        local finishedType  = activeDisaster
+        enterCooldownLocal(finishedRound, cooldownUntil)
+
+        task.spawn(function()
+            local sp = activeSpawnPos or Vector3.new(0, 10, 0)
+            fbPutJson(getRoomBaseUrl() .. "/state.json", {
+                roundId        = finishedRound,
+                phase          = "cooldown",
+                disasterType   = finishedType,
+                nextDisasterAt = cooldownUntil,
+                sx             = math.floor(sp.X * 10) / 10,
+                sy             = math.floor(sp.Y * 10) / 10,
+                sz             = math.floor(sp.Z * 10) / 10,
+                hostUid        = LocalPlayer.UserId,
+            })
+        end)
+    end
+
+    local function publishNewDisasterRound(prevType)
         local myRoot = getLocalRoot()
         local myPos  = myRoot and myRoot.Position or Vector3.new(0, 10, 0)
         local waterPos = findWaterSpawnPosition(myPos)
 
-        local chosen = forcedType
-        if not chosen then
-            if waterPos then
-                chosen = (math.random(1, 2) == 1) and "Godzilla" or "ZombieApocalypse"
-            else
+        local chosen
+        if waterPos then
+            if prevType == "Godzilla" then
                 chosen = "ZombieApocalypse"
+            elseif prevType == "ZombieApocalypse" then
+                chosen = "Godzilla"
+            else
+                chosen = (math.random(1, 2) == 1) and "Godzilla" or "ZombieApocalypse"
             end
-        elseif chosen == "Godzilla" and not waterPos then
-            notify("Godzilla (Air)", "Map ini tidak memiliki area air! Mengalihkan ke Zombie Apocalypse.", 3.5)
+        else
             chosen = "ZombieApocalypse"
         end
 
         local sp = (chosen == "Godzilla" and waterPos) or myPos
         local nowUnix = os.time()
-        local newRound = nowUnix
-        local nextAt   = nowUnix + DISASTER_INTERVAL
+        local newRound = nowUnix * 100 + math.random(10, 99)
 
         local payload = {
-            roundId      = newRound,
-            disasterType = chosen,
-            nextSwitchAt = nextAt,
-            sx           = math.floor(sp.X * 10) / 10,
-            sy           = math.floor(sp.Y * 10) / 10,
-            sz           = math.floor(sp.Z * 10) / 10,
-            hostUid      = LocalPlayer.UserId,
+            roundId        = newRound,
+            phase          = "active",
+            disasterType   = chosen,
+            nextDisasterAt = 0,
+            sx             = math.floor(sp.X * 10) / 10,
+            sy             = math.floor(sp.Y * 10) / 10,
+            sz             = math.floor(sp.Z * 10) / 10,
+            hostUid        = LocalPlayer.UserId,
         }
         fbPutJson(getRoomBaseUrl() .. "/state.json", payload)
-        startLocalDisasterRound(newRound, chosen, sp, nextAt)
+        startLocalDisasterRound(newRound, chosen, sp)
     end
 
     local function stopDisasterMode()
@@ -1467,8 +1621,12 @@ return function(ctx)
         destroyHud()
         if worldFolder and worldFolder.Parent then pcall(function() worldFolder:Destroy() end) end
         worldFolder = nil
+        roundPhase = "idle"
         activeRoundId = 0
         activeDisaster = nil
+        activeSpawnPos = nil
+        nextDisasterAt = 0
+        table.clear(activeDisasterIds)
         task.spawn(function()
             if LocalPlayer then
                 fbDelete(string.format("%s/players/%d.json", getRoomBaseUrl(), LocalPlayer.UserId))
@@ -1479,9 +1637,19 @@ return function(ctx)
     local function startDisasterMode()
         if disasterEnabled then return end
         disasterEnabled = true
+        roundPhase = "idle"
+        activeRoundId = 0
+        activeDisaster = nil
+        activeDisasterIds = { [LocalPlayer.UserId] = true }
+
         ensureWorldFolder()
         ensureHud()
         giveRandomWeapon()
+
+        local myRoot = getLocalRoot()
+        if myRoot then
+            spawnGroundPickups(myRoot.Position)
+        end
 
         -- Input PC (hold fire untuk AK, R untuk reload)
         table.insert(activeConns, UserInputService.InputBegan:Connect(function(inp, gp)
@@ -1507,7 +1675,7 @@ return function(ctx)
             end
         end))
 
-        -- Render/Heartbeat simulation loop
+        -- Render simulation loop
         table.insert(activeConns, RunService.RenderStepped:Connect(function(dt)
             if not disasterEnabled or isUnloaded then return end
             dt = math.min(dt, 0.05)
@@ -1520,9 +1688,9 @@ return function(ctx)
                 end
             end
 
-            if activeDisaster == "Godzilla" then
+            if activeDisaster == "Godzilla" and godzillaObj then
                 updateGodzilla(dt, now)
-            elseif activeDisaster == "ZombieApocalypse" then
+            elseif activeDisaster == "ZombieApocalypse" and roundPhase == "active" then
                 updateZombiesAndMutant(dt, now)
             end
 
@@ -1531,7 +1699,8 @@ return function(ctx)
             updateBossHud()
         end))
 
-        -- Co-op Firebase Sync Loop (terhubung dengan player lain di server yang sama!)
+        -- Co-op Firebase Sync Loop
+        -- PENTING: Jika sudah ada ronde lokal berjalan, error jaringan TIDAK PERNAH mereset/respawn monster!
         task.spawn(function()
             local roomUrl = getRoomBaseUrl()
             while disasterEnabled and not isUnloaded do
@@ -1544,7 +1713,7 @@ return function(ctx)
                 })
 
                 -- 2. Kirim damage lokal terbaru ke shared boss damage pool
-                if activeRoundId > 0 and bossLocalDmg > bossLastSentDmg then
+                if roundPhase == "active" and activeRoundId > 0 and bossLocalDmg > bossLastSentDmg then
                     bossLastSentDmg = bossLocalDmg
                     fbPutJson(string.format("%s/dmg/%d/%d.json", roomUrl, activeRoundId, LocalPlayer.UserId), {
                         d  = bossLocalDmg,
@@ -1552,69 +1721,115 @@ return function(ctx)
                     })
                 end
 
-                -- 3. Baca seluruh state room co-op
-                local room = fbGetJson(roomUrl .. ".json?t=" .. tostring(nowUnix))
-                local activePlayers = 1
-                if type(room) == "table" and type(room.players) == "table" then
-                    local cnt = 0
-                    for _, info in pairs(room.players) do
-                        if type(info) == "table" and (nowUnix - (tonumber(info.ts) or 0)) <= 35 then
-                            cnt = cnt + 1
-                        end
-                    end
-                    activePlayers = math.max(1, cnt)
-                end
-                coopPlayerCount = activePlayers
-
-                local st = (type(room) == "table" and type(room.state) == "table") and room.state or nil
-                if not st or not st.roundId or nowUnix >= (tonumber(st.nextSwitchAt) or 0) then
-                    -- Mulai ronde random baru setiap 5 menit (300 detik)
-                    publishNewDisasterRound(nil)
-                else
-                    local rId = tonumber(st.roundId) or 0
-                    if rId ~= activeRoundId then
-                        local sp = Vector3.new(tonumber(st.sx) or 0, tonumber(st.sy) or 10, tonumber(st.sz) or 0)
-                        startLocalDisasterRound(rId, tostring(st.disasterType or "ZombieApocalypse"), sp, tonumber(st.nextSwitchAt) or (nowUnix + DISASTER_INTERVAL))
-                    else
-                        nextDisasterAt = tonumber(st.nextSwitchAt) or nextDisasterAt
-                    end
-
-                    -- Hitung total damage dari player lain (co-op saling bantu bunuh boss!)
-                    local otherDmg = 0
-                    local dmgMap = (type(room.dmg) == "table") and room.dmg[tostring(activeRoundId)] or nil
-                    if type(dmgMap) == "table" then
-                        for uidStr, entry in pairs(dmgMap) do
+                -- 3. Baca state room co-op
+                local okRead, room = fbGetJson(roomUrl .. ".json?t=" .. tostring(nowUnix))
+                if okRead then
+                    -- Update daftar player aktif dalam Disaster Mode + tentukan host (UserId terkecil)
+                    local newIds = { [LocalPlayer.UserId] = true }
+                    local cnt = 1
+                    local lowestUid = LocalPlayer.UserId
+                    if type(room) == "table" and type(room.players) == "table" then
+                        for uidStr, info in pairs(room.players) do
                             local uid = tonumber(uidStr)
-                            if uid and uid ~= LocalPlayer.UserId and type(entry) == "table" then
-                                otherDmg = otherDmg + (tonumber(entry.d) or 0)
+                            if uid and type(info) == "table" and (nowUnix - (tonumber(info.ts) or 0)) <= 35 then
+                                if not newIds[uid] then
+                                    newIds[uid] = true
+                                    cnt = cnt + 1
+                                end
+                                if uid < lowestUid then lowestUid = uid end
                             end
                         end
                     end
-                    bossRemoteDmg = otherDmg
-                    if not bossDead and bossMaxHp > 0 and (bossRemoteDmg + bossLocalDmg) >= bossMaxHp then
-                        bossDead = true
-                        notify("CO-OP VICTORY!", "Tim berhasil mengalahkan Boss!", 4)
+                    activeDisasterIds = newIds
+                    coopPlayerCount = cnt
+                    local isHost = (LocalPlayer.UserId == lowestUid)
+
+                    local st = (type(room) == "table" and type(room.state) == "table") and room.state or nil
+
+                    if not st or not st.roundId then
+                        -- Room benar-benar kosong: hanya mulai ronde baru jika belum ada ronde lokal
+                        if activeRoundId == 0 then
+                            publishNewDisasterRound(nil)
+                        end
+                    else
+                        local rId = tonumber(st.roundId) or 0
+                        local stPhase = tostring(st.phase or "active")
+                        local stType  = tostring(st.disasterType or "ZombieApocalypse")
+                        local stNext  = tonumber(st.nextDisasterAt) or 0
+
+                        if stPhase == "cooldown" then
+                            if nowUnix >= stNext and stNext > 0 then
+                                -- Jeda 5 menit selesai -> host memulai disaster berikutnya!
+                                if isHost then
+                                    publishNewDisasterRound(stType)
+                                end
+                            elseif roundPhase ~= "cooldown" or rId ~= activeRoundId then
+                                -- Ikut masuk jeda 5 menit bersama co-op
+                                activeDisaster = stType
+                                enterCooldownLocal(rId, stNext)
+                            else
+                                nextDisasterAt = stNext
+                            end
+                        else
+                            -- Phase == "active": ikuti ronde yang sedang berlangsung TANPA mereset jika roundId sama!
+                            if rId ~= activeRoundId then
+                                local sp = Vector3.new(tonumber(st.sx) or 0, tonumber(st.sy) or 10, tonumber(st.sz) or 0)
+                                startLocalDisasterRound(rId, stType, sp)
+                            end
+
+                            -- Hitung total damage dari player lain (co-op saling bantu bunuh boss)
+                            local otherDmg = 0
+                            local dmgMap = (type(room.dmg) == "table") and room.dmg[tostring(activeRoundId)] or nil
+                            if type(dmgMap) == "table" then
+                                for uidStr, entry in pairs(dmgMap) do
+                                    local uid = tonumber(uidStr)
+                                    if uid and uid ~= LocalPlayer.UserId and type(entry) == "table" then
+                                        otherDmg = otherDmg + (tonumber(entry.d) or 0)
+                                    end
+                                end
+                            end
+                            bossRemoteDmg = otherDmg
+                            if not bossDead and bossMaxHp > 0 and (bossRemoteDmg + bossLocalDmg) >= bossMaxHp then
+                                bossDead = true
+                                if activeDisaster == "Godzilla" then
+                                    notify("CO-OP VICTORY!", "Tim berhasil mengalahkan GODZILLA! Jeda 5 menit.", 4.5)
+                                    completeActiveBattle()
+                                elseif #zombies == 0 then
+                                    notify("CO-OP VICTORY!", "Tim berhasil menyelesaikan Zombie Apocalypse! Jeda 5 menit.", 4.5)
+                                    completeActiveBattle()
+                                else
+                                    notify("MUTANT BOSS KALAH!", "Habisi sisa " .. tostring(#zombies) .. " zombie!", 4)
+                                end
+                            end
+                        end
+                    end
+                else
+                    -- Fallback jika offline / HTTP gagal saat pertama kali menyalakan mode
+                    if activeRoundId == 0 then
+                        publishNewDisasterRound(nil)
+                    elseif roundPhase == "cooldown" and nextDisasterAt > 0 and nowUnix >= nextDisasterAt then
+                        publishNewDisasterRound(activeDisaster)
                     end
                 end
 
-                task.wait(1.8)
+                task.wait(2.2)
             end
         end)
     end
 
     -- =========================================================================
-    -- UI: TAB DISASTER MODE
+    -- UI: TAB DISASTER MODE (HANYA 1 TOGGLE: DISASTER MODE)
     -- =========================================================================
     local tabDisaster = window:AddTab({
         Name = "Disaster Mode",
         Icon = "flame",
     })
 
-    local secMain = tabDisaster:AddSection({ Name = "Disaster Mode (Co-op)" })
+    local secMain = tabDisaster:AddSection({ Name = "Disaster Mode" })
 
     secMain:AddToggle({
-        Name    = "Aktifkan Disaster Mode",
-        Desc    = "Random disaster tiap 5 menit • Co-op sync",
+        Name    = "Disaster Mode",
+        Desc    = "Co-op Godzilla & Zombie Apocalypse • Jeda 5 menit setelah selesai",
         Default = false,
         Callback = function(state)
             if state then
@@ -1622,54 +1837,6 @@ return function(ctx)
             else
                 stopDisasterMode()
             end
-        end,
-    })
-
-    secMain:AddButton({
-        Name = "Ganti Senjata (Random)",
-        Desc = "DE / AK / Rocket Launcher",
-        Callback = function()
-            if not disasterEnabled then
-                notify("Disaster Mode", "Aktifkan Disaster Mode dulu!", 2.5)
-                return
-            end
-            giveRandomWeapon()
-        end,
-    })
-
-    secMain:AddButton({
-        Name = "Respawn Medkit & Ammo",
-        Callback = function()
-            if not disasterEnabled then return end
-            local r = getLocalRoot()
-            if r then
-                spawnGroundPickups(r.Position)
-                notify("Disaster Mode", "Medkit & Ammo di-spawn di sekitar kamu!", 2)
-            end
-        end,
-    })
-
-    local secTrigger = tabDisaster:AddSection({ Name = "Trigger Manual (Co-op)" })
-
-    secTrigger:AddButton({
-        Name = "Spawn Godzilla (Khusus Air)",
-        Callback = function()
-            if not disasterEnabled then
-                notify("Disaster Mode", "Aktifkan Disaster Mode dulu!", 2.5)
-                return
-            end
-            task.spawn(function() publishNewDisasterRound("Godzilla") end)
-        end,
-    })
-
-    secTrigger:AddButton({
-        Name = "Spawn Zombie Apocalypse (50 + Boss)",
-        Callback = function()
-            if not disasterEnabled then
-                notify("Disaster Mode", "Aktifkan Disaster Mode dulu!", 2.5)
-                return
-            end
-            task.spawn(function() publishNewDisasterRound("ZombieApocalypse") end)
         end,
     })
 
