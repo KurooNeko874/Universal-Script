@@ -3,6 +3,7 @@ return function(ctx)
     local RunService       = ctx.RunService or game:GetService("RunService")
     local UserInputService = ctx.UserInputService or game:GetService("UserInputService")
     local HttpService      = ctx.HttpService or game:GetService("HttpService")
+    local SoundService     = game:GetService("SoundService")
     local Workspace        = game:GetService("Workspace")
     local LocalPlayer      = ctx.LocalPlayer or Players.LocalPlayer
     local isMobile         = ctx.isMobile or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
@@ -365,6 +366,123 @@ return function(ctx)
 
         task.delay(1.3, function()
             if holder and holder.Parent then pcall(function() holder:Destroy() end) end
+        end)
+    end
+
+    -- =========================================================================
+    -- SOUND ENGINE (100% Public Roblox Core SFX + Pitch/3D Spatial Shaping)
+    -- =========================================================================
+    local SFX_DEFS = {
+        godzilla_roar = { id = "rbxassetid://12222084", vol = 1.0,  spd = 0.36, maxDist = 650, dist = true },
+        zombie_alert  = { id = "rbxassetid://12222058", vol = 0.85, spd = 0.55 },
+        atomic_charge = { id = "rbxassetid://12222030", vol = 0.7,  spd = 0.52, loop = true },
+        atomic_beam   = { id = "rbxassetid://12222084", vol = 0.9,  spd = 0.48, loop = true, dist = true },
+        fire_DE       = { id = "rbxassetid://12222124", vol = 0.72, spd = 0.72 },
+        fire_AK       = { id = "rbxassetid://12222124", vol = 0.55, spd = 1.32 },
+        fire_rocket   = { id = "rbxassetid://12222095", vol = 0.8,  spd = 0.78 },
+        explosion     = { id = "rbxassetid://12222084", vol = 0.95, spd = 0.78, maxDist = 420 },
+        reload        = { id = "rbxassetid://12222030", vol = 0.55, spd = 1.55 },
+        hit           = { id = "rbxassetid://12221967", vol = 0.35, spd = 1.85 },
+        zombie_death  = { id = "rbxassetid://12222058", vol = 0.42, spd = 1.25, maxDist = 140 },
+        mutant_slam   = { id = "rbxassetid://12222084", vol = 0.85, spd = 0.58, maxDist = 220 },
+        player_hurt   = { id = "rbxassetid://12222058", vol = 0.55, spd = 0.92 },
+        pickup_medkit = { id = "rbxassetid://12222253", vol = 0.65, spd = 1.2 },
+        pickup_ammo   = { id = "rbxassetid://12222030", vol = 0.65, spd = 1.3 },
+        victory       = { id = "rbxassetid://12222253", vol = 0.9,  spd = 0.95 },
+    }
+
+    local loopSounds = {} -- { [slot] = Sound }
+
+    local function stopAllLoopSFX()
+        for slot, snd in pairs(loopSounds) do
+            if snd then
+                pcall(function() snd:Stop() end)
+                pcall(function() snd:Destroy() end)
+            end
+            loopSounds[slot] = nil
+        end
+    end
+
+    local function setLoopSFX(slot, key, active)
+        local cur = loopSounds[slot]
+        if not active then
+            if cur then
+                pcall(function() cur:Stop() end)
+                pcall(function() cur:Destroy() end)
+                loopSounds[slot] = nil
+            end
+            return
+        end
+        if cur and cur.Parent and cur.Name == ("KurooLoop_" .. key) then return end
+        if cur then
+            pcall(function() cur:Stop() end)
+            pcall(function() cur:Destroy() end)
+            loopSounds[slot] = nil
+        end
+        local def = SFX_DEFS[key]
+        if not def then return end
+        local ok, snd = pcall(function()
+            local s = Instance.new("Sound")
+            s.Name = "KurooLoop_" .. key
+            s.SoundId = def.id
+            s.Volume = def.vol or 0.6
+            s.PlaybackSpeed = def.spd or 1
+            s.Looped = true
+            if def.dist then
+                local distFx = Instance.new("DistortionSoundEffect")
+                distFx.Level = 0.35
+                distFx.Parent = s
+            end
+            s.Parent = SoundService
+            s:Play()
+            return s
+        end)
+        if ok and snd then
+            loopSounds[slot] = snd
+        end
+    end
+
+    local function playSFX(key, worldPos)
+        local def = SFX_DEFS[key]
+        if not def then return end
+        pcall(function()
+            local parentObj = SoundService
+            local holder = nil
+            if worldPos and def.maxDist then
+                holder = Instance.new("Part")
+                holder.Name = "KurooSFXNode"
+                holder.Size = Vector3.new(1, 1, 1)
+                holder.Transparency = 1
+                holder.Anchored = true
+                holder.CanCollide = false
+                holder.CanTouch = false
+                holder.CanQuery = false
+                holder.CFrame = CFrame.new(worldPos)
+                holder.Parent = ensureWorldFolder()
+                parentObj = holder
+            end
+
+            local s = Instance.new("Sound")
+            s.Name = "KurooSFX_" .. key
+            s.SoundId = def.id
+            s.Volume = def.vol or 0.6
+            s.PlaybackSpeed = (def.spd or 1) * (0.96 + math.random() * 0.08)
+            if def.maxDist then
+                s.RollOffMinDistance = 24
+                s.RollOffMaxDistance = def.maxDist
+            end
+            if def.dist then
+                local distFx = Instance.new("DistortionSoundEffect")
+                distFx.Level = 0.3
+                distFx.Parent = s
+            end
+            s.Parent = parentObj
+            s:Play()
+
+            task.delay(3.5, function()
+                if s and s.Parent then pcall(function() s:Destroy() end) end
+                if holder and holder.Parent then pcall(function() holder:Destroy() end) end
+            end)
         end)
     end
 
@@ -758,6 +876,7 @@ return function(ctx)
             g.beamCore.Transparency = 1
             g.beamOuter.Transparency = 1
             g.impactOrb.Transparency = 1
+            setLoopSFX("godzilla_breath", "atomic_beam", false)
         end
 
         -- Tentukan target aktif (menyerang siapapun yang sedang dalam Disaster Mode)
@@ -805,6 +924,7 @@ return function(ctx)
                 g.breathPhase = "charge"
                 g.phaseStart = now
                 g.aimPos = targetEntry.pos
+                setLoopSFX("godzilla_breath", "atomic_charge", true)
             elseif g.breathPhase == "charge" then
                 chargeRatio = math.clamp((now - g.phaseStart) / 2.2, 0, 1)
                 jawOpenRad = 0.12 + chargeRatio * 0.48
@@ -812,6 +932,8 @@ return function(ctx)
                 if chargeRatio >= 1 then
                     g.breathPhase = "fire"
                     g.phaseStart = now
+                    playSFX("godzilla_roar", g.basePos)
+                    setLoopSFX("godzilla_breath", "atomic_beam", true)
                 end
             elseif g.breathPhase == "fire" then
                 chargeRatio = 1
@@ -823,6 +945,7 @@ return function(ctx)
                     g.beamCore.Transparency = 1
                     g.beamOuter.Transparency = 1
                     g.impactOrb.Transparency = 1
+                    setLoopSFX("godzilla_breath", "atomic_beam", false)
                 end
             end
         end
@@ -890,6 +1013,7 @@ return function(ctx)
                 if (myRoot.Position - closestPt).Magnitude <= 9.5 then
                     g.lastDmgTick = now
                     pcall(function() myHum:TakeDamage(16) end)
+                    playSFX("player_hurt")
                 end
             end
         end
@@ -1066,6 +1190,7 @@ return function(ctx)
                     elseif tgt.player == LocalPlayer and myHum and myHum.Health > 0 and (now - z.lastHit) >= 1.1 then
                         z.lastHit = now
                         pcall(function() myHum:TakeDamage(8) end)
+                        playSFX("player_hurt")
                     end
                     if (now - z.lastGnd) >= 0.35 then
                         z.lastGnd = now
@@ -1108,6 +1233,8 @@ return function(ctx)
                         m.lastSlam = now
                         pcall(function() myHum:TakeDamage(22) end)
                         spawnBurstVFX(m.pos + Vector3.new(0, 1.5, 0), Color3.fromRGB(92, 255, 72), 2.2, 30)
+                        playSFX("mutant_slam", m.pos)
+                        playSFX("player_hurt")
                     end
                     if (now - m.lastGnd) >= 0.25 then
                         m.lastGnd = now
@@ -1205,6 +1332,7 @@ return function(ctx)
                         pk.respawnAt = now + 20
                         for _, it in ipairs(pk.parts) do it.part.Transparency = 1 end
                         spawnBurstVFX(pk.basePos + Vector3.new(0, 1.2, 0), Color3.fromRGB(60, 235, 110), 0.9, 16)
+                        playSFX("pickup_medkit")
                         notify("Medkit", "+45 HP dipulihkan!", 1.8)
                     elseif pk.kind == "Ammo" and currentWeaponId then
                         local def = WEAPON_DEFS[currentWeaponId]
@@ -1214,6 +1342,7 @@ return function(ctx)
                             pk.respawnAt = now + 18
                             for _, it in ipairs(pk.parts) do it.part.Transparency = 1 end
                             spawnBurstVFX(pk.basePos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 205, 55), 0.9, 16)
+                            playSFX("pickup_ammo")
                             notify("Ammo", "+" .. tostring(def.magSize * 2) .. " peluru!", 1.8)
                         end
                     end
@@ -1249,15 +1378,18 @@ return function(ctx)
         local kind = hitPart:GetAttribute("KurooDisasterTarget")
         if kind == "Boss" then
             dealBossDamage(dmg)
+            playSFX("hit")
             return true
         elseif kind == "Zombie" then
             local zIdx = hitPart:GetAttribute("KurooZombieIndex")
             for _, z in ipairs(zombies) do
                 if z.alive and z.id == zIdx then
                     z.hp = z.hp - dmg
+                    playSFX("hit")
                     if z.hp <= 0 then
                         z.alive = false
                         spawnBurstVFX(z.pos + Vector3.new(0, 2.5, 0), Color3.fromRGB(92, 200, 72), 1.0, 14)
+                        playSFX("zombie_death", z.pos)
                     end
                     return true
                 end
@@ -1279,6 +1411,7 @@ return function(ctx)
 
     local function explodeRocket(pos, dmg, radius)
         spawnBurstVFX(pos, Color3.fromRGB(255, 115, 35), 2.8, 45)
+        playSFX("explosion", pos)
         for _, z in ipairs(zombies) do
             if z.alive and (z.pos - pos).Magnitude <= radius then
                 z.hp = z.hp - dmg
@@ -1325,6 +1458,7 @@ return function(ctx)
         local def = WEAPON_DEFS[currentWeaponId]
         if not def or weaponReserve <= 0 or weaponMag >= def.magSize then return end
         isReloading = true
+        playSFX("reload")
         task.spawn(function()
             task.wait(def.reload)
             if currentWeaponId and WEAPON_DEFS[currentWeaponId] then
@@ -1370,6 +1504,7 @@ return function(ctx)
         end
 
         if currentWeaponId == "RocketLauncher" then
+            playSFX("fire_rocket")
             local rkt = mkBlock(ensureWorldFolder(), "KurooRocket", Vector3.new(0.45, 0.45, 2.0), Color3.fromRGB(255, 130, 40), Enum.Material.Neon, false)
             rkt.CFrame = CFrame.lookAt(muzzlePos, muzzlePos + aimDir)
             local pe = Instance.new("ParticleEmitter")
@@ -1389,6 +1524,7 @@ return function(ctx)
                 radius = def.splash or 26,
             })
         else
+            playSFX(currentWeaponId == "DE" and "fire_DE" or "fire_AK")
             local shotParams = RaycastParams.new()
             shotParams.FilterType = Enum.RaycastFilterType.Exclude
             shotParams.FilterDescendantsInstances = LocalPlayer.Character and { LocalPlayer.Character } or {}
@@ -1517,10 +1653,12 @@ return function(ctx)
         if dType == "Godzilla" then
             bossMaxHp = GODZILLA_MAX_HP
             buildGodzilla(spawnPos)
+            playSFX("godzilla_roar", spawnPos)
             notify("DISASTER: GODZILLA!", "Godzilla raksasa muncul di air! Kalahkan bersama sebelum jeda 5 menit!", 4.5)
         else
             bossMaxHp = MUTANT_MAX_HP
             spawnZombieApocalypse(spawnPos)
+            playSFX("zombie_alert")
             notify("DISASTER: ZOMBIE APOCALYPSE!", "50 Zombie & 1 Mutant Boss muncul! Habisi semua untuk menyelesaikan ronde!", 4.5)
         end
 
@@ -1536,6 +1674,8 @@ return function(ctx)
         activeRoundId  = roundId
         nextDisasterAt = cooldownUntil
         bossDead       = true
+        stopAllLoopSFX()
+        playSFX("victory")
         -- Biarkan Godzilla tenggelam sebentar lalu bersihkan
         if activeDisaster == "ZombieApocalypse" then
             clearZombiesAndMutant()
@@ -1608,6 +1748,7 @@ return function(ctx)
 
     local function stopDisasterMode()
         disasterEnabled = false
+        stopAllLoopSFX()
         for _, c in ipairs(activeConns) do pcall(function() c:Disconnect() end) end
         table.clear(activeConns)
         destroyGodzilla()
