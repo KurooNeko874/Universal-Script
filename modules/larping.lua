@@ -1038,7 +1038,138 @@ do
         end,
     }
 
+    -- Standalone Larping Sync Fallback (aktif otomatis di map khusus seperti VD
+    -- yang tidak memuat player_hub.lua, supaya Larping tetap terlihat sesama user KurooHUB tanpa Icon Tag!)
+    local standaloneSyncAlive = false
+    local standaloneDeleteFn  = nil
+    task.defer(function()
+        if ctx.KurooSync and typeof(ctx.KurooSync.PushNow) == "function" then
+            return
+        end
+        local httpReq = (typeof(request) == "function" and request)
+            or (typeof(http_request) == "function" and http_request)
+            or (type(syn) == "table" and typeof(syn.request) == "function" and syn.request)
+            or (type(fluxus) == "table" and typeof(fluxus.request) == "function" and fluxus.request)
+            or (type(http) == "table" and typeof(http.request) == "function" and http.request)
+            or nil
+        if not httpReq then return end
+
+        local fbUrl = "https://kuroohub-sync-default-rtdb.asia-southeast1.firebasedatabase.app"
+        if type(loadRemoteData) == "function" and type(KUROO_DATA_BASE) == "string" then
+            local cfg = loadRemoteData(KUROO_DATA_BASE .. "/sync_config.lua", nil)
+            if type(cfg) == "table" and type(cfg.FirebaseUrl) == "string" and cfg.FirebaseUrl ~= "" then
+                fbUrl = cfg.FirebaseUrl:gsub("/+$", "")
+            end
+        end
+
+        local function getSyncTime()
+            local ok, st = pcall(function() return workspace:GetServerTimeNow() end)
+            if ok and type(st) == "number" and st > 1000000 then
+                return math.floor(st)
+            end
+            return os.time()
+        end
+
+        local function getRoomPath()
+            local job = tostring(game.JobId or "")
+            if job == "" then job = "studio_local" end
+            job = job:gsub("[^%w%-_]", "_")
+            return string.format("%s/kuroohub_rooms/%s/%s", fbUrl, tostring(game.PlaceId), job)
+        end
+
+        local function pushStandalone()
+            if not standaloneSyncAlive then return end
+            local okSt, larpState = pcall(ctx.LarpingAPI.GetLocalState)
+            if not okSt or type(larpState) ~= "table" then
+                larpState = { bp = { h = false, kr = false, kl = false }, items = {} }
+            end
+            local payload = {
+                u     = LocalPlayer.UserId,
+                un    = LocalPlayer.Name,
+                n     = LocalPlayer.DisplayName,
+                v     = "1.2.7",
+                t     = getSyncTime(),
+                bp    = larpState.bp,
+                items = larpState.items,
+            }
+            local okEnc, body = pcall(function() return HttpService:JSONEncode(payload) end)
+            if not okEnc or type(body) ~= "string" then return end
+            pcall(function()
+                httpReq({
+                    Url     = getRoomPath() .. "/" .. tostring(LocalPlayer.UserId) .. ".json",
+                    Method  = "PUT",
+                    Headers = { ["Content-Type"] = "application/json" },
+                    Body    = body,
+                })
+            end)
+        end
+
+        standaloneSyncAlive = true
+        standaloneDeleteFn = function()
+            pcall(function()
+                httpReq({
+                    Url    = getRoomPath() .. "/" .. tostring(LocalPlayer.UserId) .. ".json",
+                    Method = "DELETE",
+                })
+            end)
+        end
+
+        ctx.KurooSync = {
+            PushNow = function()
+                task.spawn(pushStandalone)
+            end,
+            IsConfigured = function()
+                return true
+            end,
+        }
+
+        local activeRemotePeers = {}
+        task.spawn(function()
+            local tickCount = 0
+            while standaloneSyncAlive do
+                if tickCount % 3 == 0 then
+                    pushStandalone()
+                end
+                tickCount = tickCount + 1
+
+                local okReq, res = pcall(function()
+                    return httpReq({ Url = getRoomPath() .. ".json", Method = "GET" })
+                end)
+                if okReq and type(res) == "table" and type(res.Body) == "string" and res.Body ~= "" and res.Body ~= "null" then
+                    local okDec, roomData = pcall(function() return HttpService:JSONDecode(res.Body) end)
+                    if okDec and type(roomData) == "table" then
+                        local now = getSyncTime()
+                        local seen = {}
+                        for uidStr, entry in pairs(roomData) do
+                            if type(entry) == "table" then
+                                local uid = tonumber(entry.u) or tonumber(uidStr)
+                                local ts  = tonumber(entry.t) or 0
+                                if uid and uid ~= LocalPlayer.UserId and math.abs(now - ts) <= 42 then
+                                    local plr = Players:GetPlayerByUserId(uid)
+                                    if plr and plr.Parent then
+                                        seen[uid] = true
+                                        activeRemotePeers[uid] = plr
+                                        pcall(ctx.LarpingAPI.ApplyRemoteState, plr, entry)
+                                    end
+                                end
+                            end
+                        end
+                        for uid, plr in pairs(activeRemotePeers) do
+                            if not seen[uid] then
+                                pcall(ctx.LarpingAPI.ClearRemotePlayer, plr)
+                                activeRemotePeers[uid] = nil
+                            end
+                        end
+                    end
+                end
+                task.wait(4)
+            end
+        end)
+    end)
+
     window:OnUnload(function()
+        standaloneSyncAlive = false
+        if standaloneDeleteFn then task.spawn(standaloneDeleteFn) end
         local peers = {}
         for p in pairs(syncedPeers) do table.insert(peers, p) end
         for _, p in ipairs(peers) do
