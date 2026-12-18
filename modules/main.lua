@@ -632,148 +632,286 @@ do
         end
     end)
 
-    -- FPS Booster / Anti-Lag (100% Reversible)
-    local fpsBoostEnabled = false
-    local fpsSnapshots = {
-        GlobalShadows = nil,
-        WaterWaveSize = nil,
-        WaterWaveSpeed = nil,
-        WaterReflectance = nil,
-        TerrainDecoration = nil,
-        PartShadows = {},
-        GrassParts = {},
-        Effects = {},
-        LightingEffects = {},
-        Clouds = {},
+    -- ========== FPS BOOSTER PRO (3 PRESET: LIGHT / MEDIUM / EXTREME — 100% REVERSIBLE) ==========
+    local fpsBoostEnabled   = false
+    local fpsBoostLevel     = "Medium"
+    local fpsHideOthersOn   = false
+    local fpsAutoBoostOn    = false
+    local fpsRenderPaused   = false
+    local fpsScanToken      = 0
+    local fpsCurLv          = nil
+    local fpsDescConns      = {}
+    local fpsSavedProps     = {}
+    local fpsSavedHidden    = {}
+    local fpsHidParts       = setmetatable({}, { __mode = "k" })
+    local fpsHidDisplay     = setmetatable({}, { __mode = "k" })
+    local fpsCurrentValue   = 60
+
+    local FPS_LEVELS = {
+        Light = {
+            quality = 5, shadows = true, effects = true, env = true,
+        },
+        Medium = {
+            quality = 2, shadows = true, effects = true, env = true,
+            particles = true, clouds = true, water = true, deco = true,
+            partShadows = true, reflect = true, fidelity = true, mesh = "Level03",
+        },
+        Extreme = {
+            quality = 1, shadows = true, effects = true, env = true,
+            particles = true, clouds = true, water = true, deco = true,
+            partShadows = true, reflect = true, fidelity = true, mesh = "Level04",
+            lights = true, materials = true, decals = true, tech = true, texture = true,
+        },
     }
 
-    local function setTerrainDecoration(terrain, enabled)
-        if not terrain then return end
-        local ok = pcall(function()
-            if typeof(sethiddenproperty) == "function" then
-                sethiddenproperty(terrain, "Decoration", enabled)
-            else
-                terrain.Decoration = enabled
+    local FPS_PARTICLE = { ParticleEmitter = true, Trail = true, Beam = true, Fire = true, Smoke = true, Sparkles = true }
+    local FPS_LIGHT    = { PointLight = true, SpotLight = true, SurfaceLight = true }
+    local FPS_EFFECT   = { BloomEffect = true, BlurEffect = true, SunRaysEffect = true, DepthOfFieldEffect = true }
+    local FPS_KEEP_MAT = {
+        [Enum.Material.Neon] = true,
+        [Enum.Material.Glass] = true,
+        [Enum.Material.ForceField] = true,
+        [Enum.Material.SmoothPlastic] = true,
+    }
+
+    local function fpsRemember(inst, prop, value)
+        local map = fpsSavedProps[prop]
+        if not map then
+            map = setmetatable({}, { __mode = "k" })
+            fpsSavedProps[prop] = map
+        end
+        local cur = inst[prop]
+        if map[inst] == nil then
+            map[inst] = cur
+        end
+        inst[prop] = value
+    end
+
+    local function fpsRememberHidden(inst, prop, value)
+        if typeof(gethiddenproperty) ~= "function" or typeof(sethiddenproperty) ~= "function" then return end
+        local ok, cur = pcall(gethiddenproperty, inst, prop)
+        if not ok then return end
+        if not fpsSavedHidden[prop] then
+            fpsSavedHidden[prop] = { inst = inst, prop = prop, orig = cur }
+        end
+        pcall(sethiddenproperty, inst, prop, value)
+    end
+
+    local function fpsSetProp(inst, prop, value)
+        inst[prop] = value
+    end
+
+    local function fpsDisconnectDesc()
+        for _, c in ipairs(fpsDescConns) do
+            pcall(function() c:Disconnect() end)
+        end
+        table.clear(fpsDescConns)
+    end
+
+    local function fpsRestoreAll()
+        fpsScanToken = fpsScanToken + 1
+        for prop, map in pairs(fpsSavedProps) do
+            for inst, value in pairs(map) do
+                pcall(fpsSetProp, inst, prop, value)
             end
-        end)
-        if not ok then
-            pcall(function() terrain.Decoration = enabled end)
+        end
+        table.clear(fpsSavedProps)
+        for _, h in pairs(fpsSavedHidden) do
+            if typeof(sethiddenproperty) == "function" then
+                pcall(sethiddenproperty, h.inst, h.prop, h.orig)
+            end
+        end
+        table.clear(fpsSavedHidden)
+    end
+
+    local function fpsApplyTo(inst, lv)
+        local cls = inst.ClassName
+        if string.find(inst.Name, "Kuroo", 1, true) then return end
+        if FPS_PARTICLE[cls] then
+            if lv.particles then fpsRemember(inst, "Enabled", false) end
+        elseif FPS_LIGHT[cls] then
+            if lv.lights then fpsRemember(inst, "Enabled", false) end
+        elseif FPS_EFFECT[cls] then
+            if lv.effects then fpsRemember(inst, "Enabled", false) end
+        elseif cls == "Decal" or cls == "Texture" then
+            if lv.decals then fpsRemember(inst, "Transparency", 1) end
+        elseif cls == "Clouds" then
+            if lv.clouds then fpsRemember(inst, "Enabled", false) end
+        elseif cls == "Terrain" then
+            return
+        elseif inst:IsA("BasePart") then
+            local char = LocalPlayer.Character
+            if char and inst:IsDescendantOf(char) then return end
+            if lv.partShadows and inst.CastShadow then
+                fpsRemember(inst, "CastShadow", false)
+            end
+            if lv.reflect and inst.Reflectance > 0 then
+                fpsRemember(inst, "Reflectance", 0)
+            end
+            if lv.materials and not FPS_KEEP_MAT[inst.Material] then
+                fpsRemember(inst, "Material", Enum.Material.SmoothPlastic)
+            end
+            if lv.fidelity and inst:IsA("MeshPart") and inst.RenderFidelity ~= Enum.RenderFidelity.Performance then
+                fpsRemember(inst, "RenderFidelity", Enum.RenderFidelity.Performance)
+            end
+        end
+    end
+
+    local function fpsApplyGlobals(lv)
+        local okRs, rs = pcall(function() return settings().Rendering end)
+        if okRs and rs then
+            pcall(function() fpsRemember(rs, "QualityLevel", Enum.QualityLevel:FromValue(lv.quality)) end)
+            if lv.mesh then
+                pcall(function() fpsRemember(rs, "MeshPartDetailLevel", Enum.MeshPartDetailLevel[lv.mesh]) end)
+            end
+            if lv.texture then
+                pcall(function() fpsRemember(rs, "TextureQuality", Enum.TextureQuality.Low) end)
+            end
+        end
+        if lv.shadows then
+            pcall(fpsRemember, Lighting, "GlobalShadows", false)
+        end
+        if lv.env then
+            pcall(fpsRemember, Lighting, "EnvironmentDiffuseScale", 0)
+            pcall(fpsRemember, Lighting, "EnvironmentSpecularScale", 0)
+        end
+        if lv.tech then
+            pcall(function() fpsRememberHidden(Lighting, "Technology", Enum.Technology.Compatibility) end)
+        end
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            if lv.water then
+                pcall(fpsRemember, terrain, "WaterWaveSize", 0)
+                pcall(fpsRemember, terrain, "WaterWaveSpeed", 0)
+                pcall(fpsRemember, terrain, "WaterReflectance", 0)
+            end
+            if lv.deco then
+                fpsRememberHidden(terrain, "Decoration", false)
+            end
         end
     end
 
     local function setFpsBooster(state)
-        fpsBoostEnabled = state
-        local terrain = workspace:FindFirstChildOfClass("Terrain")
-        if state then
-            if fpsSnapshots.GlobalShadows == nil then
-                fpsSnapshots.GlobalShadows = Lighting.GlobalShadows
-            end
-            pcall(function() Lighting.GlobalShadows = false end)
+        fpsBoostEnabled = state == true
+        fpsDisconnectDesc()
+        fpsRestoreAll()
+        if not fpsBoostEnabled then
+            fpsCurLv = nil
+            return
+        end
 
-            -- Hilangkan rumput Terrain (Decoration = false) + hentikan gerakan air (Reduce Motion)
-            if terrain then
-                if fpsSnapshots.WaterWaveSize == nil then
-                    fpsSnapshots.WaterWaveSize = terrain.WaterWaveSize
-                    fpsSnapshots.WaterWaveSpeed = terrain.WaterWaveSpeed
-                    fpsSnapshots.WaterReflectance = terrain.WaterReflectance
-                    local okDec, decVal = pcall(function()
-                        return (typeof(gethiddenproperty) == "function") and gethiddenproperty(terrain, "Decoration") or true
-                    end)
-                    fpsSnapshots.TerrainDecoration = (okDec and type(decVal) == "boolean") and decVal or true
-                end
-                pcall(function()
-                    terrain.WaterWaveSize = 0
-                    terrain.WaterWaveSpeed = 0
-                    terrain.WaterReflectance = 0
-                end)
-                setTerrainDecoration(terrain, false)
+        local lv = FPS_LEVELS[fpsBoostLevel] or FPS_LEVELS.Medium
+        fpsCurLv = lv
+        fpsApplyGlobals(lv)
 
-                -- Matikan awan bergerak di Terrain
-                for _, ch in ipairs(terrain:GetChildren()) do
-                    if ch:IsA("Clouds") and ch.Enabled then
-                        fpsSnapshots.Clouds[ch] = true
-                        pcall(function() ch.Enabled = false end)
+        fpsScanToken = fpsScanToken + 1
+        local myToken = fpsScanToken
+        task.spawn(function()
+            local n = 0
+            for _, root in ipairs({ workspace, Lighting }) do
+                local ok, list = pcall(root.GetDescendants, root)
+                if ok and list then
+                    for i = 1, #list do
+                        if fpsScanToken ~= myToken or not fpsBoostEnabled then return end
+                        pcall(fpsApplyTo, list[i], lv)
+                        n = n + 1
+                        if n % 400 == 0 then task.wait() end
                     end
                 end
             end
+        end)
 
-            -- Reduce Motion: matikan post-processing (Blur, DepthOfField, Bloom, SunRays, dll.)
-            for _, eff in ipairs(Lighting:GetChildren()) do
-                if (eff:IsA("BlurEffect") or eff:IsA("DepthOfFieldEffect") or eff:IsA("SunRaysEffect") or eff:IsA("BloomEffect")) and eff.Enabled then
-                    fpsSnapshots.LightingEffects[eff] = true
-                    pcall(function() eff.Enabled = false end)
-                end
+        local function onAdded(inst)
+            if fpsBoostEnabled and fpsCurLv then
+                pcall(fpsApplyTo, inst, fpsCurLv)
             end
+        end
+        fpsDescConns[1] = workspace.DescendantAdded:Connect(onAdded)
+        fpsDescConns[2] = Lighting.DescendantAdded:Connect(onAdded)
+    end
 
-            task.spawn(function()
-                local processed = 0
-                for _, inst in ipairs(workspace:GetDescendants()) do
-                    if not fpsBoostEnabled then return end
-                    if inst:IsA("BasePart") then
-                        if inst.CastShadow then
-                            fpsSnapshots.PartShadows[inst] = true
-                            pcall(function() inst.CastShadow = false end)
-                        end
-                        -- Sembunyikan objek rumput / daun dekorasi tanpa kolisi untuk mengurangi lag
-                        local low = string.lower(inst.Name)
-                        if (not inst.CanCollide) and inst.Transparency < 1
-                            and (low == "grass" or low == "bush" or low == "foliage" or low:find("grass", 1, true) or low:find("rumput", 1, true))
-                            and not (LocalPlayer.Character and inst:IsDescendantOf(LocalPlayer.Character)) then
-                            fpsSnapshots.GrassParts[inst] = inst.Transparency
-                            pcall(function() inst.Transparency = 1 end)
-                        end
-                    elseif (inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") or inst:IsA("Smoke") or inst:IsA("Fire") or inst:IsA("Sparkles"))
-                        and inst.Enabled and not string.find(inst.Name, "Kuroo", 1, true) then
-                        fpsSnapshots.Effects[inst] = true
-                        pcall(function() inst.Enabled = false end)
+    local function fpsHideStep()
+        for _, plr in ipairs(Players:GetPlayers()) do
+            local ch = (plr ~= LocalPlayer) and plr.Character or nil
+            if ch then
+                for _, d in ipairs(ch:GetDescendants()) do
+                    if fpsHidParts[d] == nil and d:IsA("BasePart") then
+                        fpsHidParts[d] = true
+                        pcall(fpsSetProp, d, "LocalTransparencyModifier", 1)
                     end
-                    processed = processed + 1
-                    if processed % 400 == 0 then task.wait() end
                 end
-            end)
-        else
-            if fpsSnapshots.GlobalShadows ~= nil then
-                pcall(function() Lighting.GlobalShadows = fpsSnapshots.GlobalShadows end)
-                fpsSnapshots.GlobalShadows = nil
-            end
-            if terrain and fpsSnapshots.WaterWaveSize ~= nil then
-                pcall(function()
-                    terrain.WaterWaveSize = fpsSnapshots.WaterWaveSize
-                    terrain.WaterWaveSpeed = fpsSnapshots.WaterWaveSpeed
-                    if fpsSnapshots.WaterReflectance ~= nil then
-                        terrain.WaterReflectance = fpsSnapshots.WaterReflectance
-                    end
-                end)
-                if fpsSnapshots.TerrainDecoration ~= nil then
-                    setTerrainDecoration(terrain, fpsSnapshots.TerrainDecoration)
+                local hum = ch:FindFirstChildOfClass("Humanoid")
+                if hum and fpsHidDisplay[hum] == nil then
+                    fpsHidDisplay[hum] = hum.DisplayDistanceType
+                    pcall(fpsSetProp, hum, "DisplayDistanceType", Enum.HumanoidDisplayDistanceType.None)
                 end
-                fpsSnapshots.WaterWaveSize = nil
-                fpsSnapshots.WaterWaveSpeed = nil
-                fpsSnapshots.WaterReflectance = nil
-                fpsSnapshots.TerrainDecoration = nil
             end
-            for cl in pairs(fpsSnapshots.Clouds) do
-                if cl and cl.Parent then pcall(function() cl.Enabled = true end) end
-            end
-            table.clear(fpsSnapshots.Clouds)
-            for le in pairs(fpsSnapshots.LightingEffects) do
-                if le and le.Parent then pcall(function() le.Enabled = true end) end
-            end
-            table.clear(fpsSnapshots.LightingEffects)
-            for part in pairs(fpsSnapshots.PartShadows) do
-                if part and part.Parent then pcall(function() part.CastShadow = true end) end
-            end
-            table.clear(fpsSnapshots.PartShadows)
-            for part, origTrans in pairs(fpsSnapshots.GrassParts) do
-                if part and part.Parent then pcall(function() part.Transparency = origTrans end) end
-            end
-            table.clear(fpsSnapshots.GrassParts)
-            for eff in pairs(fpsSnapshots.Effects) do
-                if eff and eff.Parent then pcall(function() eff.Enabled = true end) end
-            end
-            table.clear(fpsSnapshots.Effects)
         end
     end
+
+    local function fpsUnhideAll()
+        for part in pairs(fpsHidParts) do
+            pcall(fpsSetProp, part, "LocalTransparencyModifier", 0)
+        end
+        table.clear(fpsHidParts)
+        for hum, v in pairs(fpsHidDisplay) do
+            pcall(fpsSetProp, hum, "DisplayDistanceType", v)
+        end
+        table.clear(fpsHidDisplay)
+    end
+
+    local function setFpsHideOthers(on)
+        fpsHideOthersOn = on == true
+        if fpsHideOthersOn then
+            pcall(fpsHideStep)
+        else
+            fpsUnhideAll()
+        end
+    end
+
+    local function setFpsPause3D(off)
+        local ok = pcall(function() RunService:Set3dRenderingEnabled(not off) end)
+        if ok then
+            fpsRenderPaused = off == true
+            if fpsRenderPaused then
+                notify("Pause 3D", "Layar dimatikan (AFK Saver). Matikan toggle untuk menampilkan lagi.", 3)
+            end
+        else
+            fpsRenderPaused = false
+            notify("Pause 3D", "Executor ini tidak mendukung Pause 3D.", 2.5)
+        end
+    end
+
+    local fpsTogRef = nil
+    local fpsAcc, fpsFrames, fpsLowSec = 0, 0, 0
+    local fpsLoopConn = RunService.Heartbeat:Connect(function(dt)
+        fpsFrames = fpsFrames + 1
+        fpsAcc = fpsAcc + dt
+        if fpsAcc < 1 then return end
+        fpsCurrentValue = math.floor((fpsFrames / fpsAcc) + 0.5)
+        fpsFrames = 0
+        fpsAcc = 0
+
+        if fpsHideOthersOn then
+            pcall(fpsHideStep)
+        end
+
+        if fpsAutoBoostOn and not fpsBoostEnabled and not fpsRenderPaused then
+            if fpsCurrentValue < 22 then
+                fpsLowSec = fpsLowSec + 1
+            else
+                fpsLowSec = 0
+            end
+            if fpsLowSec >= 6 then
+                fpsLowSec = 0
+                setFpsBooster(true)
+                if fpsTogRef and fpsTogRef.Set then pcall(function() fpsTogRef:Set(true) end) end
+                notify("Auto FPS Boost", "FPS rendah terdeteksi, mode " .. fpsBoostLevel .. " diaktifkan!", 2.5)
+            end
+        else
+            fpsLowSec = 0
+        end
+    end)
 
     -- UI Sections di Tab Main
     local sectionMove = tab1:AddSection({ Name = "Movement" })
@@ -898,12 +1036,58 @@ do
         end,
     })
 
-    local sectionPerf = tab1:AddSection({ Name = "Performance" })
-    sectionPerf:AddToggle({
-        Name = "FPS Booster",
+    local sectionPerf = tab1:AddSection({ Name = "Performance (FPS Boost)" })
+
+    sectionPerf:AddDropdown({
+        Name    = "Preset FPS Boost",
+        Desc    = "Light • Medium • Extreme",
+        Options = { "Light", "Medium", "Extreme" },
+        Default = "Medium",
+        Callback = function(val)
+            if FPS_LEVELS[val] then
+                fpsBoostLevel = val
+                if fpsBoostEnabled then
+                    setFpsBooster(true)
+                    notify("FPS Boost", "Preset diganti ke " .. val, 2)
+                end
+            end
+        end,
+    })
+
+    fpsTogRef = sectionPerf:AddToggle({
+        Name    = "FPS Booster",
+        Desc    = "Turunkan grafis sesuai preset (otomatis kembali normal saat OFF)",
         Default = false,
         Callback = function(state)
             setFpsBooster(state)
+            notify("FPS Boost", state and (fpsBoostLevel .. " mode aktif!") or "Grafis dikembalikan normal.", 2)
+        end,
+    })
+
+    sectionPerf:AddToggle({
+        Name    = "Hide Other Players",
+        Desc    = "Sembunyikan player lain untuk FPS maksimal di server ramai",
+        Default = false,
+        Callback = function(state)
+            setFpsHideOthers(state)
+        end,
+    })
+
+    sectionPerf:AddToggle({
+        Name    = "Auto Boost (FPS Rendah)",
+        Desc    = "Otomatis aktif jika FPS di bawah 22",
+        Default = false,
+        Callback = function(state)
+            fpsAutoBoostOn = state == true
+        end,
+    })
+
+    sectionPerf:AddToggle({
+        Name    = "Pause 3D (AFK Saver)",
+        Desc    = "Matikan render 3D untuk hemat baterai/panas saat AFK",
+        Default = false,
+        Callback = function(state)
+            setFpsPause3D(state)
         end,
     })
 
@@ -981,7 +1165,10 @@ do
         stopKurooEmote()
         if infJumpConn then pcall(function() infJumpConn:Disconnect() end) end
         if charJumpConn then pcall(function() charJumpConn:Disconnect() end) end
+        if fpsLoopConn then pcall(function() fpsLoopConn:Disconnect() end) end
         if fpsBoostEnabled then setFpsBooster(false) end
+        if fpsHideOthersOn then setFpsHideOthers(false) end
+        if fpsRenderPaused then setFpsPause3D(false) end
         if customJumpPower then applyJumpPower(defaultJumpPower) end
     end
 end
