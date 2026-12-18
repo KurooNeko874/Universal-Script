@@ -635,17 +635,11 @@ do
     -- ========== FPS BOOSTER PRO (3 PRESET: LIGHT / MEDIUM / EXTREME — 100% REVERSIBLE) ==========
     local fpsBoostEnabled   = false
     local fpsBoostLevel     = "Medium"
-    local fpsHideOthersOn   = false
-    local fpsAutoBoostOn    = false
-    local fpsRenderPaused   = false
     local fpsScanToken      = 0
     local fpsCurLv          = nil
     local fpsDescConns      = {}
     local fpsSavedProps     = {}
     local fpsSavedHidden    = {}
-    local fpsHidParts       = setmetatable({}, { __mode = "k" })
-    local fpsHidDisplay     = setmetatable({}, { __mode = "k" })
-    local fpsCurrentValue   = 60
 
     local FPS_LEVELS = {
         Light = {
@@ -830,89 +824,6 @@ do
         fpsDescConns[2] = Lighting.DescendantAdded:Connect(onAdded)
     end
 
-    local function fpsHideStep()
-        for _, plr in ipairs(Players:GetPlayers()) do
-            local ch = (plr ~= LocalPlayer) and plr.Character or nil
-            if ch then
-                for _, d in ipairs(ch:GetDescendants()) do
-                    if fpsHidParts[d] == nil and d:IsA("BasePart") then
-                        fpsHidParts[d] = true
-                        pcall(fpsSetProp, d, "LocalTransparencyModifier", 1)
-                    end
-                end
-                local hum = ch:FindFirstChildOfClass("Humanoid")
-                if hum and fpsHidDisplay[hum] == nil then
-                    fpsHidDisplay[hum] = hum.DisplayDistanceType
-                    pcall(fpsSetProp, hum, "DisplayDistanceType", Enum.HumanoidDisplayDistanceType.None)
-                end
-            end
-        end
-    end
-
-    local function fpsUnhideAll()
-        for part in pairs(fpsHidParts) do
-            pcall(fpsSetProp, part, "LocalTransparencyModifier", 0)
-        end
-        table.clear(fpsHidParts)
-        for hum, v in pairs(fpsHidDisplay) do
-            pcall(fpsSetProp, hum, "DisplayDistanceType", v)
-        end
-        table.clear(fpsHidDisplay)
-    end
-
-    local function setFpsHideOthers(on)
-        fpsHideOthersOn = on == true
-        if fpsHideOthersOn then
-            pcall(fpsHideStep)
-        else
-            fpsUnhideAll()
-        end
-    end
-
-    local function setFpsPause3D(off)
-        local ok = pcall(function() RunService:Set3dRenderingEnabled(not off) end)
-        if ok then
-            fpsRenderPaused = off == true
-            if fpsRenderPaused then
-                notify("Pause 3D", "Layar dimatikan (AFK Saver). Matikan toggle untuk menampilkan lagi.", 3)
-            end
-        else
-            fpsRenderPaused = false
-            notify("Pause 3D", "Executor ini tidak mendukung Pause 3D.", 2.5)
-        end
-    end
-
-    local fpsTogRef = nil
-    local fpsAcc, fpsFrames, fpsLowSec = 0, 0, 0
-    local fpsLoopConn = RunService.Heartbeat:Connect(function(dt)
-        fpsFrames = fpsFrames + 1
-        fpsAcc = fpsAcc + dt
-        if fpsAcc < 1 then return end
-        fpsCurrentValue = math.floor((fpsFrames / fpsAcc) + 0.5)
-        fpsFrames = 0
-        fpsAcc = 0
-
-        if fpsHideOthersOn then
-            pcall(fpsHideStep)
-        end
-
-        if fpsAutoBoostOn and not fpsBoostEnabled and not fpsRenderPaused then
-            if fpsCurrentValue < 22 then
-                fpsLowSec = fpsLowSec + 1
-            else
-                fpsLowSec = 0
-            end
-            if fpsLowSec >= 6 then
-                fpsLowSec = 0
-                setFpsBooster(true)
-                if fpsTogRef and fpsTogRef.Set then pcall(function() fpsTogRef:Set(true) end) end
-                notify("Auto FPS Boost", "FPS rendah terdeteksi, mode " .. fpsBoostLevel .. " diaktifkan!", 2.5)
-            end
-        else
-            fpsLowSec = 0
-        end
-    end)
-
     -- UI Sections di Tab Main
     local sectionMove = tab1:AddSection({ Name = "Movement" })
     local flyToggle
@@ -1036,7 +947,7 @@ do
         end,
     })
 
-    local sectionPerf = tab1:AddSection({ Name = "Performance (FPS Boost)" })
+    local sectionPerf = tab1:AddSection({ Name = "Performance" })
 
     sectionPerf:AddDropdown({
         Name    = "Preset FPS Boost",
@@ -1054,40 +965,12 @@ do
         end,
     })
 
-    fpsTogRef = sectionPerf:AddToggle({
+    sectionPerf:AddToggle({
         Name    = "FPS Booster",
-        Desc    = "Turunkan grafis sesuai preset (otomatis kembali normal saat OFF)",
         Default = false,
         Callback = function(state)
             setFpsBooster(state)
             notify("FPS Boost", state and (fpsBoostLevel .. " mode aktif!") or "Grafis dikembalikan normal.", 2)
-        end,
-    })
-
-    sectionPerf:AddToggle({
-        Name    = "Hide Other Players",
-        Desc    = "Sembunyikan player lain untuk FPS maksimal di server ramai",
-        Default = false,
-        Callback = function(state)
-            setFpsHideOthers(state)
-        end,
-    })
-
-    sectionPerf:AddToggle({
-        Name    = "Auto Boost (FPS Rendah)",
-        Desc    = "Otomatis aktif jika FPS di bawah 22",
-        Default = false,
-        Callback = function(state)
-            fpsAutoBoostOn = state == true
-        end,
-    })
-
-    sectionPerf:AddToggle({
-        Name    = "Pause 3D (AFK Saver)",
-        Desc    = "Matikan render 3D untuk hemat baterai/panas saat AFK",
-        Default = false,
-        Callback = function(state)
-            setFpsPause3D(state)
         end,
     })
 
@@ -1165,10 +1048,7 @@ do
         stopKurooEmote()
         if infJumpConn then pcall(function() infJumpConn:Disconnect() end) end
         if charJumpConn then pcall(function() charJumpConn:Disconnect() end) end
-        if fpsLoopConn then pcall(function() fpsLoopConn:Disconnect() end) end
         if fpsBoostEnabled then setFpsBooster(false) end
-        if fpsHideOthersOn then setFpsHideOthers(false) end
-        if fpsRenderPaused then setFpsPause3D(false) end
         if customJumpPower then applyJumpPower(defaultJumpPower) end
     end
 end
