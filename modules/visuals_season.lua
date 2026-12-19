@@ -87,6 +87,12 @@ do
             "rbxassetid://127871284892920",-- Temple of Jade Triumph
             "rbxassetid://1839868403",     -- Bamboo and Silk (Fallback)
         },
+        AlienInvasion = {
+            "rbxassetid://9114222045",     -- Sci-Fi Deep Ambience (Roblox Official)
+            "rbxassetid://9114221890",     -- Space Drone Ambience (Roblox Official)
+            "rbxassetid://9056698612",     -- Heavy Wind Drone Fallback (Low Pitch)
+            "rbxassetid://6455667685",     -- Wind Fallback
+        },
     }
 
     local enabled = true
@@ -141,7 +147,7 @@ do
                 snd.SoundId = assetId
                 snd.Looped = true
                 snd.Volume = 0
-                snd.PlaybackSpeed = (kind == "MistWind") and 0.82 or ((kind == "WinterWind") and 0.92 or 1.0)
+                snd.PlaybackSpeed = (kind == "MistWind") and 0.82 or ((kind == "WinterWind") and 0.92 or ((kind == "AlienInvasion") and 0.62 or 1.0))
                 snd.Parent = SoundService
 
                 local okPlay = pcall(function() snd:Play() end)
@@ -193,6 +199,14 @@ do
         if enabled and activeSound and activeSound.Parent then
             pcall(function() activeSound.Volume = volume end)
         end
+    end
+
+    function SeasonAudio.IsEnabled()
+        return enabled
+    end
+
+    function SeasonAudio.GetVolume()
+        return enabled and volume or 0
     end
 end
 
@@ -1416,6 +1430,7 @@ local function disableSeasonMode(instant)
     if Season._StopDreamcore then pcall(Season._StopDreamcore) end
     if Season._StopAmazon then pcall(Season._StopAmazon) end
     if Season._StopChina then pcall(Season._StopChina) end
+    if Season._StopAlien then pcall(Season._StopAlien) end
     if Season._RestoreWet then pcall(Season._RestoreWet) end
     SeasonAudio.Stop(instant == true)
     VisualEnv.SetCinematicBorder(false, instant == true)
@@ -4129,6 +4144,998 @@ local ChinaBambooSys = (function()
 end)()
 Season._StopChina = ChinaBambooSys.Stop
 
+-- ===== ALIEN INVASION: UFO JATUH DI DANAU RADIOAKTIF + 3 ALIEN BERJALAN + UFO TERBANG + SFX 3D =====
+local AlienInvasionSys = (function()
+    local A = {
+        Folder = nil,
+        Conn = nil,
+        Token = 0,
+        UseTerrainOnly = false,
+        TerrainInst = nil,
+        LakeCenter = nil,
+        CrashModel = nil,
+        CrashBlinkers = {},
+        Aliens = {},
+        FlyingUFOs = {},
+        SporePart = nil,
+        Sounds = {}, -- { { snd = Sound, baseVol = num, kind = "ufo"|"crash"|"alien" } }
+    }
+    local rng = Random.new()
+    local TAU = math.pi * 2
+    local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
+
+    -- Bank audio publik (auto-fallback ke Roblox Official / Core SFX + DSP Flanger/Tremolo/Chorus/PitchShift agar 100% berbunyi di semua game!)
+    local SFX_BANKS = {
+        ufo_fly = {
+            "rbxassetid://9114222045",
+            "rbxassetid://9114221890",
+            "rbxassetid://9056698612",
+            "rbxassetid://12222030",
+        },
+        ufo_crash = {
+            "rbxassetid://9114221890",
+            "rbxassetid://9056698612",
+            "rbxassetid://12222084",
+            "rbxassetid://12222030",
+        },
+        alien_voice = {
+            "rbxassetid://9125713501",
+            "rbxassetid://9125712561",
+            "rbxassetid://9114488653",
+            "rbxassetid://12222058",
+            "rbxassetid://12222030",
+        },
+    }
+
+    local function mkPart(parent, className, name, size, color, mat, cf, shape)
+        local p = Instance.new(className or "Part")
+        p.Name, p.Size, p.Color = name, size, color
+        p.Material = mat or Enum.Material.Metal
+        if shape and p:IsA("Part") then p.Shape = shape end
+        p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = true, false, false, false, true
+        p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+        if cf then p.CFrame = cf end
+        p.Parent = parent
+        return p
+    end
+
+    local function getVolScale()
+        local v = SeasonAudio.GetVolume and SeasonAudio.GetVolume() or 0.45
+        return math.clamp(v / 0.45, 0, 2.2)
+    end
+
+    local function applySpatialDSP(snd, kind)
+        if kind == "ufo_fly" then
+            local tr = Instance.new("TremoloSoundEffect")
+            tr.Frequency, tr.Depth, tr.Duty = 5.4, 0.86, 0.5
+            tr.Parent = snd
+            local fl = Instance.new("FlangerSoundEffect")
+            fl.Rate, fl.Mix, fl.Depth = 1.65, 0.82, 0.85
+            fl.Parent = snd
+            local ec = Instance.new("EchoSoundEffect")
+            ec.Delay, ec.Feedback, ec.WetLevel = 0.22, 0.42, -4
+            ec.Parent = snd
+        elseif kind == "ufo_crash" then
+            local ds = Instance.new("DistortionSoundEffect")
+            ds.Level = 0.42
+            ds.Parent = snd
+            local fl = Instance.new("FlangerSoundEffect")
+            fl.Rate, fl.Mix, fl.Depth = 0.85, 0.78, 0.9
+            fl.Parent = snd
+            local tr = Instance.new("TremoloSoundEffect")
+            tr.Frequency, tr.Depth, tr.Duty = 2.6, 0.55, 0.5
+            tr.Parent = snd
+        elseif kind == "alien_voice" then
+            local fl = Instance.new("FlangerSoundEffect")
+            fl.Rate, fl.Mix, fl.Depth = 6.8, 0.92, 0.95
+            fl.Parent = snd
+            local ch = Instance.new("ChorusSoundEffect")
+            ch.Rate, ch.Mix, ch.Depth = 8.2, 0.88, 0.92
+            ch.Parent = snd
+            local ps = Instance.new("PitchShiftSoundEffect")
+            ps.Octave = 1.55
+            ps.Parent = snd
+            local ec = Instance.new("EchoSoundEffect")
+            ec.Delay, ec.Feedback, ec.WetLevel = 0.14, 0.45, -2
+            ec.Parent = snd
+        end
+    end
+
+    -- Pasang suara 3D spatial dengan auto-fallback asset ID agar pasti bunyi
+    local function attachLoopingSpatialSFX(parentPart, kind, baseVol, minDist, maxDist, baseSpeed, myToken)
+        local entry = { snd = nil, baseVol = baseVol, baseSpeed = baseSpeed or 1.0, kind = kind }
+        table.insert(A.Sounds, entry)
+        task.spawn(function()
+            local bank = SFX_BANKS[kind] or SFX_BANKS.ufo_fly
+            for _, assetId in ipairs(bank) do
+                if A.Token ~= myToken or not parentPart or not parentPart.Parent then return end
+                local snd = Instance.new("Sound")
+                snd.Name = "KurooAlienSFX_" .. kind
+                snd.SoundId = assetId
+                snd.Looped = true
+                snd.Volume = baseVol * getVolScale()
+                snd.PlaybackSpeed = baseSpeed or 1.0
+                snd.RollOffMode = Enum.RollOffMode.InverseTapered
+                snd.RollOffMinDistance = minDist or 25
+                snd.RollOffMaxDistance = maxDist or 300
+                applySpatialDSP(snd, kind)
+                snd.Parent = parentPart
+
+                local ok = pcall(function() snd:Play() end)
+                local waited = 0
+                while waited < 1.5 and A.Token == myToken do
+                    if snd.IsLoaded and snd.TimeLength > 0 then break end
+                    task.wait(0.15)
+                    waited = waited + 0.15
+                end
+                if A.Token ~= myToken or not parentPart or not parentPart.Parent then
+                    pcall(function() snd:Stop(); snd:Destroy() end)
+                    return
+                end
+                if ok and snd.IsLoaded and snd.TimeLength > 0 then
+                    entry.snd = snd
+                    return
+                else
+                    pcall(function() snd:Stop(); snd:Destroy() end)
+                end
+            end
+        end)
+        return entry
+    end
+
+    -- Siapkan sound bank Alien Voice (one-shot chirp/chatter) yang sudah terverifikasi load
+    local verifiedAlienSoundId = nil
+    local function resolveAlienVoiceId(myToken)
+        if verifiedAlienSoundId then return verifiedAlienSoundId end
+        local tmp = Instance.new("Part")
+        tmp.Anchored, tmp.CanCollide, tmp.Transparency = true, false, 1
+        tmp.Position = Vector3.new(0, -5000, 0)
+        tmp.Parent = A.Folder
+        for _, assetId in ipairs(SFX_BANKS.alien_voice) do
+            if A.Token ~= myToken then break end
+            local snd = Instance.new("Sound")
+            snd.SoundId = assetId
+            snd.Volume = 0
+            snd.Parent = tmp
+            pcall(function() snd:Play() end)
+            local w = 0
+            while w < 1.2 and A.Token == myToken do
+                if snd.IsLoaded and snd.TimeLength > 0 then break end
+                task.wait(0.12)
+                w = w + 0.12
+            end
+            local good = (snd.IsLoaded and snd.TimeLength > 0)
+            pcall(function() snd:Stop(); snd:Destroy() end)
+            if good then
+                verifiedAlienSoundId = assetId
+                break
+            end
+        end
+        pcall(function() tmp:Destroy() end)
+        verifiedAlienSoundId = verifiedAlienSoundId or "rbxassetid://12222058"
+        return verifiedAlienSoundId
+    end
+
+    local function playAlienChirp(al)
+        if not al or not al.Head or not al.Head.Parent then return end
+        local vol = 0.65 * getVolScale()
+        if vol <= 0.01 then return end
+        local snd = Instance.new("Sound")
+        snd.Name = "KurooAlienChirp"
+        snd.SoundId = verifiedAlienSoundId or "rbxassetid://12222058"
+        snd.Volume = vol
+        snd.PlaybackSpeed = rng:NextNumber(0.88, 1.48)
+        snd.RollOffMode = Enum.RollOffMode.InverseTapered
+        snd.RollOffMinDistance = 14
+        snd.RollOffMaxDistance = 140
+        applySpatialDSP(snd, "alien_voice")
+        local ps = snd:FindFirstChildOfClass("PitchShiftSoundEffect")
+        if ps then ps.Octave = rng:NextNumber(1.35, 1.85) end
+        snd.Parent = al.Head
+        pcall(function() snd:Play() end)
+        al.SpeakUntil = os.clock() + rng:NextNumber(0.85, 1.45)
+        task.delay(2.2, function()
+            if snd and snd.Parent then pcall(function() snd:Stop(); snd:Destroy() end) end
+        end)
+    end
+
+    local function getExcludeList()
+        local list = {}
+        if A.Folder then list[#list + 1] = A.Folder end
+        if LocalPlayer.Character then list[#list + 1] = LocalPlayer.Character end
+        if weatherPart then list[#list + 1] = weatherPart end
+        if Snow3D.folder then list[#list + 1] = Snow3D.folder end
+        if iceWalkPart then list[#list + 1] = iceWalkPart end
+        return list
+    end
+
+    local function groundAt(x, z, refY, allowHigh)
+        local hit = findGroundHitSmart(x, z, refY, getExcludeList(), allowHigh == true, 0.52, A.UseTerrainOnly, A.TerrainInst)
+        return hit and hit.Position.Y or nil
+    end
+
+    -- Cari pusat danau / air terdekat untuk lokasi UFO jatuh!
+    local function findNearestLakeCenter(refPos)
+        local bestPos, bestDist = nil, math.huge
+
+        -- 1. Cek Water BaseParts yang sudah di-snapshot atau ada di workspace
+        for part in pairs(seasonPartSnapshots) do
+            if part and part.Parent and part:IsA("BasePart") and part.Size.X >= 14 and part.Size.Z >= 14 then
+                local low = string.lower(part.Name)
+                local isW = (part.Material == Enum.Material.Neon or part.Material == Enum.Material.Water or part.Material == Enum.Material.Glass)
+                if not isW then
+                    for _, kw in ipairs(SEASON_WATER_KEYWORDS) do
+                        if low:find(kw, 1, true) then isW = true; break end
+                    end
+                end
+                if isW then
+                    local cand = Vector3.new(part.Position.X, part.Position.Y + part.Size.Y * 0.5, part.Position.Z)
+                    local d = (cand - refPos).Magnitude
+                    if d < bestDist and d <= 1800 then
+                        bestDist = d
+                        bestPos = cand
+                    end
+                end
+            end
+        end
+        if bestPos then return bestPos, false end
+
+        -- 2. Scan Terrain Water secara radial melingkar (16..1850 stud)
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            local wrc = RaycastParams.new()
+            wrc.FilterType = Enum.RaycastFilterType.Include
+            wrc.FilterDescendantsInstances = { terrain }
+            wrc.IgnoreWater = false
+
+            local radii = { 18, 40, 70, 110, 160, 225, 310, 420, 560, 740, 960, 1250, 1550, 1850 }
+            local firstWater = nil
+            for _, rad in ipairs(radii) do
+                for i = 0, 23 do
+                    local ang = (i / 24) * TAU
+                    local wx = refPos.X + math.cos(ang) * rad
+                    local wz = refPos.Z + math.sin(ang) * rad
+                    local hit = workspace:Raycast(Vector3.new(wx, refPos.Y + 260, wz), Vector3.new(0, -560, 0), wrc)
+                    if hit and hit.Material == Enum.Material.Water then
+                        firstWater = hit.Position
+                        break
+                    end
+                end
+                if firstWater then break end
+            end
+
+            if firstWater then
+                -- Cari titik tengah danau agar UFO jatuh di tengah air (bukan nempel daratan)
+                local sumX, sumZ, sumY, cnt = firstWater.X, firstWater.Z, firstWater.Y, 1
+                for gx = -32, 32, 16 do
+                    for gz = -32, 32, 16 do
+                        if gx ~= 0 or gz ~= 0 then
+                            local h = workspace:Raycast(Vector3.new(firstWater.X + gx, firstWater.Y + 45, firstWater.Z + gz), Vector3.new(0, -100, 0), wrc)
+                            if h and h.Material == Enum.Material.Water then
+                                sumX = sumX + h.Position.X
+                                sumZ = sumZ + h.Position.Z
+                                sumY = sumY + h.Position.Y
+                                cnt = cnt + 1
+                            end
+                        end
+                    end
+                end
+                local avg = Vector3.new(sumX / cnt, sumY / cnt, sumZ / cnt)
+                local verify = workspace:Raycast(Vector3.new(avg.X, avg.Y + 40, avg.Z), Vector3.new(0, -90, 0), wrc)
+                if verify and verify.Material == Enum.Material.Water then
+                    return verify.Position, false
+                end
+                return firstWater, false
+            end
+        end
+
+        -- 3. Fallback map kering (tanpa danau): jatuhkan di tanah sekitar 55 stud + buat kolam radioaktif hijau!
+        for _ = 1, 20 do
+            local ang = rng:NextNumber(0, TAU)
+            local dist = rng:NextNumber(42, 85)
+            local cx, cz = refPos.X + math.cos(ang) * dist, refPos.Z + math.sin(ang) * dist
+            local gy = groundAt(cx, cz, refPos.Y, false)
+            if gy then
+                return Vector3.new(cx, gy, cz), true
+            end
+        end
+        return Vector3.new(refPos.X + 45, refPos.Y - 2, refPos.Z + 45), true
+    end
+
+    -- Bangun UFO 3D Terjatuh di Dalam Danau (100% prosedural, miring 24° setengah tenggelam, asap + percikan + cahaya radioaktif!)
+    local function buildCrashedUFO(lakePos, isDryFallback, parentFolder, myToken)
+        local m = Instance.new("Model")
+        m.Name = "KurooCrashedUFO_3D"
+
+        local yaw = rng:NextNumber(0, TAU)
+        -- Miring dramatis seperti baru jatuh menabrak air danau
+        local crashCF = CFrame.new(lakePos.X, lakePos.Y + 0.6, lakePos.Z) * CFrame.Angles(math.rad(23), yaw, math.rad(-14))
+
+        local C_HULL_DARK = rgb(40, 48, 54)
+        local C_HULL_MID  = rgb(64, 76, 84)
+        local C_HULL_TRIM = rgb(94, 108, 118)
+        local C_SCORCH    = rgb(26, 28, 30)
+        local C_RAD_GREEN = rgb(62, 255, 102)
+        local C_RAD_LIME  = rgb(138, 255, 92)
+        local C_GLASS     = rgb(38, 152, 82)
+
+        -- Inti piringan utama (belahan bawah + atas)
+        local core = mkPart(m, "Part", "CrashHullCore", Vector3.new(23.5, 2.8, 23.5), C_HULL_DARK, Enum.Material.Metal, crashCF)
+        Instance.new("CylinderMesh", core)
+        m.PrimaryPart = core
+
+        local upperDisc = mkPart(m, "Part", "UpperCarapace", Vector3.new(17.2, 2.2, 17.2), C_HULL_MID, Enum.Material.DiamondPlate, crashCF * CFrame.new(0, 1.8, 0))
+        Instance.new("CylinderMesh", upperDisc)
+
+        local lowerBelly = mkPart(m, "Part", "LowerBelly", Vector3.new(15.0, 2.0, 15.0), C_SCORCH, Enum.Material.Metal, crashCF * CFrame.new(0, -1.7, 0))
+        Instance.new("CylinderMesh", lowerBelly)
+
+        -- Inti reaktor bawah menyala hijau radioaktif di bawah air
+        local reactor = mkPart(m, "Part", "ReactorCore", Vector3.new(7.4, 1.4, 7.4), C_RAD_GREEN, Enum.Material.Neon, crashCF * CFrame.new(0, -2.3, 0))
+        Instance.new("CylinderMesh", reactor)
+
+        -- 12 Panel tepi miring (WedgePart bevel membentuk piring terbang 12 sisi semi-realistis + lampu plasma tepi)
+        A.CrashBlinkers = {}
+        for i = 1, 12 do
+            local ang = ((i - 1) / 12) * TAU
+            local rimCF = crashCF * CFrame.Angles(0, ang, 0) * CFrame.new(0, 0.45, -12.6)
+            mkPart(m, "WedgePart", "HullPanel" .. i, Vector3.new(6.8, 2.1, 4.4), (i % 2 == 0) and C_HULL_TRIM or C_HULL_MID, Enum.Material.Metal, rimCF)
+
+            -- Sirip tulang punggung radial di atas hull
+            if i % 2 == 1 then
+                local ribCF = crashCF * CFrame.Angles(0, ang, 0) * CFrame.new(0, 2.35, -6.8)
+                mkPart(m, "WedgePart", "HullRib" .. i, Vector3.new(0.85, 1.3, 7.8), C_HULL_DARK, Enum.Material.Slate, ribCF)
+            end
+
+            -- Lampu plasma keliling (sebagian mati/berkedip karena rusak tabrakan!)
+            local lCF = crashCF * CFrame.Angles(0, ang + 0.12, 0) * CFrame.new(0, 0.2, -13.9)
+            local damaged = (i == 3 or i == 7 or i == 11)
+            local lamp = mkPart(m, "Part", "RimLight" .. i, Vector3.new(1.15, 0.55, 0.75), damaged and C_SCORCH or C_RAD_GREEN, damaged and Enum.Material.Metal or Enum.Material.Neon, lCF)
+            if not damaged and (i % 3 == 0) then
+                table.insert(A.CrashBlinkers, lamp)
+            end
+        end
+
+        -- Kubah Kokpit Kaca Retak + Konsol Alien Bercahaya di Dalam
+        local domeBase = mkPart(m, "Part", "DomeCollar", Vector3.new(9.6, 1.1, 9.6), C_HULL_DARK, Enum.Material.Metal, crashCF * CFrame.new(0, 2.9, 0))
+        Instance.new("CylinderMesh", domeBase)
+        local dome = mkPart(m, "Part", "CockpitDome", Vector3.new(8.6, 5.4, 8.6), C_GLASS, Enum.Material.Glass, crashCF * CFrame.new(0, 4.2, 0), Enum.PartType.Ball)
+        dome.Transparency = 0.34
+        local console = mkPart(m, "Part", "AlienConsole", Vector3.new(3.8, 1.8, 3.8), C_RAD_LIME, Enum.Material.Neon, crashCF * CFrame.new(0, 3.8, 0))
+        Instance.new("CylinderMesh", console)
+
+        -- Goresan hangus & kepingan puing logam terlempar di sekitar bangkai
+        for i = 1, 5 do
+            local a = (i / 5) * TAU + 0.5
+            local dCF = crashCF * CFrame.Angles(0, a, 0) * CFrame.new(0, 1.2, -rng:NextNumber(8.5, 12.2)) * CFrame.Angles(rng:NextNumber(-0.5, 0.5), rng:NextNumber(0, TAU), rng:NextNumber(-0.4, 0.4))
+            mkPart(m, "WedgePart", "ScorchDebris" .. i, Vector3.new(rng:NextNumber(1.4, 2.8), 0.45, rng:NextNumber(2.0, 3.8)), C_SCORCH, Enum.Material.CorrodedMetal, dCF)
+        end
+
+        -- Cincin buih / riak air radioaktif menyala tepat di permukaan danau
+        local poolSize = isDryFallback and 34 or 29
+        local toxicRing = mkPart(m, "Part", "RadioactivePoolGlow", Vector3.new(poolSize, 0.32, poolSize), C_RAD_GREEN, Enum.Material.Neon, CFrame.new(lakePos.X, lakePos.Y + 0.08, lakePos.Z))
+        Instance.new("CylinderMesh", toxicRing)
+        toxicRing.Transparency = isDryFallback and 0.18 or 0.58
+
+        -- Cahaya hijau radioaktif menerangi seluruh area danau & pantai sekitarnya
+        local glow = Instance.new("PointLight")
+        glow.Color = rgb(72, 255, 108)
+        glow.Brightness = 2.6
+        glow.Range = 60
+        glow.Parent = dome
+
+        -- Asap hitam kecelakaan + uap hijau radioaktif membumbung tinggi (terlihat dari jauh!)
+        local smokeAnchor = mkPart(m, "Part", "CrashSmokeAnchor", Vector3.new(2, 2, 2), C_SCORCH, Enum.Material.SmoothPlastic, crashCF * CFrame.new(1.5, 4.4, -2.5))
+        smokeAnchor.Transparency = 1
+
+        local smoke = Instance.new("ParticleEmitter")
+        smoke.Texture = "rbxassetid://243660364"
+        smoke.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, rgb(32, 42, 34)),
+            ColorSequenceKeypoint.new(0.45, rgb(42, 68, 44)),
+            ColorSequenceKeypoint.new(1, rgb(20, 26, 22)),
+        })
+        smoke.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 3.5),
+            NumberSequenceKeypoint.new(0.5, 9.5),
+            NumberSequenceKeypoint.new(1, 16.0),
+        })
+        smoke.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.35),
+            NumberSequenceKeypoint.new(0.7, 0.55),
+            NumberSequenceKeypoint.new(1, 1),
+        })
+        smoke.Speed = NumberRange.new(8, 15)
+        smoke.Lifetime = NumberRange.new(4.2, 6.8)
+        smoke.Rate = isMobile and 12 or 22
+        smoke.SpreadAngle = Vector2.new(16, 16)
+        smoke.RotSpeed = NumberRange.new(-25, 25)
+        smoke.Parent = smokeAnchor
+
+        local radMist = Instance.new("ParticleEmitter")
+        radMist.Texture = "rbxassetid://243660364"
+        radMist.Color = ColorSequence.new(rgb(96, 255, 118), rgb(44, 210, 84))
+        radMist.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.2), NumberSequenceKeypoint.new(1, 7.5) })
+        radMist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.42), NumberSequenceKeypoint.new(1, 1) })
+        radMist.LightEmission = 0.85
+        radMist.Speed = NumberRange.new(3, 7)
+        radMist.Lifetime = NumberRange.new(2.2, 4.0)
+        radMist.Rate = isMobile and 10 or 18
+        radMist.SpreadAngle = Vector2.new(38, 38)
+        radMist.Parent = toxicRing
+
+        local sparks = Instance.new("ParticleEmitter")
+        sparks.Color = ColorSequence.new(rgb(185, 255, 140), rgb(64, 255, 110))
+        sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.38), NumberSequenceKeypoint.new(1, 0.06) })
+        sparks.LightEmission = 1
+        sparks.Speed = NumberRange.new(12, 24)
+        sparks.Acceleration = Vector3.new(0, -32, 0)
+        sparks.Lifetime = NumberRange.new(0.35, 0.85)
+        sparks.Rate = isMobile and 6 or 12
+        sparks.SpreadAngle = Vector2.new(55, 55)
+        sparks.Parent = smokeAnchor
+
+        m.Parent = parentFolder
+
+        -- Suara reaktor UFO jatuh mendengung berat di area danau
+        attachLoopingSpatialSFX(core, "ufo_crash", 0.72, 28, 300, 0.52, myToken)
+
+        return m
+    end
+
+    -- Bangun Alien 3D Prosedural Semi-Realistis (proporsional, kepala alien sculpted, mata obsidian miring, exosuit inti hijau, kaki & lengan 2-segmen!)
+    local function buildAlien(scale)
+        local s = scale or rng:NextNumber(0.96, 1.12)
+        local m = Instance.new("Model")
+        m.Name = "KurooAlien3D"
+
+        local C_SKIN      = rgb(134, 156, 128) -- Kulit abu-zaitun ekstraterestrial matte
+        local C_SKIN_DARK = rgb(98, 118, 94)
+        local C_SKIN_PALE = rgb(156, 176, 148)
+        local C_SUIT      = rgb(34, 42, 46)
+        local C_SUIT_TRIM = rgb(58, 72, 78)
+        local C_EYE       = rgb(10, 14, 14)
+        local C_GLOW      = rgb(76, 255, 112)
+
+        local function part(name, size, col, mat, shape)
+            return mkPart(m, "Part", name, size, col, mat or Enum.Material.SmoothPlastic, nil, shape)
+        end
+        local function wedge(name, size, col, mat)
+            return mkPart(m, "WedgePart", name, size, col, mat or Enum.Material.SmoothPlastic)
+        end
+
+        -- Pelvis & Torso ramping + Exosuit dada berinti hijau
+        local pelvis = part("Pelvis", Vector3.new(1.05 * s, 0.62 * s, 0.72 * s), C_SUIT, Enum.Material.Fabric)
+        m.PrimaryPart = pelvis
+        local torsoLow = part("TorsoLow", Vector3.new(0.92 * s, 0.95 * s, 0.66 * s), C_SUIT, Enum.Material.Fabric)
+        local torsoUp  = part("TorsoUp",  Vector3.new(1.36 * s, 1.15 * s, 0.84 * s), C_SUIT_TRIM, Enum.Material.Slate)
+        local chestCore = part("ChestCore", Vector3.new(0.36 * s, 0.42 * s, 0.16 * s), C_GLOW, Enum.Material.Neon)
+        local coreLight = Instance.new("PointLight")
+        coreLight.Color, coreLight.Brightness, coreLight.Range = C_GLOW, 0.9, 12 * s
+        coreLight.Parent = chestCore
+
+        local spine = wedge("BackSpine", Vector3.new(0.42 * s, 1.3 * s, 0.48 * s), C_SUIT, Enum.Material.Metal)
+        local neck  = part("Neck", Vector3.new(0.38 * s, 0.62 * s, 0.38 * s), C_SKIN_DARK, Enum.Material.SmoothPlastic)
+        Instance.new("CylinderMesh", neck)
+
+        -- Kepala Alien Sculpted (kranium lonjong membesar ke belakang + rahang meruncing + 2 mata almond hitam besar miring)
+        local cranium = part("Head", Vector3.new(1.22 * s, 1.28 * s, 1.56 * s), C_SKIN, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+        local jaw     = wedge("Jaw", Vector3.new(0.72 * s, 0.72 * s, 0.82 * s), C_SKIN_PALE, Enum.Material.SmoothPlastic)
+        local brow    = part("Brow", Vector3.new(1.12 * s, 0.22 * s, 0.56 * s), C_SKIN_DARK, Enum.Material.SmoothPlastic)
+        local eyeL    = part("EyeL", Vector3.new(0.42 * s, 0.54 * s, 0.24 * s), C_EYE, Enum.Material.Glass, Enum.PartType.Ball)
+        local eyeR    = part("EyeR", Vector3.new(0.42 * s, 0.54 * s, 0.24 * s), C_EYE, Enum.Material.Glass, Enum.PartType.Ball)
+        local glintL  = part("EyeGlintL", Vector3.new(0.11 * s, 0.14 * s, 0.10 * s), C_GLOW, Enum.Material.Neon, Enum.PartType.Ball)
+        local glintR  = part("EyeGlintR", Vector3.new(0.11 * s, 0.14 * s, 0.10 * s), C_GLOW, Enum.Material.Neon, Enum.PartType.Ball)
+
+        -- Lengan panjang kurus (2 segmen + tangan)
+        local arms = {}
+        for _, side in ipairs({ -1, 1 }) do
+            local tag = (side < 0) and "L" or "R"
+            local sh = part("Shoulder" .. tag, Vector3.new(0.42 * s, 0.42 * s, 0.42 * s), C_SUIT_TRIM, Enum.Material.Metal, Enum.PartType.Ball)
+            local up = part("UpperArm" .. tag, Vector3.new(0.26 * s, 1.22 * s, 0.26 * s), C_SKIN, Enum.Material.SmoothPlastic)
+            local lo = part("Forearm" .. tag,  Vector3.new(0.22 * s, 1.26 * s, 0.22 * s), C_SKIN_DARK, Enum.Material.SmoothPlastic)
+            local hd = wedge("Hand" .. tag,    Vector3.new(0.24 * s, 0.44 * s, 0.34 * s), C_SKIN_PALE, Enum.Material.SmoothPlastic)
+            arms[#arms + 1] = { side = side, sh = sh, up = up, lo = lo, hd = hd, uLen = 1.22 * s, lLen = 1.26 * s }
+        end
+
+        -- Kaki ramping 2 segmen + telapak menapak tanah tepat
+        local legs = {}
+        for _, side in ipairs({ -1, 1 }) do
+            local tag = (side < 0) and "L" or "R"
+            local th = part("Thigh" .. tag, Vector3.new(0.36 * s, 1.48 * s, 0.38 * s), C_SUIT, Enum.Material.Fabric)
+            local sh = part("Shin" .. tag,  Vector3.new(0.28 * s, 1.52 * s, 0.30 * s), C_SKIN_DARK, Enum.Material.SmoothPlastic)
+            local ft = wedge("Foot" .. tag, Vector3.new(0.36 * s, 0.26 * s, 0.72 * s), C_SUIT_TRIM, Enum.Material.Slate)
+            legs[#legs + 1] = { side = side, th = th, sh = sh, ft = ft, tLen = 1.48 * s, sLen = 1.52 * s }
+        end
+
+        return {
+            Model = m,
+            Scale = s,
+            Pelvis = pelvis,
+            TorsoLow = torsoLow,
+            TorsoUp = torsoUp,
+            ChestCore = chestCore,
+            Spine = spine,
+            Neck = neck,
+            Head = cranium,
+            Jaw = jaw,
+            Brow = brow,
+            EyeL = eyeL,
+            EyeR = eyeR,
+            GlintL = glintL,
+            GlintR = glintR,
+            Arms = arms,
+            Legs = legs,
+            Pos = Vector3.new(),
+            GroundY = 0,
+            Yaw = 0,
+            HeadYaw = 0,
+            State = "idle",
+            Timer = rng:NextNumber(1.0, 3.0),
+            Target = nil,
+            Speed = rng:NextNumber(4.4, 5.8),
+            Mv = 0,
+            Phase = rng:NextNumber(0, TAU),
+            NextChirp = os.clock() + rng:NextNumber(2.5, 6.5),
+            SpeakUntil = 0,
+            LastRay = 0,
+        }
+    end
+
+    local function poseAlien(al, now)
+        local s = al.Scale
+        local mv = al.Mv
+        local bob = math.abs(math.sin(al.Phase)) * 0.14 * s * mv + math.sin(now * 2.2 + al.Phase) * 0.03 * s
+        local sway = math.sin(al.Phase) * math.rad(4) * mv
+        local speaking = (now < al.SpeakUntil)
+
+        -- Pelvis height = tepat tinggi kaki (1.48 + 1.52 + 0.12 = 3.12*s) agar telapak menyentuh terrain!
+        local rootCF = CFrame.new(al.Pos.X, al.Pos.Y + 3.08 * s + bob, al.Pos.Z)
+            * CFrame.Angles(0, al.Yaw, sway)
+
+        al.Pelvis.CFrame = rootCF
+        al.TorsoLow.CFrame = rootCF * CFrame.new(0, 0.72 * s, 0)
+        local chestCF = rootCF * CFrame.new(0, 1.62 * s, -0.04 * s) * CFrame.Angles(math.rad(-6), 0, 0)
+        al.TorsoUp.CFrame = chestCF
+        al.ChestCore.CFrame = chestCF * CFrame.new(0, 0.05 * s, -0.42 * s)
+        al.ChestCore.Color = speaking and rgb(140, 255, 130) or rgb(72, 255, 110)
+        al.Spine.CFrame = chestCF * CFrame.new(0, 0.05 * s, 0.45 * s)
+        al.Neck.CFrame = chestCF * CFrame.new(0, 0.78 * s, -0.04 * s) * CFrame.Angles(math.rad(-10), 0, 0)
+
+        local headTilt = speaking and (math.sin(now * 16) * math.rad(8)) or (math.sin(now * 1.4) * math.rad(4))
+        local headCF = chestCF
+            * CFrame.new(0, 1.48 * s, -0.14 * s)
+            * CFrame.Angles(math.rad(-8) + headTilt, al.HeadYaw, 0)
+        al.Head.CFrame = headCF * CFrame.Angles(math.rad(14), 0, 0)
+        al.Jaw.CFrame = headCF * CFrame.new(0, -0.52 * s, -0.26 * s) * CFrame.Angles(math.rad(175), 0, 0)
+        al.Brow.CFrame = headCF * CFrame.new(0, 0.24 * s, -0.52 * s)
+        al.EyeL.CFrame = headCF * CFrame.new(-0.34 * s, -0.04 * s, -0.62 * s) * CFrame.Angles(math.rad(-8), math.rad(18), math.rad(-20))
+        al.EyeR.CFrame = headCF * CFrame.new(0.34 * s, -0.04 * s, -0.62 * s) * CFrame.Angles(math.rad(-8), math.rad(-18), math.rad(20))
+        al.GlintL.CFrame = headCF * CFrame.new(-0.34 * s, 0.02 * s, -0.74 * s)
+        al.GlintR.CFrame = headCF * CFrame.new(0.34 * s, 0.02 * s, -0.74 * s)
+
+        -- Lengan mengayun berlawanan dengan kaki; sedikit terangkat saat berkomunikasi
+        for _, arm in ipairs(al.Arms) do
+            local phaseOff = (arm.side < 0) and math.pi or 0
+            local swing = math.sin(al.Phase + phaseOff) * 0.42 * mv
+            local speakLift = speaking and (0.35 + math.sin(now * 10 + arm.side) * 0.14) or 0
+            local shCF = chestCF * CFrame.new(arm.side * 0.84 * s, 0.38 * s, 0)
+            arm.sh.CFrame = shCF
+            local uRot = shCF * CFrame.Angles(swing + speakLift, 0, arm.side * math.rad(-10))
+            arm.up.CFrame = uRot * CFrame.new(0, -arm.uLen * 0.5, 0)
+            local elbowCF = uRot * CFrame.new(0, -arm.uLen, 0)
+            local lRot = elbowCF * CFrame.Angles(math.rad(22) + math.max(0, swing) * 0.4 + speakLift * 0.6, 0, arm.side * math.rad(6))
+            arm.lo.CFrame = lRot * CFrame.new(0, -arm.lLen * 0.5, 0)
+            arm.hd.CFrame = lRot * CFrame.new(0, -arm.lLen - 0.16 * s, -0.05 * s) * CFrame.Angles(math.rad(165), 0, 0)
+        end
+
+        -- Kaki melangkah lembut 2 segmen
+        for _, leg in ipairs(al.Legs) do
+            local phaseOff = (leg.side < 0) and 0 or math.pi
+            local swing = math.sin(al.Phase + phaseOff) * 0.52 * mv
+            local kneeBend = math.max(0, -math.cos(al.Phase + phaseOff)) * 0.55 * mv
+            local hipCF = rootCF * CFrame.new(leg.side * 0.34 * s, -0.18 * s, 0)
+            local thRot = hipCF * CFrame.Angles(swing, 0, 0)
+            leg.th.CFrame = thRot * CFrame.new(0, -leg.tLen * 0.5, 0)
+            local kneeCF = thRot * CFrame.new(0, -leg.tLen, 0)
+            local shRot = kneeCF * CFrame.Angles(-kneeBend, 0, 0)
+            leg.sh.CFrame = shRot * CFrame.new(0, -leg.sLen * 0.5, 0)
+            leg.ft.CFrame = shRot * CFrame.new(0, -leg.sLen - 0.05 * s, -0.16 * s)
+        end
+    end
+
+    local function stepAlien(al, dt, now, playerPos)
+        if not al.Model or not al.Model.Parent then return end
+
+        -- Cek komunikasi suara alien berkala / saat player mendekat
+        if now >= al.NextChirp then
+            playAlienChirp(al)
+            al.NextChirp = now + rng:NextNumber(4.5, 9.5)
+        elseif playerPos and (playerPos - al.Pos).Magnitude < 24 and now > al.SpeakUntil + 3.2 then
+            playAlienChirp(al)
+            al.NextChirp = now + rng:NextNumber(5.0, 9.0)
+        end
+
+        if al.State == "idle" then
+            al.Timer = al.Timer - dt
+            -- Saat diam, menoleh ke arah player (jika dekat) atau ke arah bangkai UFO di danau
+            local lookTarget = (playerPos and (playerPos - al.Pos).Magnitude < 42) and playerPos or A.LakeCenter
+            if lookTarget then
+                local toL = Vector3.new(lookTarget.X - al.Pos.X, 0, lookTarget.Z - al.Pos.Z)
+                if toL.Magnitude > 1 then
+                    local want = math.atan2(-toL.X, -toL.Z)
+                    local rel = (want - al.Yaw + math.pi) % TAU - math.pi
+                    local clamped = math.clamp(rel, -0.75, 0.75)
+                    al.HeadYaw = al.HeadYaw + (clamped - al.HeadYaw) * math.min(dt * 4, 1)
+                end
+            end
+            if al.Timer <= 0 then
+                local anchor = A.LakeCenter or al.Pos
+                for _ = 1, 14 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local dist = rng:NextNumber(14, 34)
+                    local tx = al.Pos.X + math.cos(ang) * dist
+                    local tz = al.Pos.Z + math.sin(ang) * dist
+                    -- Tetap patroli di sekitar tepi danau (max 95 stud dari danau)
+                    if (Vector3.new(tx, anchor.Y, tz) - anchor).Magnitude <= 95 then
+                        local gy = groundAt(tx, tz, al.Pos.Y, false)
+                        if gy and math.abs(gy - al.Pos.Y) < 12 then
+                            al.Target = Vector3.new(tx, gy, tz)
+                            al.State = "walk"
+                            break
+                        end
+                    end
+                end
+                if al.State ~= "walk" then
+                    al.Timer = rng:NextNumber(1.2, 2.8)
+                end
+            end
+        else
+            al.HeadYaw = al.HeadYaw * math.max(0, 1 - dt * 5)
+            local to = Vector3.new(al.Target.X - al.Pos.X, 0, al.Target.Z - al.Pos.Z)
+            if to.Magnitude < 1.5 then
+                al.State = "idle"
+                al.Timer = rng:NextNumber(2.0, 5.2)
+            else
+                local dir = to.Unit
+                local want = math.atan2(-dir.X, -dir.Z)
+                local diff = (want - al.Yaw + math.pi) % TAU - math.pi
+                al.Yaw = al.Yaw + math.clamp(diff, -2.6 * dt, 2.6 * dt)
+                if math.abs(diff) < 1.0 then
+                    local fx, fz = -math.sin(al.Yaw), -math.cos(al.Yaw)
+                    local nx = al.Pos.X + fx * al.Speed * dt
+                    local nz = al.Pos.Z + fz * al.Speed * dt
+                    if now - al.LastRay > 0.14 then
+                        al.LastRay = now
+                        local gy = groundAt(nx, nz, al.Pos.Y, false)
+                        if gy and math.abs(gy - al.GroundY) < 8 then
+                            al.GroundY = gy
+                            al.Pos = Vector3.new(nx, al.Pos.Y, nz)
+                        else
+                            -- Tepi air atau jurang: berhenti & cari arah baru
+                            al.State = "idle"
+                            al.Timer = rng:NextNumber(1.0, 2.5)
+                        end
+                    else
+                        al.Pos = Vector3.new(nx, al.Pos.Y, nz)
+                    end
+                end
+            end
+        end
+
+        al.Pos = Vector3.new(al.Pos.X, al.Pos.Y + (al.GroundY - al.Pos.Y) * math.min(dt * 10, 1), al.Pos.Z)
+        al.Mv = al.Mv + (((al.State == "walk") and 1 or 0) - al.Mv) * math.min(dt * 7, 1)
+        al.Phase = al.Phase + dt * (al.Speed * 1.45) * (0.1 + 0.9 * al.Mv)
+        poseAlien(al, now)
+    end
+
+    -- Bangun UFO Terbang 3D di Langit (piring terbang metalik 12-panel + cincin lampu plasma berputar + sinar traktor hijau + suara UFO!)
+    local function buildFlyingUFO(scale, hasBeam, parentFolder, myToken)
+        local s = scale or rng:NextNumber(0.95, 1.28)
+        local m = Instance.new("Model")
+        m.Name = "KurooFlyingUFO_3D"
+
+        local C_HULL      = rgb(46, 54, 62)
+        local C_HULL_TRIM = rgb(104, 118, 128)
+        local C_DOME      = rgb(34, 124, 92)
+        local C_PLASMA    = rgb(72, 255, 142)
+        local C_BEAM      = rgb(88, 255, 132)
+
+        local core = mkPart(m, "Part", "HullCore", Vector3.new(19.5 * s, 2.1 * s, 19.5 * s), C_HULL, Enum.Material.Metal)
+        Instance.new("CylinderMesh", core)
+        m.PrimaryPart = core
+
+        local parts = {} -- { { p = BasePart, off = CFrame } }
+        local function addChild(className, name, size, col, mat, off, shape, cyl)
+            local p = mkPart(m, className, name, size, col, mat, nil, shape)
+            if cyl then Instance.new("CylinderMesh", p) end
+            table.insert(parts, { p = p, off = off })
+            return p
+        end
+
+        addChild("Part", "UpperDeck", Vector3.new(13.5 * s, 1.9 * s, 13.5 * s), C_HULL_TRIM, Enum.Material.Metal, CFrame.new(0, 1.45 * s, 0), nil, true)
+        addChild("Part", "LowerDeck", Vector3.new(12.2 * s, 1.5 * s, 12.2 * s), C_HULL, Enum.Material.Metal, CFrame.new(0, -1.35 * s, 0), nil, true)
+        local dome = addChild("Part", "GlassDome", Vector3.new(7.4 * s, 4.4 * s, 7.4 * s), C_DOME, Enum.Material.Glass, CFrame.new(0, 2.75 * s, 0), Enum.PartType.Ball, false)
+        dome.Transparency = 0.25
+        addChild("Part", "BottomThruster", Vector3.new(5.6 * s, 0.9 * s, 5.6 * s), C_PLASMA, Enum.Material.Neon, CFrame.new(0, -2.0 * s, 0), nil, true)
+
+        -- 10 Panel bevel luar + 10 Lampu plasma berputar di cincin tepi
+        local ringLights = {}
+        for i = 1, 10 do
+            local ang = ((i - 1) / 10) * TAU
+            addChild("WedgePart", "OuterBevel" .. i, Vector3.new(6.4 * s, 1.65 * s, 3.6 * s), (i % 2 == 0) and C_HULL_TRIM or C_HULL, Enum.Material.Metal, CFrame.Angles(0, ang, 0) * CFrame.new(0, 0.2 * s, -10.5 * s))
+            local lp = mkPart(m, "Part", "PlasmaLamp" .. i, Vector3.new(1.1 * s, 0.55 * s, 0.7 * s), C_PLASMA, Enum.Material.Neon)
+            table.insert(ringLights, { p = lp, baseAng = ang })
+        end
+
+        -- Sinar Traktor Hijau Volumetrik (untuk sebagian UFO patroli di langit!)
+        local beamParts = {}
+        if hasBeam then
+            local b1 = mkPart(m, "Part", "TractorBeamInner", Vector3.new(4.8 * s, 52 * s, 4.8 * s), C_BEAM, Enum.Material.Neon)
+            Instance.new("CylinderMesh", b1)
+            b1.Transparency = 0.72
+            local b2 = mkPart(m, "Part", "TractorBeamOuter", Vector3.new(11.5 * s, 56 * s, 11.5 * s), C_PLASMA, Enum.Material.Neon)
+            Instance.new("CylinderMesh", b2)
+            b2.Transparency = 0.88
+            beamParts = {
+                { p = b1, off = CFrame.new(0, -28 * s, 0) },
+                { p = b2, off = CFrame.new(0, -30 * s, 0) },
+            }
+        end
+
+        local uLight = Instance.new("PointLight")
+        uLight.Color, uLight.Brightness, uLight.Range = C_PLASMA, 1.8, 52 * s
+        uLight.Parent = core
+
+        m.Parent = parentFolder
+
+        -- Suara dengung piring terbang 3D di langit
+        local sfxEntry = attachLoopingSpatialSFX(core, "ufo_fly", 0.62, 48, 520, rng:NextNumber(0.88, 1.12), myToken)
+
+        return {
+            Model = m,
+            Core = core,
+            Scale = s,
+            Parts = parts,
+            RingLights = ringLights,
+            BeamParts = beamParts,
+            Sfx = sfxEntry,
+            OrbitAngle = rng:NextNumber(0, TAU),
+            OrbitRadiusX = rng:NextNumber(85, 360),
+            OrbitRadiusZ = rng:NextNumber(85, 360),
+            OrbitSpeed = (rng:NextNumber(0.11, 0.24)) * ((rng:NextInteger(0, 1) == 0) and 1 or -1),
+            Altitude = rng:NextNumber(74, 152),
+            BobAmp = rng:NextNumber(4.5, 11.5),
+            BobFreq = rng:NextNumber(0.55, 1.05),
+            SpinPhase = rng:NextNumber(0, TAU),
+            PrevPos = nil,
+        }
+    end
+
+    local function stepFlyingUFO(u, dt, now, anchor)
+        if not u.Core or not u.Core.Parent then return end
+        u.OrbitAngle = u.OrbitAngle + u.OrbitSpeed * dt
+        u.SpinPhase = u.SpinPhase + dt * 2.4
+
+        local x = anchor.X + math.cos(u.OrbitAngle) * u.OrbitRadiusX
+        local z = anchor.Z + math.sin(u.OrbitAngle) * u.OrbitRadiusZ
+        local y = anchor.Y + u.Altitude + math.sin(now * u.BobFreq + u.SpinPhase * 0.2) * u.BobAmp
+        local pos = Vector3.new(x, y, z)
+
+        local yaw = 0
+        local bank = 0
+        if u.PrevPos then
+            local vel = pos - u.PrevPos
+            if vel.Magnitude > 0.01 then
+                yaw = math.atan2(-vel.X, -vel.Z)
+                bank = (u.OrbitSpeed > 0) and math.rad(11) or math.rad(-11)
+            end
+        end
+        u.PrevPos = pos
+
+        local cf = CFrame.new(pos) * CFrame.Angles(math.rad(-4), yaw, bank)
+        u.Core.CFrame = cf
+        for _, item in ipairs(u.Parts) do
+            item.p.CFrame = cf * item.off
+        end
+        local s = u.Scale
+        for _, rl in ipairs(u.RingLights) do
+            local ang = rl.baseAng + u.SpinPhase
+            rl.p.CFrame = cf * CFrame.Angles(0, ang, 0) * CFrame.new(0, -0.05 * s, -11.4 * s)
+        end
+        for idx, bp in ipairs(u.BeamParts) do
+            bp.p.CFrame = CFrame.new(pos) * bp.off
+            local pulse = 0.5 + 0.5 * math.sin(now * 3.5 + u.SpinPhase)
+            bp.p.Transparency = (idx == 1) and (0.66 + 0.14 * pulse) or (0.84 + 0.09 * pulse)
+        end
+
+        -- Modulasi Doppler lembut pada suara UFO terbang
+        if u.Sfx and u.Sfx.snd and u.Sfx.snd.Parent then
+            u.Sfx.snd.PlaybackSpeed = u.Sfx.baseSpeed + math.sin(now * 1.9 + u.OrbitAngle) * 0.14
+        end
+    end
+
+    function A.Stop()
+        A.Token = A.Token + 1
+        if A.Conn then A.Conn:Disconnect(); A.Conn = nil end
+        for _, entry in ipairs(A.Sounds) do
+            if entry.snd then
+                pcall(function() entry.snd:Stop(); entry.snd:Destroy() end)
+            end
+        end
+        A.Sounds = {}
+        if A.Folder then pcall(function() A.Folder:Destroy() end); A.Folder = nil end
+        A.CrashModel = nil
+        A.CrashBlinkers = {}
+        A.Aliens = {}
+        A.FlyingUFOs = {}
+        A.SporePart = nil
+        A.LakeCenter = nil
+    end
+
+    function A.Start()
+        A.Stop()
+        local myToken = A.Token
+        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+
+        A.Folder = Instance.new("Folder")
+        A.Folder.Name = "KurooAlienInvasion"
+        A.Folder.Parent = workspace
+
+        local pPos = root.Position
+        A.UseTerrainOnly, A.TerrainInst = detectTerrainGround(pPos)
+
+        -- Partikel spora/debu hijau radioaktif lembut melayang di sekitar player
+        local sp = mkPart(A.Folder, "Part", "RadioactiveSporeEmitter", Vector3.new(95, 18, 95), rgb(64, 255, 100), Enum.Material.SmoothPlastic, CFrame.new(pPos + Vector3.new(0, 14, 0)))
+        sp.Transparency = 1
+        local pe = Instance.new("ParticleEmitter")
+        pe.Texture = "rbxassetid://243660364"
+        pe.Color = ColorSequence.new(rgb(112, 255, 134), rgb(44, 212, 82))
+        pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.5, 0.52), NumberSequenceKeypoint.new(1, 0.08) })
+        pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.35), NumberSequenceKeypoint.new(1, 1) })
+        pe.LightEmission = 0.9
+        pe.Speed = NumberRange.new(1.5, 4.2)
+        pe.Lifetime = NumberRange.new(3.5, 6.2)
+        pe.Rate = isMobile and 26 or 52
+        pe.SpreadAngle = Vector2.new(180, 180)
+        pe.Parent = sp
+        A.SporePart = sp
+
+        task.spawn(function()
+            -- 1. Temukan danau terdekat & jatuhkan UFO 3D di dalam air radioaktif!
+            local lakePos, isDry = findNearestLakeCenter(pPos)
+            if A.Token ~= myToken or not A.Folder or not A.Folder.Parent then return end
+            A.LakeCenter = lakePos
+            A.CrashModel = buildCrashedUFO(lakePos, isDry, A.Folder, myToken)
+
+            -- 2. Verifikasi suara alien & spawn 3 Alien 3D berjalan di tepi danau (strict Terrain!)
+            resolveAlienVoiceId(myToken)
+            if A.Token ~= myToken or not A.Folder or not A.Folder.Parent then return end
+
+            local alienSpots = {}
+            local shoreRadii = { { 18, 42 }, { 32, 72 }, { 52, 115 } }
+            for _, sr in ipairs(shoreRadii) do
+                if #alienSpots >= 3 then break end
+                for _ = 1, 36 do
+                    if #alienSpots >= 3 then break end
+                    local ang = rng:NextNumber(0, TAU)
+                    local dist = rng:NextNumber(sr[1], sr[2])
+                    local ax = lakePos.X + math.cos(ang) * dist
+                    local az = lakePos.Z + math.sin(ang) * dist
+                    local gy = groundAt(ax, az, lakePos.Y, true)
+                    if gy and math.abs(gy - lakePos.Y) < 42 then
+                        local cand = Vector3.new(ax, gy, az)
+                        local okD = true
+                        for _, ep in ipairs(alienSpots) do
+                            if (ep - cand).Magnitude < 10 then okD = false; break end
+                        end
+                        if okD then
+                            table.insert(alienSpots, cand)
+                        end
+                    end
+                end
+            end
+            -- Fallback tambahan di sekitar player jika danau sangat luas
+            while #alienSpots < 3 do
+                local found = false
+                for _ = 1, 20 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local dist = rng:NextNumber(16, 48)
+                    local ax = pPos.X + math.cos(ang) * dist
+                    local az = pPos.Z + math.sin(ang) * dist
+                    local gy = groundAt(ax, az, pPos.Y, false)
+                    if gy then
+                        table.insert(alienSpots, Vector3.new(ax, gy, az))
+                        found = true
+                        break
+                    end
+                end
+                if not found then break end
+            end
+
+            for _, aPos in ipairs(alienSpots) do
+                if A.Token ~= myToken or not A.Folder or not A.Folder.Parent then return end
+                local al = buildAlien(rng:NextNumber(0.96, 1.12))
+                al.Pos = aPos
+                al.GroundY = aPos.Y
+                local dx, dz = lakePos.X - aPos.X, lakePos.Z - aPos.Z
+                al.Yaw = math.atan2(-dx, -dz)
+                al.Model.Parent = A.Folder
+                poseAlien(al, os.clock())
+                A.Aliens[#A.Aliens + 1] = al
+                task.wait()
+            end
+
+            -- 3. Spawn beberapa UFO Terbang 3D di langit lengkap dengan suara & sinar traktor!
+            local ufoCount = isMobile and 3 or 5
+            for i = 1, ufoCount do
+                if A.Token ~= myToken or not A.Folder or not A.Folder.Parent then return end
+                local hasBeam = (i <= 2)
+                local ufo = buildFlyingUFO(rng:NextNumber(0.95, 1.28), hasBeam, A.Folder, myToken)
+                ufo.OrbitAngle = ((i - 1) / ufoCount) * TAU + rng:NextNumber(-0.3, 0.3)
+                ufo.OrbitRadiusX = 85 + (i - 1) * 65 + rng:NextNumber(-18, 24)
+                ufo.OrbitRadiusZ = 95 + (i - 1) * 58 + rng:NextNumber(-18, 24)
+                ufo.Altitude = 76 + (i - 1) * 16 + rng:NextNumber(-6, 8)
+                A.FlyingUFOs[#A.FlyingUFOs + 1] = ufo
+                task.wait()
+            end
+        end)
+
+        -- Loop animasi Heartbeat (3 Alien berjalan + UFO terbang + lampu rusak berkedip + sync volume)
+        local volTick = 0
+        A.Conn = RunService.Heartbeat:Connect(function(dt)
+            if A.Token ~= myToken or not A.Folder or not A.Folder.Parent then
+                A.Stop()
+                return
+            end
+            dt = math.min(dt, 0.08)
+            local now = os.clock()
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local curPos = r and r.Position or A.LakeCenter
+
+            if A.SporePart and A.SporePart.Parent and curPos then
+                A.SporePart.CFrame = CFrame.new(curPos.X, curPos.Y + 14, curPos.Z)
+            end
+
+            -- Kedipan lampu rusak di UFO yang jatuh
+            for idx, lamp in ipairs(A.CrashBlinkers) do
+                if lamp and lamp.Parent then
+                    local on = (math.sin(now * (7.5 + idx * 2.3)) > -0.15)
+                    lamp.Material = on and Enum.Material.Neon or Enum.Material.Metal
+                    lamp.Color = on and rgb(76, 255, 114) or rgb(24, 34, 28)
+                end
+            end
+
+            for _, al in ipairs(A.Aliens) do
+                stepAlien(al, dt, now, curPos)
+            end
+
+            local skyAnchor = A.LakeCenter or curPos
+            if skyAnchor then
+                for _, ufo in ipairs(A.FlyingUFOs) do
+                    stepFlyingUFO(ufo, dt, now, skyAnchor)
+                end
+            end
+
+            -- Sinkronkan volume suara 3D dengan slider Volume & toggle Suara Musim
+            volTick = volTick + dt
+            if volTick >= 0.35 then
+                volTick = 0
+                local sc = getVolScale()
+                for _, entry in ipairs(A.Sounds) do
+                    if entry.snd and entry.snd.Parent then
+                        entry.snd.Volume = entry.baseVol * sc
+                    end
+                end
+            end
+        end)
+    end
+
+    return A
+end)()
+Season._StopAlien = AlienInvasionSys.Stop
+
 local function applySeasonMode(modeName)
     seasonTaskId = seasonTaskId + 1
     local myTaskId = seasonTaskId
@@ -4145,6 +5152,7 @@ local function applySeasonMode(modeName)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
         pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         activeSeasonMode = "Christmas Winter"
@@ -4261,6 +5269,7 @@ local function applySeasonMode(modeName)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
         pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
         activeSeasonMode = "Musim Hujan"
@@ -4298,6 +5307,7 @@ local function applySeasonMode(modeName)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
         pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -4369,6 +5379,7 @@ local function applySeasonMode(modeName)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
         pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -4455,6 +5466,7 @@ local function applySeasonMode(modeName)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
         pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -4522,6 +5534,7 @@ local function applySeasonMode(modeName)
         pcall(DreamcoreSys.Stop)
         pcall(AmazonSys.Stop)
         pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -4635,6 +5648,122 @@ local function applySeasonMode(modeName)
                 notify("Season Mode", "Musim Gugur (Autumn) aktif sepenuhnya!", 2.5)
             end
         end)
+    elseif modeName == "Alien Invasion" then
+        clearSeasonGifts()
+        pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
+        pcall(restoreWetGround)
+        VisualEnv.SetCinematicBorder(false, false)
+        restoreSeasonMap(true)
+        setWeatherMode("Normal")
+        activeSeasonMode = "Alien Invasion"
+        Season.Active = "Alien Invasion"
+        notify("Season Mode", "Mengaktifkan Alien Invasion (UFO Jatuh + Air Radioaktif + 3 Alien + UFO Langit)...", 2.5)
+
+        if not SkyShaderPresets["Alien Invasion"] then
+            SkyShaderPresets["Alien Invasion"] = {
+                ClockTime  = 19.35,
+                Brightness = 1.55,
+                Ambient    = Color3.fromRGB(38, 86, 58),
+                Outdoor    = Color3.fromRGB(58, 128, 82),
+                Exposure   = 0.08,
+                Skybox = {
+                    Bk = "rbxassetid://18603249071",
+                    Dn = "rbxassetid://18603241716",
+                    Ft = "rbxassetid://18603244510",
+                    Lf = "rbxassetid://18603245276",
+                    Rt = "rbxassetid://18603246382",
+                    Up = "rbxassetid://18603261859",
+                    StarCount = 4500,
+                    SunSize   = 10,
+                    MoonSize  = 16,
+                },
+                Atmosphere = {
+                    Density = 0.36,
+                    Offset  = 0.14,
+                    Color   = Color3.fromRGB(92, 186, 122),
+                    Decay   = Color3.fromRGB(24, 62, 40),
+                    Glare   = 0.3,
+                    Haze    = 2.1,
+                },
+                Bloom = { Intensity = 0.85, Size = 30, Threshold = 0.82 },
+                CC    = { Brightness = 0.01, Contrast = 0.14, Saturation = 0.12, TintColor = Color3.fromRGB(214, 255, 224) },
+                SunRays = { Intensity = 0.08, Spread = 0.7 },
+                Clouds = { Cover = 0.82, Density = 0.78, Color = Color3.fromRGB(76, 128, 96) },
+            }
+        end
+        applySkyShaderPreset("Alien Invasion")
+
+        -- 1. Ubah air Terrain menjadi HIJAU RADIOAKTIF MENYALA + nuansa tanah terpapar radiasi
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            local alienTerrain = {
+                [Enum.Material.Grass]      = Color3.fromRGB(64, 108, 68),
+                [Enum.Material.LeafyGrass] = Color3.fromRGB(58, 98, 62),
+                [Enum.Material.Ground]     = Color3.fromRGB(58, 68, 56),
+                [Enum.Material.Mud]        = Color3.fromRGB(48, 62, 46),
+            }
+            for mat, col in pairs(alienTerrain) do
+                if seasonTerrainSnapshots[mat] == nil then
+                    local ok, orig = pcall(function() return terrain:GetMaterialColor(mat) end)
+                    if ok and orig then seasonTerrainSnapshots[mat] = orig end
+                end
+                pcall(function() terrain:SetMaterialColor(mat, col) end)
+            end
+
+            if not seasonWaterPropsSnap then
+                seasonWaterPropsSnap = {
+                    WaterColor        = terrain.WaterColor,
+                    WaterWaveSize     = terrain.WaterWaveSize,
+                    WaterWaveSpeed    = terrain.WaterWaveSpeed,
+                    WaterTransparency = terrain.WaterTransparency,
+                    WaterReflectance  = terrain.WaterReflectance,
+                }
+            end
+            pcall(function()
+                terrain.WaterColor        = Color3.fromRGB(52, 255, 86) -- Air hijau radioaktif!
+                terrain.WaterTransparency = 0.12
+                terrain.WaterReflectance  = 0.42
+                terrain.WaterWaveSize     = 0.16
+                terrain.WaterWaveSpeed    = 7
+            end)
+        end
+
+        -- 2. Ubah Part Air (jika map pakai BasePart air) jadi hijau radioaktif, lalu jalankan AlienInvasionSys!
+        task.spawn(function()
+            local descendants = workspace:GetDescendants()
+            local processed = 0
+            for _, inst in ipairs(descendants) do
+                if seasonTaskId ~= myTaskId then return end
+                if isWaterPart(inst) then
+                    if not seasonPartSnapshots[inst] then
+                        seasonPartSnapshots[inst] = {
+                            Color        = inst.Color,
+                            Material     = inst.Material,
+                            Transparency = inst.Transparency,
+                            CanCollide   = inst.CanCollide,
+                        }
+                    end
+                    pcall(function()
+                        inst.Material     = Enum.Material.Neon
+                        inst.Color        = Color3.fromRGB(52, 245, 78)
+                        inst.Transparency = 0.22
+                    end)
+                end
+                processed = processed + 1
+                if processed % 400 == 0 then
+                    task.wait()
+                end
+            end
+            if seasonTaskId == myTaskId then
+                pcall(AlienInvasionSys.Start)
+                SeasonAudio.Play("AlienInvasion")
+                notify("Season Mode", "Alien Invasion aktif! (UFO Jatuh di Danau Radioaktif + 3 Alien + UFO Langit + SFX)", 3)
+            end
+        end)
     end
 end
 
@@ -4660,6 +5789,7 @@ seasonDropdown = sectionSeason:AddDropdown({
         "Hutan Amazon",
         "Negeri Bambu (China)",
         "Musim Gugur (Autumn)",
+        "Alien Invasion",
     },
     Default = "Normal (OFF)",
     Callback = function(modeName)
