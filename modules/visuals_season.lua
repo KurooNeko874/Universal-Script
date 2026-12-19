@@ -1068,52 +1068,87 @@ local function isRayPiercableObstacle(inst)
     return false
 end
 
--- Raycast tanah pintar: tembus tajuk pohon/atap/part transparan, tolak air & es, coba ketinggian rendah dulu agar tidak kena kanopi hutan!
-local function findGroundHitSmart(x, z, refY, baseExclude, allowHighFallback, minNormalY)
-    local normMin = minNormalY or 0.55
+-- Cek apakah map ini menggunakan Roblox Terrain sebagai tanah (Hutan, Danau, Gunung, dll.)
+local function detectTerrainGround(center)
+    local terrain = workspace:FindFirstChildOfClass("Terrain")
+    if not terrain then return false, nil end
+    local rc = RaycastParams.new()
+    rc.FilterType = Enum.RaycastFilterType.Include
+    rc.FilterDescendantsInstances = { terrain }
+    rc.IgnoreWater = false
 
-    local function castFrom(startY, dropDist, maxPierces)
-        local rc = RaycastParams.new()
-        rc.FilterType = Enum.RaycastFilterType.Exclude
-        rc.RespectCanCollide = true
-        rc.IgnoreWater = false
-        local ex = {}
-        for i = 1, #baseExclude do ex[i] = baseExclude[i] end
-        rc.FilterDescendantsInstances = ex
+    local offsets = {
+        { 0, 0 }, { 24, 0 }, { -24, 0 }, { 0, 24 }, { 0, -24 },
+        { 60, 60 }, { -60, -60 },
+    }
+    for _, off in ipairs(offsets) do
+        local hit = workspace:Raycast(
+            Vector3.new(center.X + off[1], center.Y + 90, center.Z + off[2]),
+            Vector3.new(0, -280, 0),
+            rc
+        )
+        if hit and hit.Instance == terrain then
+            return true, terrain
+        end
+    end
+    return false, terrain
+end
 
-        local curY = startY
-        local endY = startY - dropDist
-        for _ = 1, maxPierces do
-            local rem = curY - endY
-            if rem <= 2 then return nil end
-            local hit = workspace:Raycast(Vector3.new(x, curY, z), Vector3.new(0, -rem, 0), rc)
-            if not hit or not hit.Instance then
-                return nil
-            end
+-- Raycast tanah khusus TERRAIN (anti nyangkut barrier langit/atap/kanopi!) + fallback aman untuk map non-Terrain
+local function findGroundHitSmart(x, z, refY, baseExclude, allowHighFallback, minNormalY, terrainOnly, terrainInst)
+    local normMin = minNormalY or 0.52
+
+    -- MODE UTAMA: STRICT TERRAIN ONLY -> 100% kebal barrier langit, part transparan, bangunan, & kanopi pohon!
+    if terrainOnly and terrainInst then
+        local trc = RaycastParams.new()
+        trc.FilterType = Enum.RaycastFilterType.Include
+        trc.FilterDescendantsInstances = { terrainInst }
+        trc.IgnoreWater = false
+
+        local topY = allowHighFallback and (refY + 420) or (refY + 90)
+        local drop = allowHighFallback and 900 or 260
+        local hit = workspace:Raycast(Vector3.new(x, topY, z), Vector3.new(0, -drop, 0), trc)
+        if hit and hit.Instance == terrainInst then
             if hit.Material == Enum.Material.Water or hit.Material == Enum.Material.Ice then
                 return nil
             end
-            if isCharacterDescendant(hit.Instance) or isRayPiercableObstacle(hit.Instance) then
-                table.insert(ex, hit.Instance)
-                rc.FilterDescendantsInstances = ex
-                curY = hit.Position.Y - 0.35
-            else
-                if hit.Normal.Y >= normMin then
-                    return hit
-                end
-                return nil
+            if hit.Normal.Y >= normMin then
+                return hit
             end
         end
         return nil
     end
 
-    -- Pass 1: Mulai dari rendah (+28 stud di atas player) supaya langsung lolos di bawah kanopi pohon raksasa!
-    local lowHit = castFrom(refY + 28, 175, 5)
-    if lowHit then return lowHit end
+    -- FALLBACK untuk map yang murni Part (tanpa Terrain, misal Baseplate):
+    -- Hanya scan mulai dari refY + 14 (di bawah barrier langit!) dan tolak semua part transparan/non-collide.
+    local rc = RaycastParams.new()
+    rc.FilterType = Enum.RaycastFilterType.Exclude
+    rc.RespectCanCollide = true
+    rc.IgnoreWater = false
+    local ex = {}
+    for i = 1, #baseExclude do ex[i] = baseExclude[i] end
+    rc.FilterDescendantsInstances = ex
 
-    -- Pass 2: Untuk bukit/gunung tinggi jauh sampai 2000 stud
-    if allowHighFallback then
-        return castFrom(refY + 260, 540, 7)
+    local curY = refY + 14
+    local endY = refY - 120
+    for _ = 1, 5 do
+        local rem = curY - endY
+        if rem <= 2 then return nil end
+        local hit = workspace:Raycast(Vector3.new(x, curY, z), Vector3.new(0, -rem, 0), rc)
+        if not hit or not hit.Instance then return nil end
+        if hit.Material == Enum.Material.Water or hit.Material == Enum.Material.Ice then return nil end
+        local inst = hit.Instance
+        local skip = isCharacterDescendant(inst) or isRayPiercableObstacle(inst) or (inst:IsA("BasePart") and inst.Transparency > 0.2)
+        if skip then
+            table.insert(ex, inst)
+            rc.FilterDescendantsInstances = ex
+            curY = hit.Position.Y - 0.35
+        else
+            if hit.Normal.Y >= normMin then
+                return hit
+            end
+            return nil
+        end
     end
     return nil
 end
@@ -1132,6 +1167,7 @@ local function spawnRandomChristmasGifts(maxGifts)
     local root = char and char:FindFirstChild("HumanoidRootPart")
     local cam = getCamera()
     local center = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.new(0, 10, 0)
+    local useTerrainOnly, terrainInst = detectTerrainGround(center)
 
     local excludeList = { folder }
     if weatherPart then table.insert(excludeList, weatherPart) end
@@ -1139,7 +1175,7 @@ local function spawnRandomChristmasGifts(maxGifts)
     if iceWalkPart then table.insert(excludeList, iceWalkPart) end
     if char then table.insert(excludeList, char) end
 
-    -- Sebar kado secara merata mulai dekat player hingga radius 2000 stud keliling (chunked, 0 lag!)
+    -- Sebar kado secara merata mulai dekat player hingga radius 2000 stud keliling KHUSUS DI TERRAIN/TANAH!
     local totalTarget = maxGifts or (isMobile and 80 or 132)
     local rings = {
         { rMin = 14,   rMax = 95,   quota = math.max(14, math.floor(totalTarget * 0.19)), minSep = 11, high = false },
@@ -1166,7 +1202,7 @@ local function spawnRandomChristmasGifts(maxGifts)
                 local rx = center.X + math.cos(angle) * dist
                 local rz = center.Z + math.sin(angle) * dist
 
-                local hit = findGroundHitSmart(rx, rz, center.Y, excludeList, ring.high, 0.55)
+                local hit = findGroundHitSmart(rx, rz, center.Y, excludeList, ring.high, 0.52, useTerrainOnly, terrainInst)
                 if hit then
                     local tooClose = false
                     for _, p in ipairs(placed) do
@@ -1468,7 +1504,7 @@ end
 
 -- ===== CHRISTMAS ZOO: SNOWMAN (2000 STUD) + POHON NATAL SEMI-REALISTIS + RUSA + BERUANG KUTUB DI ES =====
 local XmasZoo = (function()
-    local Z = { Folder = nil, Conn = nil, Animals = {}, Bears = {}, Pet = nil, PetCF = nil, Params = nil, WaterParams = nil, LastChar = nil, Token = 0 }
+    local Z = { Folder = nil, Conn = nil, Animals = {}, Bears = {}, Pet = nil, PetCF = nil, Params = nil, WaterParams = nil, LastChar = nil, Token = 0, UseTerrainOnly = false, TerrainInst = nil }
     local rng = Random.new()
     local TAU = math.pi * 2
     local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
@@ -1522,18 +1558,7 @@ local XmasZoo = (function()
     end
 
     local function groundAt(x, z, refY, allowHigh)
-        if allowHigh then
-            local hit = findGroundHitSmart(x, z, refY, getExcludeList(), true, 0.55)
-            return hit and hit.Position.Y or nil
-        end
-        local res = workspace:Raycast(Vector3.new(x, refY + 24, z), Vector3.new(0, -160, 0), Z.Params)
-        if res and res.Material ~= Enum.Material.Water and res.Material ~= Enum.Material.Ice and res.Normal.Y > 0.55 then
-            if not isCharacterDescendant(res.Instance) and not isRayPiercableObstacle(res.Instance) then
-                return res.Position.Y
-            end
-        end
-        -- Fallback tembus kanopi jika tepat di bawah pohon
-        local hit = findGroundHitSmart(x, z, refY, getExcludeList(), false, 0.55)
+        local hit = findGroundHitSmart(x, z, refY, getExcludeList(), allowHigh == true, 0.52, Z.UseTerrainOnly, Z.TerrainInst)
         return hit and hit.Position.Y or nil
     end
 
@@ -1577,120 +1602,139 @@ local XmasZoo = (function()
         return nil
     end
 
-    -- Pohon Natal 3D Semi-Realistis (Nordic Spruce: batang kayu berakar + 5 lapis dahan WedgePart bersalju + ornamen + lampu hangat + bintang)
+    -- Pohon Natal 3D Semi-Realistis (Nordic Spruce: 7 tingkat dahan rimbun tumpang-tindih tanpa celah + batang & akar tertanam + bintang terpasang rapi + kado di tanah!)
     local function buildChristmasTree(pos, yaw, scale, parentFolder)
-        local s = scale or rng:NextNumber(0.95, 1.35)
+        local s = scale or rng:NextNumber(1.0, 1.32)
         local m = Instance.new("Model")
         m.Name = "KurooChristmasTree3D"
         local rootCF = CFrame.new(pos.X, pos.Y, pos.Z) * CFrame.Angles(0, yaw, 0)
 
-        local C_BARK      = rgb(72, 48, 32)
+        local C_BARK      = rgb(68, 46, 30)
         local C_BARK_DARK = rgb(52, 34, 22)
-        local C_PINE_DARK = rgb(22, 52, 34)
-        local C_PINE_MID  = rgb(32, 72, 44)
-        local C_PINE_TIP  = rgb(42, 86, 54)
+        local C_PINE_DEEP = rgb(17, 40, 25)
+        local C_PINE_DARK = rgb(22, 50, 31)
+        local C_PINE_MID  = rgb(30, 64, 40)
+        local C_PINE_TIP  = rgb(38, 76, 48)
         local C_SNOW      = rgb(232, 240, 248)
-        local C_STAR      = rgb(255, 224, 112)
+        local C_STAR      = rgb(255, 222, 108)
+        local C_BRASS     = rgb(196, 154, 62)
         local BAUBLE_COLS = {
-            rgb(186, 32, 40),   -- Merah marun klasik
+            rgb(176, 26, 36),   -- Merah marun klasik
             rgb(218, 178, 72),  -- Emas sampanye
-            rgb(76, 134, 196),  -- Biru es metalik
-            rgb(225, 232, 242), -- Perak salju
+            rgb(56, 108, 178),  -- Biru es metalik
+            rgb(218, 228, 240), -- Perak salju
         }
         local LIGHT_COLS = {
             rgb(255, 214, 122), -- Warm gold
-            rgb(255, 174, 92),  -- Warm amber
-            rgb(236, 246, 255), -- Ice white
+            rgb(255, 178, 96),  -- Warm amber
+            rgb(240, 246, 255), -- Warm white
         }
 
-        -- Batang utama kayu meruncing (2 segmen) + 4 akar penopang di salju
-        local trunkH = 14.5 * s
-        local trunk1 = mkStaticPart(m, "Part", "TrunkLow", Vector3.new(1.7 * s, 5.2 * s, 1.7 * s), C_BARK, Enum.Material.Wood, rootCF * CFrame.new(0, 2.6 * s, 0))
+        -- Batang utama tertanam -0.8*s ke tanah (anti melayang di lereng!) + batang inti menyambung penuh ke puncak
+        local trunk1 = mkStaticPart(m, "Part", "TrunkLow", Vector3.new(1.85 * s, 5.4 * s, 1.85 * s), C_BARK, Enum.Material.Wood, rootCF * CFrame.new(0, 1.9 * s, 0))
         Instance.new("CylinderMesh", trunk1)
-        local trunk2 = mkStaticPart(m, "Part", "TrunkHigh", Vector3.new(1.05 * s, 9.6 * s, 1.05 * s), C_BARK_DARK, Enum.Material.Wood, rootCF * CFrame.new(0, 9.5 * s, 0))
+        local trunk2 = mkStaticPart(m, "Part", "TrunkCore", Vector3.new(1.1 * s, 11.6 * s, 1.1 * s), C_BARK_DARK, Enum.Material.Wood, rootCF * CFrame.new(0, 10.0 * s, 0))
         Instance.new("CylinderMesh", trunk2)
 
         for i = 0, 3 do
             local a = (i / 4) * TAU + 0.35
-            local rCF = rootCF * CFrame.Angles(0, a, 0) * CFrame.new(0, 0.8 * s, -1.25 * s) * CFrame.Angles(0, math.rad(180), 0)
-            mkStaticPart(m, "WedgePart", "RootFlare", Vector3.new(0.65 * s, 1.65 * s, 1.6 * s), C_BARK_DARK, Enum.Material.Wood, rCF)
+            local rCF = rootCF * CFrame.Angles(0, a, 0) * CFrame.new(0, 0.55 * s, -1.3 * s) * CFrame.Angles(0, math.rad(180), 0)
+            mkStaticPart(m, "WedgePart", "RootFlare", Vector3.new(0.72 * s, 1.8 * s, 1.75 * s), C_BARK_DARK, Enum.Material.Wood, rCF)
         end
-        -- Gundukan salju lembut di pangkal pohon
-        local snowSkirt = mkStaticPart(m, "Part", "SnowBase", Vector3.new(6.8 * s, 0.55 * s, 6.8 * s), C_SNOW, Enum.Material.Snow, rootCF * CFrame.new(0, 0.2 * s, 0))
+        -- Gundukan salju lembut di pangkal pohon (tertanam sedikit agar menyatu di terrain miring)
+        local snowSkirt = mkStaticPart(m, "Part", "SnowBase", Vector3.new(7.4 * s, 0.85 * s, 7.4 * s), C_SNOW, Enum.Material.Snow, rootCF * CFrame.new(0, 0.05 * s, 0))
         Instance.new("CylinderMesh", snowSkirt)
 
-        -- 5 Lapisan dahan cemara radial (WedgePart miring alami + lapisan salju di punggung dahan + ornamen + fairy lights)
+        -- 7 Lapisan dahan cemara rapat & saling tumpang-tindih (siluet kerucut alami tanpa celah antar-lapisan!)
         local tiers = {
-            { y = 3.4,  rad = 5.4, h = 2.6, w = 2.6, branches = 7, rotOff = 0.0  },
-            { y = 6.0,  rad = 4.5, h = 2.4, w = 2.3, branches = 6, rotOff = 0.45 },
-            { y = 8.4,  rad = 3.6, h = 2.2, w = 2.0, branches = 6, rotOff = 0.90 },
-            { y = 10.6, rad = 2.6, h = 2.0, w = 1.6, branches = 5, rotOff = 0.25 },
-            { y = 12.6, rad = 1.6, h = 1.8, w = 1.2, branches = 4, rotOff = 0.65 },
+            { y = 2.9,  rad = 5.7, h = 2.9, w = 2.65, branches = 7, rotOff = 0.00 },
+            { y = 4.9,  rad = 5.0, h = 2.8, w = 2.35, branches = 7, rotOff = 0.44 },
+            { y = 6.9,  rad = 4.3, h = 2.6, w = 2.10, branches = 6, rotOff = 0.18 },
+            { y = 8.8,  rad = 3.6, h = 2.4, w = 1.85, branches = 6, rotOff = 0.65 },
+            { y = 10.6, rad = 2.8, h = 2.2, w = 1.55, branches = 5, rotOff = 0.28 },
+            { y = 12.3, rad = 2.0, h = 2.0, w = 1.25, branches = 5, rotOff = 0.78 },
+            { y = 13.9, rad = 1.3, h = 1.8, w = 0.96, branches = 4, rotOff = 0.35 },
         }
 
         for ti, tier in ipairs(tiers) do
-            -- Inti dedaunan gelap di tengah tier supaya pohon tampak rimbun & tidak bolong
-            local coreCol = (ti % 2 == 0) and C_PINE_DARK or C_PINE_MID
-            local core = mkStaticPart(m, "Part", "FoliageCore" .. ti, Vector3.new(tier.rad * 1.12 * s, tier.h * 0.72 * s, tier.rad * 1.12 * s), coreCol, Enum.Material.Grass, rootCF * CFrame.new(0, (tier.y + 0.45) * s, 0))
+            -- Inti dedaunan gelap tebal di tengah tier (memberi volume & kedalaman bayangan alami)
+            local coreCol = (ti % 2 == 0) and C_PINE_DEEP or C_PINE_DARK
+            local core = mkStaticPart(m, "Part", "FoliageCore" .. ti, Vector3.new(tier.rad * 1.28 * s, tier.h * 0.88 * s, tier.rad * 1.28 * s), coreCol, Enum.Material.Grass, rootCF * CFrame.new(0, (tier.y + 0.15) * s, 0))
             Instance.new("CylinderMesh", core)
 
             for bi = 1, tier.branches do
-                local ang = ((bi - 1) / tier.branches) * TAU + tier.rotOff + rng:NextNumber(-0.08, 0.08)
-                local bLen = tier.rad * s * rng:NextNumber(0.92, 1.08)
+                local ang = ((bi - 1) / tier.branches) * TAU + tier.rotOff + rng:NextNumber(-0.10, 0.10)
+                local bLen = tier.rad * s * rng:NextNumber(0.93, 1.07)
                 local bW   = tier.w * s
                 local bH   = tier.h * s
                 local bCol = (bi % 3 == 0) and C_PINE_TIP or ((bi % 2 == 0) and C_PINE_MID or C_PINE_DARK)
+                local droop = math.rad(-14 + rng:NextNumber(-2.5, 2.5))
 
-                -- Dahan cemara miring turun ke luar (WedgePart facing outward: sloped top turun menjauhi batang)
+                -- Dahan cemara menjuntai lembut ke luar (WedgePart facing outward)
                 local bCF = rootCF
                     * CFrame.new(0, tier.y * s, 0)
                     * CFrame.Angles(0, ang, 0)
-                    * CFrame.new(0, 0.2 * s, -bLen * 0.52)
-                    * CFrame.Angles(math.rad(-8), 0, 0)
+                    * CFrame.new(0, 0.15 * s, -bLen * 0.5)
+                    * CFrame.Angles(droop, 0, 0)
                 mkStaticPart(m, "WedgePart", "Bough", Vector3.new(bW, bH, bLen), bCol, Enum.Material.Grass, bCF)
 
-                -- Lapisan salju menempel di ujung atas dahan
-                local snowCF = bCF * CFrame.new(0, bH * 0.14, -bLen * 0.12)
-                mkStaticPart(m, "WedgePart", "BoughSnow", Vector3.new(bW * 0.76, bH * 0.34, bLen * 0.68), C_SNOW, Enum.Material.Snow, snowCF)
+                -- Taburan salju tipis alami di punggung atas dahan
+                local snowCF = bCF * CFrame.new(0, bH * 0.28, -bLen * 0.12)
+                mkStaticPart(m, "WedgePart", "BoughSnow", Vector3.new(bW * 0.66, bH * 0.22, bLen * 0.62), C_SNOW, Enum.Material.Snow, snowCF)
 
-                -- Ornamen bola metalik / lampu natal hangat di ujung dahan (hemat part)
-                if (bi + ti) % 2 == 0 then
-                    local bTip = bCF * CFrame.new(0, -bH * 0.38, -bLen * 0.42)
-                    local orb = mkStaticPart(m, "Part", "Bauble", Vector3.new(0.46 * s, 0.46 * s, 0.46 * s), BAUBLE_COLS[((bi + ti) % #BAUBLE_COLS) + 1], Enum.Material.Glass, bTip)
-                    orb.Shape = Enum.PartType.Ball
-                else
-                    local lTip = bCF * CFrame.new(bW * 0.22, -bH * 0.18, -bLen * 0.36)
-                    local bulb = mkStaticPart(m, "Part", "FairyLight", Vector3.new(0.24 * s, 0.24 * s, 0.24 * s), LIGHT_COLS[((bi + ti) % #LIGHT_COLS) + 1], Enum.Material.Neon, lTip)
-                    bulb.Shape = Enum.PartType.Ball
+                -- Ornamen bola kaca & lampu natal hangat (lebih jarang di puncak agar proporsional)
+                if ti <= 6 then
+                    if (bi + ti) % 2 == 0 then
+                        local bTip = bCF * CFrame.new(0, -bH * 0.40, -bLen * 0.42)
+                        local orb = mkStaticPart(m, "Part", "Bauble", Vector3.new(0.42 * s, 0.42 * s, 0.42 * s), BAUBLE_COLS[((bi + ti) % #BAUBLE_COLS) + 1], Enum.Material.Glass, bTip)
+                        orb.Shape = Enum.PartType.Ball
+                    else
+                        local lTip = bCF * CFrame.new(bW * 0.24, -bH * 0.18, -bLen * 0.34)
+                        local bulb = mkStaticPart(m, "Part", "FairyLight", Vector3.new(0.20 * s, 0.20 * s, 0.20 * s), LIGHT_COLS[((bi + ti) % #LIGHT_COLS) + 1], Enum.Material.Neon, lTip)
+                        bulb.Shape = Enum.PartType.Ball
+                    end
                 end
             end
         end
 
-        -- Pucuk cemara paling atas + Bintang Emas berlapis & cahaya hangat lembut
-        local spireCF = rootCF * CFrame.new(0, (trunkH - 0.5) * s, 0)
-        for i = 0, 3 do
-            mkStaticPart(m, "WedgePart", "TopSpire", Vector3.new(0.65 * s, 2.2 * s, 1.15 * s), C_PINE_TIP, Enum.Material.Grass, spireCF * CFrame.Angles(0, (i / 4) * TAU, 0) * CFrame.new(0, 0.4 * s, -0.38 * s))
+        -- Pucuk cemara menyatu rapat dengan Tier 7 & TrunkCore (SEMUA dikali s 1x -> 0 celah, tidak melayang!)
+        local spireBaseY = 15.5 * s
+        for i = 0, 4 do
+            local spCF = rootCF
+                * CFrame.new(0, spireBaseY, 0)
+                * CFrame.Angles(0, (i / 5) * TAU, 0)
+                * CFrame.new(0, 0, -0.34 * s)
+            mkStaticPart(m, "WedgePart", "TopSpire", Vector3.new(0.62 * s, 2.5 * s, 0.92 * s), C_PINE_TIP, Enum.Material.Grass, spCF)
         end
-        local starCF = rootCF * CFrame.new(0, (trunkH + 1.55) * s, 0)
-        local starA = mkStaticPart(m, "Part", "StarA", Vector3.new(1.35 * s, 1.35 * s, 0.22 * s), C_STAR, Enum.Material.Neon, starCF * CFrame.Angles(0, 0, math.rad(45)))
-        mkStaticPart(m, "Part", "StarB", Vector3.new(1.35 * s, 1.35 * s, 0.22 * s), C_STAR, Enum.Material.Neon, starCF)
-        mkStaticPart(m, "Part", "StarC", Vector3.new(0.22 * s, 1.35 * s, 1.35 * s), C_STAR, Enum.Material.Neon, starCF * CFrame.Angles(math.rad(45), 0, 0))
+        local spireCap = mkStaticPart(m, "Part", "SpireSnow", Vector3.new(0.55 * s, 0.65 * s, 0.55 * s), C_SNOW, Enum.Material.Snow, rootCF * CFrame.new(0, 16.45 * s, 0))
+        Instance.new("CylinderMesh", spireCap)
+
+        -- Tangkai kuningan + Bintang Emas 3D menempel langsung di ujung pucuk (y = 17.25 * s)
+        local stem = mkStaticPart(m, "Part", "StarStem", Vector3.new(0.18 * s, 0.65 * s, 0.18 * s), C_BRASS, Enum.Material.Metal, rootCF * CFrame.new(0, 16.85 * s, 0))
+        Instance.new("CylinderMesh", stem)
+
+        local starCF = rootCF * CFrame.new(0, 17.35 * s, 0)
+        local starA = mkStaticPart(m, "Part", "StarA", Vector3.new(1.25 * s, 1.25 * s, 0.20 * s), C_STAR, Enum.Material.Neon, starCF * CFrame.Angles(0, 0, math.rad(45)))
+        mkStaticPart(m, "Part", "StarB", Vector3.new(1.25 * s, 1.25 * s, 0.20 * s), C_STAR, Enum.Material.Neon, starCF)
+        mkStaticPart(m, "Part", "StarC", Vector3.new(0.20 * s, 1.25 * s, 1.25 * s), C_STAR, Enum.Material.Neon, starCF * CFrame.Angles(math.rad(45), 0, 0))
 
         local treeLight = Instance.new("PointLight")
         treeLight.Color = rgb(255, 212, 130)
-        treeLight.Brightness = 0.85
-        treeLight.Range = 22 * s
+        treeLight.Brightness = 0.9
+        treeLight.Range = 24 * s
         treeLight.Parent = starA
 
         m.Parent = parentFolder
 
-        -- Letakkan 2 kado Natal tepat di bawah pohon natal!
+        -- Letakkan 2 kado Natal tepat di atas permukaan tanah/terrain di bawah pohon natal!
         if seasonGiftsFolder and seasonGiftsFolder.Parent then
             for g = 1, 2 do
                 local ga = yaw + (g * 2.2) + rng:NextNumber(-0.4, 0.4)
                 local gr = rng:NextNumber(2.8, 4.4) * s
-                local gPos = Vector3.new(pos.X + math.cos(ga) * gr, pos.Y, pos.Z + math.sin(ga) * gr)
-                createChristmasGiftModel(gPos, rng:NextNumber(0, TAU), seasonGiftsFolder)
+                local gx = pos.X + math.cos(ga) * gr
+                local gz = pos.Z + math.sin(ga) * gr
+                local gy = groundAt(gx, gz, pos.Y, false) or pos.Y
+                createChristmasGiftModel(Vector3.new(gx, gy, gz), rng:NextNumber(0, TAU), seasonGiftsFolder)
             end
         end
         return m
@@ -2123,6 +2167,7 @@ local XmasZoo = (function()
         setFilter()
 
         local c = root.Position
+        Z.UseTerrainOnly, Z.TerrainInst = detectTerrainGround(c)
 
         -- Spawn Rusa berjalan di sekitar player
         for _ = 1, 5 do
