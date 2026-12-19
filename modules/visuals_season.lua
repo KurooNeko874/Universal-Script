@@ -4542,55 +4542,160 @@ local AlienInvasionSys = (function()
         glow.Range = 60
         glow.Parent = dome
 
-        -- Asap hitam kecelakaan + uap hijau radioaktif membumbung tinggi (terlihat dari jauh!)
-        local smokeAnchor = mkPart(m, "Part", "CrashSmokeAnchor", Vector3.new(2, 2, 2), C_SCORCH, Enum.Material.SmoothPlastic, crashCF * CFrame.new(1.5, 4.4, -2.5))
+        -- Asap kecelakaan REALISTIS berlapis (volumetric billowing smoke + angin alami + uap panas reaktor + kabut danau radioaktif + percikan tajam)
+        local SMOKE_TEX = "rbxasset://textures/particles/smoke_main.dds"
+
+        local smokeAnchor = mkPart(m, "Part", "CrashSmokeAnchor", Vector3.new(4.2, 1.4, 4.2), C_SCORCH, Enum.Material.SmoothPlastic, CFrame.new((crashCF * CFrame.new(1.6, 3.8, -2.2)).Position))
         smokeAnchor.Transparency = 1
+        local smokeAnchor2 = mkPart(m, "Part", "CrashSmokeAnchor2", Vector3.new(3.4, 1.2, 3.4), C_SCORCH, Enum.Material.SmoothPlastic, CFrame.new((crashCF * CFrame.new(-3.2, 2.2, 2.4)).Position))
+        smokeAnchor2.Transparency = 1
 
-        local smoke = Instance.new("ParticleEmitter")
-        smoke.Texture = "rbxassetid://243660364"
-        smoke.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, rgb(32, 42, 34)),
-            ColorSequenceKeypoint.new(0.45, rgb(42, 68, 44)),
-            ColorSequenceKeypoint.new(1, rgb(20, 26, 22)),
-        })
-        smoke.Size = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 3.5),
-            NumberSequenceKeypoint.new(0.5, 9.5),
-            NumberSequenceKeypoint.new(1, 16.0),
-        })
-        smoke.Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.35),
-            NumberSequenceKeypoint.new(0.7, 0.55),
-            NumberSequenceKeypoint.new(1, 1),
-        })
-        smoke.Speed = NumberRange.new(8, 15)
-        smoke.Lifetime = NumberRange.new(4.2, 6.8)
-        smoke.Rate = isMobile and 12 or 22
-        smoke.SpreadAngle = Vector2.new(16, 16)
-        smoke.RotSpeed = NumberRange.new(-25, 25)
-        smoke.Parent = smokeAnchor
+        -- Layer 1: Kepulan asap tebal utama (fade-in halus, melambat kena drag, tertiup angin miring alami, menangkap cahaya hijau dari bawah!)
+        local function attachPlumeSmoke(host, ratePc, rateMob, scaleMul)
+            local sm = Instance.new("ParticleEmitter")
+            sm.Name = "RealisticCrashPlume"
+            sm.Texture = SMOKE_TEX
+            sm.EmissionDirection = Enum.NormalId.Top
+            sm.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0.00, rgb(22, 32, 25)),
+                ColorSequenceKeypoint.new(0.22, rgb(32, 42, 35)),
+                ColorSequenceKeypoint.new(0.62, rgb(44, 52, 46)),
+                ColorSequenceKeypoint.new(1.00, rgb(28, 32, 30)),
+            })
+            sm.Size = NumberSequence.new({
+                NumberSequenceKeypoint.new(0.00, 1.8 * scaleMul),
+                NumberSequenceKeypoint.new(0.18, 5.2 * scaleMul),
+                NumberSequenceKeypoint.new(0.55, 11.8 * scaleMul),
+                NumberSequenceKeypoint.new(1.00, 21.0 * scaleMul),
+            })
+            sm.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0.00, 1.00),
+                NumberSequenceKeypoint.new(0.09, 0.42),
+                NumberSequenceKeypoint.new(0.36, 0.28),
+                NumberSequenceKeypoint.new(0.72, 0.58),
+                NumberSequenceKeypoint.new(1.00, 1.00),
+            })
+            sm.Speed = NumberRange.new(7, 13)
+            sm.Drag = 1.55
+            sm.Acceleration = Vector3.new(2.8, 1.9, -1.7)
+            sm.Lifetime = NumberRange.new(5.5, 8.8)
+            sm.Rate = isMobile and rateMob or ratePc
+            sm.SpreadAngle = Vector2.new(22, 22)
+            sm.Rotation = NumberRange.new(0, 360)
+            sm.RotSpeed = NumberRange.new(-32, 32)
+            sm.LightInfluence = 0.88
+            sm.LightEmission = 0.04
+            sm.ZOffset = 0.4
+            sm.Parent = host
+        end
 
+        attachPlumeSmoke(smokeAnchor, 26, 13, 1.0)
+        attachPlumeSmoke(smokeAnchor2, 14, 7, 0.78)
+
+        -- Layer 2: Kabut asap tipis melebar di luar kepulan utama (menciptakan efek asap volumetrik lembut)
+        local haze = Instance.new("ParticleEmitter")
+        haze.Name = "RealisticSmokeHaze"
+        haze.Texture = SMOKE_TEX
+        haze.EmissionDirection = Enum.NormalId.Top
+        haze.Color = ColorSequence.new(rgb(56, 74, 60), rgb(34, 42, 38))
+        haze.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.00, 3.6),
+            NumberSequenceKeypoint.new(0.45, 13.5),
+            NumberSequenceKeypoint.new(1.00, 25.0),
+        })
+        haze.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.00, 1.00),
+            NumberSequenceKeypoint.new(0.18, 0.68),
+            NumberSequenceKeypoint.new(0.65, 0.80),
+            NumberSequenceKeypoint.new(1.00, 1.00),
+        })
+        haze.Speed = NumberRange.new(5, 9)
+        haze.Drag = 2.0
+        haze.Acceleration = Vector3.new(3.9, 1.3, -2.3)
+        haze.Lifetime = NumberRange.new(6.5, 10.5)
+        haze.Rate = isMobile and 6 or 12
+        haze.SpreadAngle = Vector2.new(34, 34)
+        haze.Rotation = NumberRange.new(0, 360)
+        haze.RotSpeed = NumberRange.new(-18, 18)
+        haze.LightInfluence = 0.9
+        haze.LightEmission = 0.06
+        haze.Parent = smokeAnchor
+
+        -- Layer 3: Uap reaktor hijau berpendar di pangkal retakan UFO (menerangi bagian bawah asap!)
+        local coreSteam = Instance.new("ParticleEmitter")
+        coreSteam.Name = "ReactorGlowSteam"
+        coreSteam.Texture = SMOKE_TEX
+        coreSteam.EmissionDirection = Enum.NormalId.Top
+        coreSteam.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.00, rgb(138, 255, 146)),
+            ColorSequenceKeypoint.new(0.45, rgb(64, 224, 96)),
+            ColorSequenceKeypoint.new(1.00, rgb(28, 72, 42)),
+        })
+        coreSteam.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.00, 1.5),
+            NumberSequenceKeypoint.new(0.50, 4.8),
+            NumberSequenceKeypoint.new(1.00, 7.6),
+        })
+        coreSteam.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.00, 1.00),
+            NumberSequenceKeypoint.new(0.15, 0.46),
+            NumberSequenceKeypoint.new(0.65, 0.72),
+            NumberSequenceKeypoint.new(1.00, 1.00),
+        })
+        coreSteam.Speed = NumberRange.new(4, 8)
+        coreSteam.Drag = 2.4
+        coreSteam.Acceleration = Vector3.new(1.4, 1.6, -0.9)
+        coreSteam.Lifetime = NumberRange.new(1.3, 2.3)
+        coreSteam.Rate = isMobile and 9 or 16
+        coreSteam.SpreadAngle = Vector2.new(28, 28)
+        coreSteam.Rotation = NumberRange.new(0, 360)
+        coreSteam.RotSpeed = NumberRange.new(-42, 42)
+        coreSteam.LightInfluence = 0.35
+        coreSteam.LightEmission = 0.62
+        coreSteam.Parent = smokeAnchor
+
+        -- Layer 4: Uap tipis radioaktif merayap pelan di permukaan danau hijau
         local radMist = Instance.new("ParticleEmitter")
-        radMist.Texture = "rbxassetid://243660364"
-        radMist.Color = ColorSequence.new(rgb(96, 255, 118), rgb(44, 210, 84))
-        radMist.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.2), NumberSequenceKeypoint.new(1, 7.5) })
-        radMist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.42), NumberSequenceKeypoint.new(1, 1) })
-        radMist.LightEmission = 0.85
-        radMist.Speed = NumberRange.new(3, 7)
-        radMist.Lifetime = NumberRange.new(2.2, 4.0)
+        radMist.Name = "LakeRadioactiveMist"
+        radMist.Texture = SMOKE_TEX
+        radMist.EmissionDirection = Enum.NormalId.Top
+        radMist.Color = ColorSequence.new(rgb(108, 255, 132), rgb(44, 185, 82))
+        radMist.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.00, 3.0),
+            NumberSequenceKeypoint.new(0.50, 7.8),
+            NumberSequenceKeypoint.new(1.00, 12.5),
+        })
+        radMist.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.00, 1.00),
+            NumberSequenceKeypoint.new(0.22, 0.62),
+            NumberSequenceKeypoint.new(0.70, 0.78),
+            NumberSequenceKeypoint.new(1.00, 1.00),
+        })
+        radMist.LightInfluence = 0.65
+        radMist.LightEmission = 0.42
+        radMist.Speed = NumberRange.new(1.4, 3.4)
+        radMist.Drag = 2.6
+        radMist.Acceleration = Vector3.new(1.4, 0.4, -0.9)
+        radMist.Lifetime = NumberRange.new(3.2, 5.4)
         radMist.Rate = isMobile and 10 or 18
-        radMist.SpreadAngle = Vector2.new(38, 38)
+        radMist.SpreadAngle = Vector2.new(55, 55)
+        radMist.Rotation = NumberRange.new(0, 360)
+        radMist.RotSpeed = NumberRange.new(-16, 16)
         radMist.Parent = toxicRing
 
+        -- Layer 5: Percikan listrik korslet tajam memanjang mengikuti arah lemparan
         local sparks = Instance.new("ParticleEmitter")
-        sparks.Color = ColorSequence.new(rgb(185, 255, 140), rgb(64, 255, 110))
-        sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.38), NumberSequenceKeypoint.new(1, 0.06) })
+        sparks.Name = "CrashSparks"
+        sparks.Color = ColorSequence.new(rgb(215, 255, 185), rgb(64, 255, 110))
+        sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.24), NumberSequenceKeypoint.new(1, 0.04) })
+        sparks.Squash = NumberSequence.new(1.85)
+        pcall(function() sparks.Orientation = Enum.ParticleOrientation.VelocityParallel end)
         sparks.LightEmission = 1
-        sparks.Speed = NumberRange.new(12, 24)
-        sparks.Acceleration = Vector3.new(0, -32, 0)
-        sparks.Lifetime = NumberRange.new(0.35, 0.85)
-        sparks.Rate = isMobile and 6 or 12
-        sparks.SpreadAngle = Vector2.new(55, 55)
+        sparks.Speed = NumberRange.new(14, 26)
+        sparks.Acceleration = Vector3.new(0, -36, 0)
+        sparks.Lifetime = NumberRange.new(0.32, 0.78)
+        sparks.Rate = isMobile and 7 or 14
+        sparks.SpreadAngle = Vector2.new(62, 62)
         sparks.Parent = smokeAnchor
 
         m.Parent = parentFolder
