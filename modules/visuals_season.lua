@@ -6554,7 +6554,6 @@ local JurassicSys = (function()
                 if not cr.Alerted then
                     cr.Alerted = true
                     playDinoSFX(cr.Head, "croc", 0.9, 220)
-                    notify("Jurassic Era", "Awas! Buaya purba mengejarmu di air!", 2.6)
                 end
                 if math.min(flatDist, jawDist) <= 8.5 then
                     cr.State = "attack"
