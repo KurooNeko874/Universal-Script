@@ -1034,6 +1034,90 @@ end
 
 local giftSpawnToken = 0
 
+local SKIP_RAY_KEYWORDS = {
+    "leaf", "leaves", "foliage", "canopy", "branch", "daun", "cabang",
+    "bush", "shrub", "pine", "cemara", "trunk", "batang",
+    "barrier", "zone", "region", "trigger", "hitbox", "clip",
+}
+
+local function isRayPiercableObstacle(inst)
+    if not inst or inst:IsA("Terrain") then return false end
+    if inst:IsA("BasePart") then
+        if inst.Transparency >= 0.85 or not inst.CanCollide then
+            return true
+        end
+        -- Lantai/tanah besar solid jangan pernah di-skip oleh filter nama
+        if inst.Size.X >= 35 and inst.Size.Z >= 35 then
+            return false
+        end
+    end
+    local low = string.lower(inst.Name)
+    for _, kw in ipairs(SKIP_RAY_KEYWORDS) do
+        if low:find(kw, 1, true) then
+            return true
+        end
+    end
+    local p = inst.Parent
+    if p and p ~= workspace then
+        local plow = string.lower(p.Name)
+        if plow:find("leaf", 1, true) or plow:find("leaves", 1, true) or plow:find("foliage", 1, true)
+            or plow:find("canopy", 1, true) or plow:find("bush", 1, true) or plow:find("daun", 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
+-- Raycast tanah pintar: tembus tajuk pohon/atap/part transparan, tolak air & es, coba ketinggian rendah dulu agar tidak kena kanopi hutan!
+local function findGroundHitSmart(x, z, refY, baseExclude, allowHighFallback, minNormalY)
+    local normMin = minNormalY or 0.55
+
+    local function castFrom(startY, dropDist, maxPierces)
+        local rc = RaycastParams.new()
+        rc.FilterType = Enum.RaycastFilterType.Exclude
+        rc.RespectCanCollide = true
+        rc.IgnoreWater = false
+        local ex = {}
+        for i = 1, #baseExclude do ex[i] = baseExclude[i] end
+        rc.FilterDescendantsInstances = ex
+
+        local curY = startY
+        local endY = startY - dropDist
+        for _ = 1, maxPierces do
+            local rem = curY - endY
+            if rem <= 2 then return nil end
+            local hit = workspace:Raycast(Vector3.new(x, curY, z), Vector3.new(0, -rem, 0), rc)
+            if not hit or not hit.Instance then
+                return nil
+            end
+            if hit.Material == Enum.Material.Water or hit.Material == Enum.Material.Ice then
+                return nil
+            end
+            if isCharacterDescendant(hit.Instance) or isRayPiercableObstacle(hit.Instance) then
+                table.insert(ex, hit.Instance)
+                rc.FilterDescendantsInstances = ex
+                curY = hit.Position.Y - 0.35
+            else
+                if hit.Normal.Y >= normMin then
+                    return hit
+                end
+                return nil
+            end
+        end
+        return nil
+    end
+
+    -- Pass 1: Mulai dari rendah (+28 stud di atas player) supaya langsung lolos di bawah kanopi pohon raksasa!
+    local lowHit = castFrom(refY + 28, 175, 5)
+    if lowHit then return lowHit end
+
+    -- Pass 2: Untuk bukit/gunung tinggi jauh sampai 2000 stud
+    if allowHighFallback then
+        return castFrom(refY + 260, 540, 7)
+    end
+    return nil
+end
+
 local function spawnRandomChristmasGifts(maxGifts)
     clearSeasonGifts()
     giftSpawnToken = giftSpawnToken + 1
@@ -1049,21 +1133,20 @@ local function spawnRandomChristmasGifts(maxGifts)
     local cam = getCamera()
     local center = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.new(0, 10, 0)
 
-    local rcParams = RaycastParams.new()
-    rcParams.FilterType = Enum.RaycastFilterType.Exclude
     local excludeList = { folder }
     if weatherPart then table.insert(excludeList, weatherPart) end
     if Snow3D.folder then table.insert(excludeList, Snow3D.folder) end
+    if iceWalkPart then table.insert(excludeList, iceWalkPart) end
     if char then table.insert(excludeList, char) end
-    rcParams.FilterDescendantsInstances = excludeList
 
-    -- Sebar kado secara merata sampai radius 2000 stud keliling dari player (chunked agar 0 lag!)
-    local totalTarget = maxGifts or (isMobile and 42 or 68)
+    -- Sebar kado secara merata mulai dekat player hingga radius 2000 stud keliling (chunked, 0 lag!)
+    local totalTarget = maxGifts or (isMobile and 80 or 132)
     local rings = {
-        { rMin = 20,   rMax = 180,  quota = math.max(10, math.floor(totalTarget * 0.25)) },
-        { rMin = 180,  rMax = 650,  quota = math.max(10, math.floor(totalTarget * 0.25)) },
-        { rMin = 650,  rMax = 1300, quota = math.max(10, math.floor(totalTarget * 0.25)) },
-        { rMin = 1300, rMax = 2000, quota = math.max(10, totalTarget - math.floor(totalTarget * 0.75)) },
+        { rMin = 14,   rMax = 95,   quota = math.max(14, math.floor(totalTarget * 0.19)), minSep = 11, high = false },
+        { rMin = 95,   rMax = 320,  quota = math.max(16, math.floor(totalTarget * 0.21)), minSep = 16, high = true  },
+        { rMin = 320,  rMax = 900,  quota = math.max(18, math.floor(totalTarget * 0.24)), minSep = 20, high = true  },
+        { rMin = 900,  rMax = 1500, quota = math.max(14, math.floor(totalTarget * 0.18)), minSep = 22, high = true  },
+        { rMin = 1500, rMax = 2000, quota = math.max(14, math.floor(totalTarget * 0.18)), minSep = 22, high = true  },
     }
 
     task.spawn(function()
@@ -1072,36 +1155,33 @@ local function spawnRandomChristmasGifts(maxGifts)
         for _, ring in ipairs(rings) do
             local ringPlaced = 0
             local attempts = 0
-            local maxAttempts = ring.quota * 10
+            local maxAttempts = ring.quota * 14
             while ringPlaced < ring.quota and attempts < maxAttempts do
                 if giftSpawnToken ~= myToken or not folder.Parent then return end
                 attempts = attempts + 1
                 rayOps = rayOps + 1
                 local angle = math.random() * math.pi * 2
-                -- Distribusi area merata dalam cincin [rMin, rMax]
                 local u = math.random()
                 local dist = math.sqrt(ring.rMin * ring.rMin + u * (ring.rMax * ring.rMax - ring.rMin * ring.rMin))
                 local rx = center.X + math.cos(angle) * dist
                 local rz = center.Z + math.sin(angle) * dist
 
-                local hit = workspace:Raycast(Vector3.new(rx, center.Y + 320, rz), Vector3.new(0, -680, 0), rcParams)
-                if hit and hit.Instance and hit.Material ~= Enum.Material.Water and hit.Material ~= Enum.Material.Ice and hit.Normal.Y > 0.72 then
-                    if not isCharacterDescendant(hit.Instance) then
-                        local tooClose = false
-                        for _, p in ipairs(placed) do
-                            if (p - hit.Position).Magnitude < 20 then
-                                tooClose = true
-                                break
-                            end
-                        end
-                        if not tooClose then
-                            table.insert(placed, hit.Position)
-                            ringPlaced = ringPlaced + 1
-                            createChristmasGiftModel(hit.Position, math.random() * math.pi * 2, folder)
+                local hit = findGroundHitSmart(rx, rz, center.Y, excludeList, ring.high, 0.55)
+                if hit then
+                    local tooClose = false
+                    for _, p in ipairs(placed) do
+                        if (p - hit.Position).Magnitude < ring.minSep then
+                            tooClose = true
+                            break
                         end
                     end
+                    if not tooClose then
+                        table.insert(placed, hit.Position)
+                        ringPlaced = ringPlaced + 1
+                        createChristmasGiftModel(hit.Position, math.random() * math.pi * 2, folder)
+                    end
                 end
-                if rayOps % 25 == 0 then task.wait() end
+                if rayOps % 20 == 0 then task.wait() end
             end
         end
     end)
@@ -1422,7 +1502,7 @@ local XmasZoo = (function()
         return w
     end
 
-    local function setFilter()
+    local function getExcludeList()
         local list = {}
         if Z.Folder then list[#list + 1] = Z.Folder end
         if Z.Pet then list[#list + 1] = Z.Pet end
@@ -1431,21 +1511,30 @@ local XmasZoo = (function()
         if Snow3D.folder then list[#list + 1] = Snow3D.folder end
         if weatherPart then list[#list + 1] = weatherPart end
         if iceWalkPart then list[#list + 1] = iceWalkPart end
+        return list
+    end
+
+    local function setFilter()
+        local list = getExcludeList()
         if Z.Params then Z.Params.FilterDescendantsInstances = list end
         if Z.WaterParams then Z.WaterParams.FilterDescendantsInstances = list end
         Z.LastChar = LocalPlayer.Character
     end
 
-    local function groundAt(x, z, refY, maxDrop)
-        local top = maxDrop and (refY + 320) or (refY + 18)
-        local dist = maxDrop or 160
-        local res = workspace:Raycast(Vector3.new(x, top, z), Vector3.new(0, -dist, 0), Z.Params)
-        if res and res.Material ~= Enum.Material.Water and res.Material ~= Enum.Material.Ice and res.Normal.Y > 0.7 then
-            if not isCharacterDescendant(res.Instance) then
+    local function groundAt(x, z, refY, allowHigh)
+        if allowHigh then
+            local hit = findGroundHitSmart(x, z, refY, getExcludeList(), true, 0.55)
+            return hit and hit.Position.Y or nil
+        end
+        local res = workspace:Raycast(Vector3.new(x, refY + 24, z), Vector3.new(0, -160, 0), Z.Params)
+        if res and res.Material ~= Enum.Material.Water and res.Material ~= Enum.Material.Ice and res.Normal.Y > 0.55 then
+            if not isCharacterDescendant(res.Instance) and not isRayPiercableObstacle(res.Instance) then
                 return res.Position.Y
             end
         end
-        return nil
+        -- Fallback tembus kanopi jika tepat di bawah pohon
+        local hit = findGroundHitSmart(x, z, refY, getExcludeList(), false, 0.55)
+        return hit and hit.Position.Y or nil
     end
 
     -- Deteksi permukaan air yang dibekukan (Terrain Water ATAU Part Air yang berubah jadi Ice)
@@ -1474,14 +1563,15 @@ local XmasZoo = (function()
         return nil
     end
 
-    local function findSpot(center, rmin, rmax, maxHeightDiff, maxDrop)
-        local hLim = maxHeightDiff or 18
-        for _ = 1, 14 do
+    local function findSpot(center, rmin, rmax, maxHeightDiff, allowHigh)
+        local hLim = maxHeightDiff or 24
+        local tries = allowHigh and 28 or 18
+        for _ = 1, tries do
             local ang = rng:NextNumber(0, TAU)
             local u = rng:NextNumber(0, 1)
             local r = math.sqrt(rmin * rmin + u * (rmax * rmax - rmin * rmin))
             local x, z = center.X + math.cos(ang) * r, center.Z + math.sin(ang) * r
-            local gy = groundAt(x, z, center.Y, maxDrop)
+            local gy = groundAt(x, z, center.Y, allowHigh)
             if gy and math.abs(gy - center.Y) < hLim then return Vector3.new(x, gy, z) end
         end
         return nil
@@ -1531,11 +1621,11 @@ local XmasZoo = (function()
 
         -- 5 Lapisan dahan cemara radial (WedgePart miring alami + lapisan salju di punggung dahan + ornamen + fairy lights)
         local tiers = {
-            { y = 3.4,  rad = 5.4, h = 2.6, w = 2.6, branches = 8, rotOff = 0.0  },
-            { y = 6.0,  rad = 4.5, h = 2.4, w = 2.3, branches = 7, rotOff = 0.42 },
-            { y = 8.4,  rad = 3.6, h = 2.2, w = 2.0, branches = 7, rotOff = 0.85 },
-            { y = 10.6, rad = 2.6, h = 2.0, w = 1.6, branches = 6, rotOff = 0.25 },
-            { y = 12.6, rad = 1.6, h = 1.8, w = 1.2, branches = 5, rotOff = 0.65 },
+            { y = 3.4,  rad = 5.4, h = 2.6, w = 2.6, branches = 7, rotOff = 0.0  },
+            { y = 6.0,  rad = 4.5, h = 2.4, w = 2.3, branches = 6, rotOff = 0.45 },
+            { y = 8.4,  rad = 3.6, h = 2.2, w = 2.0, branches = 6, rotOff = 0.90 },
+            { y = 10.6, rad = 2.6, h = 2.0, w = 1.6, branches = 5, rotOff = 0.25 },
+            { y = 12.6, rad = 1.6, h = 1.8, w = 1.2, branches = 4, rotOff = 0.65 },
         }
 
         for ti, tier in ipairs(tiers) do
@@ -1798,37 +1888,37 @@ local XmasZoo = (function()
         posePolarBear(b, now)
     end
 
-    local function buildSnowman()
+    local function buildSnowman(pos, yaw, parentFolder)
         local white, black = rgb(248, 250, 255), rgb(25, 25, 28)
         local m = Instance.new("Model")
         m.Name = "KurooSnowman"
-        local base = mkPart(m, "Base", Vector3.new(3.4, 3.4, 3.4), white, Enum.Material.Snow, Enum.PartType.Ball)
-        base.Anchored = true
+        local baseCF = CFrame.new(pos.X, pos.Y + 1.55, pos.Z) * CFrame.Angles(0, yaw, 0)
+
+        local function smPart(name, size, col, mat, shape, relCF)
+            local p = mkStaticPart(m, "Part", name, size, col, mat or Enum.Material.SmoothPlastic, baseCF * relCF)
+            if shape then p.Shape = shape end
+            return p
+        end
+
+        local base = smPart("Base", Vector3.new(3.4, 3.4, 3.4), white, Enum.Material.Snow, Enum.PartType.Ball, CFrame.new())
         m.PrimaryPart = base
-        local mid = mkPart(m, "Mid", Vector3.new(2.5, 2.5, 2.5), white, Enum.Material.Snow, Enum.PartType.Ball)
-        mkWeld(base, mid, CFrame.new(0, 2.3, 0))
-        local head = mkPart(m, "Head", Vector3.new(1.8, 1.8, 1.8), white, Enum.Material.Snow, Enum.PartType.Ball)
-        mkWeld(base, head, CFrame.new(0, 4.1, 0))
+        smPart("Mid", Vector3.new(2.5, 2.5, 2.5), white, Enum.Material.Snow, Enum.PartType.Ball, CFrame.new(0, 2.3, 0))
+        local headCF = CFrame.new(0, 4.1, 0)
+        smPart("Head", Vector3.new(1.8, 1.8, 1.8), white, Enum.Material.Snow, Enum.PartType.Ball, headCF)
         for _, s in ipairs({ -1, 1 }) do
-            local eye = mkPart(m, "Eye", Vector3.new(0.2, 0.2, 0.2), black, nil, Enum.PartType.Ball)
-            mkWeld(head, eye, CFrame.new(s * 0.32, 0.22, -0.8))
+            smPart("Eye", Vector3.new(0.22, 0.22, 0.22), black, nil, Enum.PartType.Ball, headCF * CFrame.new(s * 0.32, 0.22, -0.82))
         end
-        local nose = mkPart(m, "Nose", Vector3.new(0.9, 0.22, 0.22), rgb(255, 140, 30), nil, Enum.PartType.Cylinder)
-        mkWeld(head, nose, CFrame.new(0, -0.05, -1.0) * CFrame.Angles(0, math.rad(90), 0))
+        smPart("Nose", Vector3.new(0.95, 0.24, 0.24), rgb(255, 140, 30), nil, Enum.PartType.Cylinder, headCF * CFrame.new(0, -0.05, -1.02) * CFrame.Angles(0, math.rad(90), 0))
         for i, y in ipairs({ 2.7, 2.3, 1.9 }) do
-            local b = mkPart(m, "Button", Vector3.new(0.3, 0.3, 0.3), black, nil, Enum.PartType.Ball)
-            mkWeld(base, b, CFrame.new(0, y, i == 2 and -1.2 or -1.15))
+            smPart("Button", Vector3.new(0.3, 0.3, 0.3), black, nil, Enum.PartType.Ball, CFrame.new(0, y, i == 2 and -1.22 or -1.16))
         end
-        local scarf = mkPart(m, "Scarf", Vector3.new(0.4, 2.0, 2.0), rgb(210, 25, 38), Enum.Material.Fabric, Enum.PartType.Cylinder)
-        mkWeld(base, scarf, CFrame.new(0, 3.45, 0) * CFrame.Angles(0, 0, math.rad(90)))
-        local brim = mkPart(m, "Brim", Vector3.new(0.15, 1.9, 1.9), black, nil, Enum.PartType.Cylinder)
-        mkWeld(base, brim, CFrame.new(0, 4.95, 0) * CFrame.Angles(0, 0, math.rad(90)))
-        local crown = mkPart(m, "Crown", Vector3.new(1.0, 1.2, 1.2), black, nil, Enum.PartType.Cylinder)
-        mkWeld(base, crown, CFrame.new(0, 5.5, 0) * CFrame.Angles(0, 0, math.rad(90)))
+        smPart("Scarf", Vector3.new(0.42, 2.05, 2.05), rgb(210, 25, 38), Enum.Material.Fabric, Enum.PartType.Cylinder, CFrame.new(0, 3.45, 0) * CFrame.Angles(0, 0, math.rad(90)))
+        smPart("Brim", Vector3.new(0.16, 1.95, 1.95), black, nil, Enum.PartType.Cylinder, CFrame.new(0, 4.95, 0) * CFrame.Angles(0, 0, math.rad(90)))
+        smPart("Crown", Vector3.new(1.05, 1.25, 1.25), black, nil, Enum.PartType.Cylinder, CFrame.new(0, 5.5, 0) * CFrame.Angles(0, 0, math.rad(90)))
         for _, side in ipairs({ -1, 1 }) do
-            local arm = mkPart(m, "Arm", Vector3.new(1.9, 0.18, 0.18), rgb(92, 62, 38), Enum.Material.Wood)
-            mkWeld(base, arm, CFrame.new(side * 1.05, 2.7, 0) * CFrame.Angles(0, 0, side * math.rad(30)) * CFrame.new(side * 0.95, 0, 0))
+            smPart("Arm", Vector3.new(1.9, 0.18, 0.18), rgb(92, 62, 38), Enum.Material.Wood, nil, CFrame.new(side * 1.05, 2.7, 0) * CFrame.Angles(0, 0, side * math.rad(30)) * CFrame.new(side * 0.95, 0, 0))
         end
+        m.Parent = parentFolder
         return m
     end
 
@@ -2025,7 +2115,7 @@ local XmasZoo = (function()
         Z.Params = RaycastParams.new()
         Z.Params.FilterType = Enum.RaycastFilterType.Exclude
         Z.Params.RespectCanCollide = true
-        Z.Params.IgnoreWater = true
+        Z.Params.IgnoreWater = false
 
         Z.WaterParams = RaycastParams.new()
         Z.WaterParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -2048,9 +2138,8 @@ local XmasZoo = (function()
         end
 
         -- Spawn bertahap (chunked) agar 0 lag:
-        -- 1. Manusia Salju (radius 2000 stud keliling!)
-        -- 2. Pohon Natal 3D Semi-Realistis (radius 2000 stud + kado di bawahnya)
-        -- 3. Beruang Kutub 3D Semi-Realistis KHUSUS di atas air yang beku!
+        -- 1. Pohon Natal 3D Semi-Realistis + Manusia Salju DEKAT PLAYER dulu (langsung terlihat!), lalu sebar merata sampai 2000 stud!
+        -- 2. Beruang Kutub 3D Semi-Realistis KHUSUS di atas air yang beku!
         task.spawn(function()
             local placedStatic = {}
             local function isFarEnough(pos, minDist)
@@ -2060,40 +2149,55 @@ local XmasZoo = (function()
                 return true
             end
 
-            -- 1. Snowman tersebar luas 20..2000 stud
+            -- 1. Manusia Salju (dekat 16..95 stud dulu, lalu sebar keliling hingga 2000 stud!)
             local smRings = isMobile and {
-                { 16, 180, 5 }, { 180, 650, 5 }, { 650, 1300, 4 }, { 1300, 2000, 4 },
+                { 16, 95,   6, 13, false },
+                { 95, 320,  7, 18, true  },
+                { 320, 900, 8, 22, true  },
+                { 900, 1500, 7, 24, true },
+                { 1500, 2000, 7, 24, true },
             } or {
-                { 16, 180, 8 }, { 180, 650, 7 }, { 650, 1300, 7 }, { 1300, 2000, 6 },
+                { 16, 95,   10, 13, false },
+                { 95, 320,  12, 18, true  },
+                { 320, 900, 14, 22, true  },
+                { 900, 1500, 12, 24, true },
+                { 1500, 2000, 12, 24, true },
             }
             for _, rg in ipairs(smRings) do
                 for _ = 1, rg[3] do
                     if Z.Token ~= myToken or not Z.Folder or not Z.Folder.Parent then return end
-                    local spot = findSpot(c, rg[1], rg[2], 240, 680)
-                    if spot and isFarEnough(spot, 18) then
+                    local spot = findSpot(c, rg[1], rg[2], rg[5] and 240 or 45, rg[5])
+                    if spot and isFarEnough(spot, rg[4]) then
                         table.insert(placedStatic, spot)
-                        local sm = buildSnowman()
                         local dx, dz = c.X - spot.X, c.Z - spot.Z
-                        sm:PivotTo(CFrame.new(spot.X, spot.Y + 1.6, spot.Z) * CFrame.Angles(0, math.atan2(-dx, -dz) + rng:NextNumber(-0.5, 0.5), 0))
-                        sm.Parent = Z.Folder
+                        local yaw = math.atan2(-dx, -dz) + rng:NextNumber(-0.5, 0.5)
+                        buildSnowman(spot, yaw, Z.Folder)
                     end
                     task.wait()
                 end
             end
 
-            -- 2. Pohon Natal Semi-Realistis (radius 28..2000 stud)
+            -- 2. Pohon Natal 3D Semi-Realistis (dekat 20..110 stud dulu, lalu sebar keliling hingga 2000 stud!)
             local treeRings = isMobile and {
-                { 28, 170, 3 }, { 170, 650, 3 }, { 650, 1300, 3 }, { 1300, 2000, 3 },
+                { 20, 110,  4, 18, false },
+                { 110, 380, 4, 24, true  },
+                { 380, 950, 5, 28, true  },
+                { 950, 1500, 4, 30, true },
+                { 1500, 2000, 4, 30, true },
             } or {
-                { 28, 170, 5 }, { 170, 650, 5 }, { 650, 1300, 4 }, { 1300, 2000, 4 },
+                { 20, 110,  6, 18, false },
+                { 110, 380, 7, 24, true  },
+                { 380, 950, 8, 28, true  },
+                { 950, 1500, 7, 30, true },
+                { 1500, 2000, 7, 30, true },
             }
             for _, rg in ipairs(treeRings) do
                 for _ = 1, rg[3] do
                     if Z.Token ~= myToken or not Z.Folder or not Z.Folder.Parent then return end
-                    local spot = findSpot(c, rg[1], rg[2], 240, 680)
-                    if spot and isFarEnough(spot, 28) then
+                    local spot = findSpot(c, rg[1], rg[2], rg[5] and 240 or 45, rg[5])
+                    if spot and isFarEnough(spot, rg[4]) then
                         table.insert(placedStatic, spot)
-                        buildChristmasTree(spot, rng:NextNumber(0, TAU), rng:NextNumber(0.95, 1.35), Z.Folder)
+                        buildChristmasTree(spot, rng:NextNumber(0, TAU), rng:NextNumber(0.95, 1.32), Z.Folder)
                     end
                     task.wait()
                 end
@@ -4101,7 +4205,7 @@ local function applySeasonMode(modeName)
             end
             if seasonTaskId == myTaskId then
                 -- 5. Spawn kado Natal & Snowman seluas 2000 stud + Pohon Natal 3D Semi-Realistis + Rusa + Beruang Kutub di es!
-                spawnRandomChristmasGifts(isMobile and 42 or 68)
+                spawnRandomChristmasGifts(isMobile and 80 or 132)
                 pcall(XmasZoo.Start)
                 notify("Season Mode", "Christmas Winter aktif! (Es + Salju 3D + Pohon Natal + Beruang Kutub + Kado/Snowman 2000 stud)", 3)
             end
