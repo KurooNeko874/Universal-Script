@@ -4191,7 +4191,15 @@ local AlienInvasionSys = (function()
         local p = Instance.new(className or "Part")
         p.Name, p.Size, p.Color = name, size, color
         p.Material = mat or Enum.Material.Metal
-        if shape and p:IsA("Part") then p.Shape = shape end
+        if shape and p:IsA("Part") then
+            if shape == "Ellipsoid" then
+                local sm = Instance.new("SpecialMesh")
+                sm.MeshType = Enum.MeshType.Sphere
+                sm.Parent = p
+            else
+                p.Shape = shape
+            end
+        end
         p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = true, false, false, false, true
         p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
         if cf then p.CFrame = cf end
@@ -4205,40 +4213,42 @@ local AlienInvasionSys = (function()
     end
 
     local function applySpatialDSP(snd, kind)
-        if kind == "ufo_fly" then
-            local tr = Instance.new("TremoloSoundEffect")
-            tr.Frequency, tr.Depth, tr.Duty = 5.4, 0.86, 0.5
-            tr.Parent = snd
-            local fl = Instance.new("FlangerSoundEffect")
-            fl.Rate, fl.Mix, fl.Depth = 1.65, 0.82, 0.85
-            fl.Parent = snd
-            local ec = Instance.new("EchoSoundEffect")
-            ec.Delay, ec.Feedback, ec.WetLevel = 0.22, 0.42, -4
-            ec.Parent = snd
-        elseif kind == "ufo_crash" then
-            local ds = Instance.new("DistortionSoundEffect")
-            ds.Level = 0.42
-            ds.Parent = snd
-            local fl = Instance.new("FlangerSoundEffect")
-            fl.Rate, fl.Mix, fl.Depth = 0.85, 0.78, 0.9
-            fl.Parent = snd
-            local tr = Instance.new("TremoloSoundEffect")
-            tr.Frequency, tr.Depth, tr.Duty = 2.6, 0.55, 0.5
-            tr.Parent = snd
-        elseif kind == "alien_voice" then
-            local fl = Instance.new("FlangerSoundEffect")
-            fl.Rate, fl.Mix, fl.Depth = 6.8, 0.92, 0.95
-            fl.Parent = snd
-            local ch = Instance.new("ChorusSoundEffect")
-            ch.Rate, ch.Mix, ch.Depth = 8.2, 0.88, 0.92
-            ch.Parent = snd
-            local ps = Instance.new("PitchShiftSoundEffect")
-            ps.Octave = 1.55
-            ps.Parent = snd
-            local ec = Instance.new("EchoSoundEffect")
-            ec.Delay, ec.Feedback, ec.WetLevel = 0.14, 0.45, -2
-            ec.Parent = snd
-        end
+        pcall(function()
+            if kind == "ufo_fly" then
+                local tr = Instance.new("TremoloSoundEffect")
+                tr.Frequency, tr.Depth, tr.Duty = 5.4, 0.86, 0.5
+                tr.Parent = snd
+                local fl = Instance.new("FlangerSoundEffect")
+                fl.Rate, fl.Mix, fl.Depth = 1.65, 0.82, 0.85
+                fl.Parent = snd
+                local ec = Instance.new("EchoSoundEffect")
+                ec.Delay, ec.Feedback, ec.WetLevel = 0.22, 0.42, -4
+                ec.Parent = snd
+            elseif kind == "ufo_crash" then
+                local ds = Instance.new("DistortionSoundEffect")
+                ds.Level = 0.42
+                ds.Parent = snd
+                local fl = Instance.new("FlangerSoundEffect")
+                fl.Rate, fl.Mix, fl.Depth = 0.85, 0.78, 0.9
+                fl.Parent = snd
+                local tr = Instance.new("TremoloSoundEffect")
+                tr.Frequency, tr.Depth, tr.Duty = 2.6, 0.55, 0.5
+                tr.Parent = snd
+            elseif kind == "alien_voice" then
+                local fl = Instance.new("FlangerSoundEffect")
+                fl.Rate, fl.Mix, fl.Depth = 6.8, 0.92, 0.95
+                fl.Parent = snd
+                local ch = Instance.new("ChorusSoundEffect")
+                ch.Rate, ch.Mix, ch.Depth = 8.2, 0.88, 0.92
+                ch.Parent = snd
+                local ps = Instance.new("PitchShiftSoundEffect")
+                ps.Octave = 1.55
+                ps.Parent = snd
+                local ec = Instance.new("EchoSoundEffect")
+                ec.Delay, ec.Feedback, ec.WetLevel = 0.14, 0.45, -2
+                ec.Parent = snd
+            end
+        end)
     end
 
     -- Pasang suara 3D spatial dengan auto-fallback asset ID agar pasti bunyi
@@ -4354,11 +4364,11 @@ local AlienInvasionSys = (function()
         return hit and hit.Position.Y or nil
     end
 
-    -- Cari pusat danau / air terdekat untuk lokasi UFO jatuh!
+    -- Cari pusat danau / air PALING DEKAT dari player (bandingkan Terrain Water vs BasePart Air, ambil yang terdekat!)
     local function findNearestLakeCenter(refPos)
-        local bestPos, bestDist = nil, math.huge
+        local partBest, partDist = nil, math.huge
 
-        -- 1. Cek Water BaseParts yang sudah di-snapshot atau ada di workspace
+        -- 1. Cek Water BaseParts yang sudah di-snapshot (clamp di dalam part air besar agar dekat player!)
         for part in pairs(seasonPartSnapshots) do
             if part and part.Parent and part:IsA("BasePart") and part.Size.X >= 14 and part.Size.Z >= 14 then
                 local low = string.lower(part.Name)
@@ -4369,18 +4379,20 @@ local AlienInvasionSys = (function()
                     end
                 end
                 if isW then
-                    local cand = Vector3.new(part.Position.X, part.Position.Y + part.Size.Y * 0.5, part.Position.Z)
+                    local cx = math.clamp(refPos.X, part.Position.X - part.Size.X * 0.30, part.Position.X + part.Size.X * 0.30)
+                    local cz = math.clamp(refPos.Z, part.Position.Z - part.Size.Z * 0.30, part.Position.Z + part.Size.Z * 0.30)
+                    local cand = Vector3.new(cx, part.Position.Y + part.Size.Y * 0.5, cz)
                     local d = (cand - refPos).Magnitude
-                    if d < bestDist and d <= 1800 then
-                        bestDist = d
-                        bestPos = cand
+                    if d < partDist and d <= 1800 then
+                        partDist = d
+                        partBest = cand
                     end
                 end
             end
         end
-        if bestPos then return bestPos, false end
 
-        -- 2. Scan Terrain Water secara radial melingkar (16..1850 stud)
+        -- 2. Scan Terrain Water secara radial melingkar (12..1800 stud) — tetap dijalankan agar bisa dibanding jaraknya!
+        local terrainBest, terrainDist = nil, math.huge
         local terrain = workspace:FindFirstChildOfClass("Terrain")
         if terrain then
             local wrc = RaycastParams.new()
@@ -4388,14 +4400,15 @@ local AlienInvasionSys = (function()
             wrc.FilterDescendantsInstances = { terrain }
             wrc.IgnoreWater = false
 
-            local radii = { 18, 40, 70, 110, 160, 225, 310, 420, 560, 740, 960, 1250, 1550, 1850 }
+            local radii = { 12, 24, 40, 60, 85, 115, 150, 200, 270, 360, 480, 650, 900, 1300, 1800 }
             local firstWater = nil
             for _, rad in ipairs(radii) do
+                if rad > partDist + 40 then break end
                 for i = 0, 23 do
                     local ang = (i / 24) * TAU
                     local wx = refPos.X + math.cos(ang) * rad
                     local wz = refPos.Z + math.sin(ang) * rad
-                    local hit = workspace:Raycast(Vector3.new(wx, refPos.Y + 260, wz), Vector3.new(0, -560, 0), wrc)
+                    local hit = workspace:Raycast(Vector3.new(wx, refPos.Y + 220, wz), Vector3.new(0, -480, 0), wrc)
                     if hit and hit.Material == Enum.Material.Water then
                         firstWater = hit.Position
                         break
@@ -4405,10 +4418,10 @@ local AlienInvasionSys = (function()
             end
 
             if firstWater then
-                -- Cari titik tengah danau agar UFO jatuh di tengah air (bukan nempel daratan)
+                -- Cari titik tengah danau agar UFO jatuh mantap di tengah air!
                 local sumX, sumZ, sumY, cnt = firstWater.X, firstWater.Z, firstWater.Y, 1
-                for gx = -32, 32, 16 do
-                    for gz = -32, 32, 16 do
+                for gx = -28, 28, 14 do
+                    for gz = -28, 28, 14 do
                         if gx ~= 0 or gz ~= 0 then
                             local h = workspace:Raycast(Vector3.new(firstWater.X + gx, firstWater.Y + 45, firstWater.Z + gz), Vector3.new(0, -100, 0), wrc)
                             if h and h.Material == Enum.Material.Water then
@@ -4422,24 +4435,29 @@ local AlienInvasionSys = (function()
                 end
                 local avg = Vector3.new(sumX / cnt, sumY / cnt, sumZ / cnt)
                 local verify = workspace:Raycast(Vector3.new(avg.X, avg.Y + 40, avg.Z), Vector3.new(0, -90, 0), wrc)
-                if verify and verify.Material == Enum.Material.Water then
-                    return verify.Position, false
-                end
-                return firstWater, false
+                terrainBest = (verify and verify.Material == Enum.Material.Water) and verify.Position or firstWater
+                terrainDist = (terrainBest - refPos).Magnitude
             end
         end
 
-        -- 3. Fallback map kering (tanpa danau): jatuhkan di tanah sekitar 55 stud + buat kolam radioaktif hijau!
+        -- Pilih danau yang PALING DEKAT dengan player!
+        if terrainBest and terrainDist <= partDist then
+            return terrainBest, false
+        elseif partBest then
+            return partBest, false
+        end
+
+        -- 3. Fallback map kering (tanpa danau): jatuhkan di tanah sekitar 48 stud + buat kolam radioaktif hijau!
         for _ = 1, 20 do
             local ang = rng:NextNumber(0, TAU)
-            local dist = rng:NextNumber(42, 85)
+            local dist = rng:NextNumber(38, 72)
             local cx, cz = refPos.X + math.cos(ang) * dist, refPos.Z + math.sin(ang) * dist
             local gy = groundAt(cx, cz, refPos.Y, false)
             if gy then
                 return Vector3.new(cx, gy, cz), true
             end
         end
-        return Vector3.new(refPos.X + 45, refPos.Y - 2, refPos.Z + 45), true
+        return Vector3.new(refPos.X + 42, refPos.Y - 2, refPos.Z + 42), true
     end
 
     -- Bangun UFO 3D Terjatuh di Dalam Danau (100% prosedural, miring 24° setengah tenggelam, asap + percikan + cahaya radioaktif!)
@@ -4449,7 +4467,7 @@ local AlienInvasionSys = (function()
 
         local yaw = rng:NextNumber(0, TAU)
         -- Miring dramatis seperti baru jatuh menabrak air danau
-        local crashCF = CFrame.new(lakePos.X, lakePos.Y + 0.6, lakePos.Z) * CFrame.Angles(math.rad(23), yaw, math.rad(-14))
+        local crashCF = CFrame.new(lakePos.X, lakePos.Y + 1.45, lakePos.Z) * CFrame.Angles(math.rad(23), yaw, math.rad(-14))
 
         local C_HULL_DARK = rgb(40, 48, 54)
         local C_HULL_MID  = rgb(64, 76, 84)
@@ -4499,7 +4517,7 @@ local AlienInvasionSys = (function()
         -- Kubah Kokpit Kaca Retak + Konsol Alien Bercahaya di Dalam
         local domeBase = mkPart(m, "Part", "DomeCollar", Vector3.new(9.6, 1.1, 9.6), C_HULL_DARK, Enum.Material.Metal, crashCF * CFrame.new(0, 2.9, 0))
         Instance.new("CylinderMesh", domeBase)
-        local dome = mkPart(m, "Part", "CockpitDome", Vector3.new(8.6, 5.4, 8.6), C_GLASS, Enum.Material.Glass, crashCF * CFrame.new(0, 4.2, 0), Enum.PartType.Ball)
+        local dome = mkPart(m, "Part", "CockpitDome", Vector3.new(9.2, 5.2, 9.2), C_GLASS, Enum.Material.Glass, crashCF * CFrame.new(0, 4.1, 0), "Ellipsoid")
         dome.Transparency = 0.34
         local console = mkPart(m, "Part", "AlienConsole", Vector3.new(3.8, 1.8, 3.8), C_RAD_LIME, Enum.Material.Neon, crashCF * CFrame.new(0, 3.8, 0))
         Instance.new("CylinderMesh", console)
@@ -4619,11 +4637,11 @@ local AlienInvasionSys = (function()
         Instance.new("CylinderMesh", neck)
 
         -- Kepala Alien Sculpted (kranium lonjong membesar ke belakang + rahang meruncing + 2 mata almond hitam besar miring)
-        local cranium = part("Head", Vector3.new(1.22 * s, 1.28 * s, 1.56 * s), C_SKIN, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+        local cranium = part("Head", Vector3.new(1.22 * s, 1.28 * s, 1.56 * s), C_SKIN, Enum.Material.SmoothPlastic, "Ellipsoid")
         local jaw     = wedge("Jaw", Vector3.new(0.72 * s, 0.72 * s, 0.82 * s), C_SKIN_PALE, Enum.Material.SmoothPlastic)
         local brow    = part("Brow", Vector3.new(1.12 * s, 0.22 * s, 0.56 * s), C_SKIN_DARK, Enum.Material.SmoothPlastic)
-        local eyeL    = part("EyeL", Vector3.new(0.42 * s, 0.54 * s, 0.24 * s), C_EYE, Enum.Material.Glass, Enum.PartType.Ball)
-        local eyeR    = part("EyeR", Vector3.new(0.42 * s, 0.54 * s, 0.24 * s), C_EYE, Enum.Material.Glass, Enum.PartType.Ball)
+        local eyeL    = part("EyeL", Vector3.new(0.42 * s, 0.54 * s, 0.24 * s), C_EYE, Enum.Material.Glass, "Ellipsoid")
+        local eyeR    = part("EyeR", Vector3.new(0.42 * s, 0.54 * s, 0.24 * s), C_EYE, Enum.Material.Glass, "Ellipsoid")
         local glintL  = part("EyeGlintL", Vector3.new(0.11 * s, 0.14 * s, 0.10 * s), C_GLOW, Enum.Material.Neon, Enum.PartType.Ball)
         local glintR  = part("EyeGlintR", Vector3.new(0.11 * s, 0.14 * s, 0.10 * s), C_GLOW, Enum.Material.Neon, Enum.PartType.Ball)
 
@@ -4855,7 +4873,7 @@ local AlienInvasionSys = (function()
 
         addChild("Part", "UpperDeck", Vector3.new(13.5 * s, 1.9 * s, 13.5 * s), C_HULL_TRIM, Enum.Material.Metal, CFrame.new(0, 1.45 * s, 0), nil, true)
         addChild("Part", "LowerDeck", Vector3.new(12.2 * s, 1.5 * s, 12.2 * s), C_HULL, Enum.Material.Metal, CFrame.new(0, -1.35 * s, 0), nil, true)
-        local dome = addChild("Part", "GlassDome", Vector3.new(7.4 * s, 4.4 * s, 7.4 * s), C_DOME, Enum.Material.Glass, CFrame.new(0, 2.75 * s, 0), Enum.PartType.Ball, false)
+        local dome = addChild("Part", "GlassDome", Vector3.new(8.2 * s, 4.2 * s, 8.2 * s), C_DOME, Enum.Material.Glass, CFrame.new(0, 2.75 * s, 0), "Ellipsoid", false)
         dome.Transparency = 0.25
         addChild("Part", "BottomThruster", Vector3.new(5.6 * s, 0.9 * s, 5.6 * s), C_PLASMA, Enum.Material.Neon, CFrame.new(0, -2.0 * s, 0), nil, true)
 
@@ -5003,18 +5021,18 @@ local AlienInvasionSys = (function()
         A.SporePart = sp
 
         task.spawn(function()
-            -- 1. Temukan danau terdekat & jatuhkan UFO 3D di dalam air radioaktif!
+            -- Verifikasi suara alien di background agar TIDAK menahan spawn UFO & 3 Alien!
+            task.spawn(function() resolveAlienVoiceId(myToken) end)
+
+            -- 1. Temukan danau PALING DEKAT & jatuhkan UFO 3D di dalam air radioaktif!
             local lakePos, isDry = findNearestLakeCenter(pPos)
             if A.Token ~= myToken or not A.Folder or not A.Folder.Parent then return end
             A.LakeCenter = lakePos
             A.CrashModel = buildCrashedUFO(lakePos, isDry, A.Folder, myToken)
 
-            -- 2. Verifikasi suara alien & spawn 3 Alien 3D berjalan di tepi danau (strict Terrain!)
-            resolveAlienVoiceId(myToken)
-            if A.Token ~= myToken or not A.Folder or not A.Folder.Parent then return end
-
+            -- 2. Spawn 3 Alien 3D berjalan di tepi danau (strict Terrain, langsung muncul!)
             local alienSpots = {}
-            local shoreRadii = { { 18, 42 }, { 32, 72 }, { 52, 115 } }
+            local shoreRadii = { { 16, 40 }, { 30, 68 }, { 48, 110 } }
             for _, sr in ipairs(shoreRadii) do
                 if #alienSpots >= 3 then break end
                 for _ = 1, 36 do
@@ -5041,7 +5059,7 @@ local AlienInvasionSys = (function()
                 local found = false
                 for _ = 1, 20 do
                     local ang = rng:NextNumber(0, TAU)
-                    local dist = rng:NextNumber(16, 48)
+                    local dist = rng:NextNumber(14, 42)
                     local ax = pPos.X + math.cos(ang) * dist
                     local az = pPos.Z + math.sin(ang) * dist
                     local gy = groundAt(ax, az, pPos.Y, false)
@@ -5064,22 +5082,24 @@ local AlienInvasionSys = (function()
                 al.Model.Parent = A.Folder
                 poseAlien(al, os.clock())
                 A.Aliens[#A.Aliens + 1] = al
-                task.wait()
             end
 
-            -- 3. Spawn beberapa UFO Terbang 3D di langit lengkap dengan suara & sinar traktor!
+            -- 3. Spawn beberapa UFO Terbang 3D di langit (langsung kelihatan di atas danau & pohon + suara UFO!)
             local ufoCount = isMobile and 3 or 5
             for i = 1, ufoCount do
                 if A.Token ~= myToken or not A.Folder or not A.Folder.Parent then return end
                 local hasBeam = (i <= 2)
-                local ufo = buildFlyingUFO(rng:NextNumber(0.95, 1.28), hasBeam, A.Folder, myToken)
-                ufo.OrbitAngle = ((i - 1) / ufoCount) * TAU + rng:NextNumber(-0.3, 0.3)
-                ufo.OrbitRadiusX = 85 + (i - 1) * 65 + rng:NextNumber(-18, 24)
-                ufo.OrbitRadiusZ = 95 + (i - 1) * 58 + rng:NextNumber(-18, 24)
-                ufo.Altitude = 76 + (i - 1) * 16 + rng:NextNumber(-6, 8)
+                local ufo = buildFlyingUFO(rng:NextNumber(1.0, 1.32), hasBeam, A.Folder, myToken)
+                ufo.OrbitAngle = ((i - 1) / ufoCount) * TAU + rng:NextNumber(-0.25, 0.25)
+                ufo.OrbitRadiusX = 52 + (i - 1) * 48 + rng:NextNumber(-10, 16)
+                ufo.OrbitRadiusZ = 58 + (i - 1) * 44 + rng:NextNumber(-10, 16)
+                ufo.Altitude = 46 + (i - 1) * 14 + rng:NextNumber(-4, 6)
+                stepFlyingUFO(ufo, 0.016, os.clock(), lakePos)
                 A.FlyingUFOs[#A.FlyingUFOs + 1] = ufo
-                task.wait()
             end
+
+            local distM = math.floor((lakePos - pPos).Magnitude)
+            notify("Alien Invasion", string.format("UFO jatuh di danau (%d stud) + %d Alien + %d UFO langit!", distM, #A.Aliens, #A.FlyingUFOs), 3)
         end)
 
         -- Loop animasi Heartbeat (3 Alien berjalan + UFO terbang + lampu rusak berkedip + sync volume)
