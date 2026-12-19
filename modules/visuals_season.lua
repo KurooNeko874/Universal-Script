@@ -5276,8 +5276,9 @@ local JurassicSys = (function()
         UseTerrainOnly = false,
         TerrainInst = nil,
         TRex = nil,
+        SmallDinos = {},
+        Crocs = {},
         Pterodactyls = {},
-        SeaDino = nil,
         PollenPart = nil,
         CameraShake = 0,
     }
@@ -5369,6 +5370,27 @@ local JurassicSys = (function()
                 ec.Delay, ec.Feedback, ec.WetLevel = 0.22, 0.35, -4
                 ec.Parent = snd
             end)
+        elseif kind == "raptor" then
+            -- Gonggongan / cicitan cepat Raptor & Dino kecil
+            snd.SoundId = "rbxassetid://12222058"
+            snd.PlaybackSpeed = rng:NextNumber(1.35, 1.85)
+            pcall(function()
+                local fl = Instance.new("FlangerSoundEffect")
+                fl.Rate, fl.Mix, fl.Depth = 5.5, 0.72, 0.8
+                fl.Parent = snd
+                local ps = Instance.new("PitchShiftSoundEffect")
+                ps.Octave = rng:NextNumber(1.15, 1.45)
+                ps.Parent = snd
+            end)
+        elseif kind == "croc" then
+            -- Geraman rendah buaya purba di danau
+            snd.SoundId = "rbxassetid://12222084"
+            snd.PlaybackSpeed = rng:NextNumber(0.42, 0.54)
+            pcall(function()
+                local ds = Instance.new("DistortionSoundEffect")
+                ds.Level = 0.35
+                ds.Parent = snd
+            end)
         end
 
         snd.Parent = hostPart
@@ -5427,32 +5449,50 @@ local JurassicSys = (function()
         return hit and hit.Position.Y or nil
     end
 
-    -- Pakis & Palem Purba Raksasa (100% prosedural, menancap rapi di Terrain)
+    -- Pakis & Palem Purba Raksasa (100% menyambung tanpa celah melayang + 2 lapis daun rimbun + batu lumut pangkal!)
     local function buildPrehistoricFern(pos, yaw, scale, parentFolder)
-        local s = scale or rng:NextNumber(0.95, 1.55)
+        local s = scale or rng:NextNumber(1.0, 1.65)
         local m = Instance.new("Model")
         m.Name = "KurooJurassicFern"
         local rootCF = CFrame.new(pos.X, pos.Y, pos.Z) * CFrame.Angles(0, yaw, 0)
 
-        local C_TRUNK = rgb(68, 52, 34)
-        local C_FROND_DARK = rgb(28, 66, 30)
-        local C_FROND_MID  = rgb(44, 88, 38)
-        local C_FROND_TIP  = rgb(62, 108, 44)
+        local C_TRUNK      = rgb(64, 48, 32)
+        local C_CROWN      = rgb(46, 38, 26)
+        local C_FROND_DARK = rgb(26, 62, 28)
+        local C_FROND_MID  = rgb(40, 84, 34)
+        local C_FROND_TIP  = rgb(58, 104, 42)
+        local C_MOSS_ROCK  = rgb(68, 76, 58)
 
-        local trunk = mkPart(m, "Part", "CycadTrunk", Vector3.new(1.4 * s, 3.6 * s, 1.4 * s), C_TRUNK, Enum.Material.Wood, rootCF * CFrame.new(0, 1.2 * s, 0))
+        -- Batang tertanam -0.6*s ke terrain agar tidak pernah melayang di lereng
+        local trunk = mkPart(m, "Part", "CycadTrunk", Vector3.new(1.35 * s, 3.8 * s, 1.35 * s), C_TRUNK, Enum.Material.Wood, rootCF * CFrame.new(0, 1.3 * s, 0))
         Instance.new("CylinderMesh", trunk)
-        local crown = mkPart(m, "Part", "Crown", Vector3.new(1.8 * s, 1.0 * s, 1.8 * s), rgb(52, 42, 28), Enum.Material.Cobblestone, rootCF * CFrame.new(0, 2.8 * s, 0))
+        local crown = mkPart(m, "Part", "Crown", Vector3.new(1.85 * s, 1.05 * s, 1.85 * s), C_CROWN, Enum.Material.Cobblestone, rootCF * CFrame.new(0, 3.0 * s, 0))
         Instance.new("CylinderMesh", crown)
+        -- Batu lumut di pangkal batang
+        mkPart(m, "WedgePart", "MossRock", Vector3.new(2.2 * s, 1.1 * s, 2.0 * s), C_MOSS_ROCK, Enum.Material.Cobblestone, rootCF * CFrame.new(0.85 * s, 0.35 * s, 0.5 * s) * CFrame.Angles(0, 0.8, 0))
 
-        local frondCount = 7
-        for i = 1, frondCount do
-            local ang = ((i - 1) / frondCount) * TAU + rng:NextNumber(-0.14, 0.14)
-            local fLen = 5.4 * s * rng:NextNumber(0.9, 1.12)
-            local col = (i % 3 == 0) and C_FROND_TIP or ((i % 2 == 0) and C_FROND_MID or C_FROND_DARK)
-            local innerCF = rootCF * CFrame.new(0, 2.9 * s, 0) * CFrame.Angles(0, ang, 0) * CFrame.Angles(math.rad(28), 0, 0) * CFrame.new(0, 0, -fLen * 0.35)
-            mkPart(m, "WedgePart", "FrondIn", Vector3.new(1.55 * s, 0.38 * s, fLen * 0.65), col, Enum.Material.Grass, innerCF)
-            local tipCF = innerCF * CFrame.new(0, 0.1 * s, -fLen * 0.48) * CFrame.Angles(math.rad(-42), 0, 0)
-            mkPart(m, "WedgePart", "FrondTip", Vector3.new(1.15 * s, 0.28 * s, fLen * 0.58), C_FROND_TIP, Enum.Material.Grass, tipCF)
+        -- 2 Lapisan pelepah daun rapat (ujung daun berengsel tepat di ujung pangkal daun -> 0 celah melayang!)
+        local layers = {
+            { y = 2.85, pitch = 14, drop = -26, count = 7, len = 5.6, w = 1.45, off = 0.0 },
+            { y = 3.25, pitch = 34, drop = -34, count = 6, len = 4.4, w = 1.20, off = 0.48 },
+        }
+        for li, lay in ipairs(layers) do
+            for i = 1, lay.count do
+                local ang = ((i - 1) / lay.count) * TAU + lay.off + rng:NextNumber(-0.12, 0.12)
+                local fLen = lay.len * s * rng:NextNumber(0.92, 1.08)
+                local inLen = fLen * 0.58
+                local tipLen = fLen * 0.52
+                local col = (li == 2) and C_FROND_TIP or ((i % 2 == 0) and C_FROND_MID or C_FROND_DARK)
+
+                local basePivot = rootCF * CFrame.new(0, lay.y * s, 0) * CFrame.Angles(0, ang, 0) * CFrame.Angles(math.rad(lay.pitch), 0, 0)
+                local innerCF = basePivot * CFrame.new(0, 0, -inLen * 0.5)
+                mkPart(m, "WedgePart", "FrondIn", Vector3.new(lay.w * s, 0.28 * s, inLen), col, Enum.Material.Grass, innerCF)
+
+                -- Engsel tepat di ujung FrondIn (-inLen * 0.94), lalu tekuk turun & geser maju setengah panjang tip!
+                local hingeCF = basePivot * CFrame.new(0, 0, -inLen * 0.94) * CFrame.Angles(math.rad(lay.drop), 0, 0)
+                local tipCF = hingeCF * CFrame.new(0, 0, -tipLen * 0.48)
+                mkPart(m, "WedgePart", "FrondTip", Vector3.new(lay.w * 0.72 * s, 0.20 * s, tipLen), C_FROND_TIP, Enum.Material.Grass, tipCF)
+            end
         end
         m.Parent = parentFolder
         return m
@@ -5525,56 +5565,63 @@ local JurassicSys = (function()
             arms[#arms + 1] = { side = side, up = up, lo = lo, cl1 = cl1, cl2 = cl2 }
         end
 
-        -- 3. LEHER S-CURVE BEROTOT 2 SEGMEN (BISA MENUNDUK SAAT MENYERANG/MEMAKAN!)
-        addPart(neckLowParts, "Part", "NeckLowCore", Vector3.new(2.75 * s, 2.7 * s, 3.2 * s), C_FLANK, MAT_SC, CFrame.new(0, 0.4 * s, -1.2 * s))
-        addPart(neckLowParts, "WedgePart", "NeckLowCrest", Vector3.new(2.1 * s, 1.15 * s, 3.1 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 1.85 * s, -1.1 * s))
-        addPart(neckLowParts, "WedgePart", "NeckDewlap", Vector3.new(1.85 * s, 1.2 * s, 2.9 * s), C_BELLY, MAT_BEL, CFrame.new(0, -1.05 * s, -1.2 * s) * CFrame.Angles(math.rad(180), 0, 0))
-        addPart(neckLowParts, "Part", "NeckStripe1", Vector3.new(2.86 * s, 1.2 * s, 0.52 * s), C_STRIPE, MAT_SC, CFrame.new(0, 0.8 * s, -1.3 * s))
+        -- 3. LEHER S-CURVE BEROTOT 2 SEGMEN + TRANSISI KERAH OTOT HALUS (BISA MENUNDUK SAAT MENYERANG/MEMAKAN!)
+        addPart(neckLowParts, "Part", "NeckLowCore", Vector3.new(2.85 * s, 2.75 * s, 3.4 * s), C_FLANK, MAT_SC, CFrame.new(0, 0.35 * s, -1.2 * s))
+        addPart(neckLowParts, "WedgePart", "NeckLowCrest", Vector3.new(2.25 * s, 1.25 * s, 3.4 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 1.85 * s, -1.15 * s))
+        addPart(neckLowParts, "WedgePart", "NeckDewlap", Vector3.new(1.95 * s, 1.25 * s, 3.2 * s), C_BELLY, MAT_BEL, CFrame.new(0, -1.05 * s, -1.2 * s) * CFrame.Angles(0, 0, math.rad(180)))
+        addPart(neckLowParts, "Part", "NeckStripe1", Vector3.new(2.94 * s, 1.25 * s, 0.52 * s), C_STRIPE, MAT_SC, CFrame.new(0, 0.8 * s, -1.3 * s))
 
-        addPart(neckUpParts, "Part", "NeckUpCore", Vector3.new(2.45 * s, 2.4 * s, 2.9 * s), C_FLANK, MAT_SC, CFrame.new(0, 0.35 * s, -1.15 * s))
-        addPart(neckUpParts, "WedgePart", "NeckUpCrest", Vector3.new(1.9 * s, 1.0 * s, 2.8 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 1.65 * s, -1.1 * s))
-        addPart(neckUpParts, "Part", "NeckStripe2", Vector3.new(2.55 * s, 1.1 * s, 0.48 * s), C_STRIPE, MAT_SC, CFrame.new(0, 0.7 * s, -1.1 * s))
+        addPart(neckUpParts, "Part", "NeckUpCore", Vector3.new(2.55 * s, 2.45 * s, 3.15 * s), C_FLANK, MAT_SC, CFrame.new(0, 0.32 * s, -1.15 * s))
+        addPart(neckUpParts, "WedgePart", "NeckUpCrest", Vector3.new(2.05 * s, 1.1 * s, 3.05 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 1.62 * s, -1.1 * s))
+        addPart(neckUpParts, "WedgePart", "ThroatSlope", Vector3.new(1.75 * s, 0.95 * s, 2.8 * s), C_BELLY, MAT_BEL, CFrame.new(0, -0.95 * s, -1.15 * s) * CFrame.Angles(0, 0, math.rad(180)))
+        addPart(neckUpParts, "Part", "NeckStripe2", Vector3.new(2.64 * s, 1.12 * s, 0.48 * s), C_STRIPE, MAT_SC, CFrame.new(0, 0.68 * s, -1.1 * s))
 
-        -- 4. KEPALA TYRANT SKULL SCULPTED + MATA AMBER SLIT + 10 GIGI ATAS + RAHANG BERENGSEL + 8 GIGI BAWAH + LIDAH!
-        local skullAnchor = addPart(headParts, "Part", "SkullCranium", Vector3.new(2.85 * s, 2.35 * s, 2.85 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 0.65 * s, -1.15 * s))
-        addPart(headParts, "WedgePart", "SkullCrown", Vector3.new(2.55 * s, 1.15 * s, 2.65 * s), C_STRIPE, MAT_ARM, CFrame.new(0, 2.05 * s, -1.25 * s))
-        addPart(headParts, "Part", "UpperSnout", Vector3.new(2.15 * s, 1.75 * s, 3.15 * s), C_FLANK, MAT_SC, CFrame.new(0, 0.38 * s, -3.55 * s))
-        addPart(headParts, "WedgePart", "SnoutBridge", Vector3.new(1.82 * s, 1.05 * s, 3.25 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 1.48 * s, -3.55 * s))
-        addPart(headParts, "WedgePart", "SnoutTip", Vector3.new(1.75 * s, 1.38 * s, 1.35 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 0.25 * s, -5.55 * s))
-        addPart(headParts, "Part", "UpperPalate", Vector3.new(1.72 * s, 0.35 * s, 4.25 * s), C_GUM, Enum.Material.SmoothPlastic, CFrame.new(0, -0.45 * s, -3.25 * s))
+        -- 4. KEPALA TYRANT SKULL SCULPTED (0 OVERBITE/UNDERBITE BUG, GUSI TERSEMBUNYI DI DALAM, RAHANG RAPAT & HALUS!)
+        local skullAnchor = addPart(headParts, "Part", "SkullCranium", Vector3.new(2.82 * s, 2.25 * s, 2.75 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 0.72 * s, -1.05 * s))
+        addPart(headParts, "WedgePart", "SkullCrown", Vector3.new(2.52 * s, 1.05 * s, 2.75 * s), C_STRIPE, MAT_ARM, CFrame.new(0, 2.02 * s, -1.25 * s))
+        addPart(headParts, "Part", "UpperSnout", Vector3.new(2.18 * s, 1.78 * s, 2.95 * s), C_FLANK, MAT_SC, CFrame.new(0, 0.48 * s, -3.45 * s))
+        addPart(headParts, "WedgePart", "SnoutBridge", Vector3.new(1.92 * s, 1.02 * s, 3.15 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 1.56 * s, -3.45 * s))
+        -- Ujung moncong menyatu rata tinggi dengan UpperSnout (0 tangga kotak!)
+        addPart(headParts, "WedgePart", "SnoutTip", Vector3.new(1.96 * s, 1.76 * s, 1.28 * s), C_FLANK, MAT_SC, CFrame.new(0, 0.47 * s, -5.52 * s))
+        addPart(headParts, "WedgePart", "SnoutCap", Vector3.new(1.62 * s, 0.62 * s, 1.15 * s), C_DORSAL, MAT_ARM, CFrame.new(0, 1.38 * s, -5.32 * s))
+        -- Bibir atas gelap + langit-langit gusi merah TERSEMBUNYI DI DALAM (hanya kelihatan saat mulut terbuka!)
+        addPart(headParts, "Part", "UpperLipTrim", Vector3.new(2.22 * s, 0.34 * s, 4.15 * s), C_DORSAL, MAT_ARM, CFrame.new(0, -0.32 * s, -3.65 * s))
+        addPart(headParts, "Part", "UpperPalate", Vector3.new(1.42 * s, 0.24 * s, 3.65 * s), C_GUM, Enum.Material.SmoothPlastic, CFrame.new(0, -0.34 * s, -3.45 * s))
 
-        -- Alis bertanduk (Supraorbital Brow Crests), tulang pipi, mata amber tajam + pupil celah vertikal, lubang hidung
+        -- Alis bertanduk (Supraorbital Brow Crests), otot pipi rahang, mata amber tajam + pupil celah vertikal, lubang hidung
         for _, side in ipairs({ -1, 1 }) do
             local tag = (side < 0) and "L" or "R"
-            addPart(headParts, "WedgePart", "BrowHorn" .. tag, Vector3.new(0.68 * s, 0.65 * s, 1.65 * s), C_STRIPE, MAT_ARM, CFrame.new(side * 1.18 * s, 1.68 * s, -1.85 * s) * CFrame.Angles(0, 0, side * math.rad(-22)))
-            addPart(headParts, "WedgePart", "NasalRidge" .. tag, Vector3.new(0.42 * s, 0.42 * s, 2.4 * s), C_STRIPE, MAT_ARM, CFrame.new(side * 0.62 * s, 1.35 * s, -3.85 * s))
-            addPart(headParts, "Part", "JugalCheek" .. tag, Vector3.new(0.55 * s, 1.05 * s, 1.75 * s), C_FLANK, MAT_SC, CFrame.new(side * 1.35 * s, -0.05 * s, -1.45 * s))
-            addPart(headParts, "Part", "EyeSocket" .. tag, Vector3.new(0.32 * s, 0.68 * s, 0.78 * s), C_STRIPE, MAT_SC, CFrame.new(side * 1.32 * s, 0.92 * s, -1.95 * s))
-            addPart(headParts, "Part", "EyeIris" .. tag, Vector3.new(0.24 * s, 0.50 * s, 0.52 * s), C_EYE, Enum.Material.Glass, CFrame.new(side * 1.40 * s, 0.92 * s, -2.02 * s), "Ellipsoid")
-            addPart(headParts, "Part", "EyePupil" .. tag, Vector3.new(0.26 * s, 0.42 * s, 0.14 * s), C_PUPIL, Enum.Material.SmoothPlastic, CFrame.new(side * 1.43 * s, 0.92 * s, -2.04 * s))
-            addPart(headParts, "Part", "Nostril" .. tag, Vector3.new(0.18 * s, 0.28 * s, 0.42 * s), C_STRIPE, MAT_SC, CFrame.new(side * 0.85 * s, 0.72 * s, -5.05 * s))
+            addPart(headParts, "WedgePart", "BrowHorn" .. tag, Vector3.new(0.68 * s, 0.62 * s, 1.65 * s), C_STRIPE, MAT_ARM, CFrame.new(side * 1.16 * s, 1.72 * s, -1.82 * s) * CFrame.Angles(0, 0, side * math.rad(-20)))
+            addPart(headParts, "WedgePart", "NasalRidge" .. tag, Vector3.new(0.42 * s, 0.42 * s, 2.35 * s), C_STRIPE, MAT_ARM, CFrame.new(side * 0.64 * s, 1.44 * s, -3.75 * s))
+            addPart(headParts, "Part", "JugalCheek" .. tag, Vector3.new(0.58 * s, 1.18 * s, 1.95 * s), C_FLANK, MAT_SC, CFrame.new(side * 1.30 * s, -0.02 * s, -1.35 * s))
+            addPart(headParts, "WedgePart", "JawMuscle" .. tag, Vector3.new(0.45 * s, 1.15 * s, 1.45 * s), C_DORSAL, MAT_SC, CFrame.new(side * 1.12 * s, -0.35 * s, -1.45 * s) * CFrame.Angles(0, math.rad(180), 0))
+            addPart(headParts, "Part", "EyeSocket" .. tag, Vector3.new(0.32 * s, 0.68 * s, 0.78 * s), C_STRIPE, MAT_SC, CFrame.new(side * 1.30 * s, 0.96 * s, -1.92 * s))
+            addPart(headParts, "Part", "EyeIris" .. tag, Vector3.new(0.24 * s, 0.50 * s, 0.52 * s), C_EYE, Enum.Material.Glass, CFrame.new(side * 1.38 * s, 0.96 * s, -1.98 * s), "Ellipsoid")
+            addPart(headParts, "Part", "EyePupil" .. tag, Vector3.new(0.26 * s, 0.42 * s, 0.14 * s), C_PUPIL, Enum.Material.SmoothPlastic, CFrame.new(side * 1.41 * s, 0.96 * s, -2.00 * s))
+            addPart(headParts, "Part", "Nostril" .. tag, Vector3.new(0.18 * s, 0.28 * s, 0.42 * s), C_STRIPE, MAT_SC, CFrame.new(side * 0.88 * s, 0.86 * s, -5.08 * s))
 
-            -- 5 Gigi Taring Atas per sisi (total 10 taring tajam melengkung!)
+            -- 5 Gigi Taring Atas per sisi (rapi di sepanjang bibir atas, mengarah ke bawah!)
             for ti = 1, 5 do
-                local tz = -1.75 * s - (ti - 1) * 0.88 * s
-                local tLen = (ti == 2 or ti == 3) and (0.72 * s) or (0.54 * s)
-                addPart(headParts, "WedgePart", "UpTooth" .. tag .. ti, Vector3.new(0.20 * s, tLen, 0.28 * s), C_TOOTH, Enum.Material.Marble, CFrame.new(side * (0.94 - ti * 0.04) * s, -0.68 * s, tz) * CFrame.Angles(math.rad(175), 0, 0))
+                local tz = -1.95 * s - (ti - 1) * 0.80 * s
+                local tLen = (ti == 2 or ti == 3) and (0.64 * s) or (0.48 * s)
+                addPart(headParts, "WedgePart", "UpTooth" .. tag .. ti, Vector3.new(0.18 * s, tLen, 0.24 * s), C_TOOTH, Enum.Material.Marble, CFrame.new(side * (0.90 - ti * 0.03) * s, -0.62 * s, tz) * CFrame.Angles(0, 0, math.rad(180)))
             end
         end
 
-        -- Rahang Bawah Berengsel (Mandible) + Lidah + 8 Gigi Taring Bawah!
-        addPart(jawParts, "Part", "JawRear", Vector3.new(2.25 * s, 0.95 * s, 2.35 * s), C_FLANK, MAT_SC, CFrame.new(0, -0.35 * s, -1.15 * s))
-        addPart(jawParts, "Part", "JawFront", Vector3.new(1.65 * s, 0.82 * s, 2.95 * s), C_BELLY, MAT_BEL, CFrame.new(0, -0.38 * s, -3.45 * s))
-        addPart(jawParts, "WedgePart", "JawChin", Vector3.new(1.52 * s, 0.78 * s, 1.35 * s), C_BELLY, MAT_BEL, CFrame.new(0, -0.42 * s, -5.25 * s) * CFrame.Angles(math.rad(180), 0, 0))
-        addPart(jawParts, "Part", "LowerGum", Vector3.new(1.38 * s, 0.28 * s, 3.85 * s), C_GUM, Enum.Material.SmoothPlastic, CFrame.new(0, 0.08 * s, -3.15 * s))
-        addPart(jawParts, "WedgePart", "Tongue", Vector3.new(0.95 * s, 0.42 * s, 2.75 * s), rgb(138, 56, 62), Enum.Material.SmoothPlastic, CFrame.new(0, 0.28 * s, -2.75 * s) * CFrame.Angles(math.rad(-6), 0, 0))
+        -- Rahang Bawah Berengsel RAPI (tutup rapat tepat di bawah moncong, dagu meruncing halus ke atas, 0 tonjolan aneh!)
+        addPart(jawParts, "Part", "JawRear", Vector3.new(2.08 * s, 0.92 * s, 2.05 * s), C_FLANK, MAT_SC, CFrame.new(0, -0.34 * s, -0.95 * s))
+        addPart(jawParts, "Part", "JawFront", Vector3.new(1.66 * s, 0.78 * s, 2.45 * s), C_BELLY, MAT_BEL, CFrame.new(0, -0.36 * s, -2.95 * s))
+        -- Dagu meruncing ke depan-atas dengan Angles(0, 0, rad(180)): sisi atas rata sejajar mulut, sisi belakang menempel rapat JawFront!
+        addPart(jawParts, "WedgePart", "JawChin", Vector3.new(1.56 * s, 0.74 * s, 1.05 * s), C_BELLY, MAT_BEL, CFrame.new(0, -0.36 * s, -4.65 * s) * CFrame.Angles(0, 0, math.rad(180)))
+        addPart(jawParts, "Part", "LowerGum", Vector3.new(1.28 * s, 0.22 * s, 3.45 * s), C_GUM, Enum.Material.SmoothPlastic, CFrame.new(0, 0.04 * s, -2.75 * s))
+        addPart(jawParts, "WedgePart", "Tongue", Vector3.new(0.88 * s, 0.36 * s, 2.45 * s), rgb(138, 56, 62), Enum.Material.SmoothPlastic, CFrame.new(0, 0.22 * s, -2.45 * s) * CFrame.Angles(math.rad(-4), 0, 0))
 
         for _, side in ipairs({ -1, 1 }) do
             local tag = (side < 0) and "L" or "R"
             for ti = 1, 4 do
-                local tz = -1.95 * s - (ti - 1) * 0.92 * s
-                local tLen = (ti == 2) and (0.58 * s) or (0.46 * s)
-                addPart(jawParts, "WedgePart", "LoTooth" .. tag .. ti, Vector3.new(0.18 * s, tLen, 0.24 * s), C_TOOTH, Enum.Material.Marble, CFrame.new(side * (0.72 - ti * 0.03) * s, 0.28 * s, tz))
+                local tz = -1.75 * s - (ti - 1) * 0.80 * s
+                local tLen = (ti == 2) and (0.50 * s) or (0.40 * s)
+                addPart(jawParts, "WedgePart", "LoTooth" .. tag .. ti, Vector3.new(0.16 * s, tLen, 0.22 * s), C_TOOTH, Enum.Material.Marble, CFrame.new(side * (0.68 - ti * 0.03) * s, 0.22 * s, tz))
             end
         end
 
@@ -5705,7 +5752,7 @@ local JurassicSys = (function()
         for _, it in ipairs(tr.HeadParts) do it.p.CFrame = headCF * it.off end
 
         local jawCF = headCF
-            * CFrame.new(0, -0.45 * s, -0.45 * s)
+            * CFrame.new(0, -0.48 * s, -0.52 * s)
             * CFrame.Angles(-tr.JawOpen, 0, 0)
         for _, it in ipairs(tr.JawParts) do it.p.CFrame = jawCF * it.off end
 
@@ -6062,13 +6109,418 @@ local JurassicSys = (function()
         end
     end
 
+    -- =========================================================================
+    -- DINO KECIL BERJALAN/BERLARI (VELOCIRAPTOR & COMPSOGNATHUS) — RAMAI DI TERRAIN!
+    -- =========================================================================
+    local function buildSmallDino(kind, scale)
+        local isCompy = (kind == "compy")
+        local s = scale or (isCompy and rng:NextNumber(0.46, 0.58) or rng:NextNumber(0.88, 1.12))
+        local m = Instance.new("Model")
+        m.Name = isCompy and "KurooCompy3D" or "KurooRaptor3D"
+
+        local C_BACK  = isCompy and rgb(46, 98, 42) or rgb(64, 78, 44)
+        local C_FLANK = isCompy and rgb(76, 128, 54) or rgb(104, 92, 58)
+        local C_STRIPE= isCompy and rgb(28, 56, 26) or rgb(38, 34, 24)
+        local C_BELLY = isCompy and rgb(146, 162, 108) or rgb(156, 142, 106)
+        local C_CREST = isCompy and rgb(96, 148, 56) or rgb(152, 68, 38)
+        local C_EYE   = rgb(245, 182, 32)
+        local C_CLAW  = rgb(24, 22, 20)
+
+        local bodyParts, headParts = {}, {}
+        local function addP(list, cls, name, sz, col, mat, off, shape)
+            local p = mkPart(m, cls, name, sz, col, mat, nil, shape)
+            table.insert(list, { p = p, off = off })
+            return p
+        end
+
+        local pelvis = addP(bodyParts, "Part", "Pelvis", Vector3.new(1.15 * s, 1.05 * s, 1.55 * s), C_FLANK, Enum.Material.Slate, CFrame.new(0, 0, 0))
+        m.PrimaryPart = pelvis
+        addP(bodyParts, "Part", "Torso", Vector3.new(1.22 * s, 1.15 * s, 2.25 * s), C_FLANK, Enum.Material.Slate, CFrame.new(0, 0.25 * s, -1.35 * s) * CFrame.Angles(math.rad(-8), 0, 0))
+        addP(bodyParts, "WedgePart", "BackArch", Vector3.new(1.05 * s, 0.55 * s, 2.35 * s), C_BACK, Enum.Material.Cobblestone, CFrame.new(0, 0.95 * s, -1.2 * s))
+        addP(bodyParts, "WedgePart", "Belly", Vector3.new(0.92 * s, 0.48 * s, 2.1 * s), C_BELLY, Enum.Material.Sand, CFrame.new(0, -0.45 * s, -1.2 * s) * CFrame.Angles(0, 0, math.rad(180)))
+        for i = 0, 2 do
+            addP(bodyParts, "Part", "Stripe" .. i, Vector3.new(1.28 * s, 0.55 * s, 0.22 * s), C_STRIPE, Enum.Material.Slate, CFrame.new(0, 0.55 * s, -0.4 * s - i * 0.72 * s))
+        end
+
+        -- Leher & Kepala Raptor / Compy
+        local neck = mkPart(m, "Part", "Neck", Vector3.new(0.68 * s, 0.85 * s, 1.65 * s), C_FLANK, Enum.Material.Slate)
+        local skull = addP(headParts, "Part", "Skull", Vector3.new(0.86 * s, 0.82 * s, 1.15 * s), C_BACK, Enum.Material.Slate, CFrame.new(0, 0.25 * s, -0.45 * s))
+        addP(headParts, "WedgePart", "Snout", Vector3.new(0.68 * s, 0.62 * s, 1.55 * s), C_FLANK, Enum.Material.Slate, CFrame.new(0, 0.14 * s, -1.65 * s))
+        addP(headParts, "Part", "Jaw", Vector3.new(0.58 * s, 0.30 * s, 1.45 * s), C_BELLY, Enum.Material.Sand, CFrame.new(0, -0.24 * s, -1.35 * s))
+        addP(headParts, "WedgePart", "Crest", Vector3.new(0.24 * s, 0.45 * s, 1.15 * s), C_CREST, Enum.Material.Fabric, CFrame.new(0, 0.78 * s, -0.25 * s) * CFrame.Angles(0, math.rad(180), 0))
+        for _, side in ipairs({ -1, 1 }) do
+            addP(headParts, "Part", "Eye", Vector3.new(0.14 * s, 0.22 * s, 0.22 * s), C_EYE, Enum.Material.Glass, CFrame.new(side * 0.42 * s, 0.36 * s, -0.78 * s), "Ellipsoid")
+        end
+
+        -- 2 Lengan bercakar + 2 Kaki pelari cepat (dengan cakar sabit khas Velociraptor!)
+        local arms, legs = {}, {}
+        for _, side in ipairs({ -1, 1 }) do
+            local arm = mkPart(m, "Part", "Arm", Vector3.new(0.24 * s, 0.95 * s, 0.28 * s), C_BACK, Enum.Material.Slate)
+            local claw = mkPart(m, "WedgePart", "HandClaw", Vector3.new(0.20 * s, 0.22 * s, 0.48 * s), C_CLAW, Enum.Material.Marble)
+            arms[#arms + 1] = { side = side, arm = arm, claw = claw }
+
+            local th = mkPart(m, "Part", "Thigh", Vector3.new(0.52 * s, 1.35 * s, 0.78 * s), C_FLANK, Enum.Material.Slate)
+            local sh = mkPart(m, "Part", "Shin", Vector3.new(0.34 * s, 1.38 * s, 0.40 * s), C_BACK, Enum.Material.Slate)
+            local ft = mkPart(m, "Part", "Foot", Vector3.new(0.52 * s, 0.24 * s, 0.85 * s), C_BACK, Enum.Material.Slate)
+            local sc = mkPart(m, "WedgePart", "SickleClaw", Vector3.new(0.16 * s, 0.32 * s, 0.56 * s), C_CLAW, Enum.Material.Marble)
+            legs[#legs + 1] = { side = side, th = th, sh = sh, ft = ft, sc = sc, tLen = 1.28 * s, sLen = 1.32 * s }
+        end
+
+        -- Ekor penyeimbang ramping 4 segmen
+        local tail = {}
+        local tSpecs = { { 0.78, 0.72, 1.45 }, { 0.56, 0.52, 1.45 }, { 0.36, 0.34, 1.40 }, { 0.20, 0.20, 1.35 } }
+        for i, td in ipairs(tSpecs) do
+            tail[i] = { seg = mkPart(m, "Part", "Tail" .. i, Vector3.new(td[1] * s, td[2] * s, td[3] * s), (i % 2 == 0) and C_BACK or C_FLANK, Enum.Material.Slate), l = td[3] * s }
+        end
+
+        return {
+            Model = m, Kind = kind, Scale = s, HipH = 2.48 * s,
+            BodyParts = bodyParts, Neck = neck, HeadParts = headParts, Skull = skull,
+            Arms = arms, Legs = legs, Tail = tail,
+            Pos = Vector3.new(), GroundY = 0, Yaw = rng:NextNumber(0, TAU),
+            State = "idle", Timer = rng:NextNumber(0.5, 2.5), Target = nil,
+            Speed = isCompy and rng:NextNumber(11.5, 15.5) or rng:NextNumber(13.5, 18.5),
+            Mv = 0, Phase = rng:NextNumber(0, TAU),
+            NextChirp = os.clock() + rng:NextNumber(3, 10),
+            LastRay = 0,
+        }
+    end
+
+    local function poseSmallDino(d, now)
+        local s, mv = d.Scale, d.Mv
+        local bob = math.abs(math.sin(d.Phase)) * 0.20 * s * mv
+        local rootCF = CFrame.new(d.Pos.X, d.Pos.Y + d.HipH + bob, d.Pos.Z) * CFrame.Angles(0, d.Yaw, math.sin(d.Phase) * math.rad(4) * mv)
+
+        for _, it in ipairs(d.BodyParts) do it.p.CFrame = rootCF * it.off end
+
+        local headBob = math.sin(now * 3.2 + d.Phase) * math.rad(6)
+        local neckCF = rootCF * CFrame.new(0, 0.65 * s, -2.55 * s) * CFrame.Angles(math.rad(32) + headBob, 0, 0)
+        d.Neck.CFrame = neckCF
+        local headCF = neckCF * CFrame.new(0, 0.45 * s, -0.82 * s) * CFrame.Angles(math.rad(-26) - headBob * 0.6, math.sin(now * 1.8) * math.rad(10) * (1 - mv * 0.7), 0)
+        for _, it in ipairs(d.HeadParts) do it.p.CFrame = headCF * it.off end
+
+        for _, a in ipairs(d.Arms) do
+            local aCF = rootCF * CFrame.new(a.side * 0.68 * s, -0.08 * s, -2.05 * s) * CFrame.Angles(math.rad(38) + math.sin(d.Phase + a.side) * 0.25 * mv, 0, 0)
+            a.arm.CFrame = aCF * CFrame.new(0, -0.42 * s, 0)
+            a.claw.CFrame = aCF * CFrame.new(0, -0.88 * s, -0.18 * s)
+        end
+
+        for _, l in ipairs(d.Legs) do
+            local off = (l.side < 0) and 0 or math.pi
+            local sv = math.sin(d.Phase + off)
+            local cv = math.cos(d.Phase + off)
+            local hipCF = rootCF * CFrame.new(l.side * 0.66 * s, -0.12 * s, 0.05 * s)
+            local thRot = hipCF * CFrame.Angles(math.rad(22) + sv * 0.65 * mv, 0, 0)
+            l.th.CFrame = thRot * CFrame.new(0, -l.tLen * 0.5, 0)
+            local kneePos = (thRot * CFrame.new(0, -l.tLen, 0)).Position
+            local shRot = CFrame.new(kneePos) * CFrame.Angles(0, d.Yaw, 0) * CFrame.Angles(math.rad(-26) - math.max(0, -cv) * 0.5 * mv, 0, 0)
+            l.sh.CFrame = shRot * CFrame.new(0, -l.sLen * 0.5, 0)
+            local ftPos = (shRot * CFrame.new(0, -l.sLen, 0)).Position
+            local ftCF = CFrame.new(ftPos.X, math.max(d.Pos.Y + 0.12 * s, ftPos.Y), ftPos.Z) * CFrame.Angles(0, d.Yaw, 0)
+            l.ft.CFrame = ftCF * CFrame.new(0, 0, -0.18 * s)
+            l.sc.CFrame = ftCF * CFrame.new(-l.side * 0.22 * s, 0.12 * s, -0.62 * s)
+        end
+
+        local prevCF = rootCF * CFrame.new(0, 0.22 * s, 0.78 * s)
+        for i, ts in ipairs(d.Tail) do
+            local wag = math.sin(d.Phase - i * 0.55 + now * 2.0) * math.rad(6 + i * 2.5)
+            local segRot = prevCF * CFrame.Angles(math.rad(2), wag, 0)
+            ts.seg.CFrame = segRot * CFrame.new(0, 0, ts.l * 0.5)
+            prevCF = segRot * CFrame.new(0, 0, ts.l * 0.92)
+        end
+    end
+
+    local function stepSmallDino(d, dt, now, playerPos)
+        if not d.Model or not d.Model.Parent then return end
+        if now >= d.NextChirp then
+            d.NextChirp = now + rng:NextNumber(7, 16)
+            if playerPos and (playerPos - d.Pos).Magnitude < 110 then
+                playDinoSFX(d.Skull, "raptor", (d.Kind == "compy") and 0.35 or 0.52, 130)
+            end
+        end
+
+        if d.State == "idle" then
+            d.Timer = d.Timer - dt
+            if d.Timer <= 0 then
+                local anchor = playerPos or d.Pos
+                for _ = 1, 10 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local dist = rng:NextNumber(16, 48)
+                    local tx, tz = d.Pos.X + math.cos(ang) * dist, d.Pos.Z + math.sin(ang) * dist
+                    if (Vector3.new(tx, anchor.Y, tz) - anchor).Magnitude <= 170 then
+                        local gy = groundAt(tx, tz, d.Pos.Y, false)
+                        if gy and math.abs(gy - d.Pos.Y) < 12 then
+                            d.Target = Vector3.new(tx, gy, tz)
+                            d.State = "walk"
+                            break
+                        end
+                    end
+                end
+                if d.State ~= "walk" then d.Timer = rng:NextNumber(1.0, 2.5) end
+            end
+        else
+            local to = Vector3.new(d.Target.X - d.Pos.X, 0, d.Target.Z - d.Pos.Z)
+            if to.Magnitude < 2.0 then
+                d.State = "idle"
+                d.Timer = rng:NextNumber(1.4, 4.0)
+            else
+                local dir = to.Unit
+                local want = math.atan2(-dir.X, -dir.Z)
+                local diff = (want - d.Yaw + math.pi) % TAU - math.pi
+                d.Yaw = d.Yaw + math.clamp(diff, -4.2 * dt, 4.2 * dt)
+                if math.abs(diff) < 1.1 then
+                    local fx, fz = -math.sin(d.Yaw), -math.cos(d.Yaw)
+                    local nx = d.Pos.X + fx * d.Speed * dt
+                    local nz = d.Pos.Z + fz * d.Speed * dt
+                    if now - d.LastRay > 0.14 then
+                        d.LastRay = now
+                        local gy = groundAt(nx, nz, d.Pos.Y, false)
+                        if gy and math.abs(gy - d.GroundY) < 8 then
+                            d.GroundY = gy
+                            d.Pos = Vector3.new(nx, d.Pos.Y, nz)
+                        else
+                            d.State = "idle"
+                            d.Timer = rng:NextNumber(0.8, 2.0)
+                        end
+                    else
+                        d.Pos = Vector3.new(nx, d.Pos.Y, nz)
+                    end
+                end
+            end
+        end
+
+        d.Pos = Vector3.new(d.Pos.X, d.Pos.Y + (d.GroundY - d.Pos.Y) * math.min(dt * 10, 1), d.Pos.Z)
+        d.Mv = d.Mv + (((d.State == "walk") and 1 or 0) - d.Mv) * math.min(dt * 8, 1)
+        d.Phase = d.Phase + dt * (d.Speed * 0.95) * (0.1 + 0.9 * d.Mv)
+        poseSmallDino(d, now)
+    end
+
+    -- =========================================================================
+    -- BUAYA PURBA RAKSASA DI DANAU (SARCOSUCHUS — 3-4 EKOR BERENANG DI AIR!)
+    -- =========================================================================
+    local function waterAt(x, z, refY)
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            local wrc = RaycastParams.new()
+            wrc.FilterType = Enum.RaycastFilterType.Include
+            wrc.FilterDescendantsInstances = { terrain }
+            wrc.IgnoreWater = false
+            local hit = workspace:Raycast(Vector3.new(x, refY + 45, z), Vector3.new(0, -110, 0), wrc)
+            if hit and hit.Material == Enum.Material.Water then
+                return hit.Position.Y
+            end
+        end
+        return nil
+    end
+
+    local function findLakeSpotsForCrocs(refPos, maxCrocs)
+        local spots = {}
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if not terrain then return spots end
+
+        local wrc = RaycastParams.new()
+        wrc.FilterType = Enum.RaycastFilterType.Include
+        wrc.FilterDescendantsInstances = { terrain }
+        wrc.IgnoreWater = false
+
+        local radii = { 16, 32, 55, 85, 125, 175, 240, 340, 480, 680, 950, 1350 }
+        local firstHit = nil
+        for _, rad in ipairs(radii) do
+            for i = 0, 23 do
+                local ang = (i / 24) * TAU
+                local wx = refPos.X + math.cos(ang) * rad
+                local wz = refPos.Z + math.sin(ang) * rad
+                local hit = workspace:Raycast(Vector3.new(wx, refPos.Y + 200, wz), Vector3.new(0, -450, 0), wrc)
+                if hit and hit.Material == Enum.Material.Water then
+                    firstHit = hit.Position
+                    break
+                end
+            end
+            if firstHit then break end
+        end
+        if not firstHit then return spots end
+
+        -- Cari beberapa titik air di danau yang sama (terpisah min 18 stud)
+        table.insert(spots, firstHit)
+        for _ = 1, 60 do
+            if #spots >= maxCrocs then break end
+            local ang = rng:NextNumber(0, TAU)
+            local dist = rng:NextNumber(16, 72)
+            local cx = firstHit.X + math.cos(ang) * dist
+            local cz = firstHit.Z + math.sin(ang) * dist
+            local wy = waterAt(cx, cz, firstHit.Y)
+            if wy then
+                local cand = Vector3.new(cx, wy, cz)
+                local ok = true
+                for _, sp in ipairs(spots) do
+                    if (sp - cand).Magnitude < 18 then ok = false; break end
+                end
+                if ok then table.insert(spots, cand) end
+            end
+        end
+        return spots
+    end
+
+    local function buildLakeCrocodile(scale)
+        local s = scale or rng:NextNumber(1.15, 1.48)
+        local m = Instance.new("Model")
+        m.Name = "KurooJurassicCroc3D"
+
+        local C_BACK  = rgb(34, 48, 30)  -- Sisik lapis baja buaya hijau lumut gelap
+        local C_MID   = rgb(52, 68, 42)
+        local C_SCUTE = rgb(24, 34, 22)
+        local C_BELLY = rgb(124, 118, 86)
+        local C_EYE   = rgb(228, 178, 34)
+        local C_TOOTH = rgb(232, 226, 204)
+
+        local bodyParts, jawParts = {}, {}
+        local function addP(list, cls, name, sz, col, mat, off, shape)
+            local p = mkPart(m, cls, name, sz, col, mat, nil, shape)
+            table.insert(list, { p = p, off = off })
+            return p
+        end
+
+        -- Tubuh pipih berlapis sisik osteoderm mengapung di permukaan air danau
+        local torso = addP(bodyParts, "Part", "Torso", Vector3.new(2.45 * s, 1.15 * s, 5.4 * s), C_MID, Enum.Material.Cobblestone, CFrame.new(0, 0, 0))
+        m.PrimaryPart = torso
+        addP(bodyParts, "Part", "Belly", Vector3.new(2.15 * s, 0.55 * s, 5.0 * s), C_BELLY, Enum.Material.Sand, CFrame.new(0, -0.55 * s, 0))
+        -- 2 baris punggung osteoderm menonjol di atas air!
+        for i = 0, 4 do
+            local bz = -1.9 * s + i * 0.95 * s
+            for _, side in ipairs({ -1, 1 }) do
+                addP(bodyParts, "WedgePart", "BackScute" .. i, Vector3.new(0.46 * s, 0.42 * s, 0.72 * s), C_SCUTE, Enum.Material.Cobblestone, CFrame.new(side * 0.62 * s, 0.72 * s, bz) * CFrame.Angles(0, math.rad(180), 0))
+            end
+        end
+
+        -- Kepala pipih + moncong panjang bergerigi + tonjolan mata mengintip di atas air!
+        local head = addP(bodyParts, "Part", "Head", Vector3.new(1.85 * s, 0.85 * s, 1.85 * s), C_BACK, Enum.Material.Cobblestone, CFrame.new(0, 0.12 * s, -3.45 * s))
+        addP(bodyParts, "WedgePart", "SnoutUp", Vector3.new(1.22 * s, 0.58 * s, 3.35 * s), C_BACK, Enum.Material.Cobblestone, CFrame.new(0, 0.14 * s, -5.85 * s))
+        addP(bodyParts, "Part", "NoseTip", Vector3.new(1.18 * s, 0.48 * s, 0.72 * s), C_SCUTE, Enum.Material.Cobblestone, CFrame.new(0, 0.08 * s, -7.55 * s))
+        for _, side in ipairs({ -1, 1 }) do
+            addP(bodyParts, "Part", "EyeBump", Vector3.new(0.45 * s, 0.42 * s, 0.52 * s), C_SCUTE, Enum.Material.Cobblestone, CFrame.new(side * 0.62 * s, 0.62 * s, -3.65 * s))
+            addP(bodyParts, "Part", "CrocEye", Vector3.new(0.18 * s, 0.24 * s, 0.26 * s), C_EYE, Enum.Material.Glass, CFrame.new(side * 0.80 * s, 0.64 * s, -3.72 * s), "Ellipsoid")
+            -- 6 Gigi gerigi atas per sisi
+            for ti = 1, 6 do
+                local tz = -4.35 * s - (ti - 1) * 0.52 * s
+                addP(bodyParts, "WedgePart", "CToothU" .. ti, Vector3.new(0.12 * s, 0.26 * s, 0.14 * s), C_TOOTH, Enum.Material.Marble, CFrame.new(side * 0.54 * s, -0.18 * s, tz) * CFrame.Angles(0, 0, math.rad(180)))
+            end
+        end
+
+        -- Rahang bawah buaya berengsel (bisa menganga di air!)
+        addP(jawParts, "Part", "CrocJaw", Vector3.new(1.15 * s, 0.36 * s, 4.15 * s), C_BELLY, Enum.Material.Sand, CFrame.new(0, -0.18 * s, -2.05 * s))
+
+        -- 4 Kaki buaya mendayung di samping tubuh
+        local legs = {}
+        for _, dz in ipairs({ -1.75, 1.75 }) do
+            for _, side in ipairs({ -1, 1 }) do
+                local leg = mkPart(m, "Part", "CrocLeg", Vector3.new(1.35 * s, 0.45 * s, 0.65 * s), C_MID, Enum.Material.Cobblestone)
+                local foot = mkPart(m, "WedgePart", "CrocFoot", Vector3.new(0.95 * s, 0.22 * s, 0.85 * s), C_SCUTE, Enum.Material.Slate)
+                legs[#legs + 1] = { side = side, dz = dz * s, leg = leg, foot = foot }
+            end
+        end
+
+        -- Ekor lapis baja 5 segmen beriak S-wave di air!
+        local tail = {}
+        local tDims = {
+            { 1.75, 0.92, 2.0 }, { 1.35, 0.78, 1.9 }, { 0.98, 0.64, 1.8 }, { 0.64, 0.52, 1.7 }, { 0.34, 0.42, 1.6 }
+        }
+        for i, td in ipairs(tDims) do
+            local seg = mkPart(m, "Part", "CrocTail" .. i, Vector3.new(td[1] * s, td[2] * s, td[3] * s), (i % 2 == 0) and C_BACK or C_MID, Enum.Material.Cobblestone)
+            local fin = mkPart(m, "WedgePart", "CrocFin" .. i, Vector3.new(0.24 * s, td[2] * 0.62 * s, td[3] * 0.75 * s), C_SCUTE, Enum.Material.Cobblestone)
+            tail[i] = { seg = seg, fin = fin, l = td[3] * s, h = td[2] * s }
+        end
+
+        return {
+            Model = m, Scale = s, Head = head,
+            BodyParts = bodyParts, JawParts = jawParts, Legs = legs, Tail = tail,
+            Pos = Vector3.new(), WaterY = 0, Yaw = rng:NextNumber(0, TAU),
+            Speed = rng:NextNumber(4.5, 7.2),
+            Phase = rng:NextNumber(0, TAU),
+            JawOpen = 0,
+            NextSnap = os.clock() + rng:NextNumber(5, 14),
+            SnapUntil = 0,
+            TurnTimer = rng:NextNumber(2, 6),
+            TurnDir = 0,
+        }
+    end
+
+    local function poseLakeCrocodile(cr, now)
+        local s = cr.Scale
+        local bob = math.sin(now * 2.1 + cr.Phase) * 0.12 * s
+        local swayYaw = math.sin(cr.Phase) * math.rad(4.5)
+        -- Duduk pas di garis air sehingga punggung sisik & mata buaya mengintip realistis di permukaan danau!
+        local rootCF = CFrame.new(cr.Pos.X, cr.WaterY - 0.18 * s + bob, cr.Pos.Z) * CFrame.Angles(0, cr.Yaw + swayYaw, 0)
+
+        for _, it in ipairs(cr.BodyParts) do it.p.CFrame = rootCF * it.off end
+
+        local jawCF = rootCF * CFrame.new(0, -0.18 * s, -3.45 * s) * CFrame.Angles(-cr.JawOpen, 0, 0)
+        for _, it in ipairs(cr.JawParts) do it.p.CFrame = jawCF * it.off end
+
+        for _, l in ipairs(cr.Legs) do
+            local pad = math.sin(cr.Phase + (l.dz > 0 and math.pi or 0) + l.side) * math.rad(22)
+            local lCF = rootCF * CFrame.new(l.side * 1.45 * s, -0.25 * s, l.dz) * CFrame.Angles(0, l.side * pad, l.side * math.rad(-14))
+            l.leg.CFrame = lCF
+            l.foot.CFrame = lCF * CFrame.new(l.side * 0.65 * s, -0.12 * s, -0.22 * s)
+        end
+
+        -- Gerakan ekor S-wave berenang di permukaan air!
+        local prevCF = rootCF * CFrame.new(0, -0.04 * s, 2.65 * s)
+        for i, ts in ipairs(cr.Tail) do
+            local sw = math.sin(cr.Phase - i * 0.65) * math.rad(14 + i * 3.5)
+            local segRot = prevCF * CFrame.Angles(0, sw, 0)
+            ts.seg.CFrame = segRot * CFrame.new(0, 0, ts.l * 0.5)
+            ts.fin.CFrame = segRot * CFrame.new(0, ts.h * 0.68, ts.l * 0.5) * CFrame.Angles(0, math.rad(180), 0)
+            prevCF = segRot * CFrame.new(0, 0, ts.l * 0.90)
+        end
+    end
+
+    local function stepLakeCrocodile(cr, dt, now, playerPos)
+        if not cr.Model or not cr.Model.Parent then return end
+        cr.TurnTimer = cr.TurnTimer - dt
+        if cr.TurnTimer <= 0 then
+            cr.TurnTimer = rng:NextNumber(2.5, 6.0)
+            cr.TurnDir = rng:NextNumber(-0.45, 0.45)
+        end
+
+        -- Cek depan 8 stud: kalau sudah tepi daratan, belok balik ke dalam air danau!
+        local fx, fz = -math.sin(cr.Yaw), -math.cos(cr.Yaw)
+        local aheadY = waterAt(cr.Pos.X + fx * 9.5, cr.Pos.Z + fz * 9.5, cr.WaterY)
+        if aheadY then
+            cr.Yaw = cr.Yaw + cr.TurnDir * dt
+            local nx = cr.Pos.X + fx * cr.Speed * dt
+            local nz = cr.Pos.Z + fz * cr.Speed * dt
+            local curY = waterAt(nx, nz, cr.WaterY)
+            if curY then
+                cr.Pos = Vector3.new(nx, curY, nz)
+                cr.WaterY = cr.WaterY + (curY - cr.WaterY) * math.min(dt * 6, 1)
+            else
+                cr.Yaw = cr.Yaw + 1.8 * dt
+            end
+        else
+            cr.Yaw = cr.Yaw + 1.65 * dt
+        end
+
+        if now >= cr.NextSnap then
+            cr.NextSnap = now + rng:NextNumber(8, 18)
+            cr.SnapUntil = now + 1.4
+            if playerPos and (playerPos - cr.Pos).Magnitude < 120 then
+                playDinoSFX(cr.Head, "croc", 0.55, 160)
+            end
+        end
+        local wantJaw = (now < cr.SnapUntil) and math.rad(28) or 0.02
+        cr.JawOpen = cr.JawOpen + (wantJaw - cr.JawOpen) * math.min(dt * 7, 1)
+        cr.Phase = cr.Phase + dt * 3.6
+        poseLakeCrocodile(cr, now)
+    end
+
     function J.Stop()
         J.Token = J.Token + 1
         if J.Conn then J.Conn:Disconnect(); J.Conn = nil end
         if J.Folder then pcall(function() J.Folder:Destroy() end); J.Folder = nil end
         J.TRex = nil
+        J.SmallDinos = {}
+        J.Crocs = {}
         J.Pterodactyls = {}
-        J.SeaDino = nil
         J.PollenPart = nil
         J.CameraShake = 0
     end
@@ -6133,43 +6585,83 @@ local JurassicSys = (function()
             J.TRex = tr
             playDinoSFX(tr.Skull, "roar", 1.0, 560)
 
-            -- 2. Spawn 3-4 Pterodactyl terbang di langit purba
-            local ptCount = isMobile and 3 or 4
+            -- 2. Spawn Kawanan Dino Kecil di sekitar Terrain (Velociraptor + Compsognathus -> ramai & hidup!)
+            local raptorCount = isMobile and 4 or 6
+            local compyCount  = isMobile and 3 or 5
+            local smallList = {}
+            for _ = 1, raptorCount do table.insert(smallList, "raptor") end
+            for _ = 1, compyCount  do table.insert(smallList, "compy") end
+
+            for _, kind in ipairs(smallList) do
+                if J.Token ~= myToken or not J.Folder or not J.Folder.Parent then return end
+                for _ = 1, 18 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local dist = (kind == "compy") and rng:NextNumber(14, 78) or rng:NextNumber(22, 125)
+                    local sx, sz = pPos.X + math.cos(ang) * dist, pPos.Z + math.sin(ang) * dist
+                    local gy = groundAt(sx, sz, pPos.Y, true)
+                    if gy and math.abs(gy - pPos.Y) < 42 then
+                        local sd = buildSmallDino(kind)
+                        sd.Pos = Vector3.new(sx, gy, sz)
+                        sd.GroundY = gy
+                        sd.Model.Parent = J.Folder
+                        poseSmallDino(sd, os.clock())
+                        J.SmallDinos[#J.SmallDinos + 1] = sd
+                        break
+                    end
+                end
+                task.wait()
+            end
+
+            -- 3. Spawn 3-4 Buaya Purba Raksasa (Sarcosuchus) berenang di danau terdekat!
+            local crocSpots = findLakeSpotsForCrocs(pPos, isMobile and 3 or 4)
+            for _, cPos in ipairs(crocSpots) do
+                if J.Token ~= myToken or not J.Folder or not J.Folder.Parent then return end
+                local cr = buildLakeCrocodile()
+                cr.Pos = cPos
+                cr.WaterY = cPos.Y
+                cr.Model.Parent = J.Folder
+                poseLakeCrocodile(cr, os.clock())
+                J.Crocs[#J.Crocs + 1] = cr
+                task.wait()
+            end
+
+            -- 4. Spawn 4-6 Pterodactyl terbang di langit purba
+            local ptCount = isMobile and 4 or 6
             for i = 1, ptCount do
                 if J.Token ~= myToken or not J.Folder or not J.Folder.Parent then return end
                 local pt = buildPterodactyl(rng:NextNumber(1.15, 1.55), J.Folder)
                 pt.OrbitAngle = ((i - 1) / ptCount) * TAU
-                pt.RadiusX = 95 + (i - 1) * 52
-                pt.RadiusZ = 105 + (i - 1) * 46
-                pt.Altitude = 62 + (i - 1) * 16
+                pt.RadiusX = 75 + (i - 1) * 44
+                pt.RadiusZ = 82 + (i - 1) * 40
+                pt.Altitude = 52 + (i - 1) * 14
                 stepPterodactyl(pt, 0.016, os.clock(), pPos)
                 J.Pterodactyls[#J.Pterodactyls + 1] = pt
             end
 
-            -- 3. Sebar Pakis & Palem Purba Raksasa di Terrain (20..650 stud)
+            -- 5. Sebar Pakis & Palem Purba Raksasa rapat di dekat player hingga 750 stud (0 celah melayang!)
             local fernRings = isMobile and {
-                { 18, 100, 6 }, { 100, 320, 5 }, { 320, 650, 5 },
+                { 14, 85, 10 }, { 85, 280, 8 }, { 280, 720, 7 },
             } or {
-                { 18, 100, 10 }, { 100, 320, 9 }, { 320, 650, 9 },
+                { 14, 85, 16 }, { 85, 280, 14 }, { 280, 720, 12 },
             }
             local placed = {}
             for _, rg in ipairs(fernRings) do
                 for _ = 1, rg[3] do
                     if J.Token ~= myToken or not J.Folder or not J.Folder.Parent then return end
-                    for _ = 1, 14 do
+                    for _ = 1, 16 do
                         local ang = rng:NextNumber(0, TAU)
                         local dist = rng:NextNumber(rg[1], rg[2])
                         local fx, fz = pPos.X + math.cos(ang) * dist, pPos.Z + math.sin(ang) * dist
-                        local gy = groundAt(fx, fz, pPos.Y, rg[2] > 120)
+                        local gy = groundAt(fx, fz, pPos.Y, rg[2] > 100)
                         if gy then
                             local cand = Vector3.new(fx, gy, fz)
                             local okD = true
                             for _, ep in ipairs(placed) do
-                                if (ep - cand).Magnitude < 16 then okD = false; break end
+                                if (ep - cand).Magnitude < 12 then okD = false; break end
                             end
                             if okD then
                                 table.insert(placed, cand)
-                                buildPrehistoricFern(cand, rng:NextNumber(0, TAU), rng:NextNumber(1.0, 1.55), J.Folder)
+                                buildPrehistoricFern(cand, rng:NextNumber(0, TAU), rng:NextNumber(1.0, 1.65), J.Folder)
                                 break
                             end
                         end
@@ -6179,10 +6671,10 @@ local JurassicSys = (function()
             end
 
             local distM = math.floor((trexPos - pPos).Magnitude)
-            notify("Jurassic Era", string.format("1 T-Rex Raksasa (%d stud) + %d Pterodactyl aktif! Hati-hati jangan dekat <10 stud!", distM, #J.Pterodactyls), 4)
+            notify("Jurassic Era", string.format("1 T-Rex (%d stud) + %d Dino Kecil + %d Buaya Danau + %d Pterodactyl aktif!", distM, #J.SmallDinos, #J.Crocs, #J.Pterodactyls), 4)
         end)
 
-        -- Loop animasi Heartbeat (T-Rex kejar & makan + Pterodactyl terbang + getaran langkah kamera)
+        -- Loop animasi Heartbeat (T-Rex + Dino Kecil + Buaya Danau + Pterodactyl + getaran langkah)
         J.Conn = RunService.Heartbeat:Connect(function(dt)
             if J.Token ~= myToken or not J.Folder or not J.Folder.Parent then
                 J.Stop()
@@ -6201,6 +6693,14 @@ local JurassicSys = (function()
 
             if J.TRex then
                 stepTRex(J.TRex, dt, now, char, r, h)
+            end
+
+            for _, sd in ipairs(J.SmallDinos) do
+                stepSmallDino(sd, dt, now, curPos)
+            end
+
+            for _, cr in ipairs(J.Crocs) do
+                stepLakeCrocodile(cr, dt, now, curPos)
             end
 
             if curPos then
