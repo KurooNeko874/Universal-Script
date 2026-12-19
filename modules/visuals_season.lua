@@ -6437,6 +6437,16 @@ local JurassicSys = (function()
             Speed = rng:NextNumber(4.5, 7.2),
             Phase = rng:NextNumber(0, TAU),
             JawOpen = 0,
+            RollAngle = 0,
+            SinkOffset = 0,
+            JawWorldPos = Vector3.new(),
+            State = "patrol", -- "patrol" | "chase" | "attack"
+            AttackStart = 0,
+            AttackKilled = false,
+            AttackHum = nil,
+            AttackRoot = nil,
+            AttackCooldownUntil = 0,
+            Alerted = false,
             NextSnap = os.clock() + rng:NextNumber(5, 14),
             SnapUntil = 0,
             TurnTimer = rng:NextNumber(2, 6),
@@ -6449,12 +6459,15 @@ local JurassicSys = (function()
         local bob = math.sin(now * 2.1 + cr.Phase) * 0.12 * s
         local swayYaw = math.sin(cr.Phase) * math.rad(4.5)
         -- Duduk pas di garis air sehingga punggung sisik & mata buaya mengintip realistis di permukaan danau!
-        local rootCF = CFrame.new(cr.Pos.X, cr.WaterY - 0.18 * s + bob, cr.Pos.Z) * CFrame.Angles(0, cr.Yaw + swayYaw, 0)
+        local rootCF = CFrame.new(cr.Pos.X, cr.WaterY - 0.18 * s - cr.SinkOffset + bob, cr.Pos.Z)
+            * CFrame.Angles(0, cr.Yaw + swayYaw, cr.RollAngle)
 
         for _, it in ipairs(cr.BodyParts) do it.p.CFrame = rootCF * it.off end
 
         local jawCF = rootCF * CFrame.new(0, -0.18 * s, -3.45 * s) * CFrame.Angles(-cr.JawOpen, 0, 0)
         for _, it in ipairs(cr.JawParts) do it.p.CFrame = jawCF * it.off end
+
+        cr.JawWorldPos = (rootCF * CFrame.new(0, 0.05 * s, -5.4 * s)).Position
 
         for _, l in ipairs(cr.Legs) do
             local pad = math.sin(cr.Phase + (l.dz > 0 and math.pi or 0) + l.side) * math.rad(22)
@@ -6474,42 +6487,146 @@ local JurassicSys = (function()
         end
     end
 
-    local function stepLakeCrocodile(cr, dt, now, playerPos)
+    local function stepLakeCrocodile(cr, dt, now, playerRoot, playerHum)
         if not cr.Model or not cr.Model.Parent then return end
-        cr.TurnTimer = cr.TurnTimer - dt
-        if cr.TurnTimer <= 0 then
-            cr.TurnTimer = rng:NextNumber(2.5, 6.0)
-            cr.TurnDir = rng:NextNumber(-0.45, 0.45)
-        end
+        local pPos = (playerRoot and playerHum and playerHum.Health > 0) and playerRoot.Position or nil
 
-        -- Cek depan 8 stud: kalau sudah tepi daratan, belok balik ke dalam air danau!
-        local fx, fz = -math.sin(cr.Yaw), -math.cos(cr.Yaw)
-        local aheadY = waterAt(cr.Pos.X + fx * 9.5, cr.Pos.Z + fz * 9.5, cr.WaterY)
-        if aheadY then
-            cr.Yaw = cr.Yaw + cr.TurnDir * dt
-            local nx = cr.Pos.X + fx * cr.Speed * dt
-            local nz = cr.Pos.Z + fz * cr.Speed * dt
-            local curY = waterAt(nx, nz, cr.WaterY)
-            if curY then
-                cr.Pos = Vector3.new(nx, curY, nz)
-                cr.WaterY = cr.WaterY + (curY - cr.WaterY) * math.min(dt * 6, 1)
+        -- Cek apakah player sedang berada di dalam air danau
+        local playerInWater = false
+        if pPos then
+            local st = playerHum:GetState()
+            if st == Enum.HumanoidStateType.Swimming then
+                playerInWater = true
             else
-                cr.Yaw = cr.Yaw + 1.8 * dt
+                local wy = waterAt(pPos.X, pPos.Z, cr.WaterY)
+                if wy and pPos.Y <= wy + 3.4 then
+                    playerInWater = true
+                end
             end
-        else
-            cr.Yaw = cr.Yaw + 1.65 * dt
         end
 
-        if now >= cr.NextSnap then
-            cr.NextSnap = now + rng:NextNumber(8, 18)
-            cr.SnapUntil = now + 1.4
-            if playerPos and (playerPos - cr.Pos).Magnitude < 120 then
-                playDinoSFX(cr.Head, "croc", 0.55, 160)
+        local wantJaw = 0.02
+        local wantSink = 0
+        local swimRate = 3.6
+
+        -- STATE 1: MENERKAM & DEATH ROLL DI AIR!
+        if cr.State == "attack" then
+            local elapsed = now - cr.AttackStart
+            swimRate = 8.0
+            if elapsed < 0.22 then
+                wantJaw = math.rad(46)
+                wantSink = 0
+            elseif elapsed < 0.85 then
+                wantJaw = math.rad(8)
+                wantSink = 1.2 * cr.Scale
+                cr.RollAngle = (elapsed - 0.22) * 11.5 -- Putaran Death Roll buaya!
+                if not cr.AttackKilled then
+                    cr.AttackKilled = true
+                    playDinoSFX(cr.Head, "chomp", 1.0, 240)
+                    spawnStompDust(cr.JawWorldPos, cr.Scale * 0.9)
+                    J.CameraShake = math.max(J.CameraShake, 1.55)
+                end
+                if cr.AttackRoot and cr.AttackRoot.Parent and cr.AttackHum and cr.AttackHum.Health > 0 then
+                    pcall(function()
+                        cr.AttackRoot.CFrame = CFrame.new(cr.JawWorldPos) * CFrame.Angles(0, cr.Yaw, cr.RollAngle)
+                        cr.AttackRoot.AssemblyLinearVelocity = Vector3.zero
+                    end)
+                end
+            else
+                if cr.AttackHum and cr.AttackHum.Parent and cr.AttackHum.Health > 0 then
+                    pcall(function() cr.AttackHum.Health = 0 end)
+                    notify("Jurassic Era", "Kamu diterkam Buaya Purba di dalam air!", 3)
+                end
+                cr.AttackHum, cr.AttackRoot = nil, nil
+                cr.AttackCooldownUntil = now + 6.0
+                cr.State = "patrol"
+                cr.Alerted = false
+                cr.RollAngle = 0
             end
+
+        -- STATE 2: MENGEJAR PLAYER YANG MASUK AIR!
+        elseif playerInWater and now >= cr.AttackCooldownUntil then
+            local flatDist = Vector3.new(pPos.X - cr.Pos.X, 0, pPos.Z - cr.Pos.Z).Magnitude
+            local jawDist  = Vector3.new(pPos.X - cr.JawWorldPos.X, 0, pPos.Z - cr.JawWorldPos.Z).Magnitude
+            if flatDist <= 130 then
+                cr.State = "chase"
+                swimRate = 6.8
+                if not cr.Alerted then
+                    cr.Alerted = true
+                    playDinoSFX(cr.Head, "croc", 0.9, 220)
+                    notify("Jurassic Era", "Awas! Buaya purba mengejarmu di air!", 2.6)
+                end
+                if math.min(flatDist, jawDist) <= 8.5 then
+                    cr.State = "attack"
+                    cr.AttackStart = now
+                    cr.AttackKilled = false
+                    cr.AttackHum = playerHum
+                    cr.AttackRoot = playerRoot
+                else
+                    local toP = Vector3.new(pPos.X - cr.Pos.X, 0, pPos.Z - cr.Pos.Z)
+                    if toP.Magnitude > 0.4 then
+                        local dir = toP.Unit
+                        local wantYaw = math.atan2(-dir.X, -dir.Z)
+                        local diff = (wantYaw - cr.Yaw + math.pi) % TAU - math.pi
+                        cr.Yaw = cr.Yaw + math.clamp(diff, -3.6 * dt, 3.6 * dt)
+                        local chaseSpd = 15.8 -- Lebih cepat dari berenang biasa agar menegangkan!
+                        local fx, fz = -math.sin(cr.Yaw), -math.cos(cr.Yaw)
+                        local nx = cr.Pos.X + fx * chaseSpd * dt
+                        local nz = cr.Pos.Z + fz * chaseSpd * dt
+                        local wy = waterAt(nx, nz, cr.WaterY)
+                        if wy then
+                            cr.Pos = Vector3.new(nx, wy, nz)
+                            cr.WaterY = cr.WaterY + (wy - cr.WaterY) * math.min(dt * 8, 1)
+                        end
+                    end
+                    wantJaw = (jawDist < 20) and math.rad(32) or math.rad(12)
+                end
+            else
+                cr.State = "patrol"
+                cr.Alerted = false
+            end
+
+        -- STATE 3: PATROLI TENANG DI PERMUKAAN DANAU
+        else
+            cr.State = "patrol"
+            cr.Alerted = false
+            cr.RollAngle = cr.RollAngle * math.max(0, 1 - dt * 6)
+            cr.TurnTimer = cr.TurnTimer - dt
+            if cr.TurnTimer <= 0 then
+                cr.TurnTimer = rng:NextNumber(2.5, 6.0)
+                cr.TurnDir = rng:NextNumber(-0.45, 0.45)
+            end
+
+            local fx, fz = -math.sin(cr.Yaw), -math.cos(cr.Yaw)
+            local aheadY = waterAt(cr.Pos.X + fx * 9.5, cr.Pos.Z + fz * 9.5, cr.WaterY)
+            if aheadY then
+                cr.Yaw = cr.Yaw + cr.TurnDir * dt
+                local nx = cr.Pos.X + fx * cr.Speed * dt
+                local nz = cr.Pos.Z + fz * cr.Speed * dt
+                local curY = waterAt(nx, nz, cr.WaterY)
+                if curY then
+                    cr.Pos = Vector3.new(nx, curY, nz)
+                    cr.WaterY = cr.WaterY + (curY - cr.WaterY) * math.min(dt * 6, 1)
+                else
+                    cr.Yaw = cr.Yaw + 1.8 * dt
+                end
+            else
+                cr.Yaw = cr.Yaw + 1.65 * dt
+            end
+
+            if now >= cr.NextSnap then
+                cr.NextSnap = now + rng:NextNumber(8, 18)
+                cr.SnapUntil = now + 1.4
+                if pPos and (pPos - cr.Pos).Magnitude < 120 then
+                    playDinoSFX(cr.Head, "croc", 0.55, 160)
+                end
+            end
+            wantJaw = (now < cr.SnapUntil) and math.rad(28) or 0.02
         end
-        local wantJaw = (now < cr.SnapUntil) and math.rad(28) or 0.02
-        cr.JawOpen = cr.JawOpen + (wantJaw - cr.JawOpen) * math.min(dt * 7, 1)
-        cr.Phase = cr.Phase + dt * 3.6
+
+        cr.SinkOffset = cr.SinkOffset + (wantSink - cr.SinkOffset) * math.min(dt * 7, 1)
+        cr.JawOpen = cr.JawOpen + (wantJaw - cr.JawOpen) * math.min(dt * 9, 1)
+        cr.Phase = cr.Phase + dt * swimRate
         poseLakeCrocodile(cr, now)
     end
 
@@ -6700,7 +6817,7 @@ local JurassicSys = (function()
             end
 
             for _, cr in ipairs(J.Crocs) do
-                stepLakeCrocodile(cr, dt, now, curPos)
+                stepLakeCrocodile(cr, dt, now, r, h)
             end
 
             if curPos then
@@ -7382,11 +7499,11 @@ local function applySeasonMode(modeName)
 
         if not SkyShaderPresets["Jurassic Era"] then
             SkyShaderPresets["Jurassic Era"] = {
-                ClockTime  = 16.35,
-                Brightness = 2.25,
-                Ambient    = Color3.fromRGB(92, 98, 66),
-                Outdoor    = Color3.fromRGB(148, 146, 102),
-                Exposure   = 0.06,
+                ClockTime  = 16.65,
+                Brightness = 1.65,
+                Ambient    = Color3.fromRGB(68, 78, 58),
+                Outdoor    = Color3.fromRGB(108, 118, 92),
+                Exposure   = -0.06,
                 Skybox = {
                     Bk = "rbxassetid://18603249071",
                     Dn = "rbxassetid://18603241716",
@@ -7395,24 +7512,26 @@ local function applySeasonMode(modeName)
                     Rt = "rbxassetid://18603246382",
                     Up = "rbxassetid://18603261859",
                     StarCount = 1500,
-                    SunSize   = 26,
+                    SunSize   = 18,
                     MoonSize  = 11,
                 },
                 Atmosphere = {
-                    Density = 0.34,
-                    Offset  = 0.16,
-                    Color   = Color3.fromRGB(198, 188, 146),
-                    Decay   = Color3.fromRGB(118, 108, 72),
-                    Glare   = 0.42,
-                    Haze    = 2.1,
+                    Density = 0.40,
+                    Offset  = 0.14,
+                    Color   = Color3.fromRGB(158, 166, 138),
+                    Decay   = Color3.fromRGB(88, 96, 74),
+                    Glare   = 0.18,
+                    Haze    = 2.4,
                 },
-                Bloom = { Intensity = 0.48, Size = 26, Threshold = 0.90 },
-                CC    = { Brightness = 0.01, Contrast = 0.14, Saturation = 0.10, TintColor = Color3.fromRGB(248, 240, 214) },
-                SunRays = { Intensity = 0.24, Spread = 0.85 },
-                Clouds = { Cover = 0.66, Density = 0.72, Color = Color3.fromRGB(238, 224, 192) },
+                Bloom = { Intensity = 0.36, Size = 24, Threshold = 0.94 },
+                CC    = { Brightness = -0.02, Contrast = 0.15, Saturation = 0.04, TintColor = Color3.fromRGB(224, 234, 214) },
+                SunRays = { Intensity = 0.10, Spread = 0.7 },
+                Clouds = { Cover = 0.88, Density = 0.85, Color = Color3.fromRGB(132, 140, 126) },
             }
         end
         applySkyShaderPreset("Jurassic Era")
+        setWeatherMode("Hujan (Rain)")
+        applyWetGround(0.75)
 
         -- Warna Terrain hutan purba & air danau rawa zamrud purba
         local terrain = workspace:FindFirstChildOfClass("Terrain")
@@ -7451,7 +7570,6 @@ local function applySeasonMode(modeName)
         end
 
         pcall(JurassicSys.Start)
-        SeasonAudio.Play("JurassicEra")
     end
 end
 
