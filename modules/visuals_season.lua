@@ -1450,7 +1450,7 @@ local function disableSeasonMode(instant)
     if Season._StopChina then pcall(Season._StopChina) end
     if Season._StopAlien then pcall(Season._StopAlien) end
     if Season._StopJurassic then pcall(Season._StopJurassic) end
-    if Season._StopNewYear2027 then pcall(Season._StopNewYear2027) end
+    if Season._StopNewYear2027 then pcall(Season._StopNewYear2027, instant == true) end
     if Season._RestoreWet then pcall(Season._RestoreWet) end
     SeasonAudio.Stop(instant == true)
     VisualEnv.SetCinematicBorder(false, instant == true)
@@ -6863,17 +6863,35 @@ Season._StopJurassic = JurassicSys.Stop
 -- ===== NEW YEAR 2027 SYSTEM: CUSTOM FESTIVAL BUILD + ROADS + RANDOM SNOWMEN + 3D FIREWORKS SHOW =====
 local NewYear2027Sys = (function()
     local N = {
-        Folder        = nil,
-        BuildFolder   = nil,
-        SnowmenFolder = nil,
-        FwFolder      = nil,
-        Token         = 0,
-        CachedData    = nil,
-        TerrainUndo   = {},
+        Folder          = nil,
+        BuildFolder     = nil,
+        SnowmenFolder   = nil,
+        FwFolder        = nil,
+        Token           = 0,
+        CachedData      = nil,
+        TerrainUndo     = {},
+        CinematicActive = false,
+        CinematicToken  = 0,
+        CinematicGui    = nil,
+        CinematicMusic  = nil,
+        SavedCamType    = nil,
+        SavedFOV        = nil,
     }
 
     local HUTAN_PLACE_ID = 17577256698
+    local CINEMATIC_BIND_NAME = "KurooNY2027CinematicCam"
+    local CINEMATIC_DURATION  = 45.0
     local TAU = math.pi * 2
+    local SoundService = game:GetService("SoundService")
+    local TweenService = game:GetService("TweenService")
+    local CoreGui = game:GetService("CoreGui")
+
+    -- Daftar fallback audio jika assets/about_you.mp3 belum tersedia di repo/executor
+    local ABOUT_YOU_FALLBACK_IDS = {
+        "rbxassetid://1848354536", -- Relaxed / Nostalgic Cinematic (Roblox Official APM)
+        "rbxassetid://1837849285", -- Emotional Piano Strings (Roblox Official APM)
+    }
+
     local FW_COLORS = {
         Color3.fromRGB(255, 212, 68),   -- Emas Tahun Baru
         Color3.fromRGB(255, 72, 92),    -- Merah Festival
@@ -6883,6 +6901,168 @@ local NewYear2027Sys = (function()
         Color3.fromRGB(255, 118, 214),  -- Pink Sakura
         Color3.fromRGB(255, 152, 56),   -- Oranye Hangat
     }
+
+    local function stopCinematicMusic(instant)
+        local snd = N.CinematicMusic
+        N.CinematicMusic = nil
+        if not snd then return end
+        if instant then
+            pcall(function() snd:Stop(); snd:Destroy() end)
+        else
+            pcall(function()
+                TweenService:Create(snd, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Volume = 0 }):Play()
+            end)
+            task.delay(1.3, function()
+                if snd and snd.Parent then pcall(function() snd:Stop(); snd:Destroy() end) end
+            end)
+        end
+    end
+
+    local function resolveAboutYouAsset()
+        local getAsset = getcustomasset or getsynasset
+        if not getAsset then return nil end
+
+        -- 1. Cek file lokal di workspace executor terlebih dahulu (instan!)
+        local localCandidates = {
+            "KurooHUB/assets/about_you.mp3",
+            "KurooHUB/assets/about_you.ogg",
+            "KurooHUB/assets/about_you.wav",
+            "about_you.mp3",
+            "about_you.ogg",
+            "about_you.wav",
+        }
+        if isfile then
+            for _, path in ipairs(localCandidates) do
+                local okEx, ex = pcall(isfile, path)
+                if okEx and ex then
+                    local okA, uri = pcall(getAsset, path)
+                    if okA and type(uri) == "string" and #uri > 0 then
+                        return uri
+                    end
+                end
+            end
+        end
+
+        -- 2. Auto-download dari GitHub repo assets/about_you.mp3 (atau .ogg) & simpan cache lokal
+        if writefile then
+            local repoRaw = (KUROO_DATA_BASE and KUROO_DATA_BASE:gsub("/data$", ""))
+                or "https://raw.githubusercontent.com/KurooNeko874/Universal-Script/main"
+            if makefolder then
+                pcall(function()
+                    if not (isfolder and isfolder("KurooHUB")) then makefolder("KurooHUB") end
+                    if not (isfolder and isfolder("KurooHUB/assets")) then makefolder("KurooHUB/assets") end
+                end)
+            end
+            for _, ext in ipairs({ "mp3", "ogg" }) do
+                local okDl, raw = pcall(function()
+                    return game:HttpGet(repoRaw .. "/assets/about_you." .. ext)
+                end)
+                if okDl and type(raw) == "string" and #raw > 12000 and not raw:find("404: Not Found", 1, true) then
+                    local savePath = "KurooHUB/assets/about_you." .. ext
+                    local okW = pcall(writefile, savePath, raw)
+                    if okW then
+                        local okA, uri = pcall(getAsset, savePath)
+                        if okA and type(uri) == "string" and #uri > 0 then
+                            return uri
+                        end
+                    end
+                end
+            end
+        end
+        return nil
+    end
+
+    local function startAboutYouMusic(cinTok)
+        stopCinematicMusic(true)
+        if not SeasonAudio.IsEnabled() then return end
+        local targetVol = math.clamp(SeasonAudio.GetVolume() * 1.45, 0.25, 1.0)
+
+        task.spawn(function()
+            local customUri = resolveAboutYouAsset()
+            if N.CinematicToken ~= cinTok or not N.CinematicActive then return end
+
+            local function tryPlayId(soundId)
+                local snd = Instance.new("Sound")
+                snd.Name = "KurooNY2027_AboutYou"
+                snd.SoundId = soundId
+                snd.Looped = false
+                snd.Volume = 0
+                snd.Parent = SoundService
+                pcall(function() snd:Play() end)
+                return snd
+            end
+
+            if customUri then
+                local snd = tryPlayId(customUri)
+                N.CinematicMusic = snd
+                pcall(function()
+                    TweenService:Create(snd, TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Volume = targetVol }):Play()
+                end)
+                return
+            end
+
+            -- Fallback aman jika file assets/about_you.mp3 belum diupload ke GitHub / workspace
+            for _, sid in ipairs(ABOUT_YOU_FALLBACK_IDS) do
+                if N.CinematicToken ~= cinTok or not N.CinematicActive then return end
+                local snd = tryPlayId(sid)
+                local t0 = os.clock()
+                while not snd.IsLoaded and (os.clock() - t0) < 2.2 do
+                    if N.CinematicToken ~= cinTok or not N.CinematicActive then
+                        pcall(function() snd:Stop(); snd:Destroy() end)
+                        return
+                    end
+                    task.wait(0.08)
+                end
+                if snd.IsLoaded and snd.TimeLength > 1 then
+                    N.CinematicMusic = snd
+                    pcall(function()
+                        TweenService:Create(snd, TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Volume = targetVol }):Play()
+                    end)
+                    return
+                else
+                    pcall(function() snd:Stop(); snd:Destroy() end)
+                end
+            end
+        end)
+    end
+
+    function N.StopCinematic(instant, resumeAmbient)
+        local wasActive = N.CinematicActive
+        N.CinematicActive = false
+        N.CinematicToken = N.CinematicToken + 1
+
+        pcall(function() RunService:UnbindFromRenderStep(CINEMATIC_BIND_NAME) end)
+        stopCinematicMusic(instant == true)
+
+        if N.CinematicGui then
+            local g = N.CinematicGui
+            N.CinematicGui = nil
+            pcall(function() g:Destroy() end)
+        end
+
+        if wasActive then
+            -- Matikan Cinematic Border + kembalikan kamera normal pemain
+            pcall(function() VisualEnv.SetCinematicBorder(false, instant == true) end)
+            if Season._SyncCinematicBorderUI then pcall(Season._SyncCinematicBorderUI, false) end
+
+            local cam = getCamera()
+            if cam then
+                pcall(function()
+                    cam.CameraType = N.SavedCamType or Enum.CameraType.Custom
+                    if N.SavedFOV then cam.FieldOfView = N.SavedFOV end
+                    local char = LocalPlayer.Character
+                    local hum = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum then cam.CameraSubject = hum end
+                end)
+            end
+            N.SavedCamType = nil
+            N.SavedFOV = nil
+
+            if resumeAmbient and activeSeasonMode == "New Year 2027" then
+                SeasonAudio.Play("NewYearNight")
+            end
+        end
+    end
 
     local function restorePaintedTerrain()
         local terrain = workspace:FindFirstChildOfClass("Terrain")
@@ -6897,8 +7077,9 @@ local NewYear2027Sys = (function()
         table.clear(N.TerrainUndo)
     end
 
-    function N.Stop()
+    function N.Stop(instant)
         N.Token = N.Token + 1
+        N.StopCinematic(instant == true, false)
         if N.Folder then
             pcall(function() N.Folder:Destroy() end)
             N.Folder = nil
@@ -7313,9 +7494,10 @@ local NewYear2027Sys = (function()
             flash.Range = 60
             flash.Parent = rocket
 
-            -- Suara ledakan kembang api 3D (mengikuti toggle & volume Suara Musim!)
+            -- Suara ledakan kembang api 3D (mengikuti toggle & volume Suara Musim; lebih lembut saat Cinematic agar lagu About You jernih!)
             if SeasonAudio.IsEnabled() then
-                local vol = math.clamp(SeasonAudio.GetVolume() * 1.35, 0, 1.2)
+                local mult = N.CinematicActive and 0.42 or 1.35
+                local vol = math.clamp(SeasonAudio.GetVolume() * mult, 0, 1.2)
                 if vol > 0.02 then
                     local boom = Instance.new("Sound")
                     boom.SoundId = "rbxassetid://12222084"
@@ -7426,6 +7608,317 @@ local NewYear2027Sys = (function()
         end
     end
 
+    -- ========================================================================
+    -- CAMERA CINEMATIC 45 DETIK NEW YEAR 2027 + CINEMATIC BORDER + ABOUT YOU
+    -- ========================================================================
+    local function startCinematic(loadedBuild, launchers, myToken)
+        if N.Token ~= myToken then return end
+        local cam = getCamera()
+        if not cam then return end
+
+        N.StopCinematic(true, false)
+        N.CinematicActive = true
+        N.CinematicToken = N.CinematicToken + 1
+        local cinTok = N.CinematicToken
+
+        N.SavedCamType = cam.CameraType
+        N.SavedFOV = cam.FieldOfView
+
+        -- Nyalakan Cinematic Border (wajib aktif selama 45 detik cinematic!) + hentikan angin sementara agar lagu jelas
+        SeasonAudio.Stop(false)
+        pcall(function() VisualEnv.SetCinematicBorder(true, false) end)
+        if Season._SyncCinematicBorderUI then pcall(Season._SyncCinematicBorderUI, true) end
+
+        -- Mulai lagu "About You"
+        startAboutYouMusic(cinTok)
+
+        -- Overlay halus: fade transisi antar-shot, judul sinematik, & tombol Skip kecil di bar hitam bawah
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "KurooNY2027CinematicUI"
+        gui.IgnoreGuiInset = true
+        gui.ResetOnSpawn = false
+        gui.DisplayOrder = 2
+        local okP = pcall(function() gui.Parent = CoreGui end)
+        if not okP or not gui.Parent then
+            pcall(function() gui.Parent = LocalPlayer:WaitForChild("PlayerGui") end)
+        end
+        N.CinematicGui = gui
+
+        local fadeFrame = Instance.new("Frame")
+        fadeFrame.Name = "FadeCurtain"
+        fadeFrame.Size = UDim2.fromScale(1, 1)
+        fadeFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+        fadeFrame.BackgroundTransparency = 0
+        fadeFrame.BorderSizePixel = 0
+        fadeFrame.Active = false
+        fadeFrame.ZIndex = 1
+        fadeFrame.Parent = gui
+
+        local titleLbl = Instance.new("TextLabel")
+        titleLbl.Name = "TitleMain"
+        titleLbl.Size = UDim2.new(0.86, 0, 0, 52)
+        titleLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+        titleLbl.Position = UDim2.new(0.5, 0, 0.44, 0)
+        titleLbl.BackgroundTransparency = 1
+        titleLbl.Font = Enum.Font.GothamBlack
+        titleLbl.Text = "✦  NEW YEAR 2027  ✦"
+        titleLbl.TextColor3 = Color3.fromRGB(255, 226, 134)
+        titleLbl.TextStrokeColor3 = Color3.fromRGB(10, 14, 26)
+        titleLbl.TextStrokeTransparency = 0.35
+        titleLbl.TextSize = isMobile and 26 or 38
+        titleLbl.TextTransparency = 1
+        titleLbl.ZIndex = 3
+        titleLbl.Parent = gui
+
+        local subLbl = Instance.new("TextLabel")
+        subLbl.Name = "TitleSub"
+        subLbl.Size = UDim2.new(0.8, 0, 0, 26)
+        subLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+        subLbl.Position = UDim2.new(0.5, 0, 0.505, 0)
+        subLbl.BackgroundTransparency = 1
+        subLbl.Font = Enum.Font.GothamMedium
+        subLbl.Text = "Winter Night Festival"
+        subLbl.TextColor3 = Color3.fromRGB(224, 236, 255)
+        subLbl.TextStrokeColor3 = Color3.fromRGB(8, 12, 22)
+        subLbl.TextStrokeTransparency = 0.45
+        subLbl.TextSize = isMobile and 14 or 18
+        subLbl.TextTransparency = 1
+        subLbl.ZIndex = 3
+        subLbl.Parent = gui
+
+        local skipBtn = Instance.new("TextButton")
+        skipBtn.Name = "SkipBtn"
+        skipBtn.Size = UDim2.fromOffset(108, 28)
+        skipBtn.AnchorPoint = Vector2.new(1, 1)
+        skipBtn.Position = UDim2.new(1, -18, 1, -12)
+        skipBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 30)
+        skipBtn.BackgroundTransparency = 0.35
+        skipBtn.BorderSizePixel = 0
+        skipBtn.Font = Enum.Font.GothamBold
+        skipBtn.Text = "Skip  »"
+        skipBtn.TextColor3 = Color3.fromRGB(232, 238, 250)
+        skipBtn.TextSize = 12
+        skipBtn.ZIndex = 5
+        skipBtn.Parent = gui
+        Instance.new("UICorner", skipBtn).CornerRadius = UDim.new(0, 6)
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(255, 214, 110)
+        stroke.Transparency = 0.55
+        stroke.Thickness = 1
+        stroke.Parent = skipBtn
+
+        skipBtn.MouseButton1Click:Connect(function()
+            N.StopCinematic(false, true)
+        end)
+
+        -- 6 Shot sinematik mulus (total tepat 45.0 detik!) menampilkan seluruh landmark Festival New Year 2027
+        local shots
+        if loadedBuild then
+            shots = {
+                -- Shot 1 (0.0 - 7.5s): Gerbang Utama "WELCOME 2027" + langit malam & kembang api pembuka
+                {
+                    dur = 7.5,
+                    p0 = Vector3.new(72, 46, -1052),  p1 = Vector3.new(14, 41, -1089),
+                    l0 = Vector3.new(37, 41, -1070),  l1 = Vector3.new(-18, 40, -1140),
+                    fov0 = 66, fov1 = 60,
+                },
+                -- Shot 2 (7.5 - 15.5s): Air Mancur Batu 4 Tingkat bercahaya & Pohon Sakura salju malam
+                {
+                    dur = 8.0,
+                    p0 = Vector3.new(-42, 43, -1298), p1 = Vector3.new(-92, 47, -1258),
+                    l0 = Vector3.new(-70, 38, -1274), l1 = Vector3.new(-90, 45, -1222),
+                    fov0 = 62, fov1 = 58,
+                },
+                -- Shot 3 (15.5 - 23.0s): Pasar Malam, Stand Jualan, Lampion & Area Kafe Barat
+                {
+                    dur = 7.5,
+                    p0 = Vector3.new(-120, 44, -1104), p1 = Vector3.new(-178, 49, -1164),
+                    l0 = Vector3.new(-150, 35, -1132), l1 = Vector3.new(-168, 38, -1138),
+                    fov0 = 62, fov1 = 60,
+                },
+                -- Shot 4 (23.0 - 30.5s): Plaza Bukit Utara & Restoran bercahaya
+                {
+                    dur = 7.5,
+                    p0 = Vector3.new(-118, 82, -1418), p1 = Vector3.new(-188, 94, -1428),
+                    l0 = Vector3.new(-152, 74, -1462), l1 = Vector3.new(-158, 76, -1472),
+                    fov0 = 64, fov1 = 60,
+                },
+                -- Shot 5 (30.5 - 37.5s): Taman Timur, Pohon Natal 3D & Jalur Bersalju
+                {
+                    dur = 7.0,
+                    p0 = Vector3.new(136, 56, -1058), p1 = Vector3.new(66, 52, -1128),
+                    l0 = Vector3.new(94, 43, -1024),  l1 = Vector3.new(58, 42, -1136),
+                    fov0 = 62, fov1 = 62,
+                },
+                -- Shot 6 (37.5 - 45.0s): Grand Finale Panorama Danau Cair Malam & Ledakan Kembang Api!
+                {
+                    dur = 7.5,
+                    p0 = Vector3.new(-22, 52, -1084), p1 = Vector3.new(-62, 108, -1034),
+                    l0 = Vector3.new(-28, 48, -1158), l1 = Vector3.new(-55, 68, -1175),
+                    fov0 = 64, fov1 = 72,
+                },
+            }
+        else
+            -- Fallback map umum (non-Hutan): 3 shot sinematik mengorbit & naik di atas posisi player
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local c = (hrp and hrp.Position) or Vector3.new(0, 20, 0)
+            shots = {
+                {
+                    dur = 15.0,
+                    p0 = c + Vector3.new(42, 18, 36),  p1 = c + Vector3.new(-36, 24, 42),
+                    l0 = c + Vector3.new(0, 6, 0),     l1 = c + Vector3.new(0, 10, 0),
+                    fov0 = 66, fov1 = 60,
+                },
+                {
+                    dur = 15.0,
+                    p0 = c + Vector3.new(-46, 26, -30), p1 = c + Vector3.new(38, 34, -44),
+                    l0 = c + Vector3.new(0, 10, 0),     l1 = c + Vector3.new(0, 14, 0),
+                    fov0 = 62, fov1 = 62,
+                },
+                {
+                    dur = 15.0,
+                    p0 = c + Vector3.new(35, 36, 35),  p1 = c + Vector3.new(65, 86, 65),
+                    l0 = c + Vector3.new(0, 16, 0),    l1 = c + Vector3.new(0, 32, 0),
+                    fov0 = 64, fov1 = 72,
+                },
+            }
+        end
+
+        -- Precompute start time setiap shot
+        local accum = 0
+        for _, sh in ipairs(shots) do
+            sh.t0 = accum
+            sh.t1 = accum + sh.dur
+            accum = sh.t1
+        end
+
+        -- Kembang api tersinkronisasi khusus saat pembukaan & finale 45s cinematic!
+        if launchers and #launchers > 0 then
+            task.delay(1.2, function()
+                if N.CinematicToken ~= cinTok or not N.CinematicActive then return end
+                for i = 1, math.min(2, #launchers) do
+                    launchFirework(launchers[i], myToken)
+                    task.wait(0.35)
+                end
+            end)
+            task.delay(37.8, function()
+                if N.CinematicToken ~= cinTok or not N.CinematicActive then return end
+                for i = 1, #launchers do
+                    if N.CinematicToken ~= cinTok or not N.CinematicActive then break end
+                    launchFirework(launchers[i], myToken)
+                    task.wait(0.32)
+                end
+            end)
+            task.delay(40.6, function()
+                if N.CinematicToken ~= cinTok or not N.CinematicActive then return end
+                for i = #launchers, 1, -1 do
+                    if N.CinematicToken ~= cinTok or not N.CinematicActive then break end
+                    launchFirework(launchers[i], myToken)
+                    task.wait(0.28)
+                end
+            end)
+        end
+
+        local startClock = os.clock()
+        local fadeOutMusicStarted = false
+
+        RunService:BindToRenderStep(CINEMATIC_BIND_NAME, Enum.RenderPriority.Camera.Value + 5, function()
+            if not N.CinematicActive or N.CinematicToken ~= cinTok or N.Token ~= myToken then
+                N.StopCinematic(true, false)
+                return
+            end
+
+            local elapsed = os.clock() - startClock
+            if elapsed >= CINEMATIC_DURATION then
+                N.StopCinematic(false, true)
+                return
+            end
+
+            -- Fade-out lagu halus 2.8 detik sebelum selesai (42.2s -> 45.0s)
+            if not fadeOutMusicStarted and elapsed >= (CINEMATIC_DURATION - 2.8) then
+                fadeOutMusicStarted = true
+                if N.CinematicMusic and N.CinematicMusic.Parent then
+                    pcall(function()
+                        TweenService:Create(N.CinematicMusic, TweenInfo.new(2.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Volume = 0 }):Play()
+                    end)
+                end
+            elseif not fadeOutMusicStarted and elapsed > 1.8 and N.CinematicMusic and N.CinematicMusic.Parent then
+                local wantVol = SeasonAudio.IsEnabled() and math.clamp(SeasonAudio.GetVolume() * 1.45, 0.25, 1.0) or 0
+                if math.abs(N.CinematicMusic.Volume - wantVol) > 0.03 then
+                    N.CinematicMusic.Volume = wantVol
+                end
+            end
+
+            -- Cari shot aktif saat ini
+            local sh = shots[#shots]
+            for i = 1, #shots do
+                if elapsed >= shots[i].t0 and elapsed < shots[i].t1 then
+                    sh = shots[i]
+                    break
+                end
+            end
+
+            local localT = math.clamp((elapsed - sh.t0) / sh.dur, 0, 1)
+            -- Smooth cubic ease-in-out
+            local ease = localT * localT * (3 - 2 * localT)
+            local pos  = sh.p0:Lerp(sh.p1, ease)
+            local look = sh.l0:Lerp(sh.l1, ease)
+            local fov  = sh.fov0 + (sh.fov1 - sh.fov0) * ease
+
+            -- Efek breathing lembut kamera sinematik
+            local swayY = math.sin(elapsed * 0.65) * 0.35
+            local curCam = getCamera()
+            if curCam then
+                curCam.CameraType = Enum.CameraType.Scriptable
+                curCam.FieldOfView = fov
+                curCam.CFrame = CFrame.lookAt(pos + Vector3.new(0, swayY, 0), look)
+            end
+
+            -- Crossfade hitam lembut di awal/akhir tiap shot + opening & closing
+            local fadeAlpha = 1
+            if elapsed < 1.0 then
+                fadeAlpha = elapsed / 1.0
+            elseif elapsed > (CINEMATIC_DURATION - 1.2) then
+                fadeAlpha = (CINEMATIC_DURATION - elapsed) / 1.2
+            else
+                local edge = math.min(elapsed - sh.t0, sh.t1 - elapsed)
+                if edge < 0.35 then
+                    fadeAlpha = math.clamp(edge / 0.35, 0.15, 1)
+                end
+            end
+            fadeFrame.BackgroundTransparency = math.clamp(fadeAlpha, 0, 1)
+
+            -- Animasi Judul Pembuka (0.8s - 5.6s) & Judul Penutup (38.8s - 43.8s)
+            if elapsed >= 0.8 and elapsed <= 5.6 then
+                titleLbl.Text = "✦  NEW YEAR 2027  ✦"
+                subLbl.Text = "Winter Night Festival"
+                local a = 1
+                if elapsed < 1.8 then a = (elapsed - 0.8) / 1.0
+                elseif elapsed > 4.4 then a = (5.6 - elapsed) / 1.2 end
+                local tr = 1 - math.clamp(a, 0, 1)
+                titleLbl.TextTransparency = tr
+                subLbl.TextTransparency = tr
+            elseif elapsed >= 38.8 and elapsed <= 43.8 then
+                titleLbl.Text = "HAPPY NEW YEAR 2027"
+                subLbl.Text = "KurooHUB • Winter Night Edition"
+                local a = 1
+                if elapsed < 39.8 then a = (elapsed - 38.8) / 1.0
+                elseif elapsed > 42.6 then a = (43.8 - elapsed) / 1.2 end
+                local tr = 1 - math.clamp(a, 0, 1)
+                titleLbl.TextTransparency = tr
+                subLbl.TextTransparency = tr
+            else
+                titleLbl.TextTransparency = 1
+                subLbl.TextTransparency = 1
+            end
+
+            -- Update sisa detik halus pada tombol Skip
+            local rem = math.max(0, math.ceil(CINEMATIC_DURATION - elapsed))
+            skipBtn.Text = string.format("Skip (%ds) »", rem)
+        end)
+    end
+
     function N.Start()
         N.Stop()
         N.Token = N.Token + 1
@@ -7488,10 +7981,12 @@ local NewYear2027Sys = (function()
 
             if N.Token == myToken then
                 if loadedBuild then
-                    notify("Season Mode", "New Year 2027 aktif! (Map Festival Hutan + Salju Malam + Danau Cair + Snowman + Kembang Api)", 3.5)
+                    notify("Season Mode", "New Year 2027 aktif! Memulai Camera Cinematic (45s) + About You...", 3.5)
                 else
-                    notify("Season Mode", "New Year 2027 aktif! (Malam Bersalju + Danau Cair + Snowman + Kembang Api)", 3)
+                    notify("Season Mode", "New Year 2027 aktif! Memulai Camera Cinematic (45s)...", 3)
                 end
+                -- 4b. Jalankan Camera Cinematic 45 detik (Cinematic Border ON + lagu About You!)
+                startCinematic(loadedBuild, launchers, myToken)
             end
 
             -- 5. Pertunjukan Kembang Api 3D berkelanjutan di langit malam!
@@ -8506,6 +9001,14 @@ cinematicBorderToggle = sectionBrightness:AddToggle({
         VisualEnv.SetCinematicBorder(state, false)
     end,
 })
+
+Season._SyncCinematicBorderUI = function(state)
+    isSyncingEnvUI = true
+    if cinematicBorderToggle then
+        pcall(function() cinematicBorderToggle:Set(state == true) end)
+    end
+    isSyncingEnvUI = false
+end
 
 sectionBrightness:AddButton({
     Name = "Reset Lighting",
