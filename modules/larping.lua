@@ -424,6 +424,83 @@ local function EnsureSpecialEffect(handle, effectType)
         sp.Name = "KurooRedSparkles"
         sp.SparkleColor = Color3.fromRGB(255, 55, 75)
         sp.Parent = handle
+    elseif effectType == "GhostlyMist" then
+        local smoke = Instance.new("Smoke")
+        smoke.Name = "KurooGhostMist"
+        smoke.Color = Color3.fromRGB(165, 245, 255)
+        smoke.Opacity = 0.32
+        smoke.RiseVelocity = 2.0
+        smoke.Size = 1.6
+        smoke.Parent = handle
+        local sp = Instance.new("Sparkles")
+        sp.Name = "KurooGhostSparkles"
+        sp.SparkleColor = Color3.fromRGB(190, 255, 245)
+        sp.Parent = handle
+    elseif effectType == "GhostlySparkles" then
+        local sp = Instance.new("Sparkles")
+        sp.Name = "KurooGhostlySparkles"
+        sp.SparkleColor = Color3.fromRGB(220, 245, 255)
+        sp.Parent = handle
+        local smoke = Instance.new("Smoke")
+        smoke.Name = "KurooGhostlyAura"
+        smoke.Color = Color3.fromRGB(185, 225, 255)
+        smoke.Opacity = 0.22
+        smoke.RiseVelocity = 1.6
+        smoke.Size = 1.4
+        smoke.Parent = handle
+    elseif effectType == "PumpkinEmbers" then
+        local fire = Instance.new("Fire")
+        fire.Name = "KurooPumpkinFire"
+        fire.Color = Color3.fromRGB(255, 130, 20)
+        fire.SecondaryColor = Color3.fromRGB(255, 215, 60)
+        fire.Heat = 7
+        fire.Size = 4
+        fire.Parent = handle
+        local sp = Instance.new("Sparkles")
+        sp.Name = "KurooPumpkinSparkles"
+        sp.SparkleColor = Color3.fromRGB(255, 165, 45)
+        sp.Parent = handle
+    elseif effectType == "PurpleFire" then
+        local fire = Instance.new("Fire")
+        fire.Name = "KurooPurpleFire"
+        fire.Color = Color3.fromRGB(155, 55, 255)
+        fire.SecondaryColor = Color3.fromRGB(225, 145, 255)
+        fire.Heat = 9
+        fire.Size = 5
+        fire.Parent = handle
+    elseif effectType == "RedFire" then
+        local fire = Instance.new("Fire")
+        fire.Name = "KurooRedFire"
+        fire.Color = Color3.fromRGB(235, 30, 35)
+        fire.SecondaryColor = Color3.fromRGB(255, 110, 40)
+        fire.Heat = 10
+        fire.Size = 5
+        fire.Parent = handle
+    elseif effectType == "PurpleSparkles" then
+        local sp = Instance.new("Sparkles")
+        sp.Name = "KurooPurpleSparkles"
+        sp.SparkleColor = Color3.fromRGB(185, 95, 255)
+        sp.Parent = handle
+    elseif effectType == "BlueSparkles" then
+        local sp = Instance.new("Sparkles")
+        sp.Name = "KurooBlueSparkles"
+        sp.SparkleColor = Color3.fromRGB(65, 150, 255)
+        sp.Parent = handle
+    elseif effectType == "OrangeSparkles" then
+        local sp = Instance.new("Sparkles")
+        sp.Name = "KurooOrangeSparkles"
+        sp.SparkleColor = Color3.fromRGB(255, 150, 45)
+        sp.Parent = handle
+    elseif effectType == "PinkSparkles" then
+        local sp = Instance.new("Sparkles")
+        sp.Name = "KurooPinkSparkles"
+        sp.SparkleColor = Color3.fromRGB(255, 115, 210)
+        sp.Parent = handle
+    elseif effectType == "GoldSparkles" then
+        local sp = Instance.new("Sparkles")
+        sp.Name = "KurooGoldSparkles"
+        sp.SparkleColor = Color3.fromRGB(255, 215, 75)
+        sp.Parent = handle
     end
 end
 
