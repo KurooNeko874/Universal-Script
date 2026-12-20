@@ -98,6 +98,11 @@ do
             "rbxassetid://9120769331",     -- Deep Forest Wind Ambience
             "rbxassetid://9056698612",     -- Wind Fallback
         },
+        NewYearNight = {
+            "rbxassetid://6455667685",     -- Soft Winter Night Wind Ambience
+            "rbxassetid://9120769331",     -- Night Breeze Fallback
+            "rbxassetid://9056698612",     -- Wind Fallback
+        },
     }
 
     local enabled = true
@@ -329,15 +334,15 @@ local function applySkyShaderPreset(presetName)
     if preset.Skybox then
         local sky = Instance.new("Sky")
         sky.Name            = "KurooShaderSky"
-        sky.SkyboxBk        = preset.Skybox.Bk
-        sky.SkyboxDn        = preset.Skybox.Dn
-        sky.SkyboxFt        = preset.Skybox.Ft
-        sky.SkyboxLf        = preset.Skybox.Lf
-        sky.SkyboxRt        = preset.Skybox.Rt
-        sky.SkyboxUp        = preset.Skybox.Up
-        sky.StarCount       = preset.Skybox.StarCount
-        sky.SunAngularSize  = preset.Skybox.SunSize
-        sky.MoonAngularSize = preset.Skybox.MoonSize
+        if preset.Skybox.Bk then sky.SkyboxBk = preset.Skybox.Bk end
+        if preset.Skybox.Dn then sky.SkyboxDn = preset.Skybox.Dn end
+        if preset.Skybox.Ft then sky.SkyboxFt = preset.Skybox.Ft end
+        if preset.Skybox.Lf then sky.SkyboxLf = preset.Skybox.Lf end
+        if preset.Skybox.Rt then sky.SkyboxRt = preset.Skybox.Rt end
+        if preset.Skybox.Up then sky.SkyboxUp = preset.Skybox.Up end
+        if preset.Skybox.StarCount ~= nil then sky.StarCount = preset.Skybox.StarCount end
+        if preset.Skybox.SunSize ~= nil then sky.SunAngularSize = preset.Skybox.SunSize end
+        if preset.Skybox.MoonSize ~= nil then sky.MoonAngularSize = preset.Skybox.MoonSize end
         sky.CelestialBodiesShown = true
         sky.Parent          = Lighting
     end
@@ -1381,6 +1386,14 @@ local function shouldSnowifyPart(part)
     if not part:IsA("BasePart") or part:IsA("Terrain") then return false end
     if part.Name == "KurooWeatherEmitter" or part.Transparency >= 0.95 then return false end
     if isCharacterDescendant(part) then return false end
+    local anc = part.Parent
+    while anc and anc ~= workspace do
+        local an = anc.Name
+        if an == "KurooNewYear2027" or an == "KurooSeasonGifts" or an == "KurooXmasZoo" or an == "KurooBuilder_Workspace" then
+            return false
+        end
+        anc = anc.Parent
+    end
 
     if SEASON_PART_MATERIALS[part.Material] then
         return true
@@ -1437,6 +1450,7 @@ local function disableSeasonMode(instant)
     if Season._StopChina then pcall(Season._StopChina) end
     if Season._StopAlien then pcall(Season._StopAlien) end
     if Season._StopJurassic then pcall(Season._StopJurassic) end
+    if Season._StopNewYear2027 then pcall(Season._StopNewYear2027) end
     if Season._RestoreWet then pcall(Season._RestoreWet) end
     SeasonAudio.Stop(instant == true)
     VisualEnv.SetCinematicBorder(false, instant == true)
@@ -2353,6 +2367,7 @@ local XmasZoo = (function()
             end
         end)
     end
+    Z.BuildSnowman = buildSnowman
     return Z
 end)()
 Season._StopZoo = XmasZoo.Stop
@@ -6845,6 +6860,692 @@ local JurassicSys = (function()
 end)()
 Season._StopJurassic = JurassicSys.Stop
 
+-- ===== NEW YEAR 2027 SYSTEM: CUSTOM FESTIVAL BUILD + ROADS + RANDOM SNOWMEN + 3D FIREWORKS SHOW =====
+local NewYear2027Sys = (function()
+    local N = {
+        Folder        = nil,
+        BuildFolder   = nil,
+        SnowmenFolder = nil,
+        FwFolder      = nil,
+        Token         = 0,
+        CachedData    = nil,
+        TerrainUndo   = {},
+    }
+
+    local HUTAN_PLACE_ID = 17577256698
+    local TAU = math.pi * 2
+    local FW_COLORS = {
+        Color3.fromRGB(255, 212, 68),   -- Emas Tahun Baru
+        Color3.fromRGB(255, 72, 92),    -- Merah Festival
+        Color3.fromRGB(68, 224, 255),   -- Cyan Neon
+        Color3.fromRGB(178, 96, 255),   -- Ungu Royal
+        Color3.fromRGB(84, 255, 146),   -- Zamrud Cerah
+        Color3.fromRGB(255, 118, 214),  -- Pink Sakura
+        Color3.fromRGB(255, 152, 56),   -- Oranye Hangat
+    }
+
+    local function restorePaintedTerrain()
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain and #N.TerrainUndo > 0 then
+            for i = #N.TerrainUndo, 1, -1 do
+                local u = N.TerrainUndo[i]
+                pcall(function()
+                    terrain:WriteVoxels(u.reg, 4, u.mats, u.occs)
+                end)
+            end
+        end
+        table.clear(N.TerrainUndo)
+    end
+
+    function N.Stop()
+        N.Token = N.Token + 1
+        if N.Folder then
+            pcall(function() N.Folder:Destroy() end)
+            N.Folder = nil
+            N.BuildFolder = nil
+            N.SnowmenFolder = nil
+            N.FwFolder = nil
+        end
+        restorePaintedTerrain()
+    end
+
+    local function loadBuildData()
+        if N.CachedData then return N.CachedData end
+
+        -- 1. Utamakan ambil dari GitHub data/newyear2027_hutan.json (compact JSON ~360KB, cepat di-decode C++)
+        if KUROO_DATA_BASE then
+            local ok, decoded = pcall(function()
+                local raw = game:HttpGet(KUROO_DATA_BASE .. "/newyear2027_hutan.json")
+                if type(raw) == "string" and #raw > 50 then
+                    return HttpService:JSONDecode(raw)
+                end
+            end)
+            if ok and type(decoded) == "table" and type(decoded.P) == "table" then
+                N.CachedData = decoded
+                return decoded
+            end
+        end
+
+        -- 2. Fallback file lokal executor (jika testing offline / sebelum CDN update)
+        if isfile and readfile then
+            local okDraft, draft = pcall(function()
+                if isfile("KurooBuilder_Drafts/NewYear2027_Hutan.json") then
+                    return HttpService:JSONDecode(readfile("KurooBuilder_Drafts/NewYear2027_Hutan.json"))
+                end
+            end)
+            if okDraft and type(draft) == "table" and type(draft.Parts) == "table" then
+                N.CachedData = draft
+                return draft
+            end
+        end
+        return nil
+    end
+
+    -- Cat jalan festival per chunk 32 stud (super cepat + 100% bisa di-undo bersih saat Reset Season!)
+    local function applyTerrainStrokesChunked(strokes, matPalette, myToken)
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if not terrain or not strokes or #strokes == 0 then return end
+
+        local CHUNK = 32
+        local chunkBuckets = {}
+        local chunkOrder = {}
+
+        for i = 1, #strokes do
+            local st = strokes[i]
+            local sx, sy, sz, sr, smat
+            if st[1] ~= nil then
+                sx, sy, sz, sr = st[1], st[2], st[3], st[4] or 12
+                local mName = matPalette and matPalette[st[5]] or "Ground"
+                smat = Enum.Material[mName] or Enum.Material.Ground
+            else
+                sx, sy, sz, sr = st.x, st.y, st.z, st.r or 12
+                smat = Enum.Material[st.mat or "Ground"] or Enum.Material.Ground
+            end
+            sr = math.clamp(sr, 4, 28)
+
+            local x0 = math.floor((sx - sr) / CHUNK) * CHUNK
+            local x1 = math.floor((sx + sr) / CHUNK) * CHUNK
+            local y0 = math.floor((sy - sr) / CHUNK) * CHUNK
+            local y1 = math.floor((sy + sr) / CHUNK) * CHUNK
+            local z0 = math.floor((sz - sr) / CHUNK) * CHUNK
+            local z1 = math.floor((sz + sr) / CHUNK) * CHUNK
+
+            local rec = { x = sx, y = sy, z = sz, rSq = sr * sr, mat = smat }
+            for cx = x0, x1, CHUNK do
+                for cy = y0, y1, CHUNK do
+                    for cz = z0, z1, CHUNK do
+                        local key = cx .. ":" .. cy .. ":" .. cz
+                        local bucket = chunkBuckets[key]
+                        if not bucket then
+                            bucket = { cx = cx, cy = cy, cz = cz, list = {} }
+                            chunkBuckets[key] = bucket
+                            chunkOrder[#chunkOrder + 1] = bucket
+                        end
+                        bucket.list[#bucket.list + 1] = rec
+                    end
+                end
+            end
+        end
+
+        for idx, bucket in ipairs(chunkOrder) do
+            if N.Token ~= myToken then return end
+            local reg = Region3.new(
+                Vector3.new(bucket.cx, bucket.cy, bucket.cz),
+                Vector3.new(bucket.cx + CHUNK, bucket.cy + CHUNK, bucket.cz + CHUNK)
+            ):ExpandToGrid(4)
+
+            local okRead, mats, occs = pcall(function()
+                return terrain:ReadVoxels(reg, 4)
+            end)
+            if okRead and mats and occs then
+                local sz = mats.Size
+                local minCorner = reg.CFrame.Position - reg.Size * 0.5
+                local list = bucket.list
+                local nList = #list
+                local origCopyM, origCopyO = nil, nil
+                local changed = false
+
+                for x = 1, sz.X do
+                    local vx = minCorner.X + (x - 0.5) * 4
+                    for y = 1, sz.Y do
+                        local vy = minCorner.Y + (y - 0.5) * 4
+                        for z = 1, sz.Z do
+                            local curM = mats[x][y][z]
+                            local curO = occs[x][y][z]
+                            if curM ~= Enum.Material.Air and curM ~= Enum.Material.Water and curO > 0.05 then
+                                local vz = minCorner.Z + (z - 0.5) * 4
+                                local targetMat = nil
+                                for k = 1, nList do
+                                    local st = list[k]
+                                    local dx, dy, dz = vx - st.x, vy - st.y, vz - st.z
+                                    if (dx * dx + dy * dy + dz * dz) <= st.rSq then
+                                        targetMat = st.mat
+                                    end
+                                end
+                                if targetMat and targetMat ~= curM then
+                                    if not origCopyM then
+                                        -- Snapshot voxel asli chunk tepat sebelum diubah pertama kali
+                                        origCopyM, origCopyO = {}, {}
+                                        for ax = 1, sz.X do
+                                            origCopyM[ax], origCopyO[ax] = {}, {}
+                                            for ay = 1, sz.Y do
+                                                origCopyM[ax][ay], origCopyO[ax][ay] = {}, {}
+                                                for az = 1, sz.Z do
+                                                    origCopyM[ax][ay][az] = mats[ax][ay][az]
+                                                    origCopyO[ax][ay][az] = occs[ax][ay][az]
+                                                end
+                                            end
+                                        end
+                                        origCopyM.Size = sz
+                                        origCopyO.Size = sz
+                                    end
+                                    mats[x][y][z] = targetMat
+                                    changed = true
+                                end
+                            end
+                        end
+                    end
+                end
+
+                if changed then
+                    table.insert(N.TerrainUndo, { reg = reg, mats = origCopyM, occs = origCopyO })
+                    pcall(function() terrain:WriteVoxels(reg, 4, mats, occs) end)
+                end
+            end
+
+            if idx % 4 == 0 then task.wait() end
+        end
+    end
+
+    -- Spawn semua 5.833 part bangunan custom New Year 2027 secara chunked (0 freeze!)
+    local function spawnBuildParts(data, parentFolder, myToken)
+        local rad = math.rad
+        local newV3 = Vector3.new
+        local newCF = CFrame.new
+        local cfAng = CFrame.Angles
+        local rgb = Color3.fromRGB
+        local batchSize = isMobile and 65 or 100
+
+        local function createSignGui(part, text)
+            local sg = Instance.new("SurfaceGui")
+            sg.Name = "KurooSignGui"
+            sg.Face = Enum.NormalId.Front
+            sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+            sg.PixelsPerStud = 38
+            sg.Parent = part
+            local lbl = Instance.new("TextLabel")
+            lbl.Name = "SignLabel"
+            lbl.Size = UDim2.fromScale(1, 1)
+            lbl.BackgroundTransparency = 1
+            lbl.Font = Enum.Font.GothamBlack
+            lbl.TextScaled = true
+            lbl.TextColor3 = rgb(255, 216, 86)
+            lbl.TextStrokeTransparency = 0.2
+            lbl.Text = tostring(text)
+            lbl.Parent = sg
+        end
+
+        if type(data.P) == "table" then
+            -- Format compact JSON (palette-indexed)
+            local C, M, K, P = data.C, data.M, data.K, data.P
+            local matEnums = {}
+            for i = 1, #M do
+                matEnums[i] = Enum.Material[M[i]] or Enum.Material.SmoothPlastic
+            end
+            local colObjs = {}
+            for i = 1, #K do
+                local kc = K[i]
+                colObjs[i] = rgb(kc[1], kc[2], kc[3])
+            end
+
+            for i = 1, #P do
+                if N.Token ~= myToken or not parentFolder or not parentFolder.Parent then return end
+                local r = P[i]
+                local cls = C[r[1]] or "Part"
+                local p = Instance.new(cls)
+                p.Anchored = true
+                p.TopSurface = Enum.SurfaceType.Smooth
+                p.BottomSurface = Enum.SurfaceType.Smooth
+                p.Material = matEnums[r[2]] or Enum.Material.SmoothPlastic
+                p.Color = colObjs[r[3]] or rgb(200, 200, 200)
+                p.Size = newV3(r[10], r[11], r[12])
+                p.CFrame = newCF(r[4], r[5], r[6]) * cfAng(rad(r[7]), rad(r[8]), rad(r[9]))
+
+                local flags = r[13] or 0
+                local noCollide = (flags % 2) >= 1
+                local hasCyl    = (math.floor(flags / 2) % 2) >= 1
+                local isBall    = (math.floor(flags / 4) % 2) >= 1
+                local isCylShp  = (math.floor(flags / 8) % 2) >= 1
+
+                p.CanCollide = not noCollide
+                if cls == "Part" then
+                    if isBall then p.Shape = Enum.PartType.Ball
+                    elseif isCylShp then p.Shape = Enum.PartType.Cylinder end
+                end
+                if hasCyl then
+                    Instance.new("CylinderMesh", p)
+                end
+
+                local opt = r[14]
+                if opt then
+                    if opt.sh and cls == "Part" then
+                        pcall(function() p.Shape = Enum.PartType[opt.sh] end)
+                    end
+                    if opt.tr then p.Transparency = opt.tr end
+                    if opt.sm then
+                        local smd = opt.sm
+                        local sm = Instance.new("SpecialMesh")
+                        pcall(function() sm.MeshType = Enum.MeshType[smd[1]] end)
+                        if smd[2] and #smd[2] > 0 then pcall(function() sm.MeshId = smd[2] end) end
+                        if smd[3] and #smd[3] > 0 then pcall(function() sm.TextureId = smd[3] end) end
+                        sm.Scale = newV3(smd[4] or 1, smd[5] or 1, smd[6] or 1)
+                        sm.Parent = p
+                    end
+                    if opt.pl then
+                        local pld = opt.pl
+                        local pl = Instance.new("PointLight")
+                        pl.Brightness = pld[1] or 1.8
+                        pl.Range = pld[2] or 26
+                        pl.Color = rgb(pld[3] or 255, pld[4] or 214, pld[5] or 132)
+                        pl.Parent = p
+                    end
+                    if opt.txt then
+                        createSignGui(p, opt.txt)
+                    end
+                end
+
+                p.Parent = parentFolder
+                if i % batchSize == 0 then task.wait() end
+            end
+        elseif type(data.Parts) == "table" then
+            -- Fallback format raw draft JSON
+            local SAFE_CLS = { Part = "Part", WedgePart = "WedgePart", CornerWedgePart = "CornerWedgePart", TrussPart = "TrussPart", Seat = "Seat" }
+            for i, e in ipairs(data.Parts) do
+                if N.Token ~= myToken or not parentFolder or not parentFolder.Parent then return end
+                local cls = SAFE_CLS[e.c] or "Part"
+                local p = Instance.new(cls)
+                p.Anchored = true
+                p.TopSurface = Enum.SurfaceType.Smooth
+                p.BottomSurface = Enum.SurfaceType.Smooth
+                p.Material = Enum.Material[e.mat] or Enum.Material.SmoothPlastic
+                p.Color = rgb(e.col[1], e.col[2], e.col[3])
+                p.Size = newV3(e.s[1], e.s[2], e.s[3])
+                p.CFrame = newCF(e.p[1], e.p[2], e.p[3]) * cfAng(rad(e.r[1]), rad(e.r[2]), rad(e.r[3]))
+                p.Transparency = e.tr or 0
+                p.CanCollide = (e.cc ~= false)
+                if e.sh and cls == "Part" then pcall(function() p.Shape = Enum.PartType[e.sh] end) end
+                if e.cm then Instance.new("CylinderMesh", p) end
+                if e.sm then
+                    local sm = Instance.new("SpecialMesh")
+                    pcall(function() sm.MeshType = Enum.MeshType[e.sm.mt] end)
+                    if e.sm.id and #e.sm.id > 0 then pcall(function() sm.MeshId = e.sm.id end) end
+                    if e.sm.tx and #e.sm.tx > 0 then pcall(function() sm.TextureId = e.sm.tx end) end
+                    if e.sm.sc then sm.Scale = newV3(e.sm.sc[1], e.sm.sc[2], e.sm.sc[3]) end
+                    sm.Parent = p
+                end
+                if e.pl then
+                    local pl = Instance.new("PointLight")
+                    pl.Brightness, pl.Range = e.pl.b, e.pl.rg
+                    pl.Color = rgb(e.pl.col[1], e.pl.col[2], e.pl.col[3])
+                    pl.Parent = p
+                end
+                if e.txt then createSignGui(p, e.txt) end
+                p.Parent = parentFolder
+                if i % batchSize == 0 then task.wait() end
+            end
+        end
+    end
+
+    -- Peluncur Kembang Api 3D Malam Tahun Baru 2027 (roket + ledakan 2-layer + asap smoke_main.dds + flash + SFX 3D)
+    local function launchFirework(originPos, myToken)
+        task.spawn(function()
+            if N.Token ~= myToken or not N.FwFolder or not N.FwFolder.Parent then return end
+            local col1 = FW_COLORS[math.random(1, #FW_COLORS)]
+            local col2 = FW_COLORS[math.random(1, #FW_COLORS)]
+
+            local rocket = Instance.new("Part")
+            rocket.Name = "KurooNY2027Firework"
+            rocket.Size = Vector3.new(0.6, 1.5, 0.6)
+            rocket.Color = col1
+            rocket.Material = Enum.Material.Neon
+            rocket.Anchored = true
+            rocket.CanCollide = false
+            rocket.CanTouch = false
+            rocket.CanQuery = false
+            rocket.CFrame = CFrame.new(originPos + Vector3.new(0, 2.6, 0))
+            rocket.Parent = N.FwFolder
+
+            local trail = Instance.new("ParticleEmitter")
+            trail.Color = ColorSequence.new(Color3.fromRGB(255, 240, 175), col1)
+            trail.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.72), NumberSequenceKeypoint.new(1, 0.05) })
+            trail.LightEmission = 1
+            trail.Speed = NumberRange.new(2, 6)
+            trail.Lifetime = NumberRange.new(0.35, 0.72)
+            trail.Rate = 60
+            trail.Parent = rocket
+
+            local targetH = math.random(68, 118)
+            local driftX = (math.random() - 0.5) * 24
+            local driftZ = (math.random() - 0.5) * 24
+            local dur = 1.15 + math.random() * 0.35
+            local t0 = os.clock()
+            while os.clock() - t0 < dur and rocket.Parent and N.Token == myToken do
+                local a = (os.clock() - t0) / dur
+                local ease = 1 - (1 - a) * (1 - a)
+                rocket.CFrame = CFrame.new(
+                    originPos.X + driftX * ease,
+                    originPos.Y + 2.6 + targetH * ease,
+                    originPos.Z + driftZ * ease
+                )
+                RunService.Heartbeat:Wait()
+            end
+            if not rocket.Parent or N.Token ~= myToken then
+                pcall(function() rocket:Destroy() end)
+                return
+            end
+
+            trail.Enabled = false
+            rocket.Transparency = 1
+
+            -- Layer 1: Ledakan bintang kembang api utama (chrysanthemum)
+            local burst = Instance.new("ParticleEmitter")
+            burst.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+                ColorSequenceKeypoint.new(0.25, col1),
+                ColorSequenceKeypoint.new(1, col2),
+            })
+            burst.Size = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 1.45),
+                NumberSequenceKeypoint.new(0.55, 0.9),
+                NumberSequenceKeypoint.new(1, 0.05),
+            })
+            burst.LightEmission = 1
+            burst.Speed = NumberRange.new(28, 62)
+            burst.Drag = 2.3
+            burst.Acceleration = Vector3.new(0, -17, 0)
+            burst.SpreadAngle = Vector2.new(180, 180)
+            burst.Lifetime = NumberRange.new(1.25, 2.25)
+            burst.Rate = 0
+            burst.Parent = rocket
+            burst:Emit(isMobile and 70 or 115)
+
+            -- Layer 2: Cincin percikan emas bagian dalam
+            local inner = Instance.new("ParticleEmitter")
+            inner.Color = ColorSequence.new(Color3.fromRGB(255, 246, 200), Color3.fromRGB(255, 202, 72))
+            inner.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0.04) })
+            inner.LightEmission = 1
+            inner.Speed = NumberRange.new(12, 26)
+            inner.Drag = 2.6
+            inner.Acceleration = Vector3.new(0, -14, 0)
+            inner.SpreadAngle = Vector2.new(180, 180)
+            inner.Lifetime = NumberRange.new(0.9, 1.55)
+            inner.Rate = 0
+            inner.Parent = rocket
+            inner:Emit(isMobile and 30 or 50)
+
+            -- Layer 3: Asap kembang api volumetrik halus (smoke_main.dds)
+            local smoke = Instance.new("ParticleEmitter")
+            smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
+            smoke.Color = ColorSequence.new(Color3.fromRGB(220, 224, 236), Color3.fromRGB(140, 148, 168))
+            smoke.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 1),
+                NumberSequenceKeypoint.new(0.2, 0.58),
+                NumberSequenceKeypoint.new(0.65, 0.78),
+                NumberSequenceKeypoint.new(1, 1),
+            })
+            smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 6), NumberSequenceKeypoint.new(1, 22) })
+            smoke.LightInfluence = 0.85
+            smoke.Speed = NumberRange.new(4, 12)
+            smoke.Drag = 2.2
+            smoke.Acceleration = Vector3.new(2.2, 1.2, -1.4)
+            smoke.Rotation = NumberRange.new(0, 360)
+            smoke.RotSpeed = NumberRange.new(-25, 25)
+            smoke.SpreadAngle = Vector2.new(180, 180)
+            smoke.Lifetime = NumberRange.new(2.2, 3.6)
+            smoke.Rate = 0
+            smoke.Parent = rocket
+            smoke:Emit(isMobile and 6 or 12)
+
+            -- Kilatan cahaya langit
+            local flash = Instance.new("PointLight")
+            flash.Color = col1
+            flash.Brightness = 5.5
+            flash.Range = 60
+            flash.Parent = rocket
+
+            -- Suara ledakan kembang api 3D (mengikuti toggle & volume Suara Musim!)
+            if SeasonAudio.IsEnabled() then
+                local vol = math.clamp(SeasonAudio.GetVolume() * 1.35, 0, 1.2)
+                if vol > 0.02 then
+                    local boom = Instance.new("Sound")
+                    boom.SoundId = "rbxassetid://12222084"
+                    boom.Volume = vol
+                    boom.PlaybackSpeed = 0.88 + math.random() * 0.42
+                    boom.RollOffMaxDistance = 540
+                    boom.RollOffMinDistance = 45
+                    boom.Parent = rocket
+                    pcall(function() boom:Play() end)
+                end
+            end
+
+            task.delay(0.4, function()
+                if flash and flash.Parent then flash.Brightness = 0 end
+            end)
+            task.delay(3.8, function()
+                if rocket and rocket.Parent then pcall(function() rocket:Destroy() end) end
+            end)
+        end)
+    end
+
+    -- Spawn Manusia Salju 3D acak seperti Winter (strict Terrain-only, anti nabrak bangunan/jalan festival!)
+    local function spawnRandomSnowmen(myToken)
+        if not XmasZoo or not XmasZoo.BuildSnowman then return end
+        local folder = N.SnowmenFolder
+        if not folder or not folder.Parent then return end
+
+        local char = LocalPlayer.Character
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local cam = getCamera()
+        local center = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.new(0, 30, 0)
+        local useTerrainOnly, terrainInst = detectTerrainGround(center)
+
+        local excludeList = { folder }
+        if N.BuildFolder then table.insert(excludeList, N.BuildFolder) end
+        if N.FwFolder then table.insert(excludeList, N.FwFolder) end
+        if weatherPart then table.insert(excludeList, weatherPart) end
+        if Snow3D.folder then table.insert(excludeList, Snow3D.folder) end
+        if char then table.insert(excludeList, char) end
+
+        local buildOverlap = OverlapParams.new()
+        buildOverlap.FilterType = Enum.RaycastFilterType.Include
+        buildOverlap.FilterDescendantsInstances = N.BuildFolder and { N.BuildFolder } or {}
+
+        local smRings = isMobile and {
+            { rMin = 18,   rMax = 95,   quota = 6,  minSep = 14, high = false },
+            { rMin = 95,   rMax = 320,  quota = 7,  minSep = 18, high = true  },
+            { rMin = 320,  rMax = 900,  quota = 8,  minSep = 22, high = true  },
+            { rMin = 900,  rMax = 1500, quota = 7,  minSep = 24, high = true  },
+            { rMin = 1500, rMax = 2000, quota = 7,  minSep = 24, high = true  },
+        } or {
+            { rMin = 18,   rMax = 95,   quota = 10, minSep = 14, high = false },
+            { rMin = 95,   rMax = 320,  quota = 12, minSep = 18, high = true  },
+            { rMin = 320,  rMax = 900,  quota = 14, minSep = 22, high = true  },
+            { rMin = 900,  rMax = 1500, quota = 10, minSep = 24, high = true  },
+            { rMin = 1500, rMax = 2000, quota = 10, minSep = 24, high = true  },
+        }
+
+        local placed = {}
+        local rayOps = 0
+        for _, ring in ipairs(smRings) do
+            local ringPlaced = 0
+            local attempts = 0
+            local maxAttempts = ring.quota * 16
+            while ringPlaced < ring.quota and attempts < maxAttempts do
+                if N.Token ~= myToken or not folder.Parent then return end
+                attempts = attempts + 1
+                rayOps = rayOps + 1
+
+                local angle = math.random() * TAU
+                local u = math.random()
+                local dist = math.sqrt(ring.rMin * ring.rMin + u * (ring.rMax * ring.rMax - ring.rMin * ring.rMin))
+                local rx = center.X + math.cos(angle) * dist
+                local rz = center.Z + math.sin(angle) * dist
+
+                local hit = findGroundHitSmart(rx, rz, center.Y, excludeList, ring.high, 0.62, useTerrainOnly, terrainInst)
+                if hit and hit.Material ~= Enum.Material.Pavement and hit.Material ~= Enum.Material.Ground then
+                    local okSpot = true
+                    for _, p in ipairs(placed) do
+                        if (p - hit.Position).Magnitude < ring.minSep then
+                            okSpot = false
+                            break
+                        end
+                    end
+                    -- Jangan spawn di dalam stand/pagar/panggung/bangunan NewYear 2027!
+                    if okSpot and N.BuildFolder then
+                        local okOv, hits = pcall(function()
+                            return workspace:GetPartBoundsInBox(
+                                CFrame.new(hit.Position + Vector3.new(0, 3.4, 0)),
+                                Vector3.new(6.0, 6.6, 6.0),
+                                buildOverlap
+                            )
+                        end)
+                        if okOv and hits and #hits > 0 then
+                            okSpot = false
+                        end
+                    end
+                    if okSpot then
+                        placed[#placed + 1] = hit.Position
+                        ringPlaced = ringPlaced + 1
+                        local dx, dz = center.X - hit.Position.X, center.Z - hit.Position.Z
+                        local yaw = math.atan2(-dx, -dz) + (math.random() - 0.5)
+                        XmasZoo.BuildSnowman(hit.Position, yaw, folder)
+                    end
+                end
+                if rayOps % 16 == 0 then task.wait() end
+            end
+        end
+    end
+
+    function N.Start()
+        N.Stop()
+        N.Token = N.Token + 1
+        local myToken = N.Token
+
+        local rootFolder = Instance.new("Folder")
+        rootFolder.Name = "KurooNewYear2027"
+        rootFolder.Parent = workspace
+        N.Folder = rootFolder
+
+        local buildF = Instance.new("Folder")
+        buildF.Name = "Build"
+        buildF.Parent = rootFolder
+        N.BuildFolder = buildF
+
+        local smF = Instance.new("Folder")
+        smF.Name = "Snowmen"
+        smF.Parent = rootFolder
+        N.SnowmenFolder = smF
+
+        local fwF = Instance.new("Folder")
+        fwF.Name = "Fireworks"
+        fwF.Parent = rootFolder
+        N.FwFolder = fwF
+
+        task.spawn(function()
+            local launchers = {}
+            local loadedBuild = false
+
+            if game.PlaceId == HUTAN_PLACE_ID then
+                local data = loadBuildData()
+                if N.Token ~= myToken then return end
+                if data then
+                    -- 1. Cat jalan festival di Terrain (chunked + bisa di-undo)
+                    local strokes = data.T or data.TerrainStrokes
+                    if strokes and #strokes > 0 then
+                        applyTerrainStrokesChunked(strokes, data.M, myToken)
+                    end
+                    if N.Token ~= myToken then return end
+
+                    -- 2. Spawn seluruh bangunan festival custom (chunked, 0 lag)
+                    spawnBuildParts(data, buildF, myToken)
+                    if N.Token ~= myToken then return end
+                    loadedBuild = true
+
+                    -- 3. Ambil koordinat 4 Peluncur Kembang Api
+                    local rawFw = data.F or data.FireworkLaunchers
+                    if type(rawFw) == "table" then
+                        for _, f in ipairs(rawFw) do
+                            launchers[#launchers + 1] = Vector3.new(f[1], f[2], f[3])
+                        end
+                    end
+                end
+            end
+
+            -- 4. Spawn Manusia Salju 3D acak seperti Winter (menghindari area bangunan & jalan)
+            task.spawn(function()
+                spawnRandomSnowmen(myToken)
+            end)
+
+            if N.Token == myToken then
+                if loadedBuild then
+                    notify("Season Mode", "New Year 2027 aktif! (Map Festival Hutan + Salju Malam + Danau Cair + Snowman + Kembang Api)", 3.5)
+                else
+                    notify("Season Mode", "New Year 2027 aktif! (Malam Bersalju + Danau Cair + Snowman + Kembang Api)", 3)
+                end
+            end
+
+            -- 5. Pertunjukan Kembang Api 3D berkelanjutan di langit malam!
+            local cycle = 0
+            while N.Token == myToken and fwF and fwF.Parent do
+                cycle = cycle + 1
+                local char = LocalPlayer.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                local pPos = hrp and hrp.Position
+
+                local useLaunchers = false
+                if #launchers > 0 then
+                    if not pPos then
+                        useLaunchers = true
+                    else
+                        -- Cek apakah player cukup dekat dengan festival (< 950 stud)
+                        for _, lp in ipairs(launchers) do
+                            if (lp - pPos).Magnitude < 950 then
+                                useLaunchers = true
+                                break
+                            end
+                        end
+                    end
+                end
+
+                if useLaunchers then
+                    if cycle % 4 == 0 then
+                        -- Grand Volley: 3-4 peluncur menembak bergantian cepat!
+                        for i = 1, #launchers do
+                            if N.Token ~= myToken then break end
+                            launchFirework(launchers[i], myToken)
+                            task.wait(0.28)
+                        end
+                    else
+                        local pick = launchers[math.random(1, #launchers)]
+                        launchFirework(pick, myToken)
+                    end
+                elseif pPos then
+                    -- Map lain / jauh dari festival: luncurkan kembang api estetik di sekitar pemain
+                    local ang = math.random() * TAU
+                    local dist = 65 + math.random() * 115
+                    local spot = Vector3.new(pPos.X + math.cos(ang) * dist, pPos.Y, pPos.Z + math.sin(ang) * dist)
+                    launchFirework(spot, myToken)
+                end
+
+                task.wait(2.1 + math.random() * 2.2)
+            end
+        end)
+    end
+
+    return N
+end)()
+Season._StopNewYear2027 = NewYear2027Sys.Stop
+
 local function applySeasonMode(modeName)
     seasonTaskId = seasonTaskId + 1
     local myTaskId = seasonTaskId
@@ -6863,6 +7564,7 @@ local function applySeasonMode(modeName)
         pcall(ChinaBambooSys.Stop)
         pcall(AlienInvasionSys.Stop)
         pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         activeSeasonMode = "Christmas Winter"
@@ -6981,6 +7683,7 @@ local function applySeasonMode(modeName)
         pcall(ChinaBambooSys.Stop)
         pcall(AlienInvasionSys.Stop)
         pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
         activeSeasonMode = "Musim Hujan"
@@ -7020,6 +7723,7 @@ local function applySeasonMode(modeName)
         pcall(ChinaBambooSys.Stop)
         pcall(AlienInvasionSys.Stop)
         pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -7093,6 +7797,7 @@ local function applySeasonMode(modeName)
         pcall(ChinaBambooSys.Stop)
         pcall(AlienInvasionSys.Stop)
         pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -7181,6 +7886,7 @@ local function applySeasonMode(modeName)
         pcall(ChinaBambooSys.Stop)
         pcall(AlienInvasionSys.Stop)
         pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -7250,6 +7956,7 @@ local function applySeasonMode(modeName)
         pcall(ChinaBambooSys.Stop)
         pcall(AlienInvasionSys.Stop)
         pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -7371,6 +8078,7 @@ local function applySeasonMode(modeName)
         pcall(ChinaBambooSys.Stop)
         pcall(AlienInvasionSys.Stop)
         pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -7488,6 +8196,7 @@ local function applySeasonMode(modeName)
         pcall(ChinaBambooSys.Stop)
         pcall(AlienInvasionSys.Stop)
         pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
         pcall(restoreWetGround)
         VisualEnv.SetCinematicBorder(false, false)
         restoreSeasonMap(true)
@@ -7569,6 +8278,123 @@ local function applySeasonMode(modeName)
         end
 
         pcall(JurassicSys.Start)
+    elseif modeName == "New Year 2027" then
+        clearSeasonGifts()
+        pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
+        pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
+        pcall(restoreWetGround)
+        VisualEnv.SetCinematicBorder(false, false)
+        restoreSeasonMap(true)
+        setWeatherMode("Normal")
+        activeSeasonMode = "New Year 2027"
+        Season.Active = "New Year 2027"
+        notify("Season Mode", "Mengaktifkan New Year 2027 (Malam Bersalju + Festival Hutan + Danau Cair + Snowman + Kembang Api)...", 3)
+
+        -- 1. Suasana Malam Tahun Baru Berbintang + Bloom Hangat (agar neon, lampion, Torii & kembang api menyala memukau!)
+        if not SkyShaderPresets["New Year 2027"] then
+            SkyShaderPresets["New Year 2027"] = {
+                ClockTime  = 23.25,
+                Brightness = 1.25,
+                Ambient    = Color3.fromRGB(52, 64, 94),
+                Outdoor    = Color3.fromRGB(78, 96, 136),
+                Exposure   = 0.12,
+                Skybox = {
+                    StarCount = 5000,
+                    SunSize   = 8,
+                    MoonSize  = 15,
+                },
+                Atmosphere = {
+                    Density = 0.30,
+                    Offset  = 0.12,
+                    Color   = Color3.fromRGB(38, 56, 92),
+                    Decay   = Color3.fromRGB(16, 24, 46),
+                    Glare   = 0.15,
+                    Haze    = 1.65,
+                },
+                Bloom = { Intensity = 0.72, Size = 28, Threshold = 0.82 },
+                CC    = { Brightness = 0.02, Contrast = 0.12, Saturation = 0.10, TintColor = Color3.fromRGB(224, 234, 255) },
+                SunRays = { Intensity = 0.0, Spread = 0.5 },
+                Clouds = { Cover = 0.38, Density = 0.42, Color = Color3.fromRGB(46, 60, 92) },
+            }
+        end
+        applySkyShaderPreset("New Year 2027")
+
+        -- 2. Hujan Salju 3D (Preset Winter) + Suara Malam Musim Dingin
+        setWeatherMode("Snowfall (Salju)")
+        SeasonAudio.Play("NewYearNight")
+
+        -- 3. Warna Terrain Salju Preset Winter (dengan kontras frost halus pada jalan festival & TANPA membekukan air!)
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            local nyTerrainOverrides = {
+                [Enum.Material.Ground]   = Color3.fromRGB(158, 152, 148), -- Jalan tanah festival tetap terbaca di atas salju
+                [Enum.Material.Pavement] = Color3.fromRGB(174, 188, 208), -- Trotoar/alun-alun frost
+                [Enum.Material.Sand]     = Color3.fromRGB(208, 216, 226), -- Tepi danau berembun salju
+            }
+            for mat, snowCol in pairs(SEASON_TERRAIN_SNOW_COLORS) do
+                if seasonTerrainSnapshots[mat] == nil then
+                    local ok, orig = pcall(function() return terrain:GetMaterialColor(mat) end)
+                    if ok and orig then
+                        seasonTerrainSnapshots[mat] = orig
+                    end
+                end
+                pcall(function()
+                    terrain:SetMaterialColor(mat, nyTerrainOverrides[mat] or snowCol)
+                end)
+            end
+
+            -- AIR TETAP CAIR (TIDAK DIBEKUKAN!) -> Air danau malam reflektif untuk memantulkan Torii Gate & kembang api!
+            if not seasonWaterPropsSnap then
+                seasonWaterPropsSnap = {
+                    WaterColor        = terrain.WaterColor,
+                    WaterWaveSize     = terrain.WaterWaveSize,
+                    WaterWaveSpeed    = terrain.WaterWaveSpeed,
+                    WaterTransparency = terrain.WaterTransparency,
+                    WaterReflectance  = terrain.WaterReflectance,
+                }
+            end
+            pcall(function()
+                terrain.WaterColor        = Color3.fromRGB(18, 38, 68)
+                terrain.WaterTransparency = 0.22
+                terrain.WaterReflectance  = 0.72
+                terrain.WaterWaveSize     = 0.08
+                terrain.WaterWaveSpeed    = 5
+            end)
+        end
+
+        -- 4. Ubah part rumput/tanah map menjadi salju (LEWATI air & LEWATI bangunan custom KurooNewYear2027!) + Start NewYear2027Sys
+        task.spawn(function()
+            local descendants = workspace:GetDescendants()
+            local processed = 0
+            for _, inst in ipairs(descendants) do
+                if seasonTaskId ~= myTaskId then return end
+                if not isWaterPart(inst) and shouldSnowifyPart(inst) then
+                    if not seasonPartSnapshots[inst] then
+                        seasonPartSnapshots[inst] = {
+                            Color = inst.Color,
+                            Material = inst.Material,
+                        }
+                    end
+                    local isStone = (inst.Material == Enum.Material.Rock or inst.Material == Enum.Material.Slate)
+                    pcall(function()
+                        inst.Material = Enum.Material.Snow
+                        inst.Color = isStone and Color3.fromRGB(222, 234, 248) or Color3.fromRGB(238, 245, 255)
+                    end)
+                end
+                processed = processed + 1
+                if processed % 350 == 0 then
+                    task.wait()
+                end
+            end
+            if seasonTaskId == myTaskId then
+                pcall(NewYear2027Sys.Start)
+            end
+        end)
     end
 end
 
@@ -7596,6 +8422,7 @@ seasonDropdown = sectionSeason:AddDropdown({
         "Musim Gugur (Autumn)",
         "Alien Invasion",
         "Jurassic Era",
+        "New Year 2027",
     },
     Default = "Normal (OFF)",
     Callback = function(modeName)
