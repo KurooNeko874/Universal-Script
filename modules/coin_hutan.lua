@@ -774,4 +774,488 @@ return function(ctx)
             coinsChangedConn = nil
         end
     end)
+
+    -- ========================================================================
+    -- TAB BARU: GODZILLA (Hutan) — KHUSUS OWNER (TESTING)
+    -- Menghapus pohon map Hutan (workspace.Forest) + Spawn Godzilla Minus One
+    -- AssetId 116939583685008 ukuran raksasa 20x Godzilla Disaster Mode!
+    -- ========================================================================
+    local OWNER_USERNAMES = {
+        ["kurooneko874"]  = true,
+        ["kurooneko1140"] = true,
+    }
+    local function isOwnerPlayer()
+        return LocalPlayer and OWNER_USERNAMES[string.lower(tostring(LocalPlayer.Name or ""))] == true
+    end
+
+    if isOwnerPlayer() then
+        local SoundService = game:GetService("SoundService")
+        local GODZILLA_ASSET_ID = 116939583685008
+        local DISASTER_GODZILLA_HEIGHT = 55 -- Tinggi Godzilla Disaster Mode (~55 stud)
+
+        local gzEnabled      = false
+        local gzRemoveTrees  = true
+        local gzScaleMult    = 20  -- Default 20x lipat (~1.100 studs!)
+        local gzSpawnDist    = 420 -- Jarak depan kamera agar seluruh tubuh raksasa terlihat utuh
+        local gzRotOffsetDeg = 0
+        local gzToken        = 0
+
+        local cachedTemplate = nil
+        local activeModel    = nil
+        local activeBaseCF   = nil
+        local activeAnimConn = nil
+        local camShakeAmt    = 0
+        local removedTrees   = {} -- { { obj = Instance, parent = Instance }, ... }
+        local treesCleared   = false
+
+        local function isCharacterModel(inst)
+            return inst and inst:IsA("Model") and inst:FindFirstChildOfClass("Humanoid") ~= nil
+        end
+
+        local function clearForestTrees()
+            if treesCleared then return #removedTrees end
+            treesCleared = true
+            local count = 0
+
+            -- 1. Hapus seluruh pohon di dalam workspace.Forest (kecuali folder Butterfly)
+            local forest = workspace:FindFirstChild("Forest")
+            if forest then
+                local children = forest:GetChildren()
+                for i, ch in ipairs(children) do
+                    local low = string.lower(ch.Name)
+                    if low ~= "butterfly" then
+                        table.insert(removedTrees, { obj = ch, parent = forest })
+                        pcall(function() ch.Parent = nil end)
+                        count = count + 1
+                        if i % 150 == 0 then task.wait() end
+                    end
+                end
+            end
+
+            -- 2. Sapu juga model pohon yang mungkin berada di root workspace
+            for _, ch in ipairs(workspace:GetChildren()) do
+                if ch:IsA("Model") and not isCharacterModel(ch) then
+                    local low = string.lower(ch.Name)
+                    if not low:find("kuroo", 1, true) and (low:find("beechwood", 1, true) or low:find("tree", 1, true) or low:find("pohon", 1, true)) then
+                        table.insert(removedTrees, { obj = ch, parent = workspace })
+                        pcall(function() ch.Parent = nil end)
+                        count = count + 1
+                    end
+                end
+            end
+
+            return count
+        end
+
+        local function restoreForestTrees(instant)
+            if not treesCleared and #removedTrees == 0 then return end
+            treesCleared = false
+            for i = #removedTrees, 1, -1 do
+                local rec = removedTrees[i]
+                if rec and rec.obj and rec.parent and rec.parent.Parent then
+                    pcall(function() rec.obj.Parent = rec.parent end)
+                end
+                if not instant and i % 150 == 0 then
+                    task.wait()
+                end
+            end
+            table.clear(removedTrees)
+        end
+
+        local function playGodzillaRoar()
+            camShakeAmt = math.max(camShakeAmt, 1.35)
+            task.spawn(function()
+                local roarIds = {
+                    "rbxassetid://9114222045",
+                    "rbxassetid://138087017",
+                    "rbxassetid://12222084",
+                }
+                for _, sid in ipairs(roarIds) do
+                    local snd = Instance.new("Sound")
+                    snd.Name = "KurooGodzillaHutanRoar"
+                    snd.SoundId = sid
+                    snd.Volume = 1.15
+                    snd.PlaybackSpeed = 0.42
+                    local dist = Instance.new("DistortionSoundEffect")
+                    dist.Level = 0.55
+                    dist.Parent = snd
+                    local pitch = Instance.new("PitchShiftSoundEffect")
+                    pitch.Octave = 0.55
+                    pitch.Parent = snd
+                    local echo = Instance.new("EchoSoundEffect")
+                    echo.Delay = 0.35
+                    echo.Feedback = 0.35
+                    echo.WetLevel = -4
+                    echo.Parent = snd
+                    snd.Parent = SoundService
+                    pcall(function() snd:Play() end)
+                    local t0 = os.clock()
+                    while not snd.IsLoaded and (os.clock() - t0) < 1.2 do
+                        task.wait(0.05)
+                    end
+                    if snd.IsLoaded then
+                        task.delay(6.0, function()
+                            if snd and snd.Parent then pcall(function() snd:Stop(); snd:Destroy() end) end
+                        end)
+                        return
+                    else
+                        pcall(function() snd:Stop(); snd:Destroy() end)
+                    end
+                end
+            end)
+        end
+
+        local function destroyGodzillaModel()
+            if activeAnimConn then
+                pcall(function() activeAnimConn:Disconnect() end)
+                activeAnimConn = nil
+            end
+            if activeModel then
+                pcall(function() activeModel:Destroy() end)
+                activeModel = nil
+            end
+            activeBaseCF = nil
+            local old = workspace:FindFirstChild("KurooGodzillaHutan_Colossal")
+            if old then pcall(function() old:Destroy() end) end
+        end
+
+        local function loadGodzillaTemplate()
+            if cachedTemplate then
+                return cachedTemplate:Clone()
+            end
+            if not game.GetObjects then
+                return nil, "Executor tidak support game:GetObjects!"
+            end
+            local ok, objs = pcall(function()
+                return game:GetObjects("rbxassetid://" .. tostring(GODZILLA_ASSET_ID))
+            end)
+            if not ok or type(objs) ~= "table" or #objs == 0 then
+                return nil, "Gagal load model Godzilla (" .. tostring(GODZILLA_ASSET_ID) .. ")"
+            end
+
+            local wrap = Instance.new("Model")
+            wrap.Name = "KurooGodzillaHutan_Template"
+            for _, obj in ipairs(objs) do
+                obj.Parent = wrap
+            end
+
+            -- Bersihkan script, Humanoid (tag nama), fisika, & suara bawaan agar aman & tidak ragdoll
+            local partCount = 0
+            local firstPart = nil
+            for _, d in ipairs(wrap:GetDescendants()) do
+                if d:IsA("BaseScript") or d:IsA("Humanoid") or d:IsA("TouchTransmitter")
+                    or d:IsA("ForceField") or d:IsA("BodyMover") or d:IsA("Sound")
+                    or d:IsA("BillboardGui") or d:IsA("Animator") then
+                    pcall(function() d:Destroy() end)
+                elseif d:IsA("BasePart") then
+                    d.Anchored = true
+                    d.CanCollide = false
+                    d.CanTouch = false
+                    d.CanQuery = false
+                    d.CastShadow = true
+                    pcall(function() d.Massless = true end)
+                    partCount = partCount + 1
+                    if not firstPart then firstPart = d end
+                end
+            end
+
+            if partCount == 0 then
+                wrap:Destroy()
+                return nil, "Model tidak memiliki BasePart!"
+            end
+
+            wrap.PrimaryPart = wrap:FindFirstChild("HumanoidRootPart", true) or firstPart
+            cachedTemplate = wrap
+            return wrap:Clone()
+        end
+
+        local function getGroundYAt(x, z, fallbackY)
+            local terrain = workspace:FindFirstChildOfClass("Terrain")
+            if terrain then
+                local trc = RaycastParams.new()
+                trc.FilterType = Enum.RaycastFilterType.Include
+                trc.FilterDescendantsInstances = { terrain }
+                trc.IgnoreWater = false
+                local hit = workspace:Raycast(Vector3.new(x, (fallbackY or 60) + 450, z), Vector3.new(0, -1000, 0), trc)
+                if hit then
+                    return hit.Position.Y
+                end
+            end
+            return fallbackY or 30
+        end
+
+        local function scaleGodzillaModel(mdl, mult)
+            local targetH = DISASTER_GODZILLA_HEIGHT * mult
+            local _, origSize = mdl:GetBoundingBox()
+            local origH = math.max(origSize.Y, 1)
+            local reqFactor = targetH / origH
+
+            -- Cek ukuran part terpanjang agar tidak menabrak batas 2048 stud Roblox (proporsi tetap 100% utuh!)
+            local maxPartAxis = 0.01
+            local allParts = {}
+            for _, d in ipairs(mdl:GetDescendants()) do
+                if d:IsA("BasePart") then
+                    allParts[#allParts + 1] = d
+                    local s = d.Size
+                    local m = math.max(s.X, s.Y, s.Z)
+                    if m > maxPartAxis then maxPartAxis = m end
+                end
+            end
+
+            local safeFactor = math.min(reqFactor, 2040 / maxPartAxis)
+            local okScale = pcall(function()
+                mdl:ScaleTo(mdl:GetScale() * safeFactor)
+            end)
+
+            if not okScale then
+                -- Fallback scaling manual proporsional jika executor tidak support PVInstance:ScaleTo
+                local pivot = mdl:GetPivot()
+                local pivPos = pivot.Position
+                for _, p in ipairs(allParts) do
+                    local rel = p.Position - pivPos
+                    local rot = p.CFrame - p.CFrame.Position
+                    p.Size = p.Size * safeFactor
+                    p.CFrame = CFrame.new(pivPos + rel * safeFactor) * rot
+                    local sm = p:FindFirstChildOfClass("SpecialMesh")
+                    if sm then
+                        sm.Scale = sm.Scale * safeFactor
+                    end
+                end
+            end
+
+            -- Jika masih di bawah target karena 1 single MeshPart menabrak batas 2048, skalakan SpecialMesh jika ada
+            if reqFactor > safeFactor * 1.02 then
+                local extra = reqFactor / safeFactor
+                for _, p in ipairs(allParts) do
+                    local sm = p:FindFirstChildOfClass("SpecialMesh")
+                    if sm then
+                        sm.Scale = sm.Scale * extra
+                    end
+                end
+            end
+
+            local _, finalSize = mdl:GetBoundingBox()
+            return finalSize
+        end
+
+        local function computeSpawnBaseCFrame(mdl)
+            local cam = workspace.CurrentCamera
+            local char = LocalPlayer.Character
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+
+            local origin = (root and root.Position) or (cam and cam.CFrame.Position) or Vector3.new(0, 35, 0)
+            local look = (cam and cam.CFrame.LookVector) or (root and root.CFrame.LookVector) or Vector3.new(0, 0, -1)
+            local flatLook = Vector3.new(look.X, 0, look.Z)
+            if flatLook.Magnitude < 0.05 then flatLook = Vector3.new(0, 0, -1) else flatLook = flatLook.Unit end
+
+            local targetXZ = origin + flatLook * gzSpawnDist
+            local groundY = getGroundYAt(targetXZ.X, targetXZ.Z, origin.Y)
+
+            -- Hitung tinggi kaki terhadap pivot model supaya menapak tanah pas
+            local bbCF, bbSize = mdl:GetBoundingBox()
+            local piv = mdl:GetPivot()
+            local bottomOffset = piv.Position.Y - (bbCF.Position.Y - bbSize.Y * 0.5)
+
+            -- Hadapkan Godzilla ke arah pemain + offset rotasi slider
+            local toPlayer = Vector3.new(origin.X - targetXZ.X, 0, origin.Z - targetXZ.Z)
+            local faceYaw = math.atan2(-toPlayer.X, -toPlayer.Z) + math.rad(gzRotOffsetDeg)
+
+            return CFrame.new(targetXZ.X, groundY - 2.0 + bottomOffset, targetXZ.Z) * CFrame.Angles(0, faceYaw, 0)
+        end
+
+        local function startGodzillaAliveLoop()
+            if activeAnimConn then
+                pcall(function() activeAnimConn:Disconnect() end)
+                activeAnimConn = nil
+            end
+            local tStart = os.clock()
+            activeAnimConn = RunService.Heartbeat:Connect(function(dt)
+                if not activeModel or not activeModel.Parent or not activeBaseCF then return end
+                local elapsed = os.clock() - tStart
+                -- Animasi napas raksasa halus agar terasa hidup tanpa kaki melayang
+                local breathY = math.sin(elapsed * 0.95) * 1.4
+                local swayRoll = math.sin(elapsed * 0.45) * math.rad(0.45)
+                pcall(function()
+                    activeModel:PivotTo(activeBaseCF * CFrame.new(0, breathY, 0) * CFrame.Angles(0, 0, swayRoll))
+                end)
+
+                if camShakeAmt > 0.01 then
+                    local cam = workspace.CurrentCamera
+                    if cam then
+                        local amp = camShakeAmt * 0.55
+                        cam.CFrame = cam.CFrame * CFrame.new((math.random() - 0.5) * 2 * amp, (math.random() - 0.5) * 2 * amp, 0)
+                    end
+                    camShakeAmt = math.max(0, camShakeAmt - dt * 1.6)
+                end
+            end)
+        end
+
+        local function spawnColossalGodzilla(reposition)
+            gzToken = gzToken + 1
+            local myTok = gzToken
+
+            task.spawn(function()
+                if gzRemoveTrees then
+                    clearForestTrees()
+                end
+                if gzToken ~= myTok or not gzEnabled then return end
+
+                local prevCF = (not reposition) and activeBaseCF or nil
+                destroyGodzillaModel()
+
+                notify("GODZILLA (Hutan)", "Memuat Godzilla Minus One (" .. tostring(gzScaleMult) .. "x)...", 2.5)
+                local mdl, err = loadGodzillaTemplate()
+                if gzToken ~= myTok or not gzEnabled then
+                    if mdl then pcall(function() mdl:Destroy() end) end
+                    return
+                end
+                if not mdl then
+                    notify("GODZILLA (Hutan)", tostring(err or "Gagal load model Godzilla!"), 4)
+                    return
+                end
+
+                mdl.Name = "KurooGodzillaHutan_Colossal"
+                mdl.Parent = workspace
+
+                local finalSize = scaleGodzillaModel(mdl, gzScaleMult)
+                if prevCF then
+                    -- Pertahankan posisi XZ & hadap sebelumnya saat ganti slider skala
+                    local bbCF, bbSize = mdl:GetBoundingBox()
+                    local piv = mdl:GetPivot()
+                    local bottomOffset = piv.Position.Y - (bbCF.Position.Y - bbSize.Y * 0.5)
+                    local px, pz = prevCF.Position.X, prevCF.Position.Z
+                    local gy = getGroundYAt(px, pz, 30)
+                    local _, pyaw, _ = prevCF:ToEulerAnglesYXZ()
+                    activeBaseCF = CFrame.new(px, gy - 2.0 + bottomOffset, pz) * CFrame.Angles(0, pyaw, 0)
+                else
+                    activeBaseCF = computeSpawnBaseCFrame(mdl)
+                end
+
+                mdl:PivotTo(activeBaseCF)
+                activeModel = mdl
+                startGodzillaAliveLoop()
+                playGodzillaRoar()
+
+                notify(
+                    "GODZILLA (Hutan)",
+                    string.format("Godzilla Minus One aktif! Tinggi: %.0f stud | Panjang: %.0f stud | Pohon dihapus: %d",
+                        finalSize.Y, math.max(finalSize.X, finalSize.Z), #removedTrees),
+                    4
+                )
+            end)
+        end
+
+        local function disableGodzillaMode(instant)
+            gzEnabled = false
+            gzToken = gzToken + 1
+            destroyGodzillaModel()
+            restoreForestTrees(instant == true)
+        end
+
+        local tabGodzilla = window:AddTab({ Name = "GODZILLA (Hutan)", Icon = "flame" })
+        local secGz = tabGodzilla:AddSection({ Name = "GODZILLA (Hutan) — Owner Only" })
+
+        secGz:AddToggle({
+            Name = "Aktifkan Godzilla (Hutan)",
+            Default = false,
+            Callback = function(state)
+                gzEnabled = state
+                if state then
+                    spawnColossalGodzilla(true)
+                else
+                    disableGodzillaMode(false)
+                    notify("GODZILLA (Hutan)", "Godzilla dimatikan & seluruh pohon Forest dikembalikan.", 2.5)
+                end
+            end,
+        })
+
+        secGz:AddToggle({
+            Name = "Hapus Pohon Forest",
+            Default = true,
+            Callback = function(state)
+                gzRemoveTrees = state
+                if not gzEnabled then return end
+                if state then
+                    local n = clearForestTrees()
+                    notify("GODZILLA (Hutan)", "Pohon Forest dihapus (" .. tostring(n) .. " objek).", 2)
+                else
+                    restoreForestTrees(false)
+                    notify("GODZILLA (Hutan)", "Pohon Forest dikembalikan.", 2)
+                end
+            end,
+        })
+
+        local scaleDebounceTok = 0
+        secGz:AddSlider({
+            Name = "Ukuran Godzilla (x Disaster)",
+            Min = 1,
+            Max = 30,
+            Default = 20,
+            Callback = function(val)
+                gzScaleMult = val
+                if gzEnabled and activeModel and activeModel.Parent then
+                    scaleDebounceTok = scaleDebounceTok + 1
+                    local myDeb = scaleDebounceTok
+                    task.delay(0.25, function()
+                        if scaleDebounceTok == myDeb and gzEnabled then
+                            spawnColossalGodzilla(false)
+                        end
+                    end)
+                end
+            end,
+        })
+
+        secGz:AddSlider({
+            Name = "Jarak Spawn (Stud)",
+            Min = 80,
+            Max = 1200,
+            Default = 420,
+            Callback = function(val)
+                gzSpawnDist = val
+            end,
+        })
+
+        secGz:AddSlider({
+            Name = "Rotasi Hadap (°)",
+            Min = 0,
+            Max = 360,
+            Default = 0,
+            Callback = function(val)
+                local diff = val - gzRotOffsetDeg
+                gzRotOffsetDeg = val
+                if gzEnabled and activeBaseCF then
+                    activeBaseCF = activeBaseCF * CFrame.Angles(0, math.rad(diff), 0)
+                end
+            end,
+        })
+
+        secGz:AddButton({
+            Name = "Pindahkan Godzilla ke Depan Saya",
+            Callback = function()
+                if not gzEnabled or not activeModel or not activeModel.Parent then
+                    notify("GODZILLA (Hutan)", "Aktifkan Godzilla dulu!", 2)
+                    return
+                end
+                activeBaseCF = computeSpawnBaseCFrame(activeModel)
+                activeModel:PivotTo(activeBaseCF)
+                playGodzillaRoar()
+                notify("GODZILLA (Hutan)", "Godzilla dipindahkan ke depan pandanganmu!", 2)
+            end,
+        })
+
+        secGz:AddButton({
+            Name = "Auman Godzilla (Roar)",
+            Callback = function()
+                playGodzillaRoar()
+            end,
+        })
+
+        window:OnUnload(function()
+            disableGodzillaMode(true)
+            if cachedTemplate then
+                pcall(function() cachedTemplate:Destroy() end)
+                cachedTemplate = nil
+            end
+        end)
+    end
 end
