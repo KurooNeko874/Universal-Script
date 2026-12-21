@@ -841,7 +841,8 @@ return function(ctx)
             -- Forest trees, Canopy Ride/Teleport, TreeH Plat, Rope, RopeBridge, Slide, SwingLake, Tire Swing, TreeSwing, Picnic Table
             if low == "rope" or low == "ropebridge" or low == "slide"
                 or low == "swinglake" or low == "tire swing" or low == "treeswing"
-                or low == "treeh plat" or low == "picnic table" or low == "ziplinestructure" then
+                or low == "treeh plat" or low == "picnic table" or low == "ziplinestructure"
+                or low == "teleport body" then
                 return true
             end
             if low:find("canopy", 1, true)
@@ -876,12 +877,13 @@ return function(ctx)
             propsCleared = true
             local count = 0
 
-            -- 1. Hapus seluruh isi folder Forest (kecuali Butterfly), Canopy Ride, Canopy Teleport, & ZiplineStructure
+            -- 1. Hapus seluruh isi folder Forest (kecuali Butterfly), Canopy Ride, Canopy Teleport, ZiplineStructure, & Teleport Body
             local fullClearFolders = {
                 { name = "Forest",           keep = { butterfly = true } },
                 { name = "Canopy Ride",      keep = {} },
                 { name = "Canopy Teleport",  keep = {} },
                 { name = "ZiplineStructure", keep = {} },
+                { name = "Teleport Body",    keep = {} },
             }
             for _, fDef in ipairs(fullClearFolders) do
                 local folder = workspace:FindFirstChild(fDef.name)
