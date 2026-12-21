@@ -776,9 +776,10 @@ return function(ctx)
     end)
 
     -- ========================================================================
-    -- TAB BARU: GODZILLA (Hutan) — KHUSUS OWNER (TESTING)
-    -- Menghapus pohon map Hutan (workspace.Forest) + Spawn Godzilla Minus One
-    -- AssetId 116939583685008 ukuran raksasa 20x Godzilla Disaster Mode!
+    -- TAB BARU: GODZILLA (Hutan) — KHUSUS OWNER (TESTING -> WARNA KUNING)
+    -- Kota Hancur (4.465 part + 73 Asap 3D + 4 Asset ID 100% Replika) +
+    -- Godzilla Minus One (15x) + Visual Musim Hujan + Soundtrack Suite II +
+    -- Auman Godzilla tiap 30 detik!
     -- ========================================================================
     local OWNER_USERNAMES = {
         ["kurooneko874"]  = true,
@@ -789,6 +790,15 @@ return function(ctx)
     end
 
     if isOwnerPlayer() then
+        local HttpService      = ctx.HttpService or game:GetService("HttpService")
+        local Lighting         = ctx.Lighting or game:GetService("Lighting")
+        local SoundService     = game:GetService("SoundService")
+        local UserInputService = ctx.UserInputService or game:GetService("UserInputService")
+        local CoreGui          = game:GetService("CoreGui")
+        local isMobile         = (ctx.isMobile ~= nil) and ctx.isMobile or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+        local KUROO_DATA_BASE  = ctx.KUROO_DATA_BASE or "https://raw.githubusercontent.com/KurooNeko874/Universal-Script/main/data"
+        local KUROO_REPO_RAW   = KUROO_DATA_BASE:gsub("/data$", "")
+
         local GODZILLA_ASSET_ID        = 116939583685008
         local DISASTER_GODZILLA_HEIGHT = 55 -- Tinggi Godzilla Disaster Mode (~55 stud)
 
@@ -798,15 +808,45 @@ return function(ctx)
         local DEFAULT_PITCH = 0.0
         local DEFAULT_SCALE = 15
 
-        local gzEnabled        = false
-        local gzToken          = 0
-        local cachedTemplate   = nil
-        local activeModel      = nil
-        local removedProps     = {} -- { { obj = Instance, parent = Instance }, ... }
-        local removedLookup    = {}
-        local propsCleared     = false
-        local terrainColorSnap = {}
-        local origDecoration   = nil
+        -- Audio Settings
+        local BGM_TARGET_VOLUME  = 0.26 -- Lagu Godzilla Suite II (agak dikecilkan sesuai request)
+        local ROAR_VOLUME        = 0.85 -- Auman Godzilla jelas & menggelegar tiap 30 detik
+        local ROAR_INTERVAL_SEC  = 30
+        local RAIN_AMBIENT_VOL   = 0.22 -- Suara hujan lembut di latar belakang
+        local RAIN_AMBIENT_IDS   = {
+            "rbxassetid://137061816250912",
+            "rbxassetid://88831001122997",
+            "rbxassetid://16850883198",
+        }
+
+        local gzEnabled          = false
+        local gzToken            = 0
+        local cachedTemplate     = nil
+        local cachedCityData     = nil
+        local importedAssetCache = {}
+        local activeModel        = nil
+        local activeCityFolder   = nil
+        local removedProps       = {} -- { { obj = Instance, parent = Instance }, ... }
+        local removedLookup      = {}
+        local propsCleared       = false
+        local terrainColorSnap   = {}
+        local origDecoration     = nil
+
+        -- State Visual Musim Hujan & Audio Godzilla
+        local lightingSnap       = nil
+        local stashedLightingFx  = {}
+        local createdLightingFx  = {}
+        local stashedClouds      = nil
+        local rainEmitterPart    = nil
+        local rainSplashPart     = nil
+        local rainFollowConn     = nil
+        local rainAmbientSound   = nil
+        local bgmSound           = nil
+        local activeRoarSound    = nil
+        local roarShakeBound     = false
+
+        local SMOKE_TEX = "rbxasset://textures/particles/smoke_main.dds"
+        local FIRE_TEX  = "rbxasset://textures/particles/fire_main.dds"
 
         local function isCharacterModel(inst)
             return inst and inst:IsA("Model") and inst:FindFirstChildOfClass("Humanoid") ~= nil
@@ -869,7 +909,6 @@ return function(ctx)
             propsCleared = true
             local count = 0
 
-            -- 1. Hapus seluruh isi folder Forest (kecuali Butterfly), Canopy Ride, Canopy Teleport, ZiplineStructure, & Teleport Body
             local fullClearFolders = {
                 { name = "Forest",           keep = { butterfly = true } },
                 { name = "Canopy Ride",      keep = {} },
@@ -891,7 +930,6 @@ return function(ctx)
                 end
             end
 
-            -- 2. Sapu objek target (TreeH Plat, Rope, RopeBridge, Slide, SwingLake, Tire Swing, TreeSwing, Picnic Table, & semua rumput/semak!)
             local checked = 0
             local function scanContainer(container, depth)
                 if not container or isProtectedKuroo(container) or isCharacterModel(container) then return end
@@ -928,7 +966,7 @@ return function(ctx)
             table.clear(removedLookup)
         end
 
-        -- Ubah tanah map Hutan jadi tandus gersang & hilangkan seluruh rumput 3D Terrain (100% reversibel!)
+        -- Ubah tanah map Hutan jadi tandus basah (efek hujan + tanpa rumput 3D Terrain, 100% reversibel!)
         local function setBarrenTerrain(enable)
             local terrain = workspace:FindFirstChildOfClass("Terrain")
             if not terrain then return end
@@ -943,14 +981,15 @@ return function(ctx)
                 end
                 pcall(function() terrain.Decoration = false end)
 
+                -- Palet tanah tandus basah gelap cocok dengan hujan deras & kota hancur
                 local barrenCols = {
-                    [Enum.Material.Grass]      = Color3.fromRGB(116, 102, 86),
-                    [Enum.Material.LeafyGrass] = Color3.fromRGB(106, 92, 78),
-                    [Enum.Material.Ground]     = Color3.fromRGB(102, 88, 74),
-                    [Enum.Material.Mud]        = Color3.fromRGB(84, 72, 62),
-                    [Enum.Material.Sand]       = Color3.fromRGB(128, 114, 96),
-                    [Enum.Material.Rock]       = Color3.fromRGB(78, 76, 74),
-                    [Enum.Material.Slate]      = Color3.fromRGB(68, 68, 70),
+                    [Enum.Material.Grass]      = Color3.fromRGB(82, 74, 66),
+                    [Enum.Material.LeafyGrass] = Color3.fromRGB(74, 66, 58),
+                    [Enum.Material.Ground]     = Color3.fromRGB(72, 64, 56),
+                    [Enum.Material.Mud]        = Color3.fromRGB(58, 52, 46),
+                    [Enum.Material.Sand]       = Color3.fromRGB(94, 86, 76),
+                    [Enum.Material.Rock]       = Color3.fromRGB(62, 62, 66),
+                    [Enum.Material.Slate]      = Color3.fromRGB(54, 56, 60),
                 }
                 for mat, col in pairs(barrenCols) do
                     if terrainColorSnap[mat] == nil then
@@ -972,6 +1011,936 @@ return function(ctx)
                 end
                 table.clear(terrainColorSnap)
             end
+        end
+
+        -- ====================================================================
+        -- VISUAL MUSIM HUJAN (LANGIT MENDUNG + HUJAN 3D DERAS + CIPRATAN TANAH)
+        -- ====================================================================
+        local function stopRainVisuals()
+            if rainFollowConn then
+                pcall(function() rainFollowConn:Disconnect() end)
+                rainFollowConn = nil
+            end
+            if rainEmitterPart then pcall(function() rainEmitterPart:Destroy() end); rainEmitterPart = nil end
+            if rainSplashPart then pcall(function() rainSplashPart:Destroy() end); rainSplashPart = nil end
+            local oldR = workspace:FindFirstChild("KurooGz_RainEmitter")
+            if oldR then pcall(function() oldR:Destroy() end) end
+            local oldS = workspace:FindFirstChild("KurooGz_RainSplash")
+            if oldS then pcall(function() oldS:Destroy() end) end
+
+            if rainAmbientSound then
+                pcall(function() rainAmbientSound:Stop(); rainAmbientSound:Destroy() end)
+                rainAmbientSound = nil
+            end
+
+            for _, fx in ipairs(createdLightingFx) do
+                pcall(function() fx:Destroy() end)
+            end
+            table.clear(createdLightingFx)
+
+            for _, rec in ipairs(stashedLightingFx) do
+                if rec.obj and rec.parent then
+                    pcall(function() rec.obj.Parent = rec.parent end)
+                end
+            end
+            table.clear(stashedLightingFx)
+
+            local terrain = workspace:FindFirstChildOfClass("Terrain")
+            if terrain then
+                local gzClouds = terrain:FindFirstChild("KurooGz_StormClouds")
+                if gzClouds then pcall(function() gzClouds:Destroy() end) end
+                if stashedClouds then
+                    pcall(function() stashedClouds.Parent = terrain end)
+                    stashedClouds = nil
+                end
+            end
+
+            if lightingSnap then
+                pcall(function()
+                    Lighting.ClockTime            = lightingSnap.ClockTime
+                    Lighting.Brightness           = lightingSnap.Brightness
+                    Lighting.Ambient              = lightingSnap.Ambient
+                    Lighting.OutdoorAmbient       = lightingSnap.OutdoorAmbient
+                    Lighting.ExposureCompensation = lightingSnap.ExposureCompensation
+                end)
+                lightingSnap = nil
+            end
+        end
+
+        local function startRainVisuals()
+            stopRainVisuals()
+
+            -- Snapshot Lighting asli agar 100% bisa kembali normal
+            lightingSnap = {
+                ClockTime            = Lighting.ClockTime,
+                Brightness           = Lighting.Brightness,
+                Ambient              = Lighting.Ambient,
+                OutdoorAmbient       = Lighting.OutdoorAmbient,
+                ExposureCompensation = Lighting.ExposureCompensation,
+            }
+
+            for _, ch in ipairs(Lighting:GetChildren()) do
+                if ch:IsA("Atmosphere") or ch:IsA("BloomEffect") or ch:IsA("ColorCorrectionEffect") or ch:IsA("SunRaysEffect") then
+                    table.insert(stashedLightingFx, { obj = ch, parent = Lighting })
+                    pcall(function() ch.Parent = nil end)
+                end
+            end
+
+            pcall(function()
+                Lighting.ClockTime            = 15.0
+                Lighting.Brightness           = 1.05
+                Lighting.Ambient              = Color3.fromRGB(78, 88, 104)
+                Lighting.OutdoorAmbient       = Color3.fromRGB(98, 108, 124)
+                Lighting.ExposureCompensation = -0.30
+            end)
+
+            local atmo = Instance.new("Atmosphere")
+            atmo.Name    = "KurooGz_RainAtmo"
+            atmo.Density = 0.45
+            atmo.Offset  = 0.1
+            atmo.Color   = Color3.fromRGB(148, 158, 174)
+            atmo.Decay   = Color3.fromRGB(96, 108, 124)
+            atmo.Glare   = 0
+            atmo.Haze    = 2.4
+            atmo.Parent  = Lighting
+            table.insert(createdLightingFx, atmo)
+
+            local bloom = Instance.new("BloomEffect")
+            bloom.Name      = "KurooGz_RainBloom"
+            bloom.Intensity = 0.30
+            bloom.Size      = 22
+            bloom.Threshold = 1.0
+            bloom.Parent    = Lighting
+            table.insert(createdLightingFx, bloom)
+
+            local cc = Instance.new("ColorCorrectionEffect")
+            cc.Name       = "KurooGz_RainCC"
+            cc.Brightness = -0.02
+            cc.Contrast   = 0.12
+            cc.Saturation = -0.28
+            cc.TintColor  = Color3.fromRGB(190, 204, 222)
+            cc.Parent     = Lighting
+            table.insert(createdLightingFx, cc)
+
+            local terrain = workspace:FindFirstChildOfClass("Terrain")
+            if terrain then
+                local existingClouds = terrain:FindFirstChildOfClass("Clouds")
+                if existingClouds then
+                    stashedClouds = existingClouds
+                    pcall(function() existingClouds.Parent = nil end)
+                end
+                pcall(function()
+                    local clouds = Instance.new("Clouds")
+                    clouds.Name    = "KurooGz_StormClouds"
+                    clouds.Cover   = 0.95
+                    clouds.Density = 0.92
+                    clouds.Color   = Color3.fromRGB(115, 124, 138)
+                    clouds.Parent  = terrain
+                end)
+            end
+
+            -- Partikel Hujan 3D Deras mengikuti player/kamera (standar Musim Hujan KurooHUB)
+            local part = Instance.new("Part")
+            part.Name = "KurooGz_RainEmitter"
+            part.Anchored = true
+            part.CanCollide = false
+            part.CanTouch = false
+            part.CanQuery = false
+            part.Transparency = 1
+            part.Size = Vector3.new(105, 1, 105)
+            part.Parent = workspace
+            rainEmitterPart = part
+
+            local emitterCount = isMobile and 2 or 5
+            local rainRate = isMobile and 180 or 460
+            for idx = 1, emitterCount do
+                local em = Instance.new("ParticleEmitter")
+                em.Name = "KurooGzRain_" .. tostring(idx)
+                em.EmissionDirection = Enum.NormalId.Bottom
+                em.Color = ColorSequence.new(Color3.fromRGB(205, 220, 238))
+                em.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 1),
+                    NumberSequenceKeypoint.new(0.08, 0.22),
+                    NumberSequenceKeypoint.new(0.88, 0.25),
+                    NumberSequenceKeypoint.new(1, 1),
+                })
+                em.Size = NumberSequence.new(0.56)
+                em.Squash = NumberSequence.new(3.6)
+                em.Rotation = NumberRange.new(-5, 5)
+                em.Speed = NumberRange.new(78, 102)
+                em.Acceleration = Vector3.new(0, -48, 0)
+                em.Lifetime = NumberRange.new(0.45, 0.62)
+                em.Rate = rainRate
+                em.SpreadAngle = Vector2.new(3.5, 3.5)
+                em.LightInfluence = 0.55
+                em.LightEmission = 0.16
+                em.Parent = part
+            end
+
+            -- Cipratan air hujan di permukaan tanah sekitar pemain
+            local sp = Instance.new("Part")
+            sp.Name = "KurooGz_RainSplash"
+            sp.Anchored = true
+            sp.CanCollide = false
+            sp.CanTouch = false
+            sp.CanQuery = false
+            sp.Transparency = 1
+            sp.Size = Vector3.new(65, 0.5, 65)
+            sp.Parent = workspace
+            rainSplashPart = sp
+
+            local spe = Instance.new("ParticleEmitter")
+            spe.Name = "KurooGzSplash"
+            spe.EmissionDirection = Enum.NormalId.Top
+            spe.Color = ColorSequence.new(Color3.fromRGB(200, 218, 235))
+            spe.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.35),
+                NumberSequenceKeypoint.new(0.7, 0.65),
+                NumberSequenceKeypoint.new(1, 1),
+            })
+            spe.Size = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.14),
+                NumberSequenceKeypoint.new(0.5, 0.28),
+                NumberSequenceKeypoint.new(1, 0.08),
+            })
+            spe.Speed = NumberRange.new(3.5, 7.5)
+            spe.Acceleration = Vector3.new(0, -24, 0)
+            spe.Lifetime = NumberRange.new(0.22, 0.38)
+            spe.SpreadAngle = Vector2.new(45, 45)
+            spe.Rate = isMobile and 45 or 130
+            spe.Parent = sp
+
+            rainFollowConn = RunService.RenderStepped:Connect(function()
+                local cam = workspace.CurrentCamera
+                local char = LocalPlayer and LocalPlayer.Character
+                local root = char and char:FindFirstChild("HumanoidRootPart")
+                local center = (root and root.Position) or (cam and cam.CFrame.Position)
+                if not center then return end
+                if rainEmitterPart and rainEmitterPart.Parent then
+                    rainEmitterPart.CFrame = CFrame.new(center.X, center.Y + 46, center.Z)
+                end
+                if rainSplashPart and rainSplashPart.Parent then
+                    rainSplashPart.CFrame = CFrame.new(center.X, center.Y - 2.6, center.Z)
+                end
+            end)
+
+            -- Suara hujan latar lembut
+            task.spawn(function()
+                for _, rid in ipairs(RAIN_AMBIENT_IDS) do
+                    if not gzEnabled then return end
+                    local s = Instance.new("Sound")
+                    s.Name = "KurooGz_RainAmbient"
+                    s.SoundId = rid
+                    s.Looped = true
+                    s.Volume = RAIN_AMBIENT_VOL
+                    s.Parent = SoundService
+                    local okP = pcall(function() s:Play() end)
+                    if okP then
+                        task.wait(0.8)
+                        if not gzEnabled then
+                            pcall(function() s:Stop(); s:Destroy() end)
+                            return
+                        end
+                        if s.TimeLength > 0 or s.IsPlaying then
+                            rainAmbientSound = s
+                            return
+                        end
+                    end
+                    pcall(function() s:Destroy() end)
+                end
+            end)
+        end
+
+        -- ====================================================================
+        -- AUDIO CUSTOM: LAGU GODZILLA SUITE II (VOLUME PELAN) & AUMAN TIAP 30 DETIK
+        -- ====================================================================
+        local function resolveCustomAudio(fileName)
+            local getAsset = getcustomasset or getsynasset
+            if not getAsset then return nil end
+
+            local localCandidates = {
+                "KurooHUB/assets/" .. fileName,
+                fileName,
+            }
+            if isfile then
+                for _, path in ipairs(localCandidates) do
+                    local okEx, ex = pcall(isfile, path)
+                    if okEx and ex then
+                        local okA, uri = pcall(getAsset, path)
+                        if okA and type(uri) == "string" and #uri > 0 then
+                            return uri
+                        end
+                    end
+                end
+            end
+
+            if writefile then
+                if makefolder then
+                    pcall(function()
+                        if not (isfolder and isfolder("KurooHUB")) then makefolder("KurooHUB") end
+                        if not (isfolder and isfolder("KurooHUB/assets")) then makefolder("KurooHUB/assets") end
+                    end)
+                end
+                local okDl, raw = pcall(function()
+                    return game:HttpGet(KUROO_REPO_RAW .. "/assets/" .. fileName)
+                end)
+                if okDl and type(raw) == "string" and #raw > 8000 and not raw:find("404: Not Found", 1, true) then
+                    local savePath = "KurooHUB/assets/" .. fileName
+                    if pcall(writefile, savePath, raw) then
+                        local okA, uri = pcall(getAsset, savePath)
+                        if okA and type(uri) == "string" and #uri > 0 then
+                            return uri
+                        end
+                    end
+                end
+            end
+            return nil
+        end
+
+        local function stopRoarCameraShake()
+            if roarShakeBound then
+                roarShakeBound = false
+                pcall(function() RunService:UnbindFromRenderStep("KurooGzRoarShake") end)
+            end
+        end
+
+        local function triggerRoarCameraShake(durSec)
+            stopRoarCameraShake()
+            local t0 = os.clock()
+            local dur = durSec or 2.8
+            roarShakeBound = true
+            pcall(function()
+                RunService:BindToRenderStep("KurooGzRoarShake", Enum.RenderPriority.Camera.Value + 2, function()
+                    local dt = os.clock() - t0
+                    if dt >= dur or not gzEnabled then
+                        stopRoarCameraShake()
+                        return
+                    end
+                    local cam = workspace.CurrentCamera
+                    if not cam then return end
+                    local env = (1 - (dt / dur)) ^ 1.5
+                    local amp = 0.42 * env
+                    local ox = math.sin(dt * 44) * amp
+                    local oy = math.cos(dt * 37) * amp * 0.85
+                    cam.CFrame = cam.CFrame * CFrame.new(ox, oy, 0)
+                end)
+            end)
+        end
+
+        local function stopGodzillaAudio()
+            stopRoarCameraShake()
+            if bgmSound then
+                pcall(function() bgmSound:Stop(); bgmSound:Destroy() end)
+                bgmSound = nil
+            end
+            if activeRoarSound then
+                pcall(function() activeRoarSound:Stop(); activeRoarSound:Destroy() end)
+                activeRoarSound = nil
+            end
+            for _, ch in ipairs(SoundService:GetChildren()) do
+                if ch:IsA("Sound") and (ch.Name == "KurooGz_Soundtrack" or ch.Name == "KurooGz_Roar") then
+                    pcall(function() ch:Stop(); ch:Destroy() end)
+                end
+            end
+        end
+
+        local function startGodzillaAudioLoops(myTok)
+            stopGodzillaAudio()
+
+            -- 1. Soundtrack Godzilla Minus One Suite II (Loop lembut dengan volume lebih kecil)
+            task.spawn(function()
+                local uri = resolveCustomAudio("godzilla_suite.mp3")
+                if gzToken ~= myTok or not gzEnabled or not uri then return end
+                local snd = Instance.new("Sound")
+                snd.Name = "KurooGz_Soundtrack"
+                snd.SoundId = uri
+                snd.Looped = true
+                snd.Volume = 0
+                snd.Parent = SoundService
+                bgmSound = snd
+                pcall(function() snd:Play() end)
+                -- Fade-in halus ke volume lembut (BGM_TARGET_VOLUME)
+                for step = 1, 20 do
+                    if gzToken ~= myTok or not gzEnabled or bgmSound ~= snd then return end
+                    pcall(function() snd.Volume = BGM_TARGET_VOLUME * (step / 20) end)
+                    task.wait(0.08)
+                end
+            end)
+
+            -- 2. Auman Godzilla tiap 30 detik sekali (+ getaran kamera sinematik!)
+            task.spawn(function()
+                local roarUri = resolveCustomAudio("godzilla_roar.mp3")
+                if gzToken ~= myTok or not gzEnabled or not roarUri then return end
+
+                local function playRoarOnce()
+                    if gzToken ~= myTok or not gzEnabled then return end
+                    if activeRoarSound then
+                        pcall(function() activeRoarSound:Stop(); activeRoarSound:Destroy() end)
+                        activeRoarSound = nil
+                    end
+                    local rs = Instance.new("Sound")
+                    rs.Name = "KurooGz_Roar"
+                    rs.SoundId = roarUri
+                    rs.Looped = false
+                    rs.Volume = ROAR_VOLUME
+                    rs.Parent = SoundService
+                    activeRoarSound = rs
+                    pcall(function() rs:Play() end)
+                    triggerRoarCameraShake(3.0)
+                end
+
+                -- Auman pembuka 2.5 detik setelah aktif agar langsung terasa
+                task.wait(2.5)
+                if gzToken ~= myTok or not gzEnabled then return end
+                playRoarOnce()
+
+                while gzToken == myTok and gzEnabled do
+                    local waited = 0
+                    while waited < ROAR_INTERVAL_SEC do
+                        if gzToken ~= myTok or not gzEnabled then return end
+                        task.wait(0.5)
+                        waited = waited + 0.5
+                    end
+                    if gzToken ~= myTok or not gzEnabled then return end
+                    playRoarOnce()
+                end
+            end)
+        end
+
+        -- ====================================================================
+        -- 3D VOLUMETRIC SMOKE ENGINE & KOTA HANCUR SPAWNER (100% REPLIKA ASSET ID!)
+        -- ====================================================================
+        local function attach3DSmokeVFX(part, vfxKind)
+            if not part or not part:IsA("BasePart") then return end
+            local rateMult = isMobile and 0.55 or 1.0
+
+            if vfxKind == "HouseSmoke" then
+                local main = Instance.new("ParticleEmitter")
+                main.Name = "KurooVFX_SmokeMain"
+                main.Texture = SMOKE_TEX
+                main.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(46, 42, 40)),
+                    ColorSequenceKeypoint.new(0.35, Color3.fromRGB(78, 76, 80)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(132, 132, 138)),
+                })
+                main.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 2.2),
+                    NumberSequenceKeypoint.new(0.25, 5.6),
+                    NumberSequenceKeypoint.new(0.65, 10.5),
+                    NumberSequenceKeypoint.new(1.0, 15.2),
+                })
+                main.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 1.0),
+                    NumberSequenceKeypoint.new(0.14, 0.34),
+                    NumberSequenceKeypoint.new(0.58, 0.56),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                main.Lifetime = NumberRange.new(4.2, 6.4)
+                main.Rate = math.max(3, math.floor(11 * rateMult))
+                main.Speed = NumberRange.new(3.5, 6.0)
+                main.SpreadAngle = Vector2.new(26, 26)
+                main.Drag = 1.65
+                main.Acceleration = Vector3.new(2.8, 2.2, -1.6)
+                main.Rotation = NumberRange.new(0, 360)
+                main.RotSpeed = NumberRange.new(-32, 32)
+                main.LightInfluence = 0.85
+                main.LightEmission = 0.04
+                main.EmissionDirection = Enum.NormalId.Top
+                main.ZOffset = 0.15
+                main.Parent = part
+
+                local depth = Instance.new("ParticleEmitter")
+                depth.Name = "KurooVFX_SmokeDepth"
+                depth.Texture = SMOKE_TEX
+                depth.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(28, 26, 26)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(64, 60, 58)),
+                })
+                depth.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 1.7),
+                    NumberSequenceKeypoint.new(0.35, 4.5),
+                    NumberSequenceKeypoint.new(1.0, 8.8),
+                })
+                depth.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 1.0),
+                    NumberSequenceKeypoint.new(0.18, 0.42),
+                    NumberSequenceKeypoint.new(0.7, 0.72),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                depth.Lifetime = NumberRange.new(2.8, 4.4)
+                depth.Rate = math.max(2, math.floor(8 * rateMult))
+                depth.Speed = NumberRange.new(2.2, 4.0)
+                depth.SpreadAngle = Vector2.new(38, 38)
+                depth.Drag = 1.9
+                depth.Acceleration = Vector3.new(2.4, 1.8, -1.3)
+                depth.Rotation = NumberRange.new(0, 360)
+                depth.RotSpeed = NumberRange.new(-52, 52)
+                depth.LightInfluence = 0.9
+                depth.EmissionDirection = Enum.NormalId.Top
+                depth.ZOffset = -0.35
+                depth.Parent = part
+
+            elseif vfxKind == "FireSmoke" then
+                local main = Instance.new("ParticleEmitter")
+                main.Name = "KurooVFX_FireSmokeMain"
+                main.Texture = SMOKE_TEX
+                main.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(82, 44, 24)),
+                    ColorSequenceKeypoint.new(0.18, Color3.fromRGB(26, 24, 25)),
+                    ColorSequenceKeypoint.new(0.60, Color3.fromRGB(58, 56, 60)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(108, 106, 112)),
+                })
+                main.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 2.6),
+                    NumberSequenceKeypoint.new(0.22, 6.8),
+                    NumberSequenceKeypoint.new(0.62, 12.6),
+                    NumberSequenceKeypoint.new(1.0, 18.2),
+                })
+                main.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 1.0),
+                    NumberSequenceKeypoint.new(0.12, 0.24),
+                    NumberSequenceKeypoint.new(0.55, 0.48),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                main.Lifetime = NumberRange.new(4.8, 7.2)
+                main.Rate = math.max(4, math.floor(14 * rateMult))
+                main.Speed = NumberRange.new(4.8, 8.0)
+                main.SpreadAngle = Vector2.new(24, 24)
+                main.Drag = 1.55
+                main.Acceleration = Vector3.new(3.4, 2.8, -1.9)
+                main.Rotation = NumberRange.new(0, 360)
+                main.RotSpeed = NumberRange.new(-38, 38)
+                main.LightInfluence = 0.85
+                main.LightEmission = 0.05
+                main.EmissionDirection = Enum.NormalId.Top
+                main.ZOffset = 0.15
+                main.Parent = part
+
+                local fire = Instance.new("ParticleEmitter")
+                fire.Name = "KurooVFX_FireCore"
+                fire.Texture = FIRE_TEX
+                fire.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(255, 226, 124)),
+                    ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 114, 22)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(172, 28, 10)),
+                })
+                fire.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 1.5),
+                    NumberSequenceKeypoint.new(0.32, 2.8),
+                    NumberSequenceKeypoint.new(0.75, 1.9),
+                    NumberSequenceKeypoint.new(1.0, 0.4),
+                })
+                fire.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 0.65),
+                    NumberSequenceKeypoint.new(0.2, 0.12),
+                    NumberSequenceKeypoint.new(0.75, 0.48),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                fire.Lifetime = NumberRange.new(0.65, 1.35)
+                fire.Rate = math.max(5, math.floor(18 * rateMult))
+                fire.Speed = NumberRange.new(3.0, 5.8)
+                fire.SpreadAngle = Vector2.new(22, 22)
+                fire.Drag = 1.25
+                fire.Acceleration = Vector3.new(0.8, 3.6, -0.5)
+                fire.Rotation = NumberRange.new(0, 360)
+                fire.RotSpeed = NumberRange.new(-60, 60)
+                fire.LightEmission = 1
+                fire.LightInfluence = 0
+                fire.EmissionDirection = Enum.NormalId.Top
+                fire.ZOffset = 0.45
+                fire.Parent = part
+
+                local emb = Instance.new("ParticleEmitter")
+                emb.Name = "KurooVFX_Embers"
+                emb.Texture = SMOKE_TEX
+                emb.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(255, 224, 128)),
+                    ColorSequenceKeypoint.new(0.55, Color3.fromRGB(255, 104, 22)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(185, 36, 12)),
+                })
+                emb.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 0.18),
+                    NumberSequenceKeypoint.new(0.6, 0.12),
+                    NumberSequenceKeypoint.new(1.0, 0.03),
+                })
+                emb.Squash = NumberSequence.new(1.7)
+                emb.Orientation = Enum.ParticleOrientation.VelocityParallel
+                emb.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 0.15),
+                    NumberSequenceKeypoint.new(0.75, 0.35),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                emb.Lifetime = NumberRange.new(1.8, 3.6)
+                emb.Rate = math.max(4, math.floor(14 * rateMult))
+                emb.Speed = NumberRange.new(6.5, 12.5)
+                emb.SpreadAngle = Vector2.new(38, 38)
+                emb.Drag = 0.85
+                emb.Acceleration = Vector3.new(4.2, 4.4, -2.4)
+                emb.LightEmission = 1
+                emb.LightInfluence = 0
+                emb.EmissionDirection = Enum.NormalId.Top
+                emb.Parent = part
+
+                if not part:FindFirstChildOfClass("PointLight") then
+                    local pl = Instance.new("PointLight")
+                    pl.Name = "KurooVFX_FireLight"
+                    pl.Color = Color3.fromRGB(255, 126, 40)
+                    pl.Brightness = 2.6
+                    pl.Range = 30
+                    pl.Shadows = false
+                    pl.Parent = part
+                end
+
+            elseif vfxKind == "TowerSmoke" then
+                local main = Instance.new("ParticleEmitter")
+                main.Name = "KurooVFX_TowerMain"
+                main.Texture = SMOKE_TEX
+                main.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(88, 46, 24)),
+                    ColorSequenceKeypoint.new(0.14, Color3.fromRGB(24, 23, 25)),
+                    ColorSequenceKeypoint.new(0.55, Color3.fromRGB(54, 54, 58)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(98, 100, 106)),
+                })
+                main.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 5.5),
+                    NumberSequenceKeypoint.new(0.20, 13.5),
+                    NumberSequenceKeypoint.new(0.55, 24.5),
+                    NumberSequenceKeypoint.new(1.0, 36.5),
+                })
+                main.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 1.0),
+                    NumberSequenceKeypoint.new(0.10, 0.20),
+                    NumberSequenceKeypoint.new(0.52, 0.42),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                main.Lifetime = NumberRange.new(6.5, 9.8)
+                main.Rate = math.max(5, math.floor(15 * rateMult))
+                main.Speed = NumberRange.new(8.0, 14.0)
+                main.SpreadAngle = Vector2.new(28, 28)
+                main.Drag = 1.45
+                main.Acceleration = Vector3.new(6.5, 4.6, -3.5)
+                main.Rotation = NumberRange.new(0, 360)
+                main.RotSpeed = NumberRange.new(-24, 24)
+                main.LightInfluence = 0.85
+                main.LightEmission = 0.04
+                main.EmissionDirection = Enum.NormalId.Top
+                main.ZOffset = 0.2
+                main.Parent = part
+
+                local depth = Instance.new("ParticleEmitter")
+                depth.Name = "KurooVFX_TowerDepth"
+                depth.Texture = SMOKE_TEX
+                depth.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(18, 17, 19)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(48, 46, 50)),
+                })
+                depth.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 4.0),
+                    NumberSequenceKeypoint.new(0.35, 10.5),
+                    NumberSequenceKeypoint.new(1.0, 20.0),
+                })
+                depth.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 1.0),
+                    NumberSequenceKeypoint.new(0.15, 0.34),
+                    NumberSequenceKeypoint.new(0.68, 0.65),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                depth.Lifetime = NumberRange.new(4.2, 6.8)
+                depth.Rate = math.max(3, math.floor(10 * rateMult))
+                depth.Speed = NumberRange.new(5.0, 9.5)
+                depth.SpreadAngle = Vector2.new(42, 42)
+                depth.Drag = 1.8
+                depth.Acceleration = Vector3.new(5.2, 3.2, -2.8)
+                depth.Rotation = NumberRange.new(0, 360)
+                depth.RotSpeed = NumberRange.new(-42, 42)
+                depth.LightInfluence = 0.9
+                depth.EmissionDirection = Enum.NormalId.Top
+                depth.ZOffset = -0.5
+                depth.Parent = part
+
+                local fire = Instance.new("ParticleEmitter")
+                fire.Name = "KurooVFX_TowerFire"
+                fire.Texture = FIRE_TEX
+                fire.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(255, 218, 114)),
+                    ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 98, 18)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(165, 24, 8)),
+                })
+                fire.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 2.8),
+                    NumberSequenceKeypoint.new(0.35, 5.4),
+                    NumberSequenceKeypoint.new(1.0, 1.2),
+                })
+                fire.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 0.70),
+                    NumberSequenceKeypoint.new(0.20, 0.16),
+                    NumberSequenceKeypoint.new(0.78, 0.55),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                fire.Lifetime = NumberRange.new(0.9, 1.8)
+                fire.Rate = math.max(4, math.floor(14 * rateMult))
+                fire.Speed = NumberRange.new(5.0, 9.0)
+                fire.SpreadAngle = Vector2.new(26, 26)
+                fire.Drag = 1.3
+                fire.Acceleration = Vector3.new(1.4, 4.2, -0.8)
+                fire.Rotation = NumberRange.new(0, 360)
+                fire.RotSpeed = NumberRange.new(-48, 48)
+                fire.LightEmission = 1
+                fire.LightInfluence = 0
+                fire.EmissionDirection = Enum.NormalId.Top
+                fire.ZOffset = 0.5
+                fire.Parent = part
+
+                local emb = Instance.new("ParticleEmitter")
+                emb.Name = "KurooVFX_TowerSparks"
+                emb.Texture = SMOKE_TEX
+                emb.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(255, 206, 98)),
+                    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 86, 18)),
+                })
+                emb.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 0.28),
+                    NumberSequenceKeypoint.new(0.55, 0.18),
+                    NumberSequenceKeypoint.new(1.0, 0.04),
+                })
+                emb.Squash = NumberSequence.new(1.8)
+                emb.Orientation = Enum.ParticleOrientation.VelocityParallel
+                emb.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0.0, 0.15),
+                    NumberSequenceKeypoint.new(0.75, 0.40),
+                    NumberSequenceKeypoint.new(1.0, 1.0),
+                })
+                emb.Lifetime = NumberRange.new(3.0, 5.5)
+                emb.Rate = math.max(4, math.floor(12 * rateMult))
+                emb.Speed = NumberRange.new(9.0, 18.0)
+                emb.SpreadAngle = Vector2.new(42, 42)
+                emb.Drag = 0.7
+                emb.Acceleration = Vector3.new(7.0, 5.0, -3.8)
+                emb.LightEmission = 1
+                emb.LightInfluence = 0
+                emb.EmissionDirection = Enum.NormalId.Top
+                emb.Parent = part
+
+                if not part:FindFirstChildOfClass("PointLight") then
+                    local pl = Instance.new("PointLight")
+                    pl.Name = "KurooVFX_TowerLight"
+                    pl.Color = Color3.fromRGB(255, 112, 34)
+                    pl.Brightness = 3.2
+                    pl.Range = 46
+                    pl.Shadows = false
+                    pl.Parent = part
+                end
+            end
+        end
+
+        local function destroyGodzillaCity()
+            if activeCityFolder then
+                pcall(function() activeCityFolder:Destroy() end)
+                activeCityFolder = nil
+            end
+            local old = workspace:FindFirstChild("KurooGodzillaHutan_City")
+            if old then pcall(function() old:Destroy() end) end
+        end
+
+        local function fetchGodzillaCityData()
+            if cachedCityData then return cachedCityData end
+            -- 1. Utamakan ambil dari GitHub data/godzilla_hutan.json agar selalu terbaru
+            local okHttp, raw = pcall(function()
+                return game:HttpGet(KUROO_DATA_BASE .. "/godzilla_hutan.json")
+            end)
+            if okHttp and type(raw) == "string" and #raw > 100 and not raw:find("404: Not Found", 1, true) then
+                local okDec, decoded = pcall(function() return HttpService:JSONDecode(raw) end)
+                if okDec and type(decoded) == "table" and type(decoded.P) == "table" then
+                    cachedCityData = decoded
+                    return decoded
+                end
+            end
+            -- 2. Fallback lokal dari workspace executor jika offline
+            if isfile and readfile then
+                local localPath = "KurooHUB/data/godzilla_hutan.json"
+                local okEx, ex = pcall(isfile, localPath)
+                if okEx and ex then
+                    local okR, lraw = pcall(readfile, localPath)
+                    if okR and type(lraw) == "string" then
+                        local okDec, decoded = pcall(function() return HttpService:JSONDecode(lraw) end)
+                        if okDec and type(decoded) == "table" and type(decoded.P) == "table" then
+                            cachedCityData = decoded
+                            return decoded
+                        end
+                    end
+                end
+            end
+            return nil
+        end
+
+        -- Muat Asset ID Roblox sebagai 100% REPLIKA ASLI (semua mesh, union, tekstur, decal & efek tetap utuh!)
+        local function spawnExactImportedAsset(parentFolder, assetId, name, cf, scaleVal)
+            if not game.GetObjects then return false end
+            local idKey = tostring(assetId)
+            local proto = importedAssetCache[idKey]
+            local wrap
+
+            if proto then
+                wrap = proto:Clone()
+            else
+                local ok, objs = pcall(function()
+                    return game:GetObjects("rbxassetid://" .. idKey)
+                end)
+                if not ok or type(objs) ~= "table" or #objs == 0 then
+                    return false
+                end
+
+                wrap = Instance.new("Model")
+                wrap.Name = name or ("Asset_" .. idKey)
+
+                -- HANYA hapus BaseScript demi keamanan client & kunci Anchored;
+                -- JANGAN sentuh MeshPart, UnionOperation, SurfaceAppearance, Decal, Texture,
+                -- ParticleEmitter, Fire, Smoke, Sparkles, Beam, Trail, Light, Highlight, Sound, dll!
+                for _, obj in ipairs(objs) do
+                    for _, d in ipairs(obj:GetDescendants()) do
+                        if d:IsA("BaseScript") then pcall(function() d:Destroy() end) end
+                    end
+                    if obj:IsA("BaseScript") then
+                        pcall(function() obj:Destroy() end)
+                    else
+                        obj.Parent = wrap
+                    end
+                end
+
+                local firstPart = nil
+                for _, p in ipairs(wrap:GetDescendants()) do
+                    if p:IsA("BasePart") then
+                        p.Anchored = true
+                        if not firstPart then firstPart = p end
+                    end
+                end
+                if not firstPart then
+                    wrap:Destroy()
+                    return false
+                end
+                wrap.PrimaryPart = firstPart
+                importedAssetCache[idKey] = wrap:Clone()
+            end
+
+            wrap.Name = name or ("Asset_" .. idKey)
+            wrap.Parent = parentFolder
+            if scaleVal and math.abs(scaleVal - 1) > 0.0005 then
+                pcall(function() wrap:ScaleTo(scaleVal) end)
+            end
+            wrap:PivotTo(cf)
+            return true
+        end
+
+        local function spawnGodzillaCity(myTok)
+            destroyGodzillaCity()
+            local data = fetchGodzillaCityData()
+            if not data or gzToken ~= myTok or not gzEnabled then
+                return 0, 0
+            end
+
+            local folder = Instance.new("Folder")
+            folder.Name = "KurooGodzillaHutan_City"
+            folder.Parent = workspace
+            activeCityFolder = folder
+
+            local CL  = data.CL or {}
+            local M   = data.M or {}
+            local C   = data.C or {}
+            local SH  = data.SH or {}
+            local VFX = data.VFX or {}
+            local TX  = data.TX or {}
+
+            local matCache, colCache, shCache = {}, {}, {}
+            for i, mn in ipairs(M) do matCache[i] = Enum.Material[mn] or Enum.Material.Concrete end
+            for i, c in ipairs(C) do colCache[i] = Color3.fromRGB(c[1], c[2], c[3]) end
+            for i, sn in ipairs(SH) do shCache[i] = Enum.PartType[sn] end
+
+            local SAFE_CLS = { Part = "Part", WedgePart = "WedgePart", CornerWedgePart = "CornerWedgePart", TrussPart = "TrussPart", Seat = "Seat" }
+            local partsArr = data.P or {}
+            local spawnedParts = 0
+
+            for i, row in ipairs(partsArr) do
+                if gzToken ~= myTok or not gzEnabled or not folder.Parent then
+                    destroyGodzillaCity()
+                    return 0, 0
+                end
+
+                local cls = SAFE_CLS[CL[row[1]]] or "Part"
+                local p = Instance.new(cls)
+                p.Anchored = true
+                p.TopSurface = Enum.SurfaceType.Smooth
+                p.BottomSurface = Enum.SurfaceType.Smooth
+                p.Size = Vector3.new(row[8], row[9], row[10])
+                p.Color = colCache[row[11]] or Color3.fromRGB(120, 120, 120)
+                p.Material = matCache[row[12]] or Enum.Material.Concrete
+                p.CFrame = CFrame.new(row[2], row[3], row[4]) * CFrame.Angles(math.rad(row[5]), math.rad(row[6]), math.rad(row[7]))
+
+                local ex = row[13]
+                if ex then
+                    if ex.t then p.Transparency = ex.t end
+                    if ex.c == 0 then p.CanCollide = false end
+                    if ex.s and p:IsA("Part") and shCache[ex.s] then p.Shape = shCache[ex.s] end
+                    if ex.m == 1 then Instance.new("CylinderMesh", p) end
+                    if ex.sm then
+                        local sm = Instance.new("SpecialMesh", p)
+                        pcall(function() sm.MeshType = Enum.MeshType[ex.sm[1]] end)
+                        if ex.sm[2] and #ex.sm[2] > 0 then pcall(function() sm.MeshId = ex.sm[2] end) end
+                        if ex.sm[3] and #ex.sm[3] > 0 then pcall(function() sm.TextureId = ex.sm[3] end) end
+                        sm.Scale = Vector3.new(ex.sm[4] or 1, ex.sm[5] or 1, ex.sm[6] or 1)
+                    end
+                    if ex.v and VFX[ex.v] then
+                        if p.Transparency >= 0.99 then
+                            pcall(function() p.CanQuery = false; p.CanTouch = false end)
+                        end
+                        attach3DSmokeVFX(p, VFX[ex.v])
+                    end
+                    if ex.l and not p:FindFirstChildOfClass("PointLight") then
+                        local pl = Instance.new("PointLight")
+                        pl.Brightness = ex.l[1]
+                        pl.Range = ex.l[2]
+                        pl.Color = Color3.fromRGB(ex.l[3], ex.l[4], ex.l[5])
+                        pl.Shadows = false
+                        pl.Parent = p
+                    end
+                    if ex.x and TX[ex.x] then
+                        local sg = Instance.new("SurfaceGui")
+                        sg.Name = "KurooSignGui"
+                        sg.Face = Enum.NormalId.Front
+                        sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+                        sg.PixelsPerStud = 36
+                        sg.Parent = p
+                        local lbl = Instance.new("TextLabel")
+                        lbl.Size = UDim2.fromScale(1, 1)
+                        lbl.BackgroundTransparency = 1
+                        lbl.Font = Enum.Font.GothamBlack
+                        lbl.TextScaled = true
+                        lbl.TextColor3 = Color3.fromRGB(255, 220, 88)
+                        lbl.TextStrokeTransparency = 0.25
+                        lbl.Text = TX[ex.x]
+                        lbl.Parent = sg
+                    end
+                end
+
+                p.Parent = folder
+                spawnedParts = spawnedParts + 1
+                if i % 160 == 0 then task.wait() end
+            end
+
+            -- Spawn semua Imported Roblox Assets (100% Replika Asli lengkap seluruh mesh & efek!)
+            local spawnedAssets = 0
+            for _, a in ipairs(data.A or {}) do
+                if gzToken ~= myTok or not gzEnabled or not folder.Parent then
+                    destroyGodzillaCity()
+                    return 0, 0
+                end
+                local cf = CFrame.new(a[3], a[4], a[5]) * CFrame.Angles(math.rad(a[6]), math.rad(a[7]), math.rad(a[8]))
+                if spawnExactImportedAsset(folder, a[1], a[2], cf, tonumber(a[9]) or 1) then
+                    spawnedAssets = spawnedAssets + 1
+                end
+                task.wait()
+            end
+
+            return spawnedParts, spawnedAssets
         end
 
         local function destroyGodzillaModel()
@@ -1081,49 +2050,123 @@ return function(ctx)
             local myTok = gzToken
 
             task.spawn(function()
-                notify("GODZILLA (Hutan)", "Mengubah map menjadi tandus & memuat Godzilla...", 2.5)
+                notify("GODZILLA (Hutan)", "Mengaktifkan Musim Hujan, Kota Hancur & Godzilla...", 3)
                 setBarrenTerrain(true)
+                startRainVisuals()
                 local cleared = clearHutanMapProps()
                 if gzToken ~= myTok or not gzEnabled then return end
 
+                -- Mulai Soundtrack Godzilla Suite II (pelan) & siklus Auman tiap 30 detik
+                startGodzillaAudioLoops(myTok)
+
+                -- Spawn Godzilla Minus One raksasa di posisi default final
                 destroyGodzillaModel()
                 local mdl, err = loadGodzillaTemplate()
                 if gzToken ~= myTok or not gzEnabled then
                     if mdl then pcall(function() mdl:Destroy() end) end
                     return
                 end
-                if not mdl then
+                if mdl then
+                    mdl.Name = "KurooGodzillaHutan_Colossal"
+                    mdl.Parent = workspace
+                    scaleGodzillaModel(mdl, DEFAULT_SCALE)
+                    local defaultCF = CFrame.new(DEFAULT_POS)
+                        * CFrame.Angles(0, math.rad(DEFAULT_YAW), 0)
+                        * CFrame.Angles(math.rad(DEFAULT_PITCH), 0, 0)
+                    mdl:PivotTo(defaultCF)
+                    activeModel = mdl
+                else
                     notify("GODZILLA (Hutan)", tostring(err or "Gagal load model Godzilla!"), 4)
-                    return
                 end
 
-                mdl.Name = "KurooGodzillaHutan_Colossal"
-                mdl.Parent = workspace
-                scaleGodzillaModel(mdl, DEFAULT_SCALE)
+                -- Spawn Kota Hancur + 73 Asap 3D + 4 Asset ID 100% Replika
+                local cityParts, cityAssets = spawnGodzillaCity(myTok)
+                if gzToken ~= myTok or not gzEnabled then return end
 
-                local defaultCF = CFrame.new(DEFAULT_POS)
-                    * CFrame.Angles(0, math.rad(DEFAULT_YAW), 0)
-                    * CFrame.Angles(math.rad(DEFAULT_PITCH), 0, 0)
-                mdl:PivotTo(defaultCF)
-                activeModel = mdl
-
-                notify("GODZILLA (Hutan)", string.format("Aktif! Map tandus (%d objek dihapus) + Godzilla siap.", cleared), 3)
+                notify("GODZILLA (Hutan)", string.format("Aktif! Kota Hancur (%d part + %d asset 100%% replika), Hujan, & Godzilla siap (%d dibersihkan).", cityParts, cityAssets, cleared), 4)
             end)
         end
 
         local function disableGodzillaMode(instant)
             gzEnabled = false
             gzToken = gzToken + 1
+            stopGodzillaAudio()
+            stopRainVisuals()
+            destroyGodzillaCity()
             destroyGodzillaModel()
             setBarrenTerrain(false)
             restoreHutanMapProps(instant == true)
         end
 
+        -- ========== UI: TAB GODZILLA (Hutan) — WARNA KUNING EMAS ==========
         local tabGodzilla = window:AddTab({ Name = "GODZILLA (Hutan)", Icon = "flame" })
+
+        local function styleYellowGodzillaTab()
+            pcall(function()
+                local rawTab = tabGodzilla and tabGodzilla._raw
+                local uiElems = rawTab and rawTab.UIElements
+                local btn = uiElems and (uiElems.Main or uiElems.Button or uiElems.TabButton or uiElems.Frame)
+
+                if not (btn and btn:IsA("GuiObject")) then
+                    local okH, hGui = pcall(function() return gethui and gethui() end)
+                    local rootGui = (okH and hGui) or CoreGui
+                    if rootGui then
+                        for _, d in ipairs(rootGui:GetDescendants()) do
+                            if d:IsA("TextLabel") and d.Text == "GODZILLA (Hutan)" then
+                                local p = d.Parent
+                                if p and p:IsA("GuiObject") then btn = p; break end
+                            end
+                        end
+                    end
+                end
+
+                if btn and btn:IsA("GuiObject") then
+                    btn.BackgroundColor3 = Color3.fromRGB(202, 152, 18)
+                    btn.BackgroundTransparency = 0.34
+
+                    local stroke = btn:FindFirstChildOfClass("UIStroke")
+                    if not stroke then
+                        stroke = Instance.new("UIStroke")
+                        stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                        stroke.Parent = btn
+                    end
+                    stroke.Color = Color3.fromRGB(255, 224, 72)
+                    stroke.Thickness = 1.5
+                    stroke.Transparency = 0.15
+
+                    local oldGrad = btn:FindFirstChild("KurooGodzillaTabGrad")
+                    if oldGrad then oldGrad:Destroy() end
+                    local grad = Instance.new("UIGradient")
+                    grad.Name = "KurooGodzillaTabGrad"
+                    grad.Color = ColorSequence.new({
+                        ColorSequenceKeypoint.new(0, Color3.fromRGB(250, 204, 21)),
+                        ColorSequenceKeypoint.new(1, Color3.fromRGB(161, 98, 7)),
+                    })
+                    grad.Transparency = NumberSequence.new({
+                        NumberSequenceKeypoint.new(0, 0.24),
+                        NumberSequenceKeypoint.new(1, 0.42),
+                    })
+                    grad.Rotation = 20
+                    grad.Parent = btn
+
+                    for _, d in ipairs(btn:GetDescendants()) do
+                        if d:IsA("TextLabel") then
+                            d.TextColor3 = Color3.fromRGB(255, 248, 204)
+                        elseif d:IsA("ImageLabel") then
+                            d.ImageColor3 = Color3.fromRGB(255, 224, 72)
+                        end
+                    end
+                end
+            end)
+        end
+        task.defer(styleYellowGodzillaTab)
+        task.delay(0.35, styleYellowGodzillaTab)
+
         local secGz = tabGodzilla:AddSection({ Name = "GODZILLA (Hutan) — Owner Only" })
 
         secGz:AddToggle({
             Name = "Aktifkan Godzilla (Hutan)",
+            Desc = "Kota Hancur + Asap 3D + Hujan + Soundtrack + Auman 30d",
             Default = false,
             Callback = function(state)
                 gzEnabled = state
@@ -1141,6 +2184,10 @@ return function(ctx)
             if cachedTemplate then
                 pcall(function() cachedTemplate:Destroy() end)
                 cachedTemplate = nil
+            end
+            for k, proto in pairs(importedAssetCache) do
+                pcall(function() proto:Destroy() end)
+                importedAssetCache[k] = nil
             end
         end)
     end
