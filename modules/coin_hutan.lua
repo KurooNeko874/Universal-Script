@@ -2183,4 +2183,411 @@ return function(ctx)
             end
         end)
     end
+
+    -- ========================================================================
+    -- TAB: DECAL SIGN (FE — TERLIHAT SEMUA PLAYER DI MAP HUTAN!)
+    -- Memanfaatkan RemoteEvent asli `DecalSign.UpdateSignImage:FireServer(idx, url)`
+    -- lengkap dengan Auto-Resolve Decal ID -> HD Image Texture / rbxthumb Anti-Blank
+    -- dan Kunci Decal (anti reset otomatis saat re-equip / respawn).
+    -- ========================================================================
+    do
+        local Players = ctx.Players or game:GetService("Players")
+
+        local lockEnabled      = true
+        local lockedUrl        = nil
+        local selectedFormat   = "Auto HD (Decal -> Image)"
+        local boundTool        = nil
+        local boundConns       = {}
+        local watchConns       = {}
+        local lastReapplyAt    = 0
+        local isApplyingLocal  = false
+        local resolveCache     = {}
+        local decalStatusPara  = nil
+
+        local function clearBoundConns()
+            for _, c in ipairs(boundConns) do
+                pcall(function() c:Disconnect() end)
+            end
+            table.clear(boundConns)
+            boundTool = nil
+        end
+
+        local function setDefaultSignScripts(tool, enabled)
+            if not tool then return end
+            for _, sName in ipairs({ "InOrder", "InOrderUpdated" }) do
+                local ls = tool:FindFirstChild(sName)
+                if ls and ls:IsA("LocalScript") then
+                    pcall(function() ls.Disabled = not enabled end)
+                end
+            end
+        end
+
+        local function findDecalSignTool()
+            local char = LocalPlayer and LocalPlayer.Character
+            if char then
+                for _, ch in ipairs(char:GetChildren()) do
+                    if ch:IsA("Tool") and (ch.Name == "DecalSign" or ch:FindFirstChild("UpdateSignImage")) then
+                        return ch, "Tangan"
+                    end
+                end
+            end
+            local bp = LocalPlayer and LocalPlayer:FindFirstChild("Backpack")
+            if bp then
+                for _, ch in ipairs(bp:GetChildren()) do
+                    if ch:IsA("Tool") and (ch.Name == "DecalSign" or ch:FindFirstChild("UpdateSignImage")) then
+                        return ch, "Backpack"
+                    end
+                end
+            end
+            return nil, nil
+        end
+
+        local function getSignElements(tool)
+            if not tool then return nil, nil end
+            local remote = tool:FindFirstChild("UpdateSignImage")
+            local part = tool:FindFirstChild("SignDecalPart")
+            local sg = part and part:FindFirstChildOfClass("SurfaceGui")
+            local img = sg and (sg:FindFirstChild("ProfilePic") or sg:FindFirstChildWhichIsA("ImageLabel", true))
+            return remote, img
+        end
+
+        local function updateDecalStatusUI(note)
+            if not decalStatusPara then return end
+            local tool, loc = findDecalSignTool()
+            local statusLine = tool and ("DecalSign ditemukan di: " .. tostring(loc)) or "DecalSign belum ditemukan di Tangan/Backpack"
+            local activeLine = lockedUrl and ("Aktif: " .. tostring(lockedUrl)) or "Aktif: Default bawaan game"
+            local extra = note and ("\n" .. note) or ""
+            decalStatusPara:SetDesc(statusLine .. "\n" .. activeLine .. extra)
+        end
+
+        -- Auto-resolve Decal ID -> Texture HD asli (via game:GetObjects) dengan fallback rbxthumb anti-blank!
+        local function resolveImageUrl(rawInput, mode)
+            local s = tostring(rawInput or ""):gsub("^%s+", ""):gsub("%s+$", "")
+            if s == "" then
+                return nil, nil, "Masukkan ID Decal / Image terlebih dahulu!"
+            end
+
+            if s:sub(1, 11) == "rbxthumb://" then
+                return s, "rbxthumb langsung"
+            end
+
+            local id = s:match("%d+")
+            if not id then
+                return nil, nil, "ID tidak valid! Masukkan angka Asset/Decal ID Roblox."
+            end
+
+            if mode == "Thumbnail (Anti Blank)" then
+                return "rbxthumb://type=Asset&id=" .. id .. "&w=420&h=420", "Thumbnail (Anti Blank)"
+            elseif mode == "Raw Asset (http://.../?id=)" then
+                return "http://www.roblox.com/asset/?id=" .. id, "Raw HTTP Asset"
+            elseif mode == "Raw rbxassetid://" then
+                return "rbxassetid://" .. id, "Raw rbxassetid"
+            end
+
+            -- Default: Auto HD (Decal -> Image)
+            if resolveCache[id] then
+                return resolveCache[id].url, resolveCache[id].tag
+            end
+
+            if game.GetObjects then
+                local ok, objs = pcall(function()
+                    return game:GetObjects("rbxassetid://" .. id)
+                end)
+                if ok and type(objs) == "table" and #objs > 0 then
+                    local foundTex = nil
+                    for _, obj in ipairs(objs) do
+                        if obj:IsA("Decal") or obj:IsA("Texture") then
+                            if type(obj.Texture) == "string" and #obj.Texture > 0 then
+                                foundTex = obj.Texture
+                            end
+                        elseif obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+                            if type(obj.Image) == "string" and #obj.Image > 0 then
+                                foundTex = obj.Image
+                            end
+                        else
+                            local dec = obj:FindFirstChildWhichIsA("Decal", true) or obj:FindFirstChildWhichIsA("Texture", true)
+                            if dec and type(dec.Texture) == "string" and #dec.Texture > 0 then
+                                foundTex = dec.Texture
+                            end
+                        end
+                        pcall(function() obj:Destroy() end)
+                        if foundTex then break end
+                    end
+                    if foundTex then
+                        resolveCache[id] = { url = foundTex, tag = "HD Texture (Resolved)" }
+                        return foundTex, "HD Texture (Resolved)"
+                    end
+                end
+            end
+
+            local thumbUrl = "rbxthumb://type=Asset&id=" .. id .. "&w=420&h=420"
+            resolveCache[id] = { url = thumbUrl, tag = "Thumbnail (Anti Blank)" }
+            return thumbUrl, "Thumbnail (Anti Blank)"
+        end
+
+        local function fireSignImageFE(tool, url)
+            if not tool or not url then return false end
+            local remote, img = getSignElements(tool)
+            if not remote or not remote:IsA("RemoteEvent") then
+                return false
+            end
+            isApplyingLocal = true
+            pcall(function()
+                if img then img.Image = url end
+                remote:FireServer(1, url)
+            end)
+            isApplyingLocal = false
+            return true
+        end
+
+        local function bindSignLock(tool)
+            if not tool or boundTool == tool then return end
+            clearBoundConns()
+            boundTool = tool
+
+            if lockEnabled and lockedUrl then
+                setDefaultSignScripts(tool, false)
+            end
+
+            local _, img = getSignElements(tool)
+            table.insert(boundConns, tool.Equipped:Connect(function()
+                updateDecalStatusUI()
+                if lockEnabled and lockedUrl then
+                    setDefaultSignScripts(tool, false)
+                    task.delay(0.12, function()
+                        if lockEnabled and lockedUrl and tool.Parent then
+                            fireSignImageFE(tool, lockedUrl)
+                        end
+                    end)
+                end
+            end))
+
+            if img then
+                table.insert(boundConns, img:GetPropertyChangedSignal("Image"):Connect(function()
+                    if isApplyingLocal or not lockEnabled or not lockedUrl then return end
+                    if img.Image ~= lockedUrl and (os.clock() - lastReapplyAt) > 0.35 then
+                        lastReapplyAt = os.clock()
+                        task.defer(function()
+                            if lockEnabled and lockedUrl and tool.Parent then
+                                fireSignImageFE(tool, lockedUrl)
+                            end
+                        end)
+                    end
+                end))
+            end
+        end
+
+        local function applyCustomUrl(url, tag, autoEquip)
+            local tool, loc = findDecalSignTool()
+            if not tool then
+                updateDecalStatusUI("Ambil / equip item DecalSign terlebih dahulu!")
+                notify("Decal Sign", "Item DecalSign tidak ditemukan di Tangan/Backpack!", 3)
+                return false
+            end
+
+            lockedUrl = url
+            if lockEnabled then
+                setDefaultSignScripts(tool, false)
+            end
+            bindSignLock(tool)
+
+            -- Jika sedang di Backpack dan autoEquip aktif, pegang otomatis agar langsung terlihat
+            if autoEquip and loc == "Backpack" then
+                local char = LocalPlayer and LocalPlayer.Character
+                local hum = char and char:FindFirstChildOfClass("Humanoid")
+                if hum then
+                    pcall(function() hum:EquipTool(tool) end)
+                    task.wait(0.12)
+                end
+            end
+
+            local ok = fireSignImageFE(tool, url)
+            if ok then
+                task.delay(0.25, function()
+                    if lockedUrl == url and tool.Parent then
+                        fireSignImageFE(tool, url)
+                    end
+                end)
+                updateDecalStatusUI("Terpasang (FE): " .. tostring(tag or "Custom"))
+                notify("Decal Sign (FE)", "Decal berhasil diganti & terlihat semua player! (" .. tostring(tag or "OK") .. ")", 3)
+                return true
+            else
+                notify("Decal Sign", "Remote UpdateSignImage tidak ditemukan di DecalSign!", 3)
+                return false
+            end
+        end
+
+        -- Pantau respawn & Backpack agar kunci decal otomatis aktif kembali
+        local function watchContainerForSign(container)
+            if not container then return end
+            table.insert(watchConns, container.ChildAdded:Connect(function(ch)
+                if ch:IsA("Tool") and (ch.Name == "DecalSign" or ch:FindFirstChild("UpdateSignImage")) then
+                    task.defer(function()
+                        bindSignLock(ch)
+                        updateDecalStatusUI()
+                        if lockEnabled and lockedUrl then
+                            task.delay(0.2, function()
+                                if lockEnabled and lockedUrl and ch.Parent then
+                                    fireSignImageFE(ch, lockedUrl)
+                                end
+                            end)
+                        end
+                    end)
+                end
+            end))
+        end
+
+        if LocalPlayer then
+            if LocalPlayer.Character then watchContainerForSign(LocalPlayer.Character) end
+            local bp = LocalPlayer:FindFirstChild("Backpack")
+            if bp then watchContainerForSign(bp) end
+            table.insert(watchConns, LocalPlayer.CharacterAdded:Connect(function(char)
+                task.wait(0.5)
+                watchContainerForSign(char)
+                local newBp = LocalPlayer:FindFirstChild("Backpack")
+                if newBp then watchContainerForSign(newBp) end
+                local t = findDecalSignTool()
+                if t then
+                    bindSignLock(t)
+                    if lockEnabled and lockedUrl then
+                        fireSignImageFE(t, lockedUrl)
+                    end
+                end
+                updateDecalStatusUI()
+            end))
+        end
+
+        -- ========== UI: TAB DECAL SIGN (MAP HUTAN) ==========
+        local tabDecal = window:AddTab({ Name = "Decal Sign", Icon = "image" })
+        local secDecal = tabDecal:AddSection({ Name = "Ganti Decal Sign (FE)" })
+
+        decalStatusPara = secDecal:AddParagraph({
+            Title = "Status DecalSign",
+            Desc = "Siap digunakan (terlihat oleh semua player).",
+        })
+        task.defer(updateDecalStatusUI)
+
+        local decalIdInput = secDecal:AddInput({
+            Name = "Decal / Image ID Roblox",
+            Desc = "Bisa angka ID saja atau link rbxassetid / rbxthumb",
+            Placeholder = "Contoh: 130311125082748",
+            Default = "",
+            Callback = function() end,
+        })
+
+        secDecal:AddDropdown({
+            Name = "Mode Format Gambar",
+            Desc = "Auto HD mengubah Decal ID ke tekstur HD (fallback anti-blank)",
+            Options = {
+                "Auto HD (Decal -> Image)",
+                "Thumbnail (Anti Blank)",
+                "Raw Asset (http://.../?id=)",
+                "Raw rbxassetid://",
+            },
+            Default = "Auto HD (Decal -> Image)",
+            Callback = function(val)
+                selectedFormat = tostring(val or "Auto HD (Decal -> Image)")
+            end,
+        })
+
+        local lockToggle = secDecal:AddToggle({
+            Name = "Kunci Decal (Anti Reset Saat Equip)",
+            Desc = "Menjaga gambar agar tidak ganti otomatis saat Sign dipegang ulang",
+            Default = true,
+            Callback = function(state)
+                lockEnabled = state
+                local tool = findDecalSignTool()
+                if tool then
+                    setDefaultSignScripts(tool, not (lockEnabled and lockedUrl ~= nil))
+                    if lockEnabled and lockedUrl then
+                        bindSignLock(tool)
+                        fireSignImageFE(tool, lockedUrl)
+                    end
+                end
+            end,
+        })
+
+        secDecal:AddButton({
+            Name = "Pasang Decal ke Sign (FE)",
+            Callback = function()
+                task.spawn(function()
+                    local raw = decalIdInput and decalIdInput:Get() or ""
+                    local url, tag, err = resolveImageUrl(raw, selectedFormat)
+                    if not url then
+                        notify("Decal Sign", tostring(err or "ID tidak valid!"), 3)
+                        return
+                    end
+                    applyCustomUrl(url, tag, true)
+                end)
+            end,
+        })
+
+        secDecal:AddButton({
+            Name = "Reset ke Default Sign",
+            Callback = function()
+                lockedUrl = nil
+                local tool = findDecalSignTool()
+                if tool then
+                    setDefaultSignScripts(tool, true)
+                end
+                clearBoundConns()
+                updateDecalStatusUI("Dikembalikan ke perilaku normal game.")
+                notify("Decal Sign", "Sign direset ke default bawaan game.", 2.5)
+            end,
+        })
+
+        local secAvatar = tabDecal:AddSection({ Name = "Pakai Avatar Player (FE)" })
+
+        local userInput = secAvatar:AddInput({
+            Name = "Username / UserId Roblox",
+            Desc = "Tampilkan foto profil player tertentu di Sign",
+            Placeholder = "Contoh: KurooNeko874",
+            Default = "",
+            Callback = function() end,
+        })
+
+        secAvatar:AddButton({
+            Name = "Pasang Avatar ke Sign (FE)",
+            Callback = function()
+                task.spawn(function()
+                    local raw = tostring(userInput and userInput:Get() or ""):gsub("^%s+", ""):gsub("%s+$", "")
+                    if raw == "" then
+                        notify("Decal Sign", "Masukkan Username atau UserId Roblox!", 3)
+                        return
+                    end
+                    local uid = tonumber(raw)
+                    if not uid then
+                        local okId, res = pcall(function()
+                            return Players:GetUserIdFromNameAsync(raw)
+                        end)
+                        if not okId or not res then
+                            notify("Decal Sign", "Username '" .. raw .. "' tidak ditemukan!", 3)
+                            return
+                        end
+                        uid = res
+                    end
+                    local url = string.format("rbxthumb://type=AvatarBust&id=%d&w=420&h=420", uid)
+                    applyCustomUrl(url, "Avatar @" .. raw, true)
+                end)
+            end,
+        })
+
+        -- Bind otomatis jika DecalSign sudah ada sejak awal
+        task.defer(function()
+            local t = findDecalSignTool()
+            if t then bindSignLock(t) end
+            updateDecalStatusUI()
+        end)
+
+        window:OnUnload(function()
+            local t = findDecalSignTool()
+            if t then setDefaultSignScripts(t, true) end
+            clearBoundConns()
+            for _, c in ipairs(watchConns) do
+                pcall(function() c:Disconnect() end)
+            end
+            table.clear(watchConns)
+            lockedUrl = nil
+        end)
+    end
 end
