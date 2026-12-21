@@ -776,20 +776,12 @@ return function(ctx)
     end)
 
     -- ========================================================================
-    -- TAB BARU: GODZILLA (Hutan) — KHUSUS OWNER (TESTING -> WARNA KUNING)
+    -- TAB: GODZILLA (Hutan) — PUBLIC (WARNA KUNING EMAS)
     -- Kota Hancur (4.465 part + 73 Asap 3D + 4 Asset ID 100% Replika) +
     -- Godzilla Minus One (15x) + Visual Musim Hujan + Soundtrack Suite II +
     -- Auman Godzilla tiap 30 detik!
     -- ========================================================================
-    local OWNER_USERNAMES = {
-        ["kurooneko874"]  = true,
-        ["kurooneko1140"] = true,
-    }
-    local function isOwnerPlayer()
-        return LocalPlayer and OWNER_USERNAMES[string.lower(tostring(LocalPlayer.Name or ""))] == true
-    end
-
-    if isOwnerPlayer() then
+    do
         local HttpService      = ctx.HttpService or game:GetService("HttpService")
         local Lighting         = ctx.Lighting or game:GetService("Lighting")
         local SoundService     = game:GetService("SoundService")
@@ -2162,7 +2154,7 @@ return function(ctx)
         task.defer(styleYellowGodzillaTab)
         task.delay(0.35, styleYellowGodzillaTab)
 
-        local secGz = tabGodzilla:AddSection({ Name = "GODZILLA (Hutan) — Owner Only" })
+        local secGz = tabGodzilla:AddSection({ Name = "GODZILLA (Hutan)" })
 
         secGz:AddToggle({
             Name = "Aktifkan Godzilla (Hutan)",
