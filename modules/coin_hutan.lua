@@ -803,6 +803,7 @@ return function(ctx)
 
         local gzEnabled      = false
         local gzRemoveProps  = true
+        local gzAnimEnabled  = true
         local gzScaleMult    = DEFAULT_SCALE
         local gzSpawnDist    = 420
         local gzMoveStep     = 25
@@ -814,7 +815,9 @@ return function(ctx)
         local cachedTemplate = nil
         local activeModel    = nil
         local activeBaseCF   = nil
+        local activeRig      = nil -- { mode = "Bone"|"Motor"|"Spatial"|"Single", ... }
         local activeAnimConn = nil
+        local roarStartAt    = -100
         local camShakeAmt    = 0
         local removedProps   = {} -- { { obj = Instance, parent = Instance }, ... }
         local removedLookup  = {}
@@ -993,6 +996,7 @@ return function(ctx)
         end
 
         local function playGodzillaRoar()
+            roarStartAt = os.clock()
             camShakeAmt = math.max(camShakeAmt, 1.35)
             task.spawn(function()
                 local roarIds = {
@@ -1040,6 +1044,7 @@ return function(ctx)
                 pcall(function() activeAnimConn:Disconnect() end)
                 activeAnimConn = nil
             end
+            activeRig = nil
             if activeModel then
                 pcall(function() activeModel:Destroy() end)
                 activeModel = nil
@@ -1192,6 +1197,402 @@ return function(ctx)
             isSyncingGzUI = false
         end
 
+        -- ====================================================================
+        -- UPPER-BODY & TAIL KINEMATIC ANIMATOR (Bone / Motor6D FK / Spatial)
+        -- Kaki & badan bawah tetap DIAM menapak tanah, badan atas & ekor hidup!
+        -- ====================================================================
+        local function classifyJointRole(rawName, localX)
+            local n = string.lower(tostring(rawName or ""))
+            if n:find("tail", 1, true) then
+                return "TAIL"
+            end
+            if n:find("jaw", 1, true) or n:find("mouth", 1, true) or n:find("mandible", 1, true) or n:find("chin", 1, true) then
+                return "JAW"
+            end
+            if n:find("head", 1, true) or n:find("skull", 1, true) or n:find("snout", 1, true) or n:find("cranium", 1, true) then
+                return "HEAD"
+            end
+            if n:find("neck", 1, true) then
+                return "NECK"
+            end
+            if n:find("arm", 1, true) or n:find("shoulder", 1, true) or n:find("clavicle", 1, true)
+                or n:find("elbow", 1, true) or n:find("hand", 1, true) or n:find("wrist", 1, true)
+                or n:find("claw", 1, true) or n:find("finger", 1, true) then
+                local isL = n:find("left", 1, true) or n:find("_l", 1, true) or n:find(".l", 1, true) or n:sub(1, 2) == "l_"
+                local isR = n:find("right", 1, true) or n:find("_r", 1, true) or n:find(".r", 1, true) or n:sub(1, 2) == "r_"
+                if isL and not isR then return "ARM_L" end
+                if isR and not isL then return "ARM_R" end
+                return ((localX or 0) < 0) and "ARM_L" or "ARM_R"
+            end
+            if n:find("leg", 1, true) or n:find("thigh", 1, true) or n:find("calf", 1, true)
+                or n:find("shin", 1, true) or n:find("knee", 1, true) or n:find("ankle", 1, true)
+                or n:find("foot", 1, true) or n:find("feet", 1, true) or n:find("toe", 1, true)
+                or n:find("hip", 1, true) or n:find("pelvis", 1, true) or n:find("lowertorso", 1, true)
+                or n:find("root", 1, true) then
+                return "STATIC"
+            end
+            if n:find("uppertorso", 1, true) or n:find("torso", 1, true) or n:find("chest", 1, true)
+                or n:find("spine", 1, true) or n:find("waist", 1, true) or n:find("rib", 1, true)
+                or n:find("abdomen", 1, true) or n:find("upperbody", 1, true) or n:find("back", 1, true) then
+                return "TORSO"
+            end
+            return "OTHER"
+        end
+
+        -- Hitung rotasi anatomis Godzilla (pitch = angguk atas/bawah, yaw = tengok kiri/kanan, roll = miring)
+        local function computeRoleAngles(role, orderIdx, chainTotal, t, roar)
+            local rad = math.rad
+            local invN = 1 / math.max(1, chainTotal or 1)
+            if role == "TORSO" then
+                local breathP = math.sin(t * 0.95) * rad(3.2 * invN) + roar * rad(6.5 * invN)
+                local scanY   = math.sin(t * 0.34) * rad(6.5 * invN)
+                local swayR   = math.sin(t * 0.48) * rad(1.8 * invN)
+                return breathP, scanY, swayR
+            elseif role == "NECK" then
+                local p = math.sin(t * 0.95 - 0.5) * rad(4.2 * invN) + roar * rad(11.0 * invN)
+                local y = math.sin(t * 0.42 + 0.3) * rad(11.0 * invN)
+                local r = math.sin(t * 0.36) * rad(3.0 * invN)
+                return p, y, r
+            elseif role == "HEAD" then
+                local p = math.sin(t * 0.95 - 0.9) * rad(4.5) + math.sin(t * 0.27) * rad(3.5) + roar * rad(14.0)
+                local y = math.sin(t * 0.46 + 0.7) * rad(14.0) + math.sin(t * 0.21) * rad(6.0)
+                local r = math.sin(t * 0.33 + 1.1) * rad(4.5)
+                return p, y, r
+            elseif role == "JAW" then
+                local openP = -(rad(3.5 + math.sin(t * 1.15) * 2.5) + roar * rad(28.0))
+                return openP, 0, 0
+            elseif role == "ARM_L" or role == "ARM_R" then
+                local sign = (role == "ARM_L") and 1 or -1
+                local p = math.sin(t * 0.95 + sign * 0.35) * rad(7.0 * invN) + roar * rad(10.0 * invN)
+                local y = sign * (math.sin(t * 0.52) * rad(4.5 * invN) + roar * rad(8.0 * invN))
+                local r = sign * (math.sin(t * 0.95) * rad(4.0 * invN) + roar * rad(9.0 * invN))
+                return p, y, r
+            elseif role == "TAIL" then
+                -- Gelombang sinusoidal menjalar dari pangkal ekor -> ujung ekor!
+                local freq = 1.05 + roar * 0.55
+                local phase = t * freq - (orderIdx or 1) * 0.52
+                local perSegYaw = math.clamp(48 * invN, 3.2, 13.5) * (1 + roar * 0.35)
+                local perSegPit = math.clamp(16 * invN, 1.2, 5.0)
+                local y = math.sin(phase) * rad(perSegYaw)
+                local p = math.cos(phase * 0.85) * rad(perSegPit)
+                local r = math.sin(phase - 0.6) * rad(perSegYaw * 0.25)
+                return p, y, r
+            end
+            return 0, 0, 0
+        end
+
+        local function buildGodzillaRig(mdl, baseCF)
+            local rootRot = baseCF - baseCF.Position
+
+            -- 1. DETEKSI SKINNED MESH RIG (Bone instances)
+            local bones = {}
+            for _, d in ipairs(mdl:GetDescendants()) do
+                if d:IsA("Bone") then
+                    bones[#bones + 1] = d
+                end
+            end
+
+            if #bones > 0 then
+                local roleCounts = {}
+                local roleOrderMap = {}
+                local animBones = {}
+
+                -- Hitung kedalaman parent Bone untuk urutan ekor/leher/spine yang akurat
+                local function getBoneDepth(b)
+                    local dep = 0
+                    local cur = b.Parent
+                    while cur and cur:IsA("Bone") do
+                        dep = dep + 1
+                        cur = cur.Parent
+                    end
+                    return dep
+                end
+
+                table.sort(bones, function(a, b)
+                    local da, db = getBoneDepth(a), getBoneDepth(b)
+                    if da ~= db then return da < db end
+                    return a.Name < b.Name
+                end)
+
+                local sampleNames = {}
+                for _, b in ipairs(bones) do
+                    local okW, wcf = pcall(function() return b.WorldCFrame end)
+                    if okW and wcf then
+                        local locPos = baseCF:PointToObjectSpace(wcf.Position)
+                        local role = classifyJointRole(b.Name, locPos.X)
+                        -- Cek apakah berada di dalam rantai tail atau kaki dari bone ancestor
+                        local curP = b.Parent
+                        while role == "OTHER" and curP and curP:IsA("Bone") do
+                            local pRole = roleOrderMap[curP]
+                            if pRole == "TAIL" or pRole == "STATIC" then
+                                role = pRole
+                                break
+                            end
+                            curP = curP.Parent
+                        end
+                        roleOrderMap[b] = role
+
+                        if role ~= "STATIC" and role ~= "OTHER" then
+                            roleCounts[role] = (roleCounts[role] or 0) + 1
+                            local bWorldRot = wcf - wcf.Position
+                            local localBasis = bWorldRot:Inverse() * rootRot
+                            animBones[#animBones + 1] = {
+                                bone  = b,
+                                role  = role,
+                                order = roleCounts[role],
+                                basis = localBasis,
+                            }
+                            if #sampleNames < 8 then sampleNames[#sampleNames + 1] = b.Name .. "(" .. role .. ")" end
+                        else
+                            pcall(function() b.Transform = CFrame.identity end)
+                        end
+                    end
+                end
+
+                for _, ab in ipairs(animBones) do
+                    ab.total = roleCounts[ab.role] or 1
+                end
+
+                print("[GODZILLA RIG] Mode=Bone | Total=" .. tostring(#bones) .. " | Animated=" .. tostring(#animBones) .. " | " .. table.concat(sampleNames, ", "))
+                if #animBones > 0 then
+                    return { mode = "Bone", bones = animBones, total = #bones }
+                end
+            end
+
+            -- 2. DETEKSI ARTICULATED MOTOR6D / WELD RIG (Anchored Forward Kinematics)
+            local joints = {}
+            local allParts = {}
+            for _, d in ipairs(mdl:GetDescendants()) do
+                if d:IsA("BasePart") then
+                    allParts[#allParts + 1] = d
+                elseif (d:IsA("Motor6D") or d:IsA("Weld") or d:IsA("WeldConstraint")) and d.Part0 and d.Part1 then
+                    joints[#joints + 1] = d
+                end
+            end
+
+            if #joints > 0 then
+                local childMap = {}   -- [part0] = { { joint=j, child=part1, isConstraint=bool, c0=..., c1=..., rel=... } }
+                local hasParent = {}
+                for _, j in ipairs(joints) do
+                    local p0, p1 = j.Part0, j.Part1
+                    if p0 ~= p1 and p0:IsDescendantOf(mdl) and p1:IsDescendantOf(mdl) then
+                        childMap[p0] = childMap[p0] or {}
+                        if j:IsA("WeldConstraint") then
+                            table.insert(childMap[p0], {
+                                joint = j, child = p1, isConstraint = true,
+                                rel = p0.CFrame:Inverse() * p1.CFrame,
+                            })
+                        else
+                            table.insert(childMap[p0], {
+                                joint = j, child = p1, isConstraint = false,
+                                c0 = j.C0, c1 = j.C1,
+                                rel = p0.CFrame:Inverse() * p1.CFrame,
+                            })
+                        end
+                        hasParent[p1] = true
+                    end
+                end
+
+                -- Cari root utama (HumanoidRootPart / LowerTorso / Pelvis / part tanpa parent)
+                local roots = {}
+                for _, p in ipairs(allParts) do
+                    if not hasParent[p] then
+                        roots[#roots + 1] = p
+                    end
+                end
+                if #roots == 0 and mdl.PrimaryPart then
+                    roots[1] = mdl.PrimaryPart
+                end
+
+                local visited = {}
+                local staticRoots = {}
+                local fkNodes = {}
+                local roleCounts = {}
+                local partRole = {}
+                local queue = {}
+
+                for _, r in ipairs(roots) do
+                    visited[r] = true
+                    partRole[r] = "STATIC"
+                    staticRoots[#staticRoots + 1] = { part = r, rel = baseCF:Inverse() * r.CFrame }
+                    queue[#queue + 1] = r
+                end
+
+                local qHead = 1
+                local animatedCount = 0
+                local sampleNames = {}
+                while qHead <= #queue do
+                    local cur = queue[qHead]
+                    qHead = qHead + 1
+                    local edges = childMap[cur]
+                    if edges then
+                        for _, edge in ipairs(edges) do
+                            local ch = edge.child
+                            if not visited[ch] then
+                                visited[ch] = true
+                                queue[#queue + 1] = ch
+
+                                local locPos = baseCF:PointToObjectSpace(ch.Position)
+                                local role = classifyJointRole(ch.Name, locPos.X)
+                                if role == "OTHER" then
+                                    role = classifyJointRole(edge.joint.Name, locPos.X)
+                                end
+                                -- Jika part ini ada di bawah rantai Tail/Torso/Head tanpa nama khusus, tetap ikut parent secara kaku
+                                local pRole = partRole[cur]
+                                if role == "OTHER" and pRole == "TAIL" then
+                                    role = "TAIL"
+                                end
+                                partRole[ch] = role
+
+                                local isAnim = (not edge.isConstraint) and (role ~= "STATIC") and (role ~= "OTHER")
+                                if isAnim then
+                                    roleCounts[role] = (roleCounts[role] or 0) + 1
+                                    animatedCount = animatedCount + 1
+                                    local jWorldCF = cur.CFrame * edge.c0
+                                    local jWorldRot = jWorldCF - jWorldCF.Position
+                                    local localBasis = jWorldRot:Inverse() * rootRot
+                                    fkNodes[#fkNodes + 1] = {
+                                        parent = cur, child = ch,
+                                        isAnim = true, role = role,
+                                        order = roleCounts[role],
+                                        c0 = edge.c0, c1Inv = edge.c1:Inverse(),
+                                        basis = localBasis,
+                                    }
+                                    if #sampleNames < 8 then sampleNames[#sampleNames + 1] = ch.Name .. "(" .. role .. ")" end
+                                else
+                                    fkNodes[#fkNodes + 1] = {
+                                        parent = cur, child = ch,
+                                        isAnim = false,
+                                        rel = edge.rel,
+                                    }
+                                end
+                            end
+                        end
+                    end
+                end
+
+                -- Part tak terhubung tetap terikat ke baseCF
+                for _, p in ipairs(allParts) do
+                    if not visited[p] then
+                        staticRoots[#staticRoots + 1] = { part = p, rel = baseCF:Inverse() * p.CFrame }
+                    end
+                end
+
+                for _, node in ipairs(fkNodes) do
+                    if node.isAnim then
+                        node.total = roleCounts[node.role] or 1
+                    end
+                end
+
+                print("[GODZILLA RIG] Mode=MotorFK | Joints=" .. tostring(#joints) .. " | Animated=" .. tostring(animatedCount) .. " | " .. table.concat(sampleNames, ", "))
+                if animatedCount > 0 then
+                    return { mode = "Motor", staticRoots = staticRoots, fkNodes = fkNodes, total = animatedCount }
+                end
+            end
+
+            -- 3. FALLBACK SPATIAL MULTI-PART (jika model tanpa Bone & tanpa Motor6D)
+            if #allParts > 1 then
+                local bbCF, bbSize = mdl:GetBoundingBox()
+                local minY = bbCF.Position.Y - bbSize.Y * 0.5
+                local waistY = minY + bbSize.Y * 0.42
+                local waistPivotLocal = baseCF:PointToObjectSpace(Vector3.new(bbCF.Position.X, waistY, bbCF.Position.Z))
+
+                local staticParts, upperParts, tailParts = {}, {}, {}
+                for _, p in ipairs(allParts) do
+                    local rel = baseCF:Inverse() * p.CFrame
+                    local role = classifyJointRole(p.Name, rel.Position.X)
+                    if role == "TAIL" then
+                        tailParts[#tailParts + 1] = { part = p, rel = rel, dist = rel.Position.Magnitude }
+                    elseif role == "STATIC" or (p.Position.Y < waistY and role ~= "TORSO" and role ~= "HEAD" and role ~= "NECK") then
+                        staticParts[#staticParts + 1] = { part = p, rel = rel }
+                    else
+                        upperParts[#upperParts + 1] = { part = p, rel = rel, hNorm = math.clamp((p.Position.Y - waistY) / math.max(1, bbSize.Y * 0.58), 0, 1) }
+                    end
+                end
+                print("[GODZILLA RIG] Mode=Spatial | Static=" .. tostring(#staticParts) .. " | Upper=" .. tostring(#upperParts) .. " | Tail=" .. tostring(#tailParts))
+                return {
+                    mode = "Spatial",
+                    waistPivot = waistPivotLocal,
+                    staticParts = staticParts,
+                    upperParts = upperParts,
+                    tailParts = tailParts,
+                    total = #upperParts + #tailParts,
+                }
+            end
+
+            print("[GODZILLA RIG] Mode=SingleMesh (1 part)")
+            return { mode = "Single", total = 1 }
+        end
+
+        local function resetRigPose(rig, baseCF)
+            if not rig then return end
+            if rig.mode == "Bone" then
+                for _, ab in ipairs(rig.bones) do
+                    pcall(function() ab.bone.Transform = CFrame.identity end)
+                end
+            elseif rig.mode == "Motor" and baseCF then
+                for _, sr in ipairs(rig.staticRoots) do
+                    sr.part.CFrame = baseCF * sr.rel
+                end
+                for _, nd in ipairs(rig.fkNodes) do
+                    if nd.isAnim then
+                        nd.child.CFrame = nd.parent.CFrame * nd.c0 * nd.c1Inv
+                    else
+                        nd.child.CFrame = nd.parent.CFrame * nd.rel
+                    end
+                end
+            elseif rig.mode == "Spatial" and baseCF then
+                for _, sp in ipairs(rig.staticParts) do sp.part.CFrame = baseCF * sp.rel end
+                for _, up in ipairs(rig.upperParts) do up.part.CFrame = baseCF * up.rel end
+                for _, tp in ipairs(rig.tailParts) do tp.part.CFrame = baseCF * tp.rel end
+            end
+        end
+
+        local function stepGodzillaRig(rig, baseCF, t, roar)
+            if not rig or not baseCF then return end
+            if rig.mode == "Bone" then
+                for _, ab in ipairs(rig.bones) do
+                    local p, y, r = computeRoleAngles(ab.role, ab.order, ab.total, t, roar)
+                    ab.bone.Transform = ab.basis * CFrame.Angles(p, y, r) * ab.basis:Inverse()
+                end
+            elseif rig.mode == "Motor" then
+                for _, sr in ipairs(rig.staticRoots) do
+                    sr.part.CFrame = baseCF * sr.rel
+                end
+                for _, nd in ipairs(rig.fkNodes) do
+                    if nd.isAnim then
+                        local p, y, r = computeRoleAngles(nd.role, nd.order, nd.total, t, roar)
+                        local delta = nd.basis * CFrame.Angles(p, y, r) * nd.basis:Inverse()
+                        nd.child.CFrame = nd.parent.CFrame * nd.c0 * delta * nd.c1Inv
+                    else
+                        nd.child.CFrame = nd.parent.CFrame * nd.rel
+                    end
+                end
+            elseif rig.mode == "Spatial" then
+                for _, sp in ipairs(rig.staticParts) do
+                    sp.part.CFrame = baseCF * sp.rel
+                end
+                local wp = rig.waistPivot
+                local pU, yU, rU = computeRoleAngles("TORSO", 1, 1, t, roar)
+                local upperPivotCF = baseCF * CFrame.new(wp) * CFrame.Angles(pU * 1.4, yU * 1.8, rU * 1.2) * CFrame.new(-wp)
+                for _, up in ipairs(rig.upperParts) do
+                    up.part.CFrame = upperPivotCF * up.rel
+                end
+                local pT, yT, rT = computeRoleAngles("TAIL", 1, 1, t, roar)
+                local tailPivotCF = baseCF * CFrame.new(wp) * CFrame.Angles(pT, yT * 1.2, rT) * CFrame.new(-wp)
+                for _, tp in ipairs(rig.tailParts) do
+                    tp.part.CFrame = tailPivotCF * tp.rel
+                end
+            elseif rig.mode == "Single" and activeModel then
+                -- Fallback jika model hanya 1 MeshPart utuh tanpa rig
+                local breathP = math.sin(t * 0.95) * math.rad(0.8)
+                local swayR   = math.sin(t * 0.45) * math.rad(0.55)
+                pcall(function()
+                    activeModel:PivotTo(baseCF * CFrame.Angles(breathP, 0, swayR))
+                end)
+            end
+        end
+
         local function startGodzillaAliveLoop()
             if activeAnimConn then
                 pcall(function() activeAnimConn:Disconnect() end)
@@ -1200,12 +1601,26 @@ return function(ctx)
             local tStart = os.clock()
             activeAnimConn = RunService.Heartbeat:Connect(function(dt)
                 if not activeModel or not activeModel.Parent or not activeBaseCF then return end
-                local elapsed = os.clock() - tStart
-                local breathY = math.sin(elapsed * 0.95) * 1.4
-                local swayRoll = math.sin(elapsed * 0.45) * math.rad(0.45)
-                pcall(function()
-                    activeModel:PivotTo(activeBaseCF * CFrame.new(0, breathY, 0) * CFrame.Angles(0, 0, swayRoll))
-                end)
+                local now = os.clock()
+                local elapsed = now - tStart
+
+                -- Amplop animasi Auman (Roar) halus selama 3.8 detik
+                local roarAge = now - roarStartAt
+                local roar = 0
+                if roarAge >= 0 and roarAge < 3.8 then
+                    if roarAge < 0.65 then
+                        roar = roarAge / 0.65
+                    elseif roarAge < 2.4 then
+                        roar = 1.0
+                    else
+                        roar = (3.8 - roarAge) / 1.4
+                    end
+                    roar = roar * roar * (3 - 2 * roar)
+                end
+
+                if gzAnimEnabled and activeRig then
+                    pcall(stepGodzillaRig, activeRig, activeBaseCF, elapsed, roar)
+                end
 
                 if camShakeAmt > 0.01 then
                     local cam = workspace.CurrentCamera
@@ -1263,14 +1678,16 @@ return function(ctx)
 
                 activeModel = mdl
                 applyGodzillaTransform()
+                activeRig = buildGodzillaRig(mdl, activeBaseCF)
                 syncRotSliders()
                 startGodzillaAliveLoop()
                 playGodzillaRoar()
 
                 notify(
                     "GODZILLA (Hutan)",
-                    string.format("Aktif! Tinggi: %.0f stud | Objek dihapus: %d", finalSize.Y, #removedProps),
-                    3.5
+                    string.format("Aktif! Tinggi: %.0f stud | Rig: %s (%d sendi) | Dihapus: %d",
+                        finalSize.Y, activeRig and activeRig.mode or "None", activeRig and activeRig.total or 0, #removedProps),
+                    4
                 )
             end)
         end
@@ -1341,6 +1758,17 @@ return function(ctx)
                             spawnColossalGodzilla(false, false)
                         end
                     end)
+                end
+            end,
+        })
+
+        secGz:AddToggle({
+            Name = "Animasi Badan Atas & Ekor",
+            Default = true,
+            Callback = function(state)
+                gzAnimEnabled = state
+                if not state and activeRig and activeBaseCF then
+                    pcall(resetRigPose, activeRig, activeBaseCF)
                 end
             end,
         })
