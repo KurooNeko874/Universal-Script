@@ -10,7 +10,7 @@ return function(ctx)
     local notify              = ctx.notify or function() end
     local window              = ctx.window
 
-    local SCRIPT_VERSION      = "v1.2.7"
+    local SCRIPT_VERSION      = "v1.2.8"
     local DISCORD_INVITE_CODE = "3b2H9RXbS"
     local DISCORD_INVITE_URL  = "https://discord.gg/" .. DISCORD_INVITE_CODE
     local DISCORD_ICON_URL    = "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/636e0a6ac3c481f273141736_icon_clyde_white_RGB.png"
@@ -399,7 +399,7 @@ return function(ctx)
     updateBody.Size = UDim2.new(1, -24, 0, 56)
     updateBody.Position = UDim2.new(0, 12, 0, 32)
     updateBody.BackgroundTransparency = 1
-    updateBody.Text = "• Tab Disaster Mode (Co-op Godzilla & Zombie Apocalypse)\n• [PREMIUM] Pet 3D Baru: Blue Whale & Cheetah\n• [PREMIUM] Tab VD (Single-Tab Mode & Optimasi)"
+    updateBody.Text = "• Tab Voice Chat: Anti Voice Ban (V1 & V2)"
     updateBody.TextColor3 = pal.SubText
     updateBody.Font = Enum.Font.Gotham
     updateBody.TextSize = 12
