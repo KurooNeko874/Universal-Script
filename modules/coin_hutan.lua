@@ -795,14 +795,20 @@ return function(ctx)
         local DISASTER_GODZILLA_HEIGHT = 55 -- Tinggi Godzilla Disaster Mode (~55 stud)
         local POS_SAVE_FILE = "KurooHUB/godzilla_hutan_pos.json"
 
+        -- Default Posisi, Rotasi & Skala Final Godzilla Minus One (Map Hutan)
+        local DEFAULT_POS   = Vector3.new(592.07, 465.00, -1526.32)
+        local DEFAULT_YAW   = 110.0
+        local DEFAULT_PITCH = 0.0
+        local DEFAULT_SCALE = 15
+
         local gzEnabled      = false
         local gzRemoveProps  = true
-        local gzScaleMult    = 20  -- Default 20x lipat (~1.100 studs!)
+        local gzScaleMult    = DEFAULT_SCALE
         local gzSpawnDist    = 420
         local gzMoveStep     = 25
-        local gzPos          = nil -- Vector3 pivot aktif
-        local gzYawDeg       = 0
-        local gzPitchDeg     = 0
+        local gzPos          = DEFAULT_POS
+        local gzYawDeg       = DEFAULT_YAW
+        local gzPitchDeg     = DEFAULT_PITCH
         local gzToken        = 0
 
         local cachedTemplate = nil
@@ -835,10 +841,11 @@ return function(ctx)
             -- Forest trees, Canopy Ride/Teleport, TreeH Plat, Rope, RopeBridge, Slide, SwingLake, Tire Swing, TreeSwing, Picnic Table
             if low == "rope" or low == "ropebridge" or low == "slide"
                 or low == "swinglake" or low == "tire swing" or low == "treeswing"
-                or low == "treeh plat" or low == "picnic table" then
+                or low == "treeh plat" or low == "picnic table" or low == "ziplinestructure" then
                 return true
             end
             if low:find("canopy", 1, true)
+                or low:find("zipline", 1, true)
                 or low:find("treeh", 1, true)
                 or low:find("ropebridge", 1, true)
                 or low:find("swinglake", 1, true)
@@ -869,11 +876,12 @@ return function(ctx)
             propsCleared = true
             local count = 0
 
-            -- 1. Hapus seluruh isi folder Forest (kecuali Butterfly), Canopy Ride, dan Canopy Teleport
+            -- 1. Hapus seluruh isi folder Forest (kecuali Butterfly), Canopy Ride, Canopy Teleport, & ZiplineStructure
             local fullClearFolders = {
-                { name = "Forest",          keep = { butterfly = true } },
-                { name = "Canopy Ride",     keep = {} },
-                { name = "Canopy Teleport", keep = {} },
+                { name = "Forest",           keep = { butterfly = true } },
+                { name = "Canopy Ride",      keep = {} },
+                { name = "Canopy Teleport",  keep = {} },
+                { name = "ZiplineStructure", keep = {} },
             }
             for _, fDef in ipairs(fullClearFolders) do
                 local folder = workspace:FindFirstChild(fDef.name)
@@ -1237,19 +1245,18 @@ return function(ctx)
 
                 local finalSize = scaleGodzillaModel(mdl, gzScaleMult)
 
-                local saved = useSaved and loadLocalGodzillaPos() or nil
-                if saved then
-                    gzPos = Vector3.new(saved.x, saved.y, saved.z)
-                    gzYawDeg = (saved.yaw or 0) % 360
-                    gzPitchDeg = saved.pitch or 0
-                elseif (not reposition) and hadPos then
-                    -- Pertahankan X, Z, Yaw, Pitch; rapikan Y menapak Terrain setelah ganti skala
-                    local gy = getGroundYAt(hadPos.X, hadPos.Z, 30)
-                    local bottomOffset = getBottomOffset(mdl)
-                    gzPos = Vector3.new(hadPos.X, gy - 2.0 + bottomOffset, hadPos.Z)
+                if reposition then
+                    -- Gunakan posisi & rotasi DEFAULT final yang sudah dikunci!
+                    gzPos = DEFAULT_POS
+                    gzYawDeg = DEFAULT_YAW
+                    gzPitchDeg = DEFAULT_PITCH
+                elseif hadPos then
+                    -- Pertahankan posisi & rotasi aktif saat ganti slider skala
+                    gzPos = hadPos
                 else
-                    gzPos, gzYawDeg = computeSpawnAheadPosYaw(mdl)
-                    gzPitchDeg = 0
+                    gzPos = DEFAULT_POS
+                    gzYawDeg = DEFAULT_YAW
+                    gzPitchDeg = DEFAULT_PITCH
                 end
 
                 activeModel = mdl
@@ -1321,7 +1328,7 @@ return function(ctx)
             Name = "Ukuran Godzilla (x Disaster)",
             Min = 1,
             Max = 30,
-            Default = 20,
+            Default = DEFAULT_SCALE,
             Callback = function(val)
                 gzScaleMult = val
                 if gzEnabled and activeModel and activeModel.Parent then
@@ -1406,7 +1413,7 @@ return function(ctx)
             Name = "Rotasi Yaw (°)",
             Min = 0,
             Max = 360,
-            Default = 0,
+            Default = DEFAULT_YAW,
             Callback = function(val)
                 if isSyncingGzUI then return end
                 gzYawDeg = val % 360
