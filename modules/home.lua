@@ -10,7 +10,7 @@ return function(ctx)
     local notify              = ctx.notify or function() end
     local window              = ctx.window
 
-    local SCRIPT_VERSION      = "v1.2.12"
+    local SCRIPT_VERSION      = "v1.2.13"
     local DISCORD_INVITE_CODE = "3b2H9RXbS"
     local DISCORD_INVITE_URL  = "https://discord.gg/" .. DISCORD_INVITE_CODE
     local DISCORD_ICON_URL    = "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/636e0a6ac3c481f273141736_icon_clyde_white_RGB.png"
@@ -399,7 +399,7 @@ return function(ctx)
     updateBody.Size = UDim2.new(1, -24, 0, 56)
     updateBody.Position = UDim2.new(0, 12, 0, 32)
     updateBody.BackgroundTransparency = 1
-    updateBody.Text = "• Headsit: Tempel ke kepala lebih stabil, pencarian target, dan tombol stop."
+    updateBody.Text = "• Headsit: Tambah template Backpack, Carry/Shoulder, Drag, Stand, Love, Troll lengkap animasi."
     updateBody.TextColor3 = pal.SubText
     updateBody.Font = Enum.Font.Gotham
     updateBody.TextSize = 12
