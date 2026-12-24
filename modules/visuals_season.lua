@@ -103,6 +103,11 @@ do
             "rbxassetid://9120769331",     -- Night Breeze Fallback
             "rbxassetid://9056698612",     -- Wind Fallback
         },
+        DesertWind = {
+            "rbxassetid://9056698612",     -- Howling Desert Sandstorm Wind
+            "rbxassetid://6455667685",     -- Dry Wind Ambience Fallback
+            "rbxassetid://9120769331",     -- Wind Fallback
+        },
     }
 
     local enabled = true
@@ -1389,7 +1394,7 @@ local function shouldSnowifyPart(part)
     local anc = part.Parent
     while anc and anc ~= workspace do
         local an = anc.Name
-        if an == "KurooNewYear2027" or an == "KurooSeasonGifts" or an == "KurooXmasZoo" or an == "KurooBuilder_Workspace" then
+        if an == "KurooNewYear2027" or an == "KurooSeasonGifts" or an == "KurooXmasZoo" or an == "KurooBuilder_Workspace" or an == "KurooDesertSeason" then
             return false
         end
         anc = anc.Parent
@@ -1451,6 +1456,7 @@ local function disableSeasonMode(instant)
     if Season._StopAlien then pcall(Season._StopAlien) end
     if Season._StopJurassic then pcall(Season._StopJurassic) end
     if Season._StopNewYear2027 then pcall(Season._StopNewYear2027, instant == true) end
+    if Season._StopDesert then pcall(Season._StopDesert, instant == true) end
     if Season._RestoreWet then pcall(Season._RestoreWet) end
     SeasonAudio.Stop(instant == true)
     VisualEnv.SetCinematicBorder(false, instant == true)
@@ -8041,6 +8047,952 @@ local NewYear2027Sys = (function()
 end)()
 Season._StopNewYear2027 = NewYear2027Sys.Stop
 
+-- ===== PADANG GURUN PASIR SYSTEM (HAPUS PROP + KERINGKAN AIR + ANGIN PASIR 3D + KALAJENGKING + ELANG + TULANG + KAKTUS) =====
+local DesertSys = (function()
+    local D = {
+        Folder          = nil,
+        Token           = 0,
+        AnimConn        = nil,
+        WindEmitter     = nil,
+        GroundWind      = nil,
+        Scorpions       = {},
+        Eagles          = {},
+        RemovedProps    = {},
+        RemovedLookup   = {},
+        PropsCleared    = false,
+        WaterSnaps      = {},
+        OrigDecoration  = nil,
+        TerrainColSnap  = {},
+    }
+
+    local TAU = math.pi * 2
+    local rng = Random.new()
+
+    local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
+
+    local function mkPart(parent, cls, name, size, col, mat, cf, shape)
+        local p = Instance.new(cls or "Part")
+        p.Name = name or "Part"
+        p.Anchored = true
+        p.CanCollide = false
+        p.CanTouch = false
+        p.CanQuery = false
+        p.CastShadow = true
+        p.TopSurface = Enum.SurfaceType.Smooth
+        p.BottomSurface = Enum.SurfaceType.Smooth
+        p.Size = size
+        p.Color = col
+        p.Material = mat or Enum.Material.Sand
+        if shape and p:IsA("Part") then p.Shape = shape end
+        if cf then p.CFrame = cf end
+        p.Parent = parent
+        return p
+    end
+
+    local function isCharacterModel(inst)
+        return inst and inst:IsA("Model") and inst:FindFirstChildOfClass("Humanoid") ~= nil
+    end
+
+    local function isProtectedKuroo(inst)
+        local low = string.lower(tostring(inst.Name or ""))
+        return low:find("kuroo", 1, true) ~= nil
+    end
+
+    -- Daftar part yang dihapus identik dengan mode GODZILLA (Hutan) + air terjun/danau part!
+    local function shouldRemoveDesertProp(inst)
+        if not inst or isProtectedKuroo(inst) or isCharacterModel(inst) then return false end
+        local low = string.lower(tostring(inst.Name or ""))
+        if low == "rope" or low == "ropebridge" or low == "slide"
+            or low == "swinglake" or low == "tire swing" or low == "treeswing"
+            or low == "treeh plat" or low == "picnic table" or low == "ziplinestructure"
+            or low == "teleport body" or low == "waterfall" or low == "water" then
+            return true
+        end
+        if low:find("canopy", 1, true)
+            or low:find("zipline", 1, true)
+            or low:find("treeh", 1, true)
+            or low:find("ropebridge", 1, true)
+            or low:find("swinglake", 1, true)
+            or low:find("treeswing", 1, true)
+            or low:find("tire swing", 1, true)
+            or low:find("picnic table", 1, true)
+            or low:find("beechwood", 1, true)
+            or low:find("pohon", 1, true)
+            or low:find("grass", 1, true)
+            or low:find("rumput", 1, true)
+            or low:find("bush", 1, true)
+            or low:find("semak", 1, true)
+            or low:find("shrub", 1, true)
+            or low:find("fern", 1, true)
+            or low:find("foliage", 1, true)
+            or low:find("flower", 1, true)
+            or low:find("bunga", 1, true)
+            or low:find("plant", 1, true)
+            or low:find("weed", 1, true)
+            or low:find("waterfall", 1, true) then
+            return true
+        end
+        if inst:IsA("Model") and low:find("tree", 1, true) then
+            return true
+        end
+        if inst:IsA("BasePart") and not inst:IsA("Terrain") and inst.Material == Enum.Material.Water then
+            return true
+        end
+        return false
+    end
+
+    local function stashProp(obj)
+        if not obj or not obj.Parent or D.RemovedLookup[obj] then return false end
+        if isProtectedKuroo(obj) or isCharacterModel(obj) then return false end
+        D.RemovedLookup[obj] = true
+        table.insert(D.RemovedProps, { obj = obj, parent = obj.Parent })
+        pcall(function() obj.Parent = nil end)
+        return true
+    end
+
+    local function clearMapProps(myTok)
+        if D.PropsCleared then return end
+        D.PropsCleared = true
+
+        local fullClearFolders = {
+            { name = "Forest",           keep = { butterfly = true } },
+            { name = "Canopy Ride",      keep = {} },
+            { name = "Canopy Teleport",  keep = {} },
+            { name = "ZiplineStructure", keep = {} },
+            { name = "Teleport Body",    keep = {} },
+        }
+        for _, fDef in ipairs(fullClearFolders) do
+            if D.Token ~= myTok then return end
+            local folder = workspace:FindFirstChild(fDef.name)
+            if folder then
+                local children = folder:GetChildren()
+                for i, ch in ipairs(children) do
+                    local low = string.lower(ch.Name)
+                    if not fDef.keep[low] then
+                        stashProp(ch)
+                        if i % 150 == 0 then task.wait() end
+                    end
+                end
+            end
+        end
+
+        local checked = 0
+        local function scanContainer(container, depth)
+            if D.Token ~= myTok or not container or isProtectedKuroo(container) or isCharacterModel(container) then return end
+            for _, ch in ipairs(container:GetChildren()) do
+                if not D.RemovedLookup[ch] and not isProtectedKuroo(ch) and not isCharacterModel(ch) then
+                    checked = checked + 1
+                    if shouldRemoveDesertProp(ch) then
+                        stashProp(ch)
+                    elseif depth < 2 and (ch:IsA("Folder") or ch:IsA("Model")) then
+                        scanContainer(ch, depth + 1)
+                    end
+                    if checked % 250 == 0 then task.wait() end
+                end
+            end
+        end
+        scanContainer(workspace, 0)
+    end
+
+    local function restoreMapProps(instant)
+        if not D.PropsCleared and #D.RemovedProps == 0 then return end
+        D.PropsCleared = false
+        for i = #D.RemovedProps, 1, -1 do
+            local rec = D.RemovedProps[i]
+            if rec and rec.obj and rec.parent and rec.parent.Parent then
+                pcall(function() rec.obj.Parent = rec.parent end)
+            end
+            if not instant and i % 160 == 0 then
+                task.wait()
+            end
+        end
+        table.clear(D.RemovedProps)
+        table.clear(D.RemovedLookup)
+    end
+
+    -- Ubah warna & dekorasi Terrain menjadi hamparan pasir gurun (100% reversibel!)
+    local function setDesertTerrainColors(enable)
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if not terrain then return end
+
+        if enable then
+            if gethiddenproperty and D.OrigDecoration == nil then
+                local ok, val = pcall(gethiddenproperty, terrain, "Decoration")
+                if ok then D.OrigDecoration = val end
+            end
+            if sethiddenproperty then
+                pcall(sethiddenproperty, terrain, "Decoration", false)
+            end
+            pcall(function() terrain.Decoration = false end)
+
+            local sandCols = {
+                [Enum.Material.Grass]       = rgb(216, 184, 130),
+                [Enum.Material.LeafyGrass]  = rgb(208, 174, 120),
+                [Enum.Material.Ground]      = rgb(198, 162, 110),
+                [Enum.Material.Mud]         = rgb(184, 148, 100),
+                [Enum.Material.Sand]        = rgb(228, 198, 144),
+                [Enum.Material.Sandstone]   = rgb(192, 154, 108),
+                [Enum.Material.Rock]        = rgb(168, 132, 94),
+                [Enum.Material.Slate]       = rgb(156, 124, 90),
+                [Enum.Material.Cobblestone] = rgb(188, 158, 118),
+                [Enum.Material.Pavement]    = rgb(194, 166, 126),
+            }
+            for mat, col in pairs(sandCols) do
+                if D.TerrainColSnap[mat] == nil then
+                    local ok, orig = pcall(function() return terrain:GetMaterialColor(mat) end)
+                    if ok and orig then D.TerrainColSnap[mat] = orig end
+                end
+                pcall(function() terrain:SetMaterialColor(mat, col) end)
+            end
+        else
+            local restoreVal = (D.OrigDecoration ~= nil) and D.OrigDecoration or true
+            if sethiddenproperty then
+                pcall(sethiddenproperty, terrain, "Decoration", restoreVal)
+            end
+            pcall(function() terrain.Decoration = restoreVal end)
+            D.OrigDecoration = nil
+
+            for mat, origCol in pairs(D.TerrainColSnap) do
+                pcall(function() terrain:SetMaterialColor(mat, origCol) end)
+            end
+            table.clear(D.TerrainColSnap)
+        end
+    end
+
+    -- Hilangkan seluruh Air (Water voxels) di seluruh Terrain map secara reversibel (bisa kembali 100% saat Reset!)
+    local function drainAllTerrainWater(myTok)
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if not terrain then return end
+
+        local okExt, ext = pcall(function() return terrain.MaxExtents end)
+        local minV, maxV
+        if okExt and ext and ext.Size.Magnitude > 10 then
+            minV = Vector3.new(ext.Min.X * 4, ext.Min.Y * 4, ext.Min.Z * 4)
+            maxV = Vector3.new(ext.Max.X * 4, ext.Max.Y * 4, ext.Max.Z * 4)
+        else
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local c = hrp and hrp.Position or Vector3.new(0, 30, 0)
+            minV = Vector3.new(c.X - 1600, -100, c.Z - 1600)
+            maxV = Vector3.new(c.X + 1600, 320, c.Z + 1600)
+        end
+
+        -- Batasi rentang aman agar tidak memproses area kosong raksasa
+        minV = Vector3.new(math.max(minV.X, -4096), math.max(minV.Y, -256), math.max(minV.Z, -4096))
+        maxV = Vector3.new(math.min(maxV.X, 4096),  math.min(maxV.Y, 512),  math.min(maxV.Z, 4096))
+
+        local stepXZ = 256
+        local stepY  = 128
+        local chunksScanned = 0
+
+        for x = minV.X, maxV.X - 1, stepXZ do
+            for z = minV.Z, maxV.Z - 1, stepXZ do
+                for y = minV.Y, maxV.Y - 1, stepY do
+                    if D.Token ~= myTok then return end
+                    local x2 = math.min(x + stepXZ, maxV.X)
+                    local y2 = math.min(y + stepY,  maxV.Y)
+                    local z2 = math.min(z + stepXZ, maxV.Z)
+                    local rgn = Region3.new(Vector3.new(x, y, z), Vector3.new(x2, y2, z2)):ExpandToGrid(4)
+                    local okR, mats, occs = pcall(function() return terrain:ReadVoxels(rgn, 4) end)
+                    if okR and mats and occs then
+                        local sz = mats.Size
+                        local hasWater = false
+                        for ix = 1, sz.X do
+                            local mx = mats[ix]
+                            for iy = 1, sz.Y do
+                                local mxy = mx[iy]
+                                for iz = 1, sz.Z do
+                                    if mxy[iz] == Enum.Material.Water then
+                                        hasWater = true
+                                        break
+                                    end
+                                end
+                                if hasWater then break end
+                            end
+                            if hasWater then break end
+                        end
+
+                        if hasWater then
+                            -- Simpan salinan snapshot asli untuk pemulihan 100% saat Reset Season
+                            local snapM, snapO = {}, {}
+                            for ix = 1, sz.X do
+                                local smx, sox = {}, {}
+                                local mx, ox = mats[ix], occs[ix]
+                                for iy = 1, sz.Y do
+                                    local smxy, soxy = {}, {}
+                                    local mxy, oxy = mx[iy], ox[iy]
+                                    for iz = 1, sz.Z do
+                                        local mv = mxy[iz]
+                                        smxy[iz] = mv
+                                        soxy[iz] = oxy[iz]
+                                        if mv == Enum.Material.Water then
+                                            mxy[iz] = Enum.Material.Air
+                                            oxy[iz] = 0
+                                        end
+                                    end
+                                    smx[iy] = smxy
+                                    sox[iy] = soxy
+                                end
+                                snapM[ix] = smx
+                                snapO[ix] = sox
+                            end
+                            snapM.Size = sz
+                            snapO.Size = sz
+                            table.insert(D.WaterSnaps, { rgn = rgn, mats = snapM, occs = snapO })
+                            pcall(function() terrain:WriteVoxels(rgn, 4, mats, occs) end)
+                        end
+                    end
+
+                    chunksScanned = chunksScanned + 1
+                    if chunksScanned % 8 == 0 then task.wait() end
+                end
+            end
+        end
+    end
+
+    local function restoreAllTerrainWater(instant)
+        if #D.WaterSnaps == 0 then return end
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            for i = #D.WaterSnaps, 1, -1 do
+                local s = D.WaterSnaps[i]
+                if s and s.rgn and s.mats and s.occs then
+                    pcall(function() terrain:WriteVoxels(s.rgn, 4, s.mats, s.occs) end)
+                end
+                if not instant and i % 4 == 0 then task.wait() end
+            end
+        end
+        table.clear(D.WaterSnaps)
+    end
+
+    -- Efek Angin Pasir 3D (Butiran Pasir Terbang + Kabut Debu Pasir + Sapuan Pasir Tanah)
+    local function startSandstormWind(parentFolder)
+        local p = mkPart(parentFolder, "Part", "KurooDesert_WindEmitter", Vector3.new(95, 22, 95), rgb(218, 186, 134), Enum.Material.Sand, CFrame.new(0, 20, 0))
+        p.Transparency = 1
+        p.CastShadow = false
+        D.WindEmitter = p
+
+        -- Layer 1: Garis butiran pasir tajam menyapu horizontal terbawa angin gurun
+        local streaks = Instance.new("ParticleEmitter")
+        streaks.Name = "SandStreaks"
+        streaks.Texture = "rbxasset://textures/particles/smoke_main.dds"
+        streaks.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.0, rgb(232, 204, 150)),
+            ColorSequenceKeypoint.new(0.5, rgb(212, 178, 122)),
+            ColorSequenceKeypoint.new(1.0, rgb(186, 148, 96)),
+        })
+        streaks.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.0, 0.24),
+            NumberSequenceKeypoint.new(0.5, 0.34),
+            NumberSequenceKeypoint.new(1.0, 0.10),
+        })
+        streaks.Squash = NumberSequence.new(2.6)
+        streaks.Orientation = Enum.ParticleOrientation.VelocityParallel
+        streaks.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.0, 1.0),
+            NumberSequenceKeypoint.new(0.15, 0.38),
+            NumberSequenceKeypoint.new(0.80, 0.45),
+            NumberSequenceKeypoint.new(1.0, 1.0),
+        })
+        streaks.Lifetime = NumberRange.new(1.0, 1.8)
+        streaks.Rate = isMobile and 95 or 210
+        streaks.Speed = NumberRange.new(26, 44)
+        streaks.SpreadAngle = Vector2.new(18, 14)
+        streaks.EmissionDirection = Enum.NormalId.Right
+        streaks.Acceleration = Vector3.new(38, -3.5, -16)
+        streaks.LightInfluence = 0.85
+        streaks.Parent = p
+
+        -- Layer 2: Kabut debu angin pasir volumetrik (smoke_main.dds) melayang lebar
+        local veil = Instance.new("ParticleEmitter")
+        veil.Name = "SandDustVeil"
+        veil.Texture = "rbxasset://textures/particles/smoke_main.dds"
+        veil.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.0, rgb(224, 192, 138)),
+            ColorSequenceKeypoint.new(1.0, rgb(196, 160, 108)),
+        })
+        veil.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.0, 8.0),
+            NumberSequenceKeypoint.new(0.5, 16.5),
+            NumberSequenceKeypoint.new(1.0, 24.0),
+        })
+        veil.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.0, 1.0),
+            NumberSequenceKeypoint.new(0.25, 0.78),
+            NumberSequenceKeypoint.new(0.70, 0.84),
+            NumberSequenceKeypoint.new(1.0, 1.0),
+        })
+        veil.Lifetime = NumberRange.new(2.4, 3.8)
+        veil.Rate = isMobile and 14 or 28
+        veil.Speed = NumberRange.new(18, 30)
+        veil.SpreadAngle = Vector2.new(22, 16)
+        veil.EmissionDirection = Enum.NormalId.Right
+        veil.Acceleration = Vector3.new(24, 0.5, -10)
+        veil.Rotation = NumberRange.new(0, 360)
+        veil.RotSpeed = NumberRange.new(-24, 24)
+        veil.LightInfluence = 0.9
+        veil.Parent = p
+
+        -- Layer 3: Sapuan pasir tipis menyapu permukaan tanah dekat kaki pemain
+        local gp = mkPart(parentFolder, "Part", "KurooDesert_GroundWind", Vector3.new(75, 1.5, 75), rgb(218, 186, 134), Enum.Material.Sand, CFrame.new(0, 0, 0))
+        gp.Transparency = 1
+        gp.CastShadow = false
+        D.GroundWind = gp
+
+        local drift = Instance.new("ParticleEmitter")
+        drift.Name = "GroundSandDrift"
+        drift.Texture = "rbxasset://textures/particles/smoke_main.dds"
+        drift.Color = ColorSequence.new(rgb(228, 198, 144), rgb(198, 164, 114))
+        drift.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.0, 2.2),
+            NumberSequenceKeypoint.new(0.5, 5.2),
+            NumberSequenceKeypoint.new(1.0, 7.8),
+        })
+        drift.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.0, 1.0),
+            NumberSequenceKeypoint.new(0.22, 0.68),
+            NumberSequenceKeypoint.new(0.78, 0.80),
+            NumberSequenceKeypoint.new(1.0, 1.0),
+        })
+        drift.Lifetime = NumberRange.new(1.4, 2.4)
+        drift.Rate = isMobile and 18 or 38
+        drift.Speed = NumberRange.new(16, 26)
+        drift.SpreadAngle = Vector2.new(14, 8)
+        drift.EmissionDirection = Enum.NormalId.Right
+        drift.Acceleration = Vector3.new(26, 0.6, -11)
+        drift.Rotation = NumberRange.new(0, 360)
+        drift.RotSpeed = NumberRange.new(-35, 35)
+        drift.LightInfluence = 0.9
+        drift.Parent = gp
+    end
+
+    -- Raycast permukaan Terrain gurun (mengembalikan posisi & normal)
+    local function desertGroundAt(x, z, refY)
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            local rc = RaycastParams.new()
+            rc.FilterType = Enum.RaycastFilterType.Include
+            rc.FilterDescendantsInstances = { terrain }
+            rc.IgnoreWater = true
+            local hit = workspace:Raycast(Vector3.new(x, (refY or 60) + 180, z), Vector3.new(0, -480, 0), rc)
+            if hit and hit.Material ~= Enum.Material.Water then
+                return hit.Position.Y, hit.Normal
+            end
+        end
+        local rc2 = RaycastParams.new()
+        rc2.FilterType = Enum.RaycastFilterType.Exclude
+        rc2.FilterDescendantsInstances = { D.Folder, LocalPlayer.Character }
+        local h2 = workspace:Raycast(Vector3.new(x, (refY or 60) + 120, z), Vector3.new(0, -340, 0), rc2)
+        if h2 and h2.Instance and h2.Instance.CanCollide and not isCharacterModel(h2.Instance.Parent) then
+            return h2.Position.Y, h2.Normal
+        end
+        return nil, nil
+    end
+
+    -- ===== 1. KAKTUS 3D REALISTIS (3 VARIAN SAGUARO BERUSUK + KAKTUS RUMPUN) =====
+    local function buildDesertCactus(parent, pos, yaw, variant, scale)
+        local s = scale or rng:NextNumber(0.85, 1.45)
+        local m = Instance.new("Model")
+        m.Name = "DesertCactus"
+        local rootCF = CFrame.new(pos.X, pos.Y, pos.Z) * CFrame.Angles(0, yaw, 0)
+
+        local C_MAIN = (variant == 2) and rgb(64, 106, 56) or ((variant == 3) and rgb(82, 122, 68) or rgb(72, 114, 62))
+        local C_RIB  = rgb(52, 88, 46)
+        local C_ROCK = rgb(164, 130, 92)
+
+        local function addRibbedStem(cf, h, rad)
+            -- Batang kaktus berusuk 2-lapis silang (terlihat berlekuk organik, bukan tabung polos!)
+            local p1 = mkPart(m, "Part", "StemA", Vector3.new(rad * 2, h, rad * 1.45), C_MAIN, Enum.Material.Sand, cf)
+            p1.CanCollide = true
+            mkPart(m, "Part", "StemB", Vector3.new(rad * 1.45, h * 0.98, rad * 2), C_RIB, Enum.Material.Sand, cf)
+            -- Puncak membulat kaktus
+            mkPart(m, "Part", "Cap", Vector3.new(rad * 1.9, rad * 1.5, rad * 1.9), C_MAIN, Enum.Material.Sand, cf * CFrame.new(0, h * 0.5, 0), Enum.PartType.Ball)
+        end
+
+        local function addArm(stemCF, armY, sideAngle, armOut, armUp, armRad)
+            local baseA = stemCF * CFrame.new(0, armY, 0) * CFrame.Angles(0, sideAngle, 0)
+            -- Siku horizontal keluar
+            mkPart(m, "Part", "ArmH", Vector3.new(armOut, armRad * 1.75, armRad * 1.75), C_MAIN, Enum.Material.Sand, baseA * CFrame.new(armOut * 0.5, 0, 0))
+            mkPart(m, "Part", "ArmElbow", Vector3.new(armRad * 1.9, armRad * 1.9, armRad * 1.9), C_MAIN, Enum.Material.Sand, baseA * CFrame.new(armOut, 0, 0), Enum.PartType.Ball)
+            -- Batang lengan tegak ke atas
+            addRibbedStem(baseA * CFrame.new(armOut, armUp * 0.5, 0), armUp, armRad)
+        end
+
+        if variant == 1 then
+            -- Saguaro klasik 2 lengan asimetris
+            local h = 11.5 * s
+            local r = 0.88 * s
+            addRibbedStem(rootCF * CFrame.new(0, h * 0.5, 0), h, r)
+            addArm(rootCF, h * 0.44, 0, 2.3 * s, 4.4 * s, r * 0.78)
+            addArm(rootCF, h * 0.58, math.pi + 0.35, 2.0 * s, 3.6 * s, r * 0.74)
+        elseif variant == 2 then
+            -- Saguaro raksasa 3 lengan
+            local h = 14.5 * s
+            local r = 0.96 * s
+            addRibbedStem(rootCF * CFrame.new(0, h * 0.5, 0), h, r)
+            addArm(rootCF, h * 0.38, 0.2,  2.6 * s, 5.4 * s, r * 0.78)
+            addArm(rootCF, h * 0.52, 2.4,  2.3 * s, 4.6 * s, r * 0.74)
+            addArm(rootCF, h * 0.66, -1.7, 1.9 * s, 3.4 * s, r * 0.70)
+        else
+            -- Rumpun kaktus gurun + batu pasir di pangkalnya
+            addRibbedStem(rootCF * CFrame.new(0, 3.6 * s, 0), 7.2 * s, 0.75 * s)
+            addRibbedStem(rootCF * CFrame.new(1.5 * s, 2.4 * s, 0.6 * s) * CFrame.Angles(0, 0, math.rad(-10)), 4.8 * s, 0.62 * s)
+            addRibbedStem(rootCF * CFrame.new(-1.3 * s, 2.1 * s, -0.7 * s) * CFrame.Angles(math.rad(8), 0, math.rad(12)), 4.2 * s, 0.58 * s)
+            mkPart(m, "Part", "DesertRock", Vector3.new(2.6 * s, 1.1 * s, 2.2 * s), C_ROCK, Enum.Material.Slate, rootCF * CFrame.new(0.4 * s, 0.45 * s, -1.4 * s) * CFrame.Angles(0, math.rad(28), math.rad(8)))
+        end
+
+        m.Parent = parent
+        return m
+    end
+
+    -- ===== 2. TULANG & TENGKORAK RAKSASA GURUN 3D (TERKUBUR SEPARUH DI PASIR) =====
+    local function buildDesertBones(parent, pos, yaw, kind, scale)
+        local s = scale or rng:NextNumber(0.9, 1.45)
+        local m = Instance.new("Model")
+        m.Name = "DesertBones"
+        local rootCF = CFrame.new(pos.X, pos.Y, pos.Z) * CFrame.Angles(0, yaw, 0)
+
+        local C_BONE  = rgb(222, 212, 188)
+        local C_AGED  = rgb(192, 180, 156)
+        local C_DARK  = rgb(46, 38, 32)
+        local C_HORN  = rgb(156, 138, 112)
+
+        if kind == 1 then
+            -- Rangka tulang rusuk & tulang belakang raksasa terkubur separuh di pasir
+            for i = 0, 5 do
+                local zOff = (-5.5 + i * 2.2) * s
+                local curveX = math.sin(i * 0.45) * 0.9 * s
+                local vCF = rootCF * CFrame.new(curveX, 0.45 * s, zOff) * CFrame.Angles(0, math.rad(math.cos(i * 0.45) * 14), 0)
+                mkPart(m, "Part", "Spine" .. i, Vector3.new(1.1 * s, 0.9 * s, 1.7 * s), C_AGED, Enum.Material.Concrete, vCF)
+
+                -- Sepasang tulang rusuk melengkung keluar dari pasir (sebagian patah alami!)
+                for _, side in ipairs({ -1, 1 }) do
+                    if not (i == 4 and side == 1) then
+                        local ribH = (3.4 - math.abs(i - 2.5) * 0.42) * s
+                        local r1 = mkPart(m, "Part", "RibL", Vector3.new(0.36 * s, ribH, 0.44 * s), C_BONE, Enum.Material.Concrete,
+                            vCF * CFrame.new(side * 1.45 * s, ribH * 0.42, 0) * CFrame.Angles(0, 0, math.rad(-side * 34)))
+                        r1.CanCollide = true
+                        if not (i == 1 and side == -1) then
+                            mkPart(m, "Part", "RibU", Vector3.new(0.30 * s, ribH * 0.72, 0.38 * s), C_BONE, Enum.Material.Concrete,
+                                vCF * CFrame.new(side * 1.65 * s, ribH * 0.95, 0) * CFrame.Angles(0, 0, math.rad(side * 28)))
+                        end
+                    end
+                end
+            end
+        else
+            -- Tengkorak raksasa bertanduk melengkung + tulang paha berserakan
+            local skCF = rootCF * CFrame.new(0, 1.15 * s, 0) * CFrame.Angles(math.rad(14), math.rad(12), math.rad(-16))
+            mkPart(m, "Part", "Cranium", Vector3.new(2.8 * s, 2.2 * s, 3.2 * s), C_BONE, Enum.Material.Concrete, skCF)
+            mkPart(m, "WedgePart", "Snout", Vector3.new(2.1 * s, 1.5 * s, 3.0 * s), C_BONE, Enum.Material.Concrete, skCF * CFrame.new(0, -0.35 * s, 2.8 * s) * CFrame.Angles(0, math.rad(180), 0))
+            -- Rongga mata gelap cekung
+            mkPart(m, "Part", "EyeSocketL", Vector3.new(0.65 * s, 0.72 * s, 0.78 * s), C_DARK, Enum.Material.Slate, skCF * CFrame.new(-1.22 * s, 0.2 * s, 1.0 * s))
+            mkPart(m, "Part", "EyeSocketR", Vector3.new(0.65 * s, 0.72 * s, 0.78 * s), C_DARK, Enum.Material.Slate, skCF * CFrame.new(1.22 * s, 0.2 * s, 1.0 * s))
+            -- Sepasang tanduk melengkung besar
+            for _, side in ipairs({ -1, 1 }) do
+                mkPart(m, "Part", "HornBase", Vector3.new(2.4 * s, 0.65 * s, 0.65 * s), C_HORN, Enum.Material.Concrete,
+                    skCF * CFrame.new(side * 2.1 * s, 0.6 * s, -0.7 * s) * CFrame.Angles(0, math.rad(-side * 18), math.rad(side * 20)))
+                mkPart(m, "WedgePart", "HornTip", Vector3.new(0.52 * s, 2.6 * s, 0.52 * s), C_HORN, Enum.Material.Concrete,
+                    skCF * CFrame.new(side * 3.4 * s, 1.8 * s, -0.2 * s) * CFrame.Angles(math.rad(18), 0, math.rad(-side * 14)))
+            end
+            -- Tulang paha berserakan di pasir sebelah tengkorak
+            local fb = rootCF * CFrame.new(3.2 * s, 0.35 * s, 2.0 * s) * CFrame.Angles(0, math.rad(42), 0)
+            mkPart(m, "Part", "FemurShaft", Vector3.new(0.45 * s, 0.45 * s, 3.4 * s), C_AGED, Enum.Material.Concrete, fb)
+            mkPart(m, "Part", "FemurEnd1", Vector3.new(0.9 * s, 0.65 * s, 0.75 * s), C_BONE, Enum.Material.Concrete, fb * CFrame.new(0, 0, 1.65 * s), Enum.PartType.Ball)
+            mkPart(m, "Part", "FemurEnd2", Vector3.new(0.9 * s, 0.65 * s, 0.75 * s), C_BONE, Enum.Material.Concrete, fb * CFrame.new(0, 0, -1.65 * s), Enum.PartType.Ball)
+        end
+
+        m.Parent = parent
+        return m
+    end
+
+    -- ===== 3. KALAJENGKING 3D REALISTIS & BERANIMASI (MERANGKAK + EKOR BERSENGAT + CAPIT) =====
+    local function buildDesertScorpion(parent, scale)
+        local s = scale or rng:NextNumber(0.95, 1.35)
+        local m = Instance.new("Model")
+        m.Name = "DesertScorpion"
+
+        local C_SHELL = rgb(48, 34, 24)
+        local C_PLATE = rgb(78, 52, 32)
+        local C_JOINT = rgb(118, 78, 42)
+        local C_STING = rgb(146, 44, 26)
+        local C_EYE   = rgb(22, 18, 16)
+
+        local sc = {
+            Model = m, Scale = s,
+            Pos = Vector3.zero, GroundY = 0,
+            Yaw = rng:NextNumber(0, TAU),
+            Speed = rng:NextNumber(5.5, 9.5),
+            State = "walk",
+            Timer = rng:NextNumber(2.0, 5.0),
+            Phase = rng:NextNumber(0, TAU),
+            TailSegs = {},
+            Legs = {},
+            Claws = {},
+        }
+
+        -- Tubuh utama & pelat kitin bersegmen
+        sc.Body   = mkPart(m, "Part", "Carapace", Vector3.new(1.85 * s, 0.62 * s, 2.4 * s), C_SHELL, Enum.Material.Slate)
+        sc.Head   = mkPart(m, "WedgePart", "Head", Vector3.new(1.55 * s, 0.52 * s, 1.15 * s), C_PLATE, Enum.Material.Slate)
+        sc.Plate1 = mkPart(m, "Part", "Abdomen1", Vector3.new(1.55 * s, 0.56 * s, 0.85 * s), C_PLATE, Enum.Material.Slate)
+        sc.Plate2 = mkPart(m, "Part", "Abdomen2", Vector3.new(1.20 * s, 0.48 * s, 0.80 * s), C_SHELL, Enum.Material.Slate)
+        sc.EyeL   = mkPart(m, "Part", "EyeL", Vector3.new(0.18 * s, 0.16 * s, 0.18 * s), C_EYE, Enum.Material.SmoothPlastic, nil, Enum.PartType.Ball)
+        sc.EyeR   = mkPart(m, "Part", "EyeR", Vector3.new(0.18 * s, 0.16 * s, 0.18 * s), C_EYE, Enum.Material.SmoothPlastic, nil, Enum.PartType.Ball)
+
+        -- 5 Segmen Ekor Melengkung ke Atas + Sengat Tajam
+        local tailSizes = {
+            Vector3.new(0.74 * s, 0.48 * s, 0.95 * s),
+            Vector3.new(0.64 * s, 0.44 * s, 0.92 * s),
+            Vector3.new(0.54 * s, 0.40 * s, 0.88 * s),
+            Vector3.new(0.46 * s, 0.38 * s, 0.84 * s),
+            Vector3.new(0.44 * s, 0.42 * s, 0.72 * s),
+        }
+        for i = 1, 5 do
+            sc.TailSegs[i] = mkPart(m, "Part", "Tail" .. i, tailSizes[i], (i % 2 == 1) and C_PLATE or C_JOINT, Enum.Material.Slate)
+        end
+        sc.Stinger = mkPart(m, "WedgePart", "Stinger", Vector3.new(0.24 * s, 0.32 * s, 0.82 * s), C_STING, Enum.Material.Slate)
+
+        -- Sepasang Capit Besar (Kiri & Kanan)
+        for _, side in ipairs({ -1, 1 }) do
+            sc.Claws[side] = {
+                arm    = mkPart(m, "Part", "ClawArm", Vector3.new(0.46 * s, 0.36 * s, 1.35 * s), C_JOINT, Enum.Material.Slate),
+                pincer = mkPart(m, "Part", "PincerBody", Vector3.new(0.76 * s, 0.46 * s, 1.15 * s), C_SHELL, Enum.Material.Slate),
+                jawOut = mkPart(m, "WedgePart", "JawOut", Vector3.new(0.28 * s, 0.32 * s, 0.95 * s), C_PLATE, Enum.Material.Slate),
+                jawIn  = mkPart(m, "WedgePart", "JawIn", Vector3.new(0.24 * s, 0.28 * s, 0.85 * s), C_STING, Enum.Material.Slate),
+            }
+        end
+
+        -- 8 Kaki Bersegmen (4 kiri, 4 kanan)
+        for idx = 1, 4 do
+            for _, side in ipairs({ -1, 1 }) do
+                table.insert(sc.Legs, {
+                    idx = idx, side = side,
+                    femur = mkPart(m, "Part", "LegFemur", Vector3.new(0.95 * s, 0.18 * s, 0.20 * s), C_JOINT, Enum.Material.Slate),
+                    tibia = mkPart(m, "Part", "LegTibia", Vector3.new(0.18 * s, 0.90 * s, 0.18 * s), C_SHELL, Enum.Material.Slate),
+                })
+            end
+        end
+
+        m.Parent = parent
+        return sc
+    end
+
+    local function poseScorpion(sc, now)
+        local s = sc.Scale
+        local bob = (sc.State == "walk") and (math.sin(sc.Phase * 2) * 0.08 * s) or 0
+        local bodyCF = CFrame.new(sc.Pos.X, sc.GroundY + 0.62 * s + bob, sc.Pos.Z) * CFrame.Angles(0, sc.Yaw, 0)
+
+        sc.Body.CFrame   = bodyCF
+        sc.Head.CFrame   = bodyCF * CFrame.new(0, -0.02 * s, -1.65 * s)
+        sc.Plate1.CFrame = bodyCF * CFrame.new(0, 0.02 * s, 1.50 * s)
+        sc.Plate2.CFrame = bodyCF * CFrame.new(0, 0.06 * s, 2.22 * s)
+        sc.EyeL.CFrame   = bodyCF * CFrame.new(-0.34 * s, 0.24 * s, -1.55 * s)
+        sc.EyeR.CFrame   = bodyCF * CFrame.new(0.34 * s, 0.24 * s, -1.55 * s)
+
+        -- Animasi ekor melengkung berayun mengancam di atas punggung
+        local sway = math.sin(now * 2.6 + sc.Phase) * 0.14
+        local curCF = bodyCF * CFrame.new(0, 0.15 * s, 2.55 * s)
+        local pitches = { 34, 42, 46, 48, 36 }
+        for i = 1, 5 do
+            local pRad = math.rad(pitches[i] + math.sin(now * 3.1 + i * 0.5) * 4)
+            curCF = curCF * CFrame.Angles(pRad, sway * 0.25, 0) * CFrame.new(0, 0, 0.42 * s)
+            sc.TailSegs[i].CFrame = curCF
+            curCF = curCF * CFrame.new(0, 0, 0.42 * s)
+        end
+        sc.Stinger.CFrame = curCF * CFrame.Angles(math.rad(28), 0, 0) * CFrame.new(0, -0.06 * s, 0.36 * s)
+
+        -- Animasi capit membuka-menutup lembut
+        local pinch = math.sin(now * 3.4 + sc.Phase) * 0.18
+        for _, side in ipairs({ -1, 1 }) do
+            local c = sc.Claws[side]
+            local armCF = bodyCF * CFrame.new(side * 1.15 * s, 0.04 * s, -1.45 * s) * CFrame.Angles(0, math.rad(-side * 28), 0)
+            c.arm.CFrame    = armCF * CFrame.new(0, 0, -0.55 * s)
+            local pCF = armCF * CFrame.new(0, 0.04 * s, -1.45 * s) * CFrame.Angles(0, math.rad(side * 24), 0)
+            c.pincer.CFrame = pCF
+            c.jawOut.CFrame = pCF * CFrame.new(side * 0.22 * s, 0, -0.82 * s) * CFrame.Angles(0, math.rad(side * 12) + side * pinch, 0)
+            c.jawIn.CFrame  = pCF * CFrame.new(-side * 0.18 * s, 0, -0.78 * s) * CFrame.Angles(0, math.rad(-side * 16) - side * pinch, 0)
+        end
+
+        -- Animasi 8 kaki merangkak bergantian
+        for _, leg in ipairs(sc.Legs) do
+            local zOff = (-0.95 + (leg.idx - 1) * 0.68) * s
+            local alt = ((leg.idx + (leg.side > 0 and 1 or 0)) % 2 == 0) and 0 or math.pi
+            local swing = (sc.State == "walk") and (math.sin(sc.Phase * 2.4 + alt) * 0.32) or 0
+            local lift  = (sc.State == "walk") and (math.max(0, math.cos(sc.Phase * 2.4 + alt)) * 0.22) or 0
+            local hipCF = bodyCF * CFrame.new(leg.side * 0.90 * s, -0.05 * s, zOff) * CFrame.Angles(0, swing, math.rad(leg.side * (16 + lift * 45)))
+            leg.femur.CFrame = hipCF * CFrame.new(leg.side * 0.45 * s, 0, 0)
+            leg.tibia.CFrame = hipCF * CFrame.new(leg.side * 0.92 * s, -0.36 * s, 0) * CFrame.Angles(0, 0, math.rad(-leg.side * 22))
+        end
+    end
+
+    -- ===== 4. BURUNG ELANG GURUN 3D TERBANG MELAYANG DI ATAS =====
+    local function buildDesertEagle(parent, scale)
+        local s = scale or rng:NextNumber(1.15, 1.65)
+        local m = Instance.new("Model")
+        m.Name = "DesertEagle"
+
+        local C_PLUM  = rgb(66, 46, 32)
+        local C_DARK  = rgb(38, 28, 22)
+        local C_HEAD  = rgb(232, 226, 212)
+        local C_BEAK  = rgb(222, 170, 44)
+
+        local eg = {
+            Model = m, Scale = s,
+            Center = Vector3.zero,
+            Radius = rng:NextNumber(85, 225),
+            Alt = rng:NextNumber(52, 118),
+            Angle = rng:NextNumber(0, TAU),
+            AngSpeed = rng:NextNumber(0.18, 0.34) * (rng:NextInteger(0, 1) == 0 and 1 or -1),
+            FlapPhase = rng:NextNumber(0, TAU),
+            Ellip = rng:NextNumber(0.72, 1.18),
+        }
+
+        eg.Torso  = mkPart(m, "Part", "Torso", Vector3.new(1.55 * s, 1.25 * s, 3.8 * s), C_PLUM, Enum.Material.Fabric)
+        eg.Chest  = mkPart(m, "WedgePart", "Chest", Vector3.new(1.40 * s, 1.15 * s, 1.45 * s), C_PLUM, Enum.Material.Fabric)
+        eg.Head   = mkPart(m, "Part", "Head", Vector3.new(1.05 * s, 1.0 * s, 1.45 * s), C_HEAD, Enum.Material.Fabric)
+        eg.Beak   = mkPart(m, "WedgePart", "Beak", Vector3.new(0.44 * s, 0.42 * s, 0.95 * s), C_BEAK, Enum.Material.SmoothPlastic)
+        eg.TailC  = mkPart(m, "WedgePart", "TailC", Vector3.new(1.55 * s, 0.22 * s, 2.2 * s), C_HEAD, Enum.Material.Fabric)
+        eg.TailL  = mkPart(m, "WedgePart", "TailL", Vector3.new(1.15 * s, 0.20 * s, 2.0 * s), C_HEAD, Enum.Material.Fabric)
+        eg.TailR  = mkPart(m, "WedgePart", "TailR", Vector3.new(1.15 * s, 0.20 * s, 2.0 * s), C_HEAD, Enum.Material.Fabric)
+
+        eg.Wings = {}
+        for _, side in ipairs({ -1, 1 }) do
+            eg.Wings[side] = {
+                inner = mkPart(m, "Part", "WingInner", Vector3.new(3.6 * s, 0.28 * s, 2.25 * s), C_PLUM, Enum.Material.Fabric),
+                outer = mkPart(m, "WedgePart", "WingOuter", Vector3.new(1.85 * s, 0.22 * s, 3.8 * s), C_DARK, Enum.Material.Fabric),
+                tip1  = mkPart(m, "Part", "FeatherTip1", Vector3.new(1.55 * s, 0.14 * s, 0.42 * s), C_DARK, Enum.Material.Fabric),
+                tip2  = mkPart(m, "Part", "FeatherTip2", Vector3.new(1.45 * s, 0.14 * s, 0.38 * s), C_DARK, Enum.Material.Fabric),
+            }
+        end
+
+        m.Parent = parent
+        return eg
+    end
+
+    local function poseEagle(eg, dt, now)
+        local s = eg.Scale
+        eg.Angle = eg.Angle + eg.AngSpeed * dt
+        local x = eg.Center.X + math.cos(eg.Angle) * eg.Radius
+        local z = eg.Center.Z + math.sin(eg.Angle) * eg.Radius * eg.Ellip
+        local y = eg.Center.Y + eg.Alt + math.sin(now * 0.65 + eg.FlapPhase) * 6.5
+
+        -- Arah terbang tangensial terhadap orbit lingkaran
+        local dx = -math.sin(eg.Angle) * eg.Radius * eg.AngSpeed
+        local dz =  math.cos(eg.Angle) * eg.Radius * eg.Ellip * eg.AngSpeed
+        local yaw = math.atan2(-dx, -dz)
+        local bank = (eg.AngSpeed > 0) and math.rad(18) or math.rad(-18)
+
+        -- Siklus bergantian antara melayang tenang (gliding) dan mengepak kuat (flapping)
+        local flapCycle = math.sin(now * 0.42 + eg.FlapPhase)
+        local flapAmp = (flapCycle > 0.15) and (math.sin(now * 6.8 + eg.FlapPhase) * 0.52) or (math.sin(now * 1.4 + eg.FlapPhase) * 0.06)
+
+        local rootCF = CFrame.new(x, y, z) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(0, 0, bank)
+        eg.Torso.CFrame = rootCF
+        eg.Chest.CFrame = rootCF * CFrame.new(0, 0.05 * s, -2.5 * s)
+        eg.Head.CFrame  = rootCF * CFrame.new(0, 0.18 * s, -2.8 * s)
+        eg.Beak.CFrame  = rootCF * CFrame.new(0, 0.08 * s, -3.85 * s) * CFrame.Angles(math.rad(-12), 0, 0)
+
+        eg.TailC.CFrame = rootCF * CFrame.new(0, 0.08 * s, 2.8 * s) * CFrame.Angles(0, math.rad(180), 0)
+        eg.TailL.CFrame = rootCF * CFrame.new(-0.75 * s, 0.06 * s, 2.7 * s) * CFrame.Angles(0, math.rad(162), 0)
+        eg.TailR.CFrame = rootCF * CFrame.new(0.75 * s, 0.06 * s, 2.7 * s) * CFrame.Angles(0, math.rad(-162), 0)
+
+        for _, side in ipairs({ -1, 1 }) do
+            local w = eg.Wings[side]
+            local shCF = rootCF * CFrame.new(side * 0.72 * s, 0.18 * s, -0.35 * s) * CFrame.Angles(0, 0, side * flapAmp)
+            w.inner.CFrame = shCF * CFrame.new(side * 1.8 * s, 0, 0)
+            local outCF = shCF * CFrame.new(side * 3.55 * s, 0, 0.15 * s) * CFrame.Angles(0, 0, side * flapAmp * 0.55)
+            w.outer.CFrame = outCF * CFrame.new(side * 1.85 * s, 0, 0) * CFrame.Angles(0, math.rad(-side * 90), 0)
+            w.tip1.CFrame  = outCF * CFrame.new(side * 3.75 * s, 0, -0.38 * s) * CFrame.Angles(0, math.rad(side * 14), 0)
+            w.tip2.CFrame  = outCF * CFrame.new(side * 3.65 * s, 0, 0.25 * s) * CFrame.Angles(0, math.rad(-side * 10), 0)
+        end
+    end
+
+    function D.Stop(instant)
+        D.Token = D.Token + 1
+        if D.AnimConn then
+            pcall(function() D.AnimConn:Disconnect() end)
+            D.AnimConn = nil
+        end
+        D.WindEmitter = nil
+        D.GroundWind = nil
+        table.clear(D.Scorpions)
+        table.clear(D.Eagles)
+        if D.Folder then
+            pcall(function() D.Folder:Destroy() end)
+            D.Folder = nil
+        end
+        local oldF = workspace:FindFirstChild("KurooDesertSeason")
+        if oldF then pcall(function() oldF:Destroy() end) end
+
+        restoreAllTerrainWater(instant == true)
+        setDesertTerrainColors(false)
+        restoreMapProps(instant == true)
+    end
+
+    function D.Start()
+        D.Stop(true)
+        D.Token = D.Token + 1
+        local myTok = D.Token
+
+        local folder = Instance.new("Folder")
+        folder.Name = "KurooDesertSeason"
+        folder.Parent = workspace
+        D.Folder = folder
+
+        setDesertTerrainColors(true)
+        startSandstormWind(folder)
+
+        task.spawn(function()
+            -- 1. Hapus seluruh prop hutan & rumput seperti mode Godzilla (reversibel!)
+            clearMapProps(myTok)
+            if D.Token ~= myTok or not folder.Parent then return end
+
+            -- 2. Hilangkan seluruh air (Water voxels) di map secara reversibel!
+            drainAllTerrainWater(myTok)
+            if D.Token ~= myTok or not folder.Parent then return end
+
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local center = hrp and hrp.Position or Vector3.new(0, 30, 0)
+
+            -- 3. Spawn Kaktus 3D di seluruh map (85 PC / 55 Mobile)
+            local cactusCount = isMobile and 55 or 85
+            local placedSpots = {}
+            local function isFarEnough(x, z, minDist)
+                for _, sp in ipairs(placedSpots) do
+                    local dx, dz = sp.X - x, sp.Z - z
+                    if (dx * dx + dz * dz) < (minDist * minDist) then return false end
+                end
+                return true
+            end
+
+            for i = 1, cactusCount do
+                if D.Token ~= myTok or not folder.Parent then return end
+                for _ = 1, 14 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local rad = (i <= 24) and rng:NextNumber(26, 260) or rng:NextNumber(140, 1450)
+                    local cx, cz = center.X + math.cos(ang) * rad, center.Z + math.sin(ang) * rad
+                    if isFarEnough(cx, cz, 24) then
+                        local gy = desertGroundAt(cx, cz, center.Y)
+                        if gy then
+                            buildDesertCactus(folder, Vector3.new(cx, gy, cz), rng:NextNumber(0, TAU), rng:NextInteger(1, 3))
+                            placedSpots[#placedSpots + 1] = Vector3.new(cx, gy, cz)
+                            break
+                        end
+                    end
+                end
+                if i % 5 == 0 then task.wait() end
+            end
+
+            -- 4. Spawn Tulang & Tengkorak Raksasa Gurun (12 PC / 8 Mobile)
+            local boneCount = isMobile and 8 or 12
+            for i = 1, boneCount do
+                if D.Token ~= myTok or not folder.Parent then return end
+                for _ = 1, 14 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local rad = (i <= 5) and rng:NextNumber(30, 180) or rng:NextNumber(140, 720)
+                    local bx, bz = center.X + math.cos(ang) * rad, center.Z + math.sin(ang) * rad
+                    if isFarEnough(bx, bz, 22) then
+                        local gy = desertGroundAt(bx, bz, center.Y)
+                        if gy then
+                            buildDesertBones(folder, Vector3.new(bx, gy, bz), rng:NextNumber(0, TAU), (i % 2 == 1) and 1 or 2)
+                            placedSpots[#placedSpots + 1] = Vector3.new(bx, gy, bz)
+                            break
+                        end
+                    end
+                end
+                if i % 3 == 0 then task.wait() end
+            end
+
+            -- 5. Spawn Kalajengking 3D merangkak di pasir (6 PC / 4 Mobile)
+            local scorpCount = isMobile and 4 or 6
+            for i = 1, scorpCount do
+                if D.Token ~= myTok or not folder.Parent then return end
+                for _ = 1, 16 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local rad = rng:NextNumber(24, 155)
+                    local sx, sz = center.X + math.cos(ang) * rad, center.Z + math.sin(ang) * rad
+                    local gy = desertGroundAt(sx, sz, center.Y)
+                    if gy then
+                        local sc = buildDesertScorpion(folder)
+                        sc.Pos = Vector3.new(sx, gy, sz)
+                        sc.GroundY = gy
+                        poseScorpion(sc, os.clock())
+                        D.Scorpions[#D.Scorpions + 1] = sc
+                        break
+                    end
+                end
+                task.wait()
+            end
+
+            -- 6. Spawn Burung Elang 3D terbang melayang di langit gurun (6 PC / 4 Mobile)
+            local eagleCount = isMobile and 4 or 6
+            for _ = 1, eagleCount do
+                if D.Token ~= myTok or not folder.Parent then return end
+                local eg = buildDesertEagle(folder)
+                eg.Center = Vector3.new(center.X + rng:NextNumber(-160, 160), center.Y, center.Z + rng:NextNumber(-160, 160))
+                poseEagle(eg, 0, os.clock())
+                D.Eagles[#D.Eagles + 1] = eg
+            end
+
+            -- 7. Loop Animasi Live (Angin Pasir + Kalajengking + Elang Terbang)
+            D.AnimConn = RunService.Heartbeat:Connect(function(dt)
+                if D.Token ~= myTok or not folder.Parent then return end
+                local cDt = math.min(dt, 0.05)
+                local now = os.clock()
+
+                local cChar = LocalPlayer.Character
+                local cHrp  = cChar and cChar:FindFirstChild("HumanoidRootPart")
+                local cam   = workspace.CurrentCamera
+                local focus = (cHrp and cHrp.Position) or (cam and cam.CFrame.Position)
+                if focus then
+                    if D.WindEmitter and D.WindEmitter.Parent then
+                        D.WindEmitter.CFrame = CFrame.new(focus.X - 24, focus.Y + 10, focus.Z + 10)
+                    end
+                    if D.GroundWind and D.GroundWind.Parent then
+                        D.GroundWind.CFrame = CFrame.new(focus.X - 18, focus.Y - 2.2, focus.Z + 8)
+                    end
+                end
+
+                -- Update Kalajengking merangkak di pasir
+                for _, sc in ipairs(D.Scorpions) do
+                    sc.Timer = sc.Timer - cDt
+                    if sc.Timer <= 0 then
+                        if sc.State == "walk" then
+                            sc.State = "idle"
+                            sc.Timer = rng:NextNumber(1.2, 3.0)
+                        else
+                            sc.State = "walk"
+                            sc.Yaw = sc.Yaw + rng:NextNumber(-1.4, 1.4)
+                            sc.Timer = rng:NextNumber(2.8, 6.2)
+                        end
+                    end
+                    if sc.State == "walk" then
+                        sc.Phase = sc.Phase + cDt * sc.Speed * 0.72
+                        local nx = sc.Pos.X - math.sin(sc.Yaw) * sc.Speed * cDt
+                        local nz = sc.Pos.Z - math.cos(sc.Yaw) * sc.Speed * cDt
+                        local gy = desertGroundAt(nx, nz, sc.GroundY)
+                        if gy and math.abs(gy - sc.GroundY) < 8 then
+                            sc.Pos = Vector3.new(nx, gy, nz)
+                            sc.GroundY = sc.GroundY + (gy - sc.GroundY) * math.min(1, cDt * 12)
+                        else
+                            sc.Yaw = sc.Yaw + math.pi * 0.7
+                        end
+                    end
+                    poseScorpion(sc, now)
+                end
+
+                -- Update Burung Elang melayang & mengepak di atas
+                for _, eg in ipairs(D.Eagles) do
+                    poseEagle(eg, cDt, now)
+                end
+            end)
+        end)
+    end
+
+    return D
+end)()
+Season._StopDesert = DesertSys.Stop
+
 local function applySeasonMode(modeName)
     seasonTaskId = seasonTaskId + 1
     local myTaskId = seasonTaskId
@@ -8049,6 +9001,10 @@ local function applySeasonMode(modeName)
         disableSeasonMode(false)
         notify("Season Mode", "Map dikembalikan ke kondisi normal.", 2)
         return
+    end
+
+    if modeName ~= "Padang Gurun Pasir" then
+        pcall(DesertSys.Stop, true)
     end
 
     if modeName == "Christmas Winter" then
@@ -8890,6 +9846,84 @@ local function applySeasonMode(modeName)
                 pcall(NewYear2027Sys.Start)
             end
         end)
+    elseif modeName == "Padang Gurun Pasir" then
+        clearSeasonGifts()
+        pcall(XmasZoo.Stop)
+        pcall(DreamcoreSys.Stop)
+        pcall(AmazonSys.Stop)
+        pcall(ChinaBambooSys.Stop)
+        pcall(AlienInvasionSys.Stop)
+        pcall(JurassicSys.Stop)
+        pcall(NewYear2027Sys.Stop)
+        pcall(DesertSys.Stop, true)
+        pcall(restoreWetGround)
+        VisualEnv.SetCinematicBorder(false, false)
+        restoreSeasonMap(true)
+        setWeatherMode("Normal")
+        activeSeasonMode = "Padang Gurun Pasir"
+        Season.Active = "Padang Gurun Pasir"
+        notify("Season Mode", "Mengaktifkan Padang Gurun Pasir (Hapus Pohon & Air + Badai Pasir + Kaktus + Tulang + Kalajengking + Elang)...", 3)
+
+        -- 1. Atmosfer Gurun Pasir Terik & Berdebu Emas
+        if not SkyShaderPresets["Padang Gurun Pasir"] then
+            SkyShaderPresets["Padang Gurun Pasir"] = {
+                ClockTime  = 14.35,
+                Brightness = 2.65,
+                Ambient    = Color3.fromRGB(168, 134, 92),
+                Outdoor    = Color3.fromRGB(224, 184, 128),
+                Exposure   = 0.16,
+                Skybox = {
+                    StarCount = 0,
+                    SunSize   = 26,
+                    MoonSize  = 10,
+                },
+                Atmosphere = {
+                    Density = 0.36,
+                    Offset  = 0.18,
+                    Color   = Color3.fromRGB(232, 198, 146),
+                    Decay   = Color3.fromRGB(172, 128, 78),
+                    Glare   = 0.58,
+                    Haze    = 2.35,
+                },
+                Bloom = { Intensity = 0.42, Size = 22, Threshold = 0.90 },
+                CC    = { Brightness = 0.04, Contrast = 0.14, Saturation = 0.08, TintColor = Color3.fromRGB(255, 236, 202) },
+                SunRays = { Intensity = 0.28, Spread = 0.72 },
+                Clouds = { Cover = 0.18, Density = 0.25, Color = Color3.fromRGB(248, 228, 194) },
+            }
+        end
+        applySkyShaderPreset("Padang Gurun Pasir")
+
+        -- 2. Audio Angin Gurun
+        SeasonAudio.Play("DesertWind")
+
+        -- 3. Ubah BasePart rumput/tanah map menjadi pasir gurun (untuk map non-terrain) + Start DesertSys
+        task.spawn(function()
+            local descendants = workspace:GetDescendants()
+            local processed = 0
+            for _, inst in ipairs(descendants) do
+                if seasonTaskId ~= myTaskId then return end
+                if not isWaterPart(inst) and shouldSnowifyPart(inst) then
+                    if not seasonPartSnapshots[inst] then
+                        seasonPartSnapshots[inst] = {
+                            Color = inst.Color,
+                            Material = inst.Material,
+                        }
+                    end
+                    local isStone = (inst.Material == Enum.Material.Rock or inst.Material == Enum.Material.Slate)
+                    pcall(function()
+                        inst.Material = isStone and Enum.Material.Sandstone or Enum.Material.Sand
+                        inst.Color = isStone and Color3.fromRGB(178, 134, 88) or Color3.fromRGB(218, 182, 126)
+                    end)
+                end
+                processed = processed + 1
+                if processed % 350 == 0 then
+                    task.wait()
+                end
+            end
+            if seasonTaskId == myTaskId then
+                pcall(DesertSys.Start)
+            end
+        end)
     end
 end
 
@@ -8918,6 +9952,7 @@ seasonDropdown = sectionSeason:AddDropdown({
         "Alien Invasion",
         "Jurassic Era",
         "New Year 2027",
+        "Padang Gurun Pasir",
     },
     Default = "Normal (OFF)",
     Callback = function(modeName)
