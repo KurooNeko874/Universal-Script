@@ -2425,7 +2425,7 @@ return function(ctx)
             end))
         end
 
-        -- Kumpulan Template Decal (terverifikasi + preset bawaan SignImages Map Hutan)
+        -- Kumpulan Template Decal Custom (11 Preset)
         local templateOptions = {}
         local templateMap = {}
         local function addTpl(name, value)
@@ -2435,26 +2435,17 @@ return function(ctx)
             end
         end
 
-        addTpl("Decal Pilihan (4603940978)", "4603940978")
-        if LocalPlayer then
-            addTpl("Avatar Saya", string.format("rbxthumb://type=AvatarBust&id=%d&w=420&h=420", LocalPlayer.UserId))
-        end
-        addTpl("Troll Face Classic", "7120897394")
-        addTpl("Funny Cat Meme",     "11299943825")
-        addTpl("Man Face",           "86487700")
-        addTpl("Winning Smile",      "616380929")
-        addTpl("Chill Face",         "7074764")
-        addTpl("Check It Face",      "7074786")
-        addTpl("Epic Face",          "42070576")
-
-        local signImagesFolder = ReplicatedStorage:FindFirstChild("SignImages")
-        if signImagesFolder then
-            for _, d in ipairs(signImagesFolder:GetChildren()) do
-                if (d:IsA("Decal") or d:IsA("Texture")) and type(d.Texture) == "string" and #d.Texture > 0 then
-                    addTpl("Map: " .. d.Name, d.Texture)
-                end
-            end
-        end
+        addTpl("Shocked Guy meme",                           "11818627075")
+        addTpl("sus dog meme",                               "11648237431")
+        addTpl("Eyebrow Raise Meme",                         "11648246819")
+        addTpl("Ghost Staring Meme",                         "11648258601")
+        addTpl("wowo",                                       "102610239355572")
+        addTpl("Nekopoi",                                    "99604762291605")
+        addTpl("AFK",                                        "4603940978")
+        addTpl("Breaking Bad Walter White halal/haram meme", "10209912674")
+        addTpl("Fredbear's family diner",                    "426813275")
+        addTpl("monday cat",                                 "13979677695")
+        addTpl("Klee🍓",                                     "6240764036")
 
         -- ========== UI: TAB DECAL SIGN (4 KONTROL RINGKAS) ==========
         local tabDecal = window:AddTab({ Name = "Decal Sign", Icon = "image" })
