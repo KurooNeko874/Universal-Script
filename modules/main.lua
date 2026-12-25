@@ -951,7 +951,6 @@ do
 
     sectionPerf:AddDropdown({
         Name    = "Preset FPS Boost",
-        Desc    = "Light • Medium • Extreme",
         Options = { "Light", "Medium", "Extreme" },
         Default = "Medium",
         Callback = function(val)

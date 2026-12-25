@@ -1970,7 +1970,6 @@ return function(ctx)
 
     secMain:AddToggle({
         Name    = "Disaster Mode",
-        Desc    = "Co-op Godzilla & Zombie Apocalypse • Jeda 5 menit setelah selesai",
         Default = false,
         Callback = function(state)
             if state then

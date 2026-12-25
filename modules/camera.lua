@@ -440,7 +440,6 @@ return function(ctx)
 
     togPresetRef = secDrone:AddToggle({
         Name = "Aktifkan Preset Kamera",
-        Desc = "Z/X: kemiringan • Scroll: zoom",
         Default = false,
         Callback = function(state)
             if syncingUI then return end
@@ -1241,7 +1240,6 @@ return function(ctx)
 
     togPremDroneRef = secPremDrone:AddToggle({
         Name = "Drone Camera (3D)",
-        Desc = "Spawn 3D drone & controller",
         Default = false,
         Callback = function(state)
             if premSyncingUI then return end

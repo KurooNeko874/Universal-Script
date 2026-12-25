@@ -2158,7 +2158,6 @@ return function(ctx)
 
         secGz:AddToggle({
             Name = "Aktifkan Godzilla (Hutan)",
-            Desc = "Kota Hancur + Asap 3D + Hujan + Soundtrack + Auman 30d",
             Default = false,
             Callback = function(state)
                 gzEnabled = state
@@ -2465,7 +2464,6 @@ return function(ctx)
         -- 1. Kunci Decal
         secDecal:AddToggle({
             Name = "Kunci Decal",
-            Desc = "Anti reset otomatis saat Sign dilepas/dipakai ulang",
             Default = true,
             Callback = function(state)
                 lockEnabled = state
@@ -2483,7 +2481,6 @@ return function(ctx)
         -- 2. Dropdown Template Decal
         secDecal:AddDropdown({
             Name = "Template Decal",
-            Desc = "Pilih template decal siap pakai (terlihat semua player)",
             Options = templateOptions,
             AllowNone = true,
             Callback = function(selected)
@@ -2504,7 +2501,6 @@ return function(ctx)
         -- 3. Input ID Decal Custom (Enter / klik luar langsung terpasang FE!)
         secDecal:AddInput({
             Name = "ID Decal Custom",
-            Desc = "Ketik ID Decal Roblox lalu tekan Enter",
             Placeholder = "Contoh: 4603940978",
             Default = "",
             Callback = function(txt)
