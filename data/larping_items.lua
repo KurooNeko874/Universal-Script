@@ -1,4 +1,5 @@
 -- Kuroo Universal Script - Database Larping Visual Items (Remote Data)
+-- Catatan: EffectType = "Native" hanya menyalakan efek bawaan asli dari Asset Roblox (tidak menambah efek palsu!).
 return {
     {
         Name       = "8-Bit Royal Crown",
@@ -12,7 +13,7 @@ return {
         AssetId    = 14876573,
         MeshId     = "rbxassetid://11996935",
         TextureId  = "rbxassetid://14876424",
-        EffectType = "DiamondSparkles",
+        EffectType = "Native",
         IsGear     = true,
     },
     {
@@ -67,7 +68,7 @@ return {
     {
         Name       = "Sparkle Time Fedora",
         AssetId    = 1285307,
-        EffectType = "Sparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Valkyrie Helm",
@@ -79,172 +80,172 @@ return {
         AssetId    = 21070012,
         EffectType = "None",
     },
-    -- ===== 5 ITEM BEREFEK BARU (v1.1.8) =====
+    -- ===== DOMINUS, VOID STAR & FLAMING MOHAWK =====
     {
         Name       = "Dominus Infernus",
         AssetId    = 31101391,
-        EffectType = "InfernusFire",
+        EffectType = "None",
     },
     {
         Name       = "Dominus Frigidus",
         AssetId    = 48545806,
-        EffectType = "FrigidusFrost",
+        EffectType = "None",
     },
     {
         Name       = "Void Star",
         AssetId    = 1125510,
-        EffectType = "VoidSmoke",
+        EffectType = "None",
     },
     {
         Name       = "Red Sparkle Time Fedora",
         AssetId    = 72082328,
-        EffectType = "RedSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Flaming Mohawk",
         AssetId    = 191101707,
         EffectType = "OrangeFire",
     },
-    -- ===== KOLEKSI PUMPKIN, GHOSTLY, SINISTER & DUSEKKAR BEREFEK =====
+    -- ===== KOLEKSI PUMPKIN, GHOSTLY, SINISTER & DUSEKKAR =====
     {
         Name       = "Sparkle Time Classic Pumpkin",
         AssetId    = 311450131,
         MeshId     = "rbxassetid://313291893",
         TextureId  = "rbxassetid://313292006",
-        EffectType = "GhostlySparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Ghostly Pumpkin Head",
         AssetId    = 84271337813105,
-        EffectType = "GhostlyMist",
+        EffectType = "Native",
     },
     {
         Name       = "Classic ROBLOX Pumpkin Head",
         AssetId    = 1158038,
-        EffectType = "PumpkinEmbers",
+        EffectType = "None",
     },
     {
         Name       = "Eerie Pumpkin Head",
         AssetId    = 1158416,
-        EffectType = "GhostlyMist",
+        EffectType = "None",
     },
     {
         Name       = "The Dusekkar",
         AssetId    = 1474657,
-        EffectType = "BlueFire",
+        EffectType = "None",
     },
     {
         Name       = "Doomsekkar",
         AssetId    = 132809431,
-        EffectType = "InfernusFire",
+        EffectType = "None",
     },
     {
         Name       = "Ghosdeeri",
         AssetId    = 183468963,
-        EffectType = "GhostlyMist",
+        EffectType = "None",
     },
     {
         Name       = "Darkseed the Fallen",
         AssetId    = 4765323,
-        EffectType = "VoidSmoke",
+        EffectType = "None",
     },
     {
         Name       = "Sinister P.",
         AssetId    = 17450053,
-        EffectType = "PurpleFire",
+        EffectType = "None",
     },
     {
         Name       = "Sinister S.",
         AssetId    = 37819478,
-        EffectType = "GreenFire",
+        EffectType = "None",
     },
     {
         Name       = "Sinister Q.",
         AssetId    = 182640918,
-        EffectType = "CyanSparkles",
+        EffectType = "None",
     },
     {
         Name       = "Sinister M.",
         AssetId    = 2413966157,
-        EffectType = "GoldSparkles",
+        EffectType = "None",
     },
     {
         Name       = "Sinister F.",
         AssetId    = 4078588496,
-        EffectType = "OrangeFire",
+        EffectType = "None",
     },
     {
         Name       = "Sinister G.",
         AssetId    = 76493193078320,
-        EffectType = "GhostlyMist",
+        EffectType = "Native",
     },
     {
         Name       = "Sinister Branches",
         AssetId    = 71484026,
-        EffectType = "PumpkinEmbers",
+        EffectType = "None",
     },
     {
         Name       = "The Riddling Skull",
         AssetId    = 4765718,
-        EffectType = "GreenFire",
+        EffectType = "None",
     },
     {
         Name       = "Ghost Fedora",
         AssetId    = 181434601,
-        EffectType = "GhostlyMist",
+        EffectType = "None",
     },
-    -- ===== KOLEKSI SPARKLE TIME LIMITED BEREFEK =====
+    -- ===== KOLEKSI SPARKLE TIME LIMITED =====
     {
         Name       = "Purple Sparkle Time Fedora",
         AssetId    = 63043890,
-        EffectType = "PurpleSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Green Sparkle Time Fedora",
         AssetId    = 100929604,
-        EffectType = "GreenSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Midnight Blue Sparkle Time Fedora",
         AssetId    = 119916949,
-        EffectType = "BlueSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Teal Sparkle Time Fedora",
         AssetId    = 147180077,
-        EffectType = "CyanSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Orange Sparkle Time Fedora",
         AssetId    = 215751161,
-        EffectType = "OrangeSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Black Sparkle Time Fedora",
         AssetId    = 259423244,
-        EffectType = "VoidSmoke",
+        EffectType = "Native",
     },
     {
         Name       = "Pink Sparkle Time Fedora",
         AssetId    = 334663683,
-        EffectType = "PinkSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "White Sparkle Time Fedora",
         AssetId    = 1016143686,
-        EffectType = "DiamondSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Sparkle Time Traffic Cone",
         AssetId    = 151784526,
-        EffectType = "OrangeSparkles",
+        EffectType = "Native",
     },
     {
         Name       = "Sparkle Time Valkyrie",
         AssetId    = 1180433861,
-        EffectType = "Sparkles",
+        EffectType = "None",
     },
-    -- ===== FAIRY, WINGS, DOMINUS, VALKYRIE, CROWN & GEAR LIMITED BEREFEK =====
+    -- ===== FAIRY, WINGS, DOMINUS, VALKYRIE, CROWN & GEAR LIMITED =====
     {
         Name       = "Fall Fairy",
         AssetId    = 128217885,
@@ -273,69 +274,69 @@ return {
     {
         Name       = "Lord of the Federation",
         AssetId    = 88885069,
-        EffectType = "GoldSparkles",
+        EffectType = "None",
     },
     {
         Name       = "Domino Crown",
         AssetId    = 1031429,
-        EffectType = "GoldSparkles",
+        EffectType = "None",
     },
     {
         Name       = "Dominus Astra",
         AssetId    = 162067148,
-        EffectType = "VoidSmoke",
+        EffectType = "None",
     },
     {
         Name       = "Dominus Aureus",
         AssetId    = 138932314,
-        EffectType = "GoldSparkles",
+        EffectType = "None",
     },
     {
         Name       = "Dominus Messor",
         AssetId    = 64444871,
-        EffectType = "RedFire",
+        EffectType = "None",
     },
     {
         Name       = "Dominus Rex",
         AssetId    = 250395631,
-        EffectType = "GreenSparkles",
+        EffectType = "None",
     },
     {
         Name       = "Ice Valkyrie",
         AssetId    = 4390891467,
-        EffectType = "FrigidusFrost",
+        EffectType = "None",
     },
     {
         Name       = "Violet Valkyrie",
         AssetId    = 1402432199,
-        EffectType = "PurpleSparkles",
+        EffectType = "None",
     },
     {
         Name       = "Emerald Valkyrie",
         AssetId    = 2830437685,
-        EffectType = "GreenSparkles",
+        EffectType = "None",
     },
     {
         Name       = "Blackvalk",
         AssetId    = 124730194,
-        EffectType = "VoidSmoke",
+        EffectType = "None",
     },
     {
         Name       = "Crescendo, The Soul Stealer",
         AssetId    = 94794774,
-        EffectType = "InfernusFire",
+        EffectType = "Native",
         IsGear     = true,
     },
     {
         Name       = "Illumina",
         AssetId    = 16641274,
-        EffectType = "DiamondSparkles",
+        EffectType = "Native",
         IsGear     = true,
     },
     {
         Name       = "Firebrand",
         AssetId    = 81154592,
-        EffectType = "OrangeFire",
+        EffectType = "Native",
         IsGear     = true,
     },
 }
