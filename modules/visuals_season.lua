@@ -8098,14 +8098,19 @@ local DesertSys = (function()
         return low:find("kuroo", 1, true) ~= nil
     end
 
-    -- Daftar part yang dihapus identik dengan mode GODZILLA (Hutan) + air terjun/danau part!
+    -- Daftar part yang dihapus identik dengan mode GODZILLA (Hutan) + air terjun/danau + Boat + Model Sign raksasa HUTAN!
     local function shouldRemoveDesertProp(inst)
         if not inst or isProtectedKuroo(inst) or isCharacterModel(inst) then return false end
+        -- Hapus KHUSUS Model "Sign" raksasa (tulisan HUTAN) yang langsung berada di Workspace (BUKAN Folder Sign!)
+        if inst.Parent == workspace and inst:IsA("Model") and inst.Name == "Sign" then
+            return true
+        end
         local low = string.lower(tostring(inst.Name or ""))
         if low == "rope" or low == "ropebridge" or low == "slide"
             or low == "swinglake" or low == "tire swing" or low == "treeswing"
             or low == "treeh plat" or low == "picnic table" or low == "ziplinestructure"
-            or low == "teleport body" or low == "waterfall" or low == "water" then
+            or low == "teleport body" or low == "waterfall" or low == "water"
+            or low == "boat" then
             return true
         end
         if low:find("canopy", 1, true)
@@ -8129,7 +8134,8 @@ local DesertSys = (function()
             or low:find("bunga", 1, true)
             or low:find("plant", 1, true)
             or low:find("weed", 1, true)
-            or low:find("waterfall", 1, true) then
+            or low:find("waterfall", 1, true)
+            or low:find("boat", 1, true) then
             return true
         end
         if inst:IsA("Model") and low:find("tree", 1, true) then
@@ -8259,94 +8265,116 @@ local DesertSys = (function()
         end
     end
 
-    -- Hilangkan seluruh Air (Water voxels) di seluruh Terrain map secara reversibel (bisa kembali 100% saat Reset!)
-    local function drainAllTerrainWater(myTok)
+    -- Hilangkan seluruh Air (Water voxels) di seluruh Terrain map secara reversibel (mulai dari yang terdekat player!)
+    local function drainAllTerrainWater(myTok, centerPos)
         local terrain = workspace:FindFirstChildOfClass("Terrain")
         if not terrain then return end
 
-        local okExt, ext = pcall(function() return terrain.MaxExtents end)
-        local minV, maxV
-        if okExt and ext and ext.Size.Magnitude > 10 then
-            minV = Vector3.new(ext.Min.X * 4, ext.Min.Y * 4, ext.Min.Z * 4)
-            maxV = Vector3.new(ext.Max.X * 4, ext.Max.Y * 4, ext.Max.Z * 4)
-        else
+        local c = centerPos
+        if not c then
             local char = LocalPlayer.Character
             local hrp = char and char:FindFirstChild("HumanoidRootPart")
-            local c = hrp and hrp.Position or Vector3.new(0, 30, 0)
-            minV = Vector3.new(c.X - 1600, -100, c.Z - 1600)
-            maxV = Vector3.new(c.X + 1600, 320, c.Z + 1600)
+            c = hrp and hrp.Position or Vector3.new(0, 30, 0)
         end
 
-        -- Batasi rentang aman agar tidak memproses area kosong raksasa
-        minV = Vector3.new(math.max(minV.X, -4096), math.max(minV.Y, -256), math.max(minV.Z, -4096))
-        maxV = Vector3.new(math.min(maxV.X, 4096),  math.min(maxV.Y, 512),  math.min(maxV.Z, 4096))
+        local minX, maxX = c.X - 1536, c.X + 1536
+        local minY, maxY = c.Y - 128,  c.Y + 192
+        local minZ, maxZ = c.Z - 1536, c.Z + 1536
 
-        local stepXZ = 256
+        local okExt, ext = pcall(function() return terrain.MaxExtents end)
+        if okExt and ext and ext.Size.Magnitude > 10 then
+            local eMinX, eMaxX = ext.Min.X * 4, ext.Max.X * 4
+            local eMinY, eMaxY = ext.Min.Y * 4, ext.Max.Y * 4
+            local eMinZ, eMaxZ = ext.Min.Z * 4, ext.Max.Z * 4
+            if eMaxX > eMinX and eMaxY > eMinY and eMaxZ > eMinZ then
+                minX = math.max(minX, eMinX)
+                minY = math.max(minY, eMinY)
+                minZ = math.max(minZ, eMinZ)
+                maxX = math.min(maxX, eMaxX)
+                maxY = math.min(maxY, eMaxY)
+                maxZ = math.min(maxZ, eMaxZ)
+            end
+        end
+
+        local stepXZ = 192
         local stepY  = 128
-        local chunksScanned = 0
+        local chunks = {}
 
-        for x = minV.X, maxV.X - 1, stepXZ do
-            for z = minV.Z, maxV.Z - 1, stepXZ do
-                for y = minV.Y, maxV.Y - 1, stepY do
-                    if D.Token ~= myTok then return end
-                    local x2 = math.min(x + stepXZ, maxV.X)
-                    local y2 = math.min(y + stepY,  maxV.Y)
-                    local z2 = math.min(z + stepXZ, maxV.Z)
-                    local rgn = Region3.new(Vector3.new(x, y, z), Vector3.new(x2, y2, z2)):ExpandToGrid(4)
-                    local okR, mats, occs = pcall(function() return terrain:ReadVoxels(rgn, 4) end)
-                    if okR and mats and occs then
-                        local sz = mats.Size
-                        local hasWater = false
-                        for ix = 1, sz.X do
-                            local mx = mats[ix]
-                            for iy = 1, sz.Y do
-                                local mxy = mx[iy]
-                                for iz = 1, sz.Z do
-                                    if mxy[iz] == Enum.Material.Water then
-                                        hasWater = true
-                                        break
-                                    end
-                                end
-                                if hasWater then break end
-                            end
-                            if hasWater then break end
-                        end
-
-                        if hasWater then
-                            -- Simpan salinan snapshot asli untuk pemulihan 100% saat Reset Season
-                            local snapM, snapO = {}, {}
-                            for ix = 1, sz.X do
-                                local smx, sox = {}, {}
-                                local mx, ox = mats[ix], occs[ix]
-                                for iy = 1, sz.Y do
-                                    local smxy, soxy = {}, {}
-                                    local mxy, oxy = mx[iy], ox[iy]
-                                    for iz = 1, sz.Z do
-                                        local mv = mxy[iz]
-                                        smxy[iz] = mv
-                                        soxy[iz] = oxy[iz]
-                                        if mv == Enum.Material.Water then
-                                            mxy[iz] = Enum.Material.Air
-                                            oxy[iz] = 0
-                                        end
-                                    end
-                                    smx[iy] = smxy
-                                    sox[iy] = soxy
-                                end
-                                snapM[ix] = smx
-                                snapO[ix] = sox
-                            end
-                            snapM.Size = sz
-                            snapO.Size = sz
-                            table.insert(D.WaterSnaps, { rgn = rgn, mats = snapM, occs = snapO })
-                            pcall(function() terrain:WriteVoxels(rgn, 4, mats, occs) end)
-                        end
-                    end
-
-                    chunksScanned = chunksScanned + 1
-                    if chunksScanned % 8 == 0 then task.wait() end
+        for x = minX, maxX - 1, stepXZ do
+            for z = minZ, maxZ - 1, stepXZ do
+                for y = minY, maxY - 1, stepY do
+                    local x2 = math.min(x + stepXZ, maxX)
+                    local y2 = math.min(y + stepY,  maxY)
+                    local z2 = math.min(z + stepXZ, maxZ)
+                    local mx = (x + x2) * 0.5 - c.X
+                    local my = (y + y2) * 0.5 - c.Y
+                    local mz = (z + z2) * 0.5 - c.Z
+                    chunks[#chunks + 1] = {
+                        x1 = x, y1 = y, z1 = z,
+                        x2 = x2, y2 = y2, z2 = z2,
+                        d2 = mx * mx + my * my + mz * mz,
+                    }
                 end
             end
+        end
+
+        -- Urutkan dari chunk TERDEKAT dengan player agar danau di depan mata langsung kering instan!
+        table.sort(chunks, function(a, b) return a.d2 < b.d2 end)
+
+        for idx, ch in ipairs(chunks) do
+            if D.Token ~= myTok then return end
+            local rgn = Region3.new(Vector3.new(ch.x1, ch.y1, ch.z1), Vector3.new(ch.x2, ch.y2, ch.z2)):ExpandToGrid(4)
+            local okR, mats, occs = pcall(function() return terrain:ReadVoxels(rgn, 4) end)
+            if okR and mats and occs then
+                local sz = mats.Size
+                local hasWater = false
+                for ix = 1, sz.X do
+                    local mx = mats[ix]
+                    for iy = 1, sz.Y do
+                        local mxy = mx[iy]
+                        for iz = 1, sz.Z do
+                            if mxy[iz] == Enum.Material.Water then
+                                hasWater = true
+                                break
+                            end
+                        end
+                        if hasWater then break end
+                    end
+                    if hasWater then break end
+                end
+
+                if hasWater then
+                    -- Simpan salinan snapshot asli untuk pemulihan 100% saat Reset Season
+                    local snapM, snapO = {}, {}
+                    for ix = 1, sz.X do
+                        local smx, sox = {}, {}
+                        local mx, ox = mats[ix], occs[ix]
+                        for iy = 1, sz.Y do
+                            local smxy, soxy = {}, {}
+                            local mxy, oxy = mx[iy], ox[iy]
+                            for iz = 1, sz.Z do
+                                local mv = mxy[iz]
+                                smxy[iz] = mv
+                                soxy[iz] = oxy[iz]
+                                if mv == Enum.Material.Water then
+                                    mxy[iz] = Enum.Material.Air
+                                    oxy[iz] = 0
+                                end
+                            end
+                            smx[iy] = smxy
+                            sox[iy] = soxy
+                        end
+                        snapM[ix] = smx
+                        snapO[ix] = sox
+                    end
+                    snapM.Size = sz
+                    snapO.Size = sz
+                    table.insert(D.WaterSnaps, { rgn = rgn, mats = snapM, occs = snapO })
+                    pcall(function() terrain:WriteVoxels(rgn, 4, mats, occs) end)
+                end
+            end
+
+            if idx % 3 == 0 then task.wait() end
         end
     end
 
@@ -8841,20 +8869,84 @@ local DesertSys = (function()
         setDesertTerrainColors(true)
         startSandstormWind(folder)
 
-        task.spawn(function()
-            -- 1. Hapus seluruh prop hutan & rumput seperti mode Godzilla (reversibel!)
-            clearMapProps(myTok)
-            if D.Token ~= myTok or not folder.Parent then return end
+        local initChar = LocalPlayer.Character
+        local initHrp = initChar and initChar:FindFirstChild("HumanoidRootPart")
+        local initCenter = initHrp and initHrp.Position or Vector3.new(0, 30, 0)
+        if D.WindEmitter and D.WindEmitter.Parent then
+            D.WindEmitter.CFrame = CFrame.new(initCenter.X - 24, initCenter.Y + 10, initCenter.Z + 10)
+        end
+        if D.GroundWind and D.GroundWind.Parent then
+            D.GroundWind.CFrame = CFrame.new(initCenter.X - 18, initCenter.Y - 2.2, initCenter.Z + 8)
+        end
 
-            -- 2. Hilangkan seluruh air (Water voxels) di map secara reversibel!
-            drainAllTerrainWater(myTok)
+        -- Jalankan pengeringan air di thread paralel (terdekat player dulu) agar TIDAK memblokir spawn Kaktus/Kalajengking/Elang/Tulang!
+        task.spawn(function()
+            drainAllTerrainWater(myTok, initCenter)
+        end)
+
+        -- Jalankan loop animasi (Angin Pasir + Kalajengking + Elang Terbang) langsung dari awal!
+        D.AnimConn = RunService.Heartbeat:Connect(function(dt)
+            if D.Token ~= myTok or not folder.Parent then return end
+            local cDt = math.min(dt, 0.05)
+            local now = os.clock()
+
+            local cChar = LocalPlayer.Character
+            local cHrp  = cChar and cChar:FindFirstChild("HumanoidRootPart")
+            local cam   = workspace.CurrentCamera
+            local focus = (cHrp and cHrp.Position) or (cam and cam.CFrame.Position)
+            if focus then
+                if D.WindEmitter and D.WindEmitter.Parent then
+                    D.WindEmitter.CFrame = CFrame.new(focus.X - 24, focus.Y + 10, focus.Z + 10)
+                end
+                if D.GroundWind and D.GroundWind.Parent then
+                    D.GroundWind.CFrame = CFrame.new(focus.X - 18, focus.Y - 2.2, focus.Z + 8)
+                end
+            end
+
+            -- Update Kalajengking merangkak di pasir
+            for _, sc in ipairs(D.Scorpions) do
+                sc.Timer = sc.Timer - cDt
+                if sc.Timer <= 0 then
+                    if sc.State == "walk" then
+                        sc.State = "idle"
+                        sc.Timer = rng:NextNumber(1.2, 3.0)
+                    else
+                        sc.State = "walk"
+                        sc.Yaw = sc.Yaw + rng:NextNumber(-1.4, 1.4)
+                        sc.Timer = rng:NextNumber(2.8, 6.2)
+                    end
+                end
+                if sc.State == "walk" then
+                    sc.Phase = sc.Phase + cDt * sc.Speed * 0.72
+                    local nx = sc.Pos.X - math.sin(sc.Yaw) * sc.Speed * cDt
+                    local nz = sc.Pos.Z - math.cos(sc.Yaw) * sc.Speed * cDt
+                    local gy = desertGroundAt(nx, nz, sc.GroundY)
+                    if gy and math.abs(gy - sc.GroundY) < 8 then
+                        sc.Pos = Vector3.new(nx, gy, nz)
+                        sc.GroundY = sc.GroundY + (gy - sc.GroundY) * math.min(1, cDt * 12)
+                    else
+                        sc.Yaw = sc.Yaw + math.pi * 0.7
+                    end
+                end
+                poseScorpion(sc, now)
+            end
+
+            -- Update Burung Elang melayang & mengepak di atas
+            for _, eg in ipairs(D.Eagles) do
+                poseEagle(eg, cDt, now)
+            end
+        end)
+
+        task.spawn(function()
+            -- 1. Hapus seluruh prop hutan, rumput, boat & Model Sign HUTAN (reversibel!)
+            clearMapProps(myTok)
             if D.Token ~= myTok or not folder.Parent then return end
 
             local char = LocalPlayer.Character
             local hrp = char and char:FindFirstChild("HumanoidRootPart")
-            local center = hrp and hrp.Position or Vector3.new(0, 30, 0)
+            local center = hrp and hrp.Position or initCenter
 
-            -- 3. Spawn Kaktus 3D di seluruh map (85 PC / 55 Mobile)
+            -- 2. Spawn Kaktus 3D di seluruh map (85 PC / 55 Mobile)
             local cactusCount = isMobile and 55 or 85
             local placedSpots = {}
             local function isFarEnough(x, z, minDist)
@@ -8883,7 +8975,7 @@ local DesertSys = (function()
                 if i % 5 == 0 then task.wait() end
             end
 
-            -- 4. Spawn Tulang & Tengkorak Raksasa Gurun (12 PC / 8 Mobile)
+            -- 3. Spawn Tulang & Tengkorak Raksasa Gurun (12 PC / 8 Mobile)
             local boneCount = isMobile and 8 or 12
             for i = 1, boneCount do
                 if D.Token ~= myTok or not folder.Parent then return end
@@ -8903,7 +8995,7 @@ local DesertSys = (function()
                 if i % 3 == 0 then task.wait() end
             end
 
-            -- 5. Spawn Kalajengking 3D merangkak di pasir (6 PC / 4 Mobile)
+            -- 4. Spawn Kalajengking 3D merangkak di pasir (6 PC / 4 Mobile)
             local scorpCount = isMobile and 4 or 6
             for i = 1, scorpCount do
                 if D.Token ~= myTok or not folder.Parent then return end
@@ -8924,7 +9016,7 @@ local DesertSys = (function()
                 task.wait()
             end
 
-            -- 6. Spawn Burung Elang 3D terbang melayang di langit gurun (6 PC / 4 Mobile)
+            -- 5. Spawn Burung Elang 3D terbang melayang di langit gurun (6 PC / 4 Mobile)
             local eagleCount = isMobile and 4 or 6
             for _ = 1, eagleCount do
                 if D.Token ~= myTok or not folder.Parent then return end
@@ -8933,59 +9025,6 @@ local DesertSys = (function()
                 poseEagle(eg, 0, os.clock())
                 D.Eagles[#D.Eagles + 1] = eg
             end
-
-            -- 7. Loop Animasi Live (Angin Pasir + Kalajengking + Elang Terbang)
-            D.AnimConn = RunService.Heartbeat:Connect(function(dt)
-                if D.Token ~= myTok or not folder.Parent then return end
-                local cDt = math.min(dt, 0.05)
-                local now = os.clock()
-
-                local cChar = LocalPlayer.Character
-                local cHrp  = cChar and cChar:FindFirstChild("HumanoidRootPart")
-                local cam   = workspace.CurrentCamera
-                local focus = (cHrp and cHrp.Position) or (cam and cam.CFrame.Position)
-                if focus then
-                    if D.WindEmitter and D.WindEmitter.Parent then
-                        D.WindEmitter.CFrame = CFrame.new(focus.X - 24, focus.Y + 10, focus.Z + 10)
-                    end
-                    if D.GroundWind and D.GroundWind.Parent then
-                        D.GroundWind.CFrame = CFrame.new(focus.X - 18, focus.Y - 2.2, focus.Z + 8)
-                    end
-                end
-
-                -- Update Kalajengking merangkak di pasir
-                for _, sc in ipairs(D.Scorpions) do
-                    sc.Timer = sc.Timer - cDt
-                    if sc.Timer <= 0 then
-                        if sc.State == "walk" then
-                            sc.State = "idle"
-                            sc.Timer = rng:NextNumber(1.2, 3.0)
-                        else
-                            sc.State = "walk"
-                            sc.Yaw = sc.Yaw + rng:NextNumber(-1.4, 1.4)
-                            sc.Timer = rng:NextNumber(2.8, 6.2)
-                        end
-                    end
-                    if sc.State == "walk" then
-                        sc.Phase = sc.Phase + cDt * sc.Speed * 0.72
-                        local nx = sc.Pos.X - math.sin(sc.Yaw) * sc.Speed * cDt
-                        local nz = sc.Pos.Z - math.cos(sc.Yaw) * sc.Speed * cDt
-                        local gy = desertGroundAt(nx, nz, sc.GroundY)
-                        if gy and math.abs(gy - sc.GroundY) < 8 then
-                            sc.Pos = Vector3.new(nx, gy, nz)
-                            sc.GroundY = sc.GroundY + (gy - sc.GroundY) * math.min(1, cDt * 12)
-                        else
-                            sc.Yaw = sc.Yaw + math.pi * 0.7
-                        end
-                    end
-                    poseScorpion(sc, now)
-                end
-
-                -- Update Burung Elang melayang & mengepak di atas
-                for _, eg in ipairs(D.Eagles) do
-                    poseEagle(eg, cDt, now)
-                end
-            end)
         end)
     end
 
