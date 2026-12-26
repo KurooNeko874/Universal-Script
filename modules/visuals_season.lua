@@ -8057,6 +8057,7 @@ local DesertSys = (function()
         GroundWind      = nil,
         Scorpions       = {},
         Eagles          = {},
+        Tumbleweeds     = {},
         RemovedProps    = {},
         RemovedLookup   = {},
         PropsCleared    = false,
@@ -8281,19 +8282,17 @@ local DesertSys = (function()
         local minY, maxY = c.Y - 128,  c.Y + 192
         local minZ, maxZ = c.Z - 1536, c.Z + 1536
 
-        local okExt, ext = pcall(function() return terrain.MaxExtents end)
-        if okExt and ext and ext.Size.Magnitude > 10 then
-            local eMinX, eMaxX = ext.Min.X * 4, ext.Max.X * 4
-            local eMinY, eMaxY = ext.Min.Y * 4, ext.Max.Y * 4
-            local eMinZ, eMaxZ = ext.Min.Z * 4, ext.Max.Z * 4
-            if eMaxX > eMinX and eMaxY > eMinY and eMaxZ > eMinZ then
-                minX = math.max(minX, eMinX)
-                minY = math.max(minY, eMinY)
-                minZ = math.max(minZ, eMinZ)
-                maxX = math.min(maxX, eMaxX)
-                maxY = math.min(maxY, eMaxY)
-                maxZ = math.min(maxZ, eMaxZ)
-            end
+        local okExt, eMinX, eMinY, eMinZ, eMaxX, eMaxY, eMaxZ = pcall(function()
+            local ext = terrain.MaxExtents
+            return ext.Min.X * 4, ext.Min.Y * 4, ext.Min.Z * 4, ext.Max.X * 4, ext.Max.Y * 4, ext.Max.Z * 4
+        end)
+        if okExt and eMaxX and eMinX and eMaxX > eMinX and eMaxY > eMinY and eMaxZ > eMinZ then
+            minX = math.max(minX, eMinX)
+            minY = math.max(minY, eMinY)
+            minZ = math.max(minZ, eMinZ)
+            maxX = math.min(maxX, eMaxX)
+            maxY = math.min(maxY, eMaxY)
+            maxZ = math.min(maxZ, eMaxZ)
         end
 
         local stepXZ = 192
@@ -8501,9 +8500,12 @@ local DesertSys = (function()
             local rc = RaycastParams.new()
             rc.FilterType = Enum.RaycastFilterType.Include
             rc.FilterDescendantsInstances = { terrain }
-            rc.IgnoreWater = true
+            rc.IgnoreWater = false
             local hit = workspace:Raycast(Vector3.new(x, (refY or 60) + 180, z), Vector3.new(0, -480, 0), rc)
-            if hit and hit.Material ~= Enum.Material.Water then
+            if hit then
+                if hit.Material == Enum.Material.Water then
+                    return nil, nil
+                end
                 return hit.Position.Y, hit.Normal
             end
         end
@@ -8716,17 +8718,17 @@ local DesertSys = (function()
         sc.EyeL.CFrame   = bodyCF * CFrame.new(-0.34 * s, 0.24 * s, -1.55 * s)
         sc.EyeR.CFrame   = bodyCF * CFrame.new(0.34 * s, 0.24 * s, -1.55 * s)
 
-        -- Animasi ekor melengkung berayun mengancam di atas punggung
+        -- Animasi ekor melengkung KE ATAS & ke depan di atas punggung (sudut X negatif mengangkat +Z ke +Y!)
         local sway = math.sin(now * 2.6 + sc.Phase) * 0.14
-        local curCF = bodyCF * CFrame.new(0, 0.15 * s, 2.55 * s)
-        local pitches = { 34, 42, 46, 48, 36 }
+        local curCF = bodyCF * CFrame.new(0, 0.22 * s, 2.52 * s)
+        local pitches = { -36, -40, -44, -42, -32 }
         for i = 1, 5 do
             local pRad = math.rad(pitches[i] + math.sin(now * 3.1 + i * 0.5) * 4)
             curCF = curCF * CFrame.Angles(pRad, sway * 0.25, 0) * CFrame.new(0, 0, 0.42 * s)
             sc.TailSegs[i].CFrame = curCF
             curCF = curCF * CFrame.new(0, 0, 0.42 * s)
         end
-        sc.Stinger.CFrame = curCF * CFrame.Angles(math.rad(28), 0, 0) * CFrame.new(0, -0.06 * s, 0.36 * s)
+        sc.Stinger.CFrame = curCF * CFrame.Angles(math.rad(-26), 0, 0) * CFrame.new(0, 0.04 * s, 0.36 * s)
 
         -- Animasi capit membuka-menutup lembut
         local pinch = math.sin(now * 3.4 + sc.Phase) * 0.18
@@ -8834,6 +8836,62 @@ local DesertSys = (function()
         end
     end
 
+    -- ===== 5. BOLA RUMPUT KERING GURUN (TUMBLEWEED 3D BERGULING DITIUP ANGIN) =====
+    local WIND_DIR  = Vector3.new(0.92, 0, -0.39).Unit
+    local WIND_AXIS = Vector3.new(-WIND_DIR.Z, 0, WIND_DIR.X).Unit -- Sumbu putar tegak lurus arah angin
+
+    local function buildDesertTumbleweed(parent, radius)
+        local r = radius or rng:NextNumber(1.85, 2.95)
+        local m = Instance.new("Model")
+        m.Name = "DesertTumbleweed"
+
+        local hub = mkPart(m, "Part", "Hub", Vector3.new(r * 0.35, r * 0.35, r * 0.35), rgb(138, 108, 64), Enum.Material.Wood, CFrame.new(0, 0, 0), Enum.PartType.Ball)
+        hub.Transparency = 1
+        hub.CastShadow = false
+        m.PrimaryPart = hub
+
+        local twigColors = { rgb(156, 126, 74), rgb(136, 106, 60), rgb(174, 144, 88), rgb(118, 92, 52) }
+        local twigCount = isMobile and 12 or 16
+        for i = 1, twigCount do
+            local col = twigColors[(i % #twigColors) + 1]
+            local mat = (i % 3 == 0) and Enum.Material.Fabric or Enum.Material.Wood
+            local len = r * rng:NextNumber(1.45, 2.05)
+            local thick = r * rng:NextNumber(0.055, 0.088)
+            local ox = rng:NextNumber(-r * 0.36, r * 0.36)
+            local oy = rng:NextNumber(-r * 0.36, r * 0.36)
+            local oz = rng:NextNumber(-r * 0.36, r * 0.36)
+            local rx = rng:NextNumber(0, TAU)
+            local ry = rng:NextNumber(0, TAU)
+            local rz = rng:NextNumber(0, TAU)
+            mkPart(m, "Part", "Twig" .. i, Vector3.new(thick, thick, len), col, mat,
+                CFrame.new(ox, oy, oz) * CFrame.Angles(rx, ry, rz))
+        end
+
+        -- Tambahan 4 ranting lengkung luar agar siluet bola rumput kering terlihat kusut alami
+        for i = 1, 4 do
+            local ang = (i / 4) * TAU
+            local col = twigColors[(i % #twigColors) + 1]
+            mkPart(m, "Part", "RimTwig" .. i, Vector3.new(r * 0.07, r * 0.07, r * 1.35), col, Enum.Material.Wood,
+                CFrame.Angles(ang, ang * 0.7, ang * 0.4) * CFrame.new(0, r * 0.68, 0))
+        end
+
+        m.Parent = parent
+        return {
+            Model       = m,
+            Radius      = r,
+            Pos         = Vector3.zero,
+            GroundY     = 0,
+            Speed       = rng:NextNumber(11.5, 22.0),
+            RollAngle   = rng:NextNumber(0, TAU),
+            WobbleAxis  = Vector3.new(rng:NextNumber(-0.3, 0.3), 1, rng:NextNumber(-0.3, 0.3)).Unit,
+            WobblePhase = rng:NextNumber(0, TAU),
+            BouncePhase = rng:NextNumber(0, TAU),
+            BounceSpeed = rng:NextNumber(3.4, 5.8),
+            BounceAmp   = rng:NextNumber(0.55, 1.55),
+            GroundTimer = 0,
+        }
+    end
+
     function D.Stop(instant)
         D.Token = D.Token + 1
         if D.AnimConn then
@@ -8844,6 +8902,7 @@ local DesertSys = (function()
         D.GroundWind = nil
         table.clear(D.Scorpions)
         table.clear(D.Eagles)
+        table.clear(D.Tumbleweeds)
         if D.Folder then
             pcall(function() D.Folder:Destroy() end)
             D.Folder = nil
@@ -8935,6 +8994,47 @@ local DesertSys = (function()
             for _, eg in ipairs(D.Eagles) do
                 poseEagle(eg, cDt, now)
             end
+
+            -- Update Bola Rumput Kering (Tumbleweed) berguling & memantul ditiup angin gurun
+            for _, tw in ipairs(D.Tumbleweeds) do
+                if tw.Model and tw.Model.Parent then
+                    local drift = WIND_DIR * (tw.Speed * cDt)
+                    local nx = tw.Pos.X + drift.X
+                    local nz = tw.Pos.Z + drift.Z
+
+                    -- Wrap ulang ke sisi hulu angin jika sudah terlalu jauh dari player
+                    if focus then
+                        local dx, dz = nx - focus.X, nz - focus.Z
+                        if (dx * dx + dz * dz) > (245 * 245) then
+                            local side = rng:NextNumber(-175, 175)
+                            local back = rng:NextNumber(140, 225)
+                            nx = focus.X - WIND_DIR.X * back + WIND_AXIS.X * side
+                            nz = focus.Z - WIND_DIR.Z * back + WIND_AXIS.Z * side
+                            local gyNew = desertGroundAt(nx, nz, focus.Y)
+                            if gyNew then tw.GroundY = gyNew end
+                        end
+                    end
+
+                    tw.GroundTimer = tw.GroundTimer - cDt
+                    if tw.GroundTimer <= 0 then
+                        tw.GroundTimer = 0.08
+                        local gy = desertGroundAt(nx, nz, tw.GroundY)
+                        if gy then
+                            tw.GroundY = tw.GroundY + (gy - tw.GroundY) * 0.45
+                        end
+                    end
+
+                    tw.Pos = Vector3.new(nx, tw.GroundY, nz)
+                    tw.RollAngle = tw.RollAngle - (tw.Speed * cDt) / math.max(tw.Radius, 0.8)
+                    tw.BouncePhase = tw.BouncePhase + cDt * tw.BounceSpeed
+                    tw.WobblePhase = tw.WobblePhase + cDt * 1.8
+
+                    local bounceY = math.abs(math.sin(tw.BouncePhase)) * tw.BounceAmp
+                    local rollCF = CFrame.fromAxisAngle(WIND_AXIS, tw.RollAngle)
+                        * CFrame.fromAxisAngle(tw.WobbleAxis, math.sin(tw.WobblePhase) * 0.28)
+                    tw.Model:PivotTo(CFrame.new(tw.Pos.X, tw.GroundY + tw.Radius * 0.92 + bounceY, tw.Pos.Z) * rollCF)
+                end
+            end
         end)
 
         task.spawn(function()
@@ -9024,6 +9124,27 @@ local DesertSys = (function()
                 eg.Center = Vector3.new(center.X + rng:NextNumber(-160, 160), center.Y, center.Z + rng:NextNumber(-160, 160))
                 poseEagle(eg, 0, os.clock())
                 D.Eagles[#D.Eagles + 1] = eg
+            end
+
+            -- 6. Spawn Bola Rumput Kering Gurun (Tumbleweed) berguling ditiup angin (10 PC / 6 Mobile)
+            local twCount = isMobile and 6 or 10
+            for i = 1, twCount do
+                if D.Token ~= myTok or not folder.Parent then return end
+                for _ = 1, 12 do
+                    local ang = rng:NextNumber(0, TAU)
+                    local rad = rng:NextNumber(25, 210)
+                    local tx, tz = center.X + math.cos(ang) * rad, center.Z + math.sin(ang) * rad
+                    local gy = desertGroundAt(tx, tz, center.Y)
+                    if gy then
+                        local tw = buildDesertTumbleweed(folder)
+                        tw.Pos = Vector3.new(tx, gy, tz)
+                        tw.GroundY = gy
+                        tw.Model:PivotTo(CFrame.new(tx, gy + tw.Radius * 0.92, tz))
+                        D.Tumbleweeds[#D.Tumbleweeds + 1] = tw
+                        break
+                    end
+                end
+                if i % 3 == 0 then task.wait() end
             end
         end)
     end
