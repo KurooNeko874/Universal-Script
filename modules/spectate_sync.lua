@@ -38,12 +38,15 @@ local function findPlayerByPrefix(query, excludeSelf)
     return nil
 end
 
+local stopSpectatePlus = nil
+
 local function spectatePlayer(targetUsername)
     local cam = getCamera()
     if not cam then return end
 
     local cleaned = trimString(targetUsername)
     if cleaned == "" then
+        if stopSpectatePlus then pcall(stopSpectatePlus, true) end
         cam.CameraType = Enum.CameraType.Custom
         if LocalPlayer.Character then
             cam.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -56,6 +59,7 @@ local function spectatePlayer(targetUsername)
 
     local foundPlayer = findPlayerByPrefix(cleaned, false)
     if foundPlayer and foundPlayer.Character and foundPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        if stopSpectatePlus then pcall(stopSpectatePlus, true) end
         spectateTarget = foundPlayer
         cam.CameraType = Enum.CameraType.Custom
         cam.CameraSubject = foundPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -598,6 +602,380 @@ spectateSection:AddButton({
 
 attachLivePlayerList(spectateTab, spectateInput, "Daftar Player")
 
+-- ========== Tab 2B: Spectate (Plus) [PREMIUM - UNLIMITED DISTANCE + STREAMING RENDER] ==========
+do
+    local OWNER_USERNAMES = {
+        ["kurooneko874"] = true,
+        ["kurooneko1140"] = true,
+    }
+
+    local function isOwnerPlayer()
+        if not LocalPlayer then return false end
+        return OWNER_USERNAMES[string.lower(tostring(LocalPlayer.Name or ""))] == true
+    end
+
+    local function getHttpRequest()
+        return (typeof(request) == "function" and request)
+            or (typeof(http_request) == "function" and http_request)
+            or (syn and typeof(syn.request) == "function" and syn.request)
+            or (fluxus and typeof(fluxus.request) == "function" and fluxus.request)
+            or (http and typeof(http.request) == "function" and http.request)
+            or nil
+    end
+
+    local cachedFirebaseUrl = nil
+    local function getFirebaseBaseUrl()
+        if cachedFirebaseUrl ~= nil then return cachedFirebaseUrl end
+        local cfg = loadRemoteData and loadRemoteData(KUROO_DATA_BASE .. "/sync_config.lua", nil) or nil
+        if type(cfg) == "table" and type(cfg.FirebaseUrl) == "string" and cfg.FirebaseUrl ~= "" then
+            cachedFirebaseUrl = cfg.FirebaseUrl:gsub("/+$", "")
+        else
+            cachedFirebaseUrl = "https://kuroohub-sync-default-rtdb.asia-southeast1.firebasedatabase.app"
+        end
+        return cachedFirebaseUrl
+    end
+
+    local lastPremCheckAt = 0
+    local lastPremAllowed = false
+    local lastPremReason  = ""
+
+    local function checkPremiumAccess(forceRefresh)
+        if isOwnerPlayer() then
+            return true, "OWNER"
+        end
+        local now = os.clock()
+        if not forceRefresh and (now - lastPremCheckAt) < 10 then
+            return lastPremAllowed, lastPremReason
+        end
+
+        local baseUrl = getFirebaseBaseUrl()
+        local url = string.format("%s/kuroohub_premium/%d.json?t=%d", baseUrl, LocalPlayer.UserId, os.time())
+        local rawBody = nil
+        local httpReq = getHttpRequest()
+        if httpReq then
+            local ok, res = pcall(function()
+                return httpReq({ Url = url, Method = "GET" })
+            end)
+            if ok and type(res) == "table" and type(res.Body) == "string" then
+                rawBody = res.Body
+            end
+        end
+        if not rawBody then
+            local ok, body = pcall(function() return game:HttpGet(url) end)
+            if ok and type(body) == "string" then
+                rawBody = body
+            end
+        end
+
+        lastPremCheckAt = now
+
+        if not rawBody or rawBody == "" or rawBody == "null" then
+            lastPremAllowed = false
+            lastPremReason = "Khusus Member PREMIUM! Hubungi Owner KurooHUB."
+            return false, lastPremReason
+        end
+
+        local okDec, data = pcall(function() return HttpService:JSONDecode(rawBody) end)
+        if not okDec or type(data) ~= "table" or data.active ~= true then
+            lastPremAllowed = false
+            lastPremReason = "Akses PREMIUM kamu sedang tidak aktif."
+            return false, lastPremReason
+        end
+
+        local expiresAt = tonumber(data.expiresAt) or 0
+        if expiresAt > 0 and os.time() > expiresAt then
+            lastPremAllowed = false
+            lastPremReason = "Masa langganan PREMIUM kamu sudah habis!"
+            return false, lastPremReason
+        end
+
+        lastPremAllowed = true
+        lastPremReason = "PREMIUM"
+        return true, "PREMIUM"
+    end
+
+    local spActive          = false
+    local spTarget          = nil
+    local spToken           = 0
+    local spAnchor          = nil
+    local spRenderConn      = nil
+    local spCharConn        = nil
+    local spLastPos         = nil
+    local spLastStreamPos   = nil
+    local spLastStreamAt    = 0
+    local spStreamBusy      = false
+    local spSavedRepFocus   = nil
+    local spSavedMaxZoom    = nil
+    local spHasSavedProps   = false
+
+    local function resolveTargetPosAndRig(plr)
+        if not plr or not plr.Parent then return nil, nil, nil end
+        local char = plr.Character
+        if not char then return nil, nil, nil end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+            or char.PrimaryPart
+            or char:FindFirstChild("Head")
+            or char:FindFirstChildWhichIsA("BasePart")
+        if hrp and hrp.Parent then
+            return hrp.Position, hum, hrp
+        end
+        local okPiv, piv = pcall(function() return char:GetPivot() end)
+        if okPiv and typeof(piv) == "CFrame" then
+            local p = piv.Position
+            if p.Magnitude > 0.01 then
+                return p, hum, nil
+            end
+        end
+        return nil, hum, nil
+    end
+
+    local function ensureAnchorPart(pos)
+        if not spAnchor or not spAnchor.Parent then
+            local p = Instance.new("Part")
+            p.Name = "KurooSpectatePlusAnchor"
+            p.Size = Vector3.new(1, 1, 1)
+            p.Anchored = true
+            p.CanCollide = false
+            p.CanTouch = false
+            p.CanQuery = false
+            p.Transparency = 1
+            p.CastShadow = false
+            p.Parent = workspace
+            spAnchor = p
+        end
+        if pos then
+            spAnchor.CFrame = CFrame.new(pos)
+        end
+        return spAnchor
+    end
+
+    local function requestStreamAt(pos, myTok)
+        if not pos or spStreamBusy then return end
+        spStreamBusy = true
+        spLastStreamPos = pos
+        spLastStreamAt = os.clock()
+        task.spawn(function()
+            pcall(function()
+                if LocalPlayer and LocalPlayer.RequestStreamAroundAsync then
+                    LocalPlayer:RequestStreamAroundAsync(pos)
+                end
+            end)
+            if spToken == myTok then
+                spStreamBusy = false
+            end
+        end)
+    end
+
+    stopSpectatePlus = function(silent)
+        local wasActive = spActive
+        spActive = false
+        spTarget = nil
+        spToken = spToken + 1
+        spLastPos = nil
+        spLastStreamPos = nil
+        spStreamBusy = false
+
+        if spRenderConn then pcall(function() spRenderConn:Disconnect() end); spRenderConn = nil end
+        if spCharConn then pcall(function() spCharConn:Disconnect() end); spCharConn = nil end
+        if spAnchor then pcall(function() spAnchor:Destroy() end); spAnchor = nil end
+
+        if spHasSavedProps then
+            pcall(function() LocalPlayer.ReplicationFocus = spSavedRepFocus end)
+            if spSavedMaxZoom then
+                pcall(function() LocalPlayer.CameraMaxZoomDistance = spSavedMaxZoom end)
+            end
+            spSavedRepFocus = nil
+            spSavedMaxZoom = nil
+            spHasSavedProps = false
+        end
+
+        if wasActive then
+            local cam = getCamera()
+            if cam then
+                cam.CameraType = Enum.CameraType.Custom
+                local myChar = LocalPlayer.Character
+                local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+                if myHum then
+                    cam.CameraSubject = myHum
+                end
+            end
+            if not silent then
+                notify("Spectate (Plus)", "Spectate dihentikan.", 2)
+            end
+        end
+    end
+
+    local function startSpectatePlus(targetUsername)
+        local allowed, reason = checkPremiumAccess(false)
+        if not allowed then
+            notify("Spectate (Plus) [PREMIUM]", tostring(reason or "Khusus Member PREMIUM!"), 3.5)
+            return
+        end
+
+        local cleaned = trimString(targetUsername)
+        if cleaned == "" then
+            stopSpectatePlus(false)
+            return
+        end
+
+        local foundPlayer = findPlayerByPrefix(cleaned, false)
+        if not foundPlayer then
+            notify("Spectate (Plus)", "Player tidak ditemukan!", 2.5)
+            return
+        end
+
+        -- Matikan spectate biasa & sesi lama terlebih dahulu
+        if isSpectating then
+            spectateTarget = nil
+            isSpectating = false
+        end
+        stopSpectatePlus(true)
+
+        local cam = getCamera()
+        if not cam then return end
+
+        spActive = true
+        spTarget = foundPlayer
+        spToken = spToken + 1
+        local myTok = spToken
+
+        if not spHasSavedProps then
+            pcall(function() spSavedRepFocus = LocalPlayer.ReplicationFocus end)
+            pcall(function() spSavedMaxZoom = LocalPlayer.CameraMaxZoomDistance end)
+            spHasSavedProps = true
+        end
+        pcall(function()
+            LocalPlayer.CameraMaxZoomDistance = math.max(spSavedMaxZoom or 128, 400)
+        end)
+
+        local initPos, initHum, initHrp = resolveTargetPosAndRig(foundPlayer)
+        if initPos then
+            spLastPos = initPos
+            local anchor = ensureAnchorPart(initPos)
+            pcall(function() LocalPlayer.ReplicationFocus = initHrp or anchor end)
+            requestStreamAt(initPos, myTok)
+        end
+
+        cam.CameraType = Enum.CameraType.Custom
+        if initHum then
+            cam.CameraSubject = initHum
+        elseif initPos then
+            cam.CameraSubject = ensureAnchorPart(initPos)
+        end
+
+        spCharConn = foundPlayer.CharacterAdded:Connect(function()
+            if not spActive or spToken ~= myTok then return end
+            task.wait(0.25)
+            if not spActive or spToken ~= myTok then return end
+            local p, h, r = resolveTargetPosAndRig(foundPlayer)
+            if p then
+                spLastPos = p
+                requestStreamAt(p, myTok)
+            end
+            local c = getCamera()
+            if c and h then
+                c.CameraType = Enum.CameraType.Custom
+                c.CameraSubject = h
+            end
+            if r then
+                pcall(function() LocalPlayer.ReplicationFocus = r end)
+            end
+        end)
+
+        spRenderConn = RunService.RenderStepped:Connect(function()
+            if not spActive or spToken ~= myTok then return end
+            if not spTarget or not spTarget.Parent then
+                stopSpectatePlus(false)
+                return
+            end
+
+            local c = getCamera()
+            if not c then return end
+
+            local pos, hum, hrp = resolveTargetPosAndRig(spTarget)
+            if pos then
+                spLastPos = pos
+            end
+
+            if hum and hum.Parent then
+                if c.CameraSubject ~= hum then
+                    c.CameraType = Enum.CameraType.Custom
+                    c.CameraSubject = hum
+                end
+                if hrp and hrp.Parent then
+                    pcall(function() c.Focus = CFrame.new(hrp.Position) end)
+                    pcall(function()
+                        if LocalPlayer.ReplicationFocus ~= hrp then
+                            LocalPlayer.ReplicationFocus = hrp
+                        end
+                    end)
+                end
+            elseif spLastPos then
+                local anchor = ensureAnchorPart(spLastPos)
+                if c.CameraSubject ~= anchor then
+                    c.CameraType = Enum.CameraType.Custom
+                    c.CameraSubject = anchor
+                end
+                pcall(function() c.Focus = CFrame.new(spLastPos) end)
+                pcall(function()
+                    if LocalPlayer.ReplicationFocus ~= anchor then
+                        LocalPlayer.ReplicationFocus = anchor
+                    end
+                end)
+            end
+
+            if spLastPos then
+                local now = os.clock()
+                local moved = (not spLastStreamPos) or ((spLastPos - spLastStreamPos).Magnitude >= 55)
+                if (moved and (now - spLastStreamAt) >= 0.75) or (now - spLastStreamAt) >= 2.2 then
+                    requestStreamAt(spLastPos, myTok)
+                end
+            end
+        end)
+
+        local distStr = ""
+        if initPos and LocalPlayer.Character then
+            local myHrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if myHrp then
+                distStr = string.format(" (%d stud)", math.floor((initPos - myHrp.Position).Magnitude))
+            end
+        end
+        notify("Spectate (Plus)", "Spectating: " .. foundPlayer.Name .. distStr, 2.5)
+    end
+
+    window:AddConnection(Players.PlayerRemoving:Connect(function(plr)
+        if spActive and spTarget == plr then
+            stopSpectatePlus(false)
+        end
+    end))
+
+    local spectatePlusTab = window:AddTab({ Name = "Spectate (Plus)", Icon = "eye", Premium = true })
+    local spectatePlusSection = spectatePlusTab:AddSection({ Name = "Spectate (Plus)" })
+
+    local spectatePlusInput = spectatePlusSection:AddInput({
+        Name        = "Username",
+        Placeholder = "Ketik username...",
+        Callback    = function() end,
+    })
+
+    spectatePlusSection:AddButton({
+        Name     = "Spectate (Plus)",
+        Callback = function()
+            startSpectatePlus(spectatePlusInput:Get())
+        end,
+    })
+
+    spectatePlusSection:AddButton({
+        Name     = "Stop Spectate",
+        Callback = function()
+            stopSpectatePlus(false)
+        end,
+    })
+
+    attachLivePlayerList(spectatePlusTab, spectatePlusInput, "Daftar Player")
+end
+
 -- ========== Tab 3: Sync ==========
 local syncTab = window:AddTab({ Name = "Sync" })
 local syncSection = syncTab:AddSection({ Name = "Sync Emote" })
@@ -627,6 +1005,7 @@ attachLivePlayerList(syncTab, syncInput, "Daftar Player")
 
     window:OnUnload(function()
         pcall(function() if stopSyncEmote then stopSyncEmote() end end)
+        pcall(function() if stopSpectatePlus then stopSpectatePlus(true) end end)
         pcall(function() if spectatePlayer then spectatePlayer("") end end)
     end)
 end
