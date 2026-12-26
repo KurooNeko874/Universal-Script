@@ -1319,30 +1319,52 @@ return function(ctx)
             end)
         end
 
-        local function stopGodzillaAudio()
-            stopRoarCameraShake()
+        local gzBgmEnabled  = true
+        local gzRoarEnabled = true
+        local gzBgmToken    = 0
+        local gzRoarToken   = 0
+
+        local function stopGodzillaBgm()
+            gzBgmToken = gzBgmToken + 1
             if bgmSound then
                 pcall(function() bgmSound:Stop(); bgmSound:Destroy() end)
                 bgmSound = nil
             end
-            if activeRoarSound then
-                pcall(function() activeRoarSound:Stop(); activeRoarSound:Destroy() end)
-                activeRoarSound = nil
-            end
             for _, ch in ipairs(SoundService:GetChildren()) do
-                if ch:IsA("Sound") and (ch.Name == "KurooGz_Soundtrack" or ch.Name == "KurooGz_Roar") then
+                if ch:IsA("Sound") and ch.Name == "KurooGz_Soundtrack" then
                     pcall(function() ch:Stop(); ch:Destroy() end)
                 end
             end
         end
 
-        local function startGodzillaAudioLoops(myTok)
-            stopGodzillaAudio()
+        local function stopGodzillaRoar()
+            gzRoarToken = gzRoarToken + 1
+            stopRoarCameraShake()
+            if activeRoarSound then
+                pcall(function() activeRoarSound:Stop(); activeRoarSound:Destroy() end)
+                activeRoarSound = nil
+            end
+            for _, ch in ipairs(SoundService:GetChildren()) do
+                if ch:IsA("Sound") and ch.Name == "KurooGz_Roar" then
+                    pcall(function() ch:Stop(); ch:Destroy() end)
+                end
+            end
+        end
+
+        local function stopGodzillaAudio()
+            stopGodzillaBgm()
+            stopGodzillaRoar()
+        end
+
+        local function startGodzillaBgm(myTok)
+            stopGodzillaBgm()
+            if not gzBgmEnabled or not gzEnabled or gzToken ~= myTok then return end
+            local myBgmTok = gzBgmToken
 
             -- 1. Soundtrack Godzilla Minus One Suite II (Loop lembut dengan volume lebih kecil)
             task.spawn(function()
                 local uri = resolveCustomAudio("godzilla_suite.mp3")
-                if gzToken ~= myTok or not gzEnabled or not uri then return end
+                if gzToken ~= myTok or gzBgmToken ~= myBgmTok or not gzEnabled or not gzBgmEnabled or not uri then return end
                 local snd = Instance.new("Sound")
                 snd.Name = "KurooGz_Soundtrack"
                 snd.SoundId = uri
@@ -1353,19 +1375,25 @@ return function(ctx)
                 pcall(function() snd:Play() end)
                 -- Fade-in halus ke volume lembut (BGM_TARGET_VOLUME)
                 for step = 1, 20 do
-                    if gzToken ~= myTok or not gzEnabled or bgmSound ~= snd then return end
+                    if gzToken ~= myTok or gzBgmToken ~= myBgmTok or not gzEnabled or not gzBgmEnabled or bgmSound ~= snd then return end
                     pcall(function() snd.Volume = BGM_TARGET_VOLUME * (step / 20) end)
                     task.wait(0.08)
                 end
             end)
+        end
+
+        local function startGodzillaRoarLoop(myTok)
+            stopGodzillaRoar()
+            if not gzRoarEnabled or not gzEnabled or gzToken ~= myTok then return end
+            local myRoarTok = gzRoarToken
 
             -- 2. Auman Godzilla tiap 30 detik sekali (+ getaran kamera sinematik!)
             task.spawn(function()
                 local roarUri = resolveCustomAudio("godzilla_roar.mp3")
-                if gzToken ~= myTok or not gzEnabled or not roarUri then return end
+                if gzToken ~= myTok or gzRoarToken ~= myRoarTok or not gzEnabled or not gzRoarEnabled or not roarUri then return end
 
                 local function playRoarOnce()
-                    if gzToken ~= myTok or not gzEnabled then return end
+                    if gzToken ~= myTok or gzRoarToken ~= myRoarTok or not gzEnabled or not gzRoarEnabled then return end
                     if activeRoarSound then
                         pcall(function() activeRoarSound:Stop(); activeRoarSound:Destroy() end)
                         activeRoarSound = nil
@@ -1383,20 +1411,30 @@ return function(ctx)
 
                 -- Auman pembuka 2.5 detik setelah aktif agar langsung terasa
                 task.wait(2.5)
-                if gzToken ~= myTok or not gzEnabled then return end
+                if gzToken ~= myTok or gzRoarToken ~= myRoarTok or not gzEnabled or not gzRoarEnabled then return end
                 playRoarOnce()
 
-                while gzToken == myTok and gzEnabled do
+                while gzToken == myTok and gzRoarToken == myRoarTok and gzEnabled and gzRoarEnabled do
                     local waited = 0
                     while waited < ROAR_INTERVAL_SEC do
-                        if gzToken ~= myTok or not gzEnabled then return end
+                        if gzToken ~= myTok or gzRoarToken ~= myRoarTok or not gzEnabled or not gzRoarEnabled then return end
                         task.wait(0.5)
                         waited = waited + 0.5
                     end
-                    if gzToken ~= myTok or not gzEnabled then return end
+                    if gzToken ~= myTok or gzRoarToken ~= myRoarTok or not gzEnabled or not gzRoarEnabled then return end
                     playRoarOnce()
                 end
             end)
+        end
+
+        local function startGodzillaAudioLoops(myTok)
+            stopGodzillaAudio()
+            if gzBgmEnabled then
+                startGodzillaBgm(myTok)
+            end
+            if gzRoarEnabled then
+                startGodzillaRoarLoop(myTok)
+            end
         end
 
         -- ====================================================================
@@ -2166,6 +2204,36 @@ return function(ctx)
                 else
                     disableGodzillaMode(false)
                     notify("GODZILLA (Hutan)", "Godzilla dimatikan & map Hutan dikembalikan normal.", 2.5)
+                end
+            end,
+        })
+
+        secGz:AddToggle({
+            Name = "BGM Godzilla",
+            Default = true,
+            Callback = function(state)
+                gzBgmEnabled = state
+                if state then
+                    if gzEnabled then
+                        startGodzillaBgm(gzToken)
+                    end
+                else
+                    stopGodzillaBgm()
+                end
+            end,
+        })
+
+        secGz:AddToggle({
+            Name = "Suara Godzilla",
+            Default = true,
+            Callback = function(state)
+                gzRoarEnabled = state
+                if state then
+                    if gzEnabled then
+                        startGodzillaRoarLoop(gzToken)
+                    end
+                else
+                    stopGodzillaRoar()
                 end
             end,
         })
