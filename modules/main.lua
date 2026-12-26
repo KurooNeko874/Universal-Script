@@ -827,18 +827,46 @@ do
     -- UI Sections di Tab Main
     local sectionMove = tab1:AddSection({ Name = "Movement" })
     local flyToggle
+    local syncingFlyUI = false
     flyToggle = sectionMove:AddToggle({
         Name = "Fly",
         Default = false,
         Callback = function(state)
+            if syncingFlyUI then return end
             if state then
-                if startFly() then
+                if not startFly() then
+                    syncingFlyUI = true
+                    if flyToggle then pcall(function() flyToggle:Set(false) end) end
+                    syncingFlyUI = false
                 end
             else
                 stopFly()
             end
         end,
     })
+
+    if not isMobile then
+        sectionMove:AddKeybind({
+            Name = "Fly Keybind",
+            Desc = "Klik tombol di kanan lalu tekan tombol keyboard baru",
+            Default = Enum.KeyCode.F,
+            Callback = function()
+                local nextState = not flyEnabled
+                if nextState then
+                    if not startFly() then
+                        nextState = false
+                    end
+                else
+                    stopFly()
+                end
+                syncingFlyUI = true
+                if flyToggle then
+                    pcall(function() flyToggle:Set(nextState) end)
+                end
+                syncingFlyUI = false
+            end,
+        })
+    end
 
     sectionMove:AddSlider({
         Name = "Fly Speed",
