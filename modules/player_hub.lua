@@ -378,11 +378,16 @@ return function(ctx)
     end
 
     -- ========== CROSS-PLAYER SYNC ENGINE (FIREBASE REALTIME DB REST) ==========
-    local syncConfig = loadRemoteData(KUROO_DATA_BASE .. "/sync_config.lua", { FirebaseUrl = "" })
+    local syncConfig = loadRemoteData(KUROO_DATA_BASE .. "/sync_config.lua", { FirebaseUrl = "", SharedLarpingUrl = "" })
     local firebaseUrl = ""
     if type(syncConfig) == "table" and type(syncConfig.FirebaseUrl) == "string" then
         firebaseUrl = syncConfig.FirebaseUrl:gsub("/+$", "")
     end
+    local sharedLarpingUrl = "https://kurooxhama-default-rtdb.asia-southeast1.firebasedatabase.app"
+    if type(syncConfig) == "table" and type(syncConfig.SharedLarpingUrl) == "string" and syncConfig.SharedLarpingUrl ~= "" then
+        sharedLarpingUrl = syncConfig.SharedLarpingUrl:gsub("/+$", "")
+    end
+    local sharedLarpPeers = {} -- [userId] = { plr = Player, lastSeen = number }
 
     local httpReq = getHttpRequest()
     local syncRunning = true
@@ -416,6 +421,13 @@ return function(ctx)
         if job == "" then job = "studio_local" end
         job = job:gsub("[^%w%-_]", "_")
         return string.format("%s/kuroohub_rooms/%s/%s", firebaseUrl, tostring(game.PlaceId), job)
+    end
+
+    local function safeSharedLarpRoomPath()
+        local job = tostring(game.JobId or "")
+        if job == "" then job = "studio_local" end
+        job = job:gsub("[^%w%-_]", "_")
+        return string.format("%s/shared_larp_rooms/%s/%s", sharedLarpingUrl, tostring(game.PlaceId), job)
     end
 
     local function updateSyncStatusLabel()
@@ -461,16 +473,55 @@ return function(ctx)
             u = LocalPlayer.UserId,
             un = LocalPlayer.Name,
             n = LocalPlayer.DisplayName,
+            src = "KurooHUB",
             g = cachedGameName,
-            v = "1.2.4",
+            v = "1.2.13",
             t = getSyncTime(),
             bp = larpState.bp,
             items = larpState.items,
         }
     end
 
+    local function pushSharedLarpingState()
+        if not syncRunning or sharedLarpingUrl == "" or not httpReq then return end
+        local url = safeSharedLarpRoomPath() .. "/" .. tostring(LocalPlayer.UserId) .. ".json"
+        if not larpingSyncEnabled then
+            pcall(function()
+                httpReq({ Url = url, Method = "DELETE" })
+            end)
+            return
+        end
+        local larpState = { bp = { h = false, kr = false, kl = false }, items = {} }
+        if ctx.LarpingAPI and typeof(ctx.LarpingAPI.GetLocalState) == "function" then
+            local ok, st = pcall(ctx.LarpingAPI.GetLocalState)
+            if ok and type(st) == "table" then
+                larpState = st
+            end
+        end
+        local payload = {
+            u     = LocalPlayer.UserId,
+            un    = LocalPlayer.Name,
+            src   = "KurooHUB",
+            t     = getSyncTime(),
+            bp    = larpState.bp or { h = false, kr = false, kl = false },
+            items = larpState.items or {},
+        }
+        local okEnc, body = pcall(function() return HttpService:JSONEncode(payload) end)
+        if not okEnc or type(body) ~= "string" then return end
+        pcall(function()
+            httpReq({
+                Url     = url,
+                Method  = "PUT",
+                Headers = { ["Content-Type"] = "application/json" },
+                Body    = body,
+            })
+        end)
+    end
+
     local function pushLocalState(force)
-        if not syncRunning or firebaseUrl == "" or not httpReq then return end
+        if not syncRunning or not httpReq then return end
+        task.spawn(pushSharedLarpingState)
+        if firebaseUrl == "" then return end
         local payload = buildLocalPayload()
         local okEnc, body = pcall(function() return HttpService:JSONEncode(payload) end)
         if not okEnc or type(body) ~= "string" then return end
@@ -498,18 +549,77 @@ return function(ctx)
     end
 
     local function deleteLocalState()
-        if firebaseUrl == "" or not httpReq then return end
-        local url = safeRoomPath() .. "/" .. tostring(LocalPlayer.UserId) .. ".json"
-        pcall(function()
-            httpReq({
-                Url = url,
-                Method = "DELETE",
-            })
+        if not httpReq then return end
+        if firebaseUrl ~= "" then
+            local url = safeRoomPath() .. "/" .. tostring(LocalPlayer.UserId) .. ".json"
+            pcall(function()
+                httpReq({ Url = url, Method = "DELETE" })
+            end)
+        end
+        if sharedLarpingUrl ~= "" then
+            local sharedUrl = safeSharedLarpRoomPath() .. "/" .. tostring(LocalPlayer.UserId) .. ".json"
+            pcall(function()
+                httpReq({ Url = sharedUrl, Method = "DELETE" })
+            end)
+        end
+    end
+
+    local function pollSharedLarpingRoom()
+        if not syncRunning or sharedLarpingUrl == "" or not httpReq then return end
+        if not larpingSyncEnabled then
+            for uid, peer in pairs(sharedLarpPeers) do
+                if peer.plr and ctx.LarpingAPI and typeof(ctx.LarpingAPI.ClearRemotePlayer) == "function" then
+                    pcall(ctx.LarpingAPI.ClearRemotePlayer, peer.plr)
+                end
+                sharedLarpPeers[uid] = nil
+            end
+            return
+        end
+        local url = safeSharedLarpRoomPath() .. ".json"
+        local okReq, res = pcall(function()
+            return httpReq({ Url = url, Method = "GET" })
         end)
+        if not okReq or type(res) ~= "table" then return end
+        if tonumber(res.StatusCode) and res.StatusCode >= 400 then return end
+
+        local seenUids = {}
+        if type(res.Body) == "string" and res.Body ~= "null" and res.Body ~= "" then
+            local okDec, roomData = pcall(function() return HttpService:JSONDecode(res.Body) end)
+            if okDec and type(roomData) == "table" then
+                local now = getSyncTime()
+                for uidStr, entry in pairs(roomData) do
+                    if type(entry) == "table" then
+                        local uid = tonumber(entry.u) or tonumber(uidStr)
+                        local ts  = tonumber(entry.t) or 0
+                        if uid and uid ~= LocalPlayer.UserId and math.abs(now - ts) <= 45 then
+                            local plr = Players:GetPlayerByUserId(uid)
+                            if plr and plr.Parent then
+                                seenUids[uid] = true
+                                sharedLarpPeers[uid] = { plr = plr, lastSeen = now }
+                                if ctx.LarpingAPI and typeof(ctx.LarpingAPI.ApplyRemoteState) == "function" then
+                                    pcall(ctx.LarpingAPI.ApplyRemoteState, plr, entry)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        for uid, peer in pairs(sharedLarpPeers) do
+            if not seenUids[uid] then
+                if peer.plr and ctx.LarpingAPI and typeof(ctx.LarpingAPI.ClearRemotePlayer) == "function" then
+                    pcall(ctx.LarpingAPI.ClearRemotePlayer, peer.plr)
+                end
+                sharedLarpPeers[uid] = nil
+            end
+        end
     end
 
     local function pollRoomState()
-        if not syncRunning or firebaseUrl == "" or not httpReq then return end
+        if not syncRunning or not httpReq then return end
+        task.spawn(pollSharedLarpingRoom)
+        if firebaseUrl == "" then return end
         local url = safeRoomPath() .. ".json"
         local okReq, res = pcall(function()
             return httpReq({ Url = url, Method = "GET" })
@@ -549,10 +659,6 @@ return function(ctx)
                         if tagEnabled then
                             ensureTag(plr)
                         end
-
-                        if larpingSyncEnabled and ctx.LarpingAPI and typeof(ctx.LarpingAPI.ApplyRemoteState) == "function" then
-                            pcall(ctx.LarpingAPI.ApplyRemoteState, plr, entry)
-                        end
                     end
                 end
             end
@@ -563,9 +669,6 @@ return function(ctx)
             if not seenUids[uid] then
                 if peer.plr then
                     removeTag(peer.plr)
-                    if ctx.LarpingAPI and typeof(ctx.LarpingAPI.ClearRemotePlayer) == "function" then
-                        pcall(ctx.LarpingAPI.ClearRemotePlayer, peer.plr)
-                    end
                 end
                 kurooPeers[uid] = nil
             end
@@ -590,10 +693,13 @@ return function(ctx)
     local removingConn = Players.PlayerRemoving:Connect(function(plr)
         removeTag(plr)
         local uid = plr.UserId
-        if kurooPeers[uid] then
+        if sharedLarpPeers[uid] then
             if ctx.LarpingAPI and typeof(ctx.LarpingAPI.ClearRemotePlayer) == "function" then
                 pcall(ctx.LarpingAPI.ClearRemotePlayer, plr)
             end
+            sharedLarpPeers[uid] = nil
+        end
+        if kurooPeers[uid] then
             kurooPeers[uid] = nil
             peerCount = math.max(0, peerCount - 1)
             updateSyncStatusLabel()
@@ -1333,10 +1439,11 @@ return function(ctx)
         Callback = function(state)
             larpingSyncEnabled = state
             if not state then
-                for _, peer in pairs(kurooPeers) do
+                for uid, peer in pairs(sharedLarpPeers) do
                     if peer.plr and ctx.LarpingAPI and typeof(ctx.LarpingAPI.ClearRemotePlayer) == "function" then
                         pcall(ctx.LarpingAPI.ClearRemotePlayer, peer.plr)
                     end
+                    sharedLarpPeers[uid] = nil
                 end
             end
             task.spawn(pushLocalState, true)

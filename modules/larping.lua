@@ -989,14 +989,24 @@ do
 
         if type(st.items) == "table" then
             for _, it in ipairs(st.items) do
-                if type(it) == "table" and it.id then
-                    local preset = findPresetByNameOrId(it.name, tonumber(it.id))
+                if type(it) == "table" and tonumber(it.id) then
+                    local assetId = tonumber(it.id)
+                    local itemName = it.n or it.name
+                    local preset = findPresetByNameOrId(itemName, assetId)
                     local itemData = preset or {
-                        Name       = tostring(it.name or ("Item_" .. tostring(it.id))),
-                        AssetId    = tonumber(it.id),
-                        IsGear     = it.gear == true,
+                        Name       = tostring(itemName or ("Item_" .. tostring(assetId))),
+                        AssetId    = assetId,
+                        MeshId     = type(it.m) == "string" and it.m or nil,
+                        TextureId  = type(it.tx) == "string" and it.tx or nil,
+                        IsGear     = (it.g == true) or (it.gear == true),
                         EffectType = tostring(it.eff or "Native"),
                     }
+                    local showFx = true
+                    if it.ef ~= nil then
+                        showFx = (it.ef ~= false)
+                    elseif it.fx ~= nil then
+                        showFx = (it.fx ~= false)
+                    end
                     local cfg = {
                         Scale       = tonumber(it.s) or 100,
                         PosX        = tonumber(it.px) or 0,
@@ -1005,7 +1015,7 @@ do
                         RotX        = tonumber(it.rx) or 0,
                         RotY        = tonumber(it.ry) or 0,
                         RotZ        = tonumber(it.rz) or 0,
-                        ShowEffects = (it.fx ~= false),
+                        ShowEffects = showFx,
                     }
                     pcall(AttachVisualItemToCharacter, char, itemData, cfg, rec.Entries)
                 end
@@ -1020,10 +1030,11 @@ do
                 if entry and entry.ItemData and entry.ItemData.AssetId then
                     local cfg = entry.Config or EnsureItemConfig(itemName)
                     table.insert(itemsOut, {
-                        name = entry.ItemData.Name,
                         id   = entry.ItemData.AssetId,
-                        gear = entry.ItemData.IsGear == true,
-                        eff  = entry.ItemData.EffectType or "Native",
+                        n    = entry.ItemData.Name,
+                        g    = entry.ItemData.IsGear == true,
+                        m    = entry.ItemData.MeshId,
+                        tx   = entry.ItemData.TextureId,
                         s    = cfg.Scale or 100,
                         px   = cfg.PosX or 0,
                         py   = cfg.PosY or 0,
@@ -1031,7 +1042,7 @@ do
                         rx   = cfg.RotX or 0,
                         ry   = cfg.RotY or 0,
                         rz   = cfg.RotZ or 0,
-                        fx   = cfg.ShowEffects ~= false,
+                        ef   = cfg.ShowEffects ~= false,
                     })
                 end
             end
@@ -1047,7 +1058,7 @@ do
 
         ApplyRemoteState = function(plr, state)
             if not plr or plr == LocalPlayer or not plr.Parent then return end
-            -- Fingerprint deterministik 100% (bebas urutan key JSONEncode yang memicu reload berulang!)
+            -- Fingerprint deterministik 100% (mendukung protokol Shared Larping v1.0 & legacy)
             local bp = type(state) == "table" and type(state.bp) == "table" and state.bp or {}
             local parts = {
                 string.format("bp:%d:%d:%d", bp.h and 1 or 0, bp.kr and 1 or 0, bp.kl and 1 or 0),
@@ -1055,21 +1066,20 @@ do
             if type(state) == "table" and type(state.items) == "table" then
                 local itemKeys = {}
                 for _, it in ipairs(state.items) do
-                    if type(it) == "table" and it.id then
+                    if type(it) == "table" and tonumber(it.id) then
+                        local fxFlag = (it.ef ~= nil) and (it.ef ~= false) or (it.fx ~= false)
                         table.insert(itemKeys, string.format(
-                            "%s|%s|%d|%s|%s|%s|%s|%s|%s|%s|%s|%d",
-                            tostring(it.id),
-                            tostring(it.name or ""),
-                            it.gear and 1 or 0,
-                            tostring(it.eff or "Native"),
-                            tostring(it.s or 100),
-                            tostring(it.px or 0),
-                            tostring(it.py or 0),
-                            tostring(it.pz or 0),
-                            tostring(it.rx or 0),
-                            tostring(it.ry or 0),
-                            tostring(it.rz or 0),
-                            (it.fx ~= false) and 1 or 0
+                            "%s|%d|%s|%s|%s|%s|%s|%s|%s|%d",
+                            tostring(tonumber(it.id)),
+                            ((it.g == true) or (it.gear == true)) and 1 or 0,
+                            tostring(tonumber(it.s) or 100),
+                            tostring(tonumber(it.px) or 0),
+                            tostring(tonumber(it.py) or 0),
+                            tostring(tonumber(it.pz) or 0),
+                            tostring(tonumber(it.rx) or 0),
+                            tostring(tonumber(it.ry) or 0),
+                            tostring(tonumber(it.rz) or 0),
+                            fxFlag and 1 or 0
                         ))
                     end
                 end
@@ -1131,11 +1141,11 @@ do
             or nil
         if not httpReq then return end
 
-        local fbUrl = "https://kuroohub-sync-default-rtdb.asia-southeast1.firebasedatabase.app"
+        local fbUrl = "https://kurooxhama-default-rtdb.asia-southeast1.firebasedatabase.app"
         if type(loadRemoteData) == "function" and type(KUROO_DATA_BASE) == "string" then
             local cfg = loadRemoteData(KUROO_DATA_BASE .. "/sync_config.lua", nil)
-            if type(cfg) == "table" and type(cfg.FirebaseUrl) == "string" and cfg.FirebaseUrl ~= "" then
-                fbUrl = cfg.FirebaseUrl:gsub("/+$", "")
+            if type(cfg) == "table" and type(cfg.SharedLarpingUrl) == "string" and cfg.SharedLarpingUrl ~= "" then
+                fbUrl = cfg.SharedLarpingUrl:gsub("/+$", "")
             end
         end
 
@@ -1151,7 +1161,7 @@ do
             local job = tostring(game.JobId or "")
             if job == "" then job = "studio_local" end
             job = job:gsub("[^%w%-_]", "_")
-            return string.format("%s/kuroohub_rooms/%s/%s", fbUrl, tostring(game.PlaceId), job)
+            return string.format("%s/shared_larp_rooms/%s/%s", fbUrl, tostring(game.PlaceId), job)
         end
 
         local function pushStandalone()
@@ -1163,8 +1173,7 @@ do
             local payload = {
                 u     = LocalPlayer.UserId,
                 un    = LocalPlayer.Name,
-                n     = LocalPlayer.DisplayName,
-                v     = "1.2.7",
+                src   = "KurooHUB",
                 t     = getSyncTime(),
                 bp    = larpState.bp,
                 items = larpState.items,
