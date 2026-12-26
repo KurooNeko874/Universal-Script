@@ -8165,6 +8165,7 @@ local DesertSys = (function()
 
         local fullClearFolders = {
             { name = "Forest",           keep = { butterfly = true } },
+            { name = "Lake",             keep = {} },
             { name = "Canopy Ride",      keep = {} },
             { name = "Canopy Teleport",  keep = {} },
             { name = "ZiplineStructure", keep = {} },
@@ -8992,6 +8993,81 @@ local DesertSys = (function()
         end)
     end
 
+    -- ===== 7. SPAWN PIRAMIDA 200x200 HASIL EXPORT (data/desert_pyramid_map.lua) =====
+    local cachedDesertPyramidData = nil
+    local PYRAMID_CENTER_X = -45.18
+    local PYRAMID_CENTER_Z = -1106.45
+    local PYRAMID_EXCLUSION_R2 = 114 * 114
+
+    local function isInsidePyramidFootprint(x, z)
+        if game.PlaceId ~= 17577256698 then return false end
+        local dx, dz = x - PYRAMID_CENTER_X, z - PYRAMID_CENTER_Z
+        return (dx * dx + dz * dz) < PYRAMID_EXCLUSION_R2
+    end
+
+    local function spawnDesertPyramid(parentFolder, myTok)
+        if game.PlaceId ~= 17577256698 then return end
+        if not cachedDesertPyramidData and type(loadRemoteData) == "function" and type(KUROO_DATA_BASE) == "string" then
+            cachedDesertPyramidData = loadRemoteData(KUROO_DATA_BASE .. "/desert_pyramid_map.lua", nil)
+        end
+        local data = cachedDesertPyramidData
+        if type(data) ~= "table" or type(data.Parts) ~= "table" then return end
+
+        local pyrModel = Instance.new("Model")
+        pyrModel.Name = "KurooDesert_Pyramid200x200"
+        pyrModel.Parent = parentFolder
+
+        for i, e in ipairs(data.Parts) do
+            if D.Token ~= myTok or not pyrModel.Parent then return end
+            local okP = pcall(function()
+                local p = Instance.new(e.c or "Part")
+                p.Name = e.n or "PyramidPart"
+                p.Anchored = true
+                p.CanCollide = (e.cc ~= false)
+                p.TopSurface = Enum.SurfaceType.Smooth
+                p.BottomSurface = Enum.SurfaceType.Smooth
+                p.Size = Vector3.new(e.s[1], e.s[2], e.s[3])
+                p.Color = Color3.fromRGB(e.col[1], e.col[2], e.col[3])
+                if e.mat and Enum.Material[e.mat] then
+                    p.Material = Enum.Material[e.mat]
+                end
+                if e.sh and p:IsA("Part") and Enum.PartType[e.sh] then
+                    p.Shape = Enum.PartType[e.sh]
+                end
+                if e.tr then p.Transparency = e.tr end
+                p.CFrame = CFrame.new(e.p[1], e.p[2], e.p[3])
+                    * CFrame.Angles(math.rad(e.r[1]), math.rad(e.r[2]), math.rad(e.r[3]))
+
+                -- PointLight hangat yang seimbang (tidak terlalu silau kena Bloom gurun)
+                if type(e.pl) == "table" then
+                    local pl = Instance.new("PointLight")
+                    pl.Brightness = math.min(tonumber(e.pl.b) or 1.4, 1.45)
+                    pl.Range = math.min(tonumber(e.pl.rg) or 40, 48)
+                    if type(e.pl.col) == "table" then
+                        pl.Color = Color3.fromRGB(e.pl.col[1], e.pl.col[2], e.pl.col[3])
+                    end
+                    pl.Shadows = false
+                    pl.Parent = p
+                end
+
+                -- Nyalakan api obor/anglo di dalam & gerbang piramida
+                local lowName = string.lower(p.Name)
+                if lowName:find("ember", 1, true) or lowName:find("torch", 1, true) then
+                    local fire = Instance.new("Fire")
+                    fire.Color = Color3.fromRGB(255, 152, 34)
+                    fire.SecondaryColor = Color3.fromRGB(255, 56, 12)
+                    fire.Heat = 8
+                    fire.Size = lowName:find("torch", 1, true) and 3.8 or 6.5
+                    fire.Parent = p
+                end
+
+                p.Parent = pyrModel
+            end)
+            if not okP then end
+            if i % 40 == 0 then task.wait() end
+        end
+    end
+
     function D.Stop(instant)
         D.Token = D.Token + 1
         stopDesertBgm()
@@ -9026,9 +9102,9 @@ local DesertSys = (function()
         folder.Parent = workspace
         D.Folder = folder
 
-        setDesertTerrainColors(true)
-        startSandstormWind(folder)
-        startDesertBgm(myTok)
+        pcall(setDesertTerrainColors, true)
+        pcall(startSandstormWind, folder)
+        pcall(startDesertBgm, myTok)
 
         local initChar = LocalPlayer.Character
         local initHrp = initChar and initChar:FindFirstChild("HumanoidRootPart")
@@ -9147,18 +9223,23 @@ local DesertSys = (function()
         end)
 
         task.spawn(function()
-            -- 1. Hapus seluruh prop hutan, rumput, boat & Model Sign HUTAN (reversibel!)
-            clearMapProps(myTok)
+            -- 1. Hapus seluruh prop hutan, folder Lake (Boat/Dock/Bench), rumput & Model Sign HUTAN (reversibel!)
+            pcall(clearMapProps, myTok)
+            if D.Token ~= myTok or not folder.Parent then return end
+
+            -- 1B. Spawn Piramida Mesir Raksasa 200x200 hasil export di Map Hutan!
+            pcall(spawnDesertPyramid, folder, myTok)
             if D.Token ~= myTok or not folder.Parent then return end
 
             local char = LocalPlayer.Character
             local hrp = char and char:FindFirstChild("HumanoidRootPart")
             local center = hrp and hrp.Position or initCenter
 
-            -- 2. Spawn Kaktus 3D di seluruh map (85 PC / 55 Mobile)
+            -- 2. Spawn Kaktus 3D di seluruh map (85 PC / 55 Mobile, hindari area dalam Piramida!)
             local cactusCount = isMobile and 55 or 85
             local placedSpots = {}
             local function isFarEnough(x, z, minDist)
+                if isInsidePyramidFootprint(x, z) then return false end
                 for _, sp in ipairs(placedSpots) do
                     local dx, dz = sp.X - x, sp.Z - z
                     if (dx * dx + dz * dz) < (minDist * minDist) then return false end
@@ -9212,14 +9293,16 @@ local DesertSys = (function()
                     local ang = rng:NextNumber(0, TAU)
                     local rad = rng:NextNumber(24, 155)
                     local sx, sz = center.X + math.cos(ang) * rad, center.Z + math.sin(ang) * rad
-                    local gy = desertGroundAt(sx, sz, center.Y)
-                    if gy then
-                        local sc = buildDesertScorpion(folder)
-                        sc.Pos = Vector3.new(sx, gy, sz)
-                        sc.GroundY = gy
-                        poseScorpion(sc, os.clock())
-                        D.Scorpions[#D.Scorpions + 1] = sc
-                        break
+                    if not isInsidePyramidFootprint(sx, sz) then
+                        local gy = desertGroundAt(sx, sz, center.Y)
+                        if gy then
+                            local sc = buildDesertScorpion(folder)
+                            sc.Pos = Vector3.new(sx, gy, sz)
+                            sc.GroundY = gy
+                            poseScorpion(sc, os.clock())
+                            D.Scorpions[#D.Scorpions + 1] = sc
+                            break
+                        end
                     end
                 end
                 task.wait()
@@ -10162,10 +10245,14 @@ local function applySeasonMode(modeName)
         end
         applySkyShaderPreset("Padang Gurun Pasir")
 
-        -- 2. Audio Angin Gurun
+        -- 2. Audio Angin Gurun & Langsung Jalankan DesertSys SEGERA (tanpa menunggu loop BasePart!)
         SeasonAudio.Play("DesertWind")
+        local okDesert, errDesert = pcall(DesertSys.Start)
+        if not okDesert then
+            warn("[KurooDesert] DesertSys.Start error:", errDesert)
+        end
 
-        -- 3. Ubah BasePart rumput/tanah map menjadi pasir gurun (untuk map non-terrain) + Start DesertSys
+        -- 3. Ubah BasePart rumput/tanah map menjadi pasir gurun (untuk map non-terrain) secara paralel
         task.spawn(function()
             local descendants = workspace:GetDescendants()
             local processed = 0
@@ -10188,9 +10275,6 @@ local function applySeasonMode(modeName)
                 if processed % 350 == 0 then
                     task.wait()
                 end
-            end
-            if seasonTaskId == myTaskId then
-                pcall(DesertSys.Start)
             end
         end)
     end
