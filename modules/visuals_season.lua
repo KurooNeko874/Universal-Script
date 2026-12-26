@@ -8055,6 +8055,7 @@ local DesertSys = (function()
         AnimConn        = nil,
         WindEmitter     = nil,
         GroundWind      = nil,
+        BgmSound        = nil,
         Scorpions       = {},
         Eagles          = {},
         Tumbleweeds     = {},
@@ -8892,8 +8893,107 @@ local DesertSys = (function()
         }
     end
 
+    -- ===== 6. MUSIK BGM GURUN PASIR (CUSTOM MP3 GITHUB + CACHE LOKAL + SINKRON VOLUME MUSIM) =====
+    local DESERT_AUDIO_BASE = "https://raw.githubusercontent.com/KurooNeko874/Universal-Script/main/assets/"
+    local DESERT_AUDIO_CACHE = {}
+
+    local function resolveDesertAudio(fileName)
+        if DESERT_AUDIO_CACHE[fileName] then return DESERT_AUDIO_CACHE[fileName] end
+        local getAsset = getcustomasset or getsynasset
+        if type(getAsset) ~= "function" then return nil end
+
+        local cacheDir = "KurooAudioCache"
+        local localPath = cacheDir .. "/" .. fileName
+        if makefolder and isfolder and not isfolder(cacheDir) then
+            pcall(makefolder, cacheDir)
+        end
+
+        local hasLocal = false
+        if isfile then
+            local okF, ex = pcall(isfile, localPath)
+            if okF and ex then
+                if readfile then
+                    local okR, data = pcall(readfile, localPath)
+                    if okR and type(data) == "string" and #data > 10000 then
+                        hasLocal = true
+                    end
+                else
+                    hasLocal = true
+                end
+            end
+        end
+
+        if not hasLocal and writefile then
+            local url = DESERT_AUDIO_BASE .. fileName
+            local bin = nil
+            local okG, resG = pcall(function() return game:HttpGet(url) end)
+            if okG and type(resG) == "string" and #resG > 10000 then
+                bin = resG
+            else
+                local httpReq = (typeof(request) == "function" and request)
+                    or (typeof(http_request) == "function" and http_request)
+                    or (syn and typeof(syn.request) == "function" and syn.request)
+                    or (fluxus and typeof(fluxus.request) == "function" and fluxus.request)
+                    or (http and typeof(http.request) == "function" and http.request)
+                if httpReq then
+                    local okR, resp = pcall(function() return httpReq({ Url = url, Method = "GET" }) end)
+                    if okR and type(resp) == "table" and type(resp.Body) == "string" and #resp.Body > 10000 then
+                        bin = resp.Body
+                    end
+                end
+            end
+            if bin then
+                pcall(writefile, localPath, bin)
+                hasLocal = true
+            end
+        end
+
+        if not hasLocal then return nil end
+        local okA, uri = pcall(getAsset, localPath)
+        if okA and type(uri) == "string" and uri ~= "" then
+            DESERT_AUDIO_CACHE[fileName] = uri
+            return uri
+        end
+        return nil
+    end
+
+    local function stopDesertBgm()
+        if D.BgmSound then
+            pcall(function() D.BgmSound:Stop(); D.BgmSound:Destroy() end)
+            D.BgmSound = nil
+        end
+        for _, ch in ipairs(SoundService:GetChildren()) do
+            if ch:IsA("Sound") and ch.Name == "KurooDesert_BGM" then
+                pcall(function() ch:Stop(); ch:Destroy() end)
+            end
+        end
+    end
+
+    local function startDesertBgm(myTok)
+        stopDesertBgm()
+        task.spawn(function()
+            local uri = resolveDesertAudio("desert_bgm.mp3")
+            if D.Token ~= myTok or not uri then return end
+            local snd = Instance.new("Sound")
+            snd.Name = "KurooDesert_BGM"
+            snd.SoundId = uri
+            snd.Looped = true
+            snd.Volume = 0
+            snd.Parent = SoundService
+            D.BgmSound = snd
+            pcall(function() snd:Play() end)
+            for step = 1, 20 do
+                if D.Token ~= myTok or D.BgmSound ~= snd then return end
+                local targetVol = SeasonAudio.IsEnabled() and math.clamp(SeasonAudio.GetVolume() * 0.78, 0, 1) or 0
+                pcall(function() snd.Volume = targetVol * (step / 20) end)
+                task.wait(0.08)
+            end
+        end)
+    end
+
     function D.Stop(instant)
         D.Token = D.Token + 1
+        stopDesertBgm()
         if D.AnimConn then
             pcall(function() D.AnimConn:Disconnect() end)
             D.AnimConn = nil
@@ -8927,6 +9027,7 @@ local DesertSys = (function()
 
         setDesertTerrainColors(true)
         startSandstormWind(folder)
+        startDesertBgm(myTok)
 
         local initChar = LocalPlayer.Character
         local initHrp = initChar and initChar:FindFirstChild("HumanoidRootPart")
@@ -8948,6 +9049,13 @@ local DesertSys = (function()
             if D.Token ~= myTok or not folder.Parent then return end
             local cDt = math.min(dt, 0.05)
             local now = os.clock()
+
+            if D.BgmSound and D.BgmSound.Parent then
+                local wantVol = SeasonAudio.IsEnabled() and math.clamp(SeasonAudio.GetVolume() * 0.78, 0, 1) or 0
+                if math.abs(D.BgmSound.Volume - wantVol) > 0.015 then
+                    D.BgmSound.Volume = D.BgmSound.Volume + (wantVol - D.BgmSound.Volume) * math.min(1, cDt * 6)
+                end
+            end
 
             local cChar = LocalPlayer.Character
             local cHrp  = cChar and cChar:FindFirstChild("HumanoidRootPart")
