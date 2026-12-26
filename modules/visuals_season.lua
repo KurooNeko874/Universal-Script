@@ -8049,6 +8049,7 @@ Season._StopNewYear2027 = NewYear2027Sys.Stop
 
 -- ===== PADANG GURUN PASIR SYSTEM (HAPUS PROP + KERINGKAN AIR + ANGIN PASIR 3D + KALAJENGKING + ELANG + TULANG + KAKTUS) =====
 local DesertSys = (function()
+    local SoundService = game:GetService("SoundService")
     local D = {
         Folder          = nil,
         Token           = 0,
